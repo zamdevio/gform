@@ -19,7 +19,7 @@ Make gform feel like a **starter co-pilot**, not a brick wall: when Google (or t
 - `packages/core/src/engine/human.ts` — Enter-to-continue assist
 - Submit + page-gate assist loops; inspect softens file-upload / login to warn (strict still hard-fails)
 - `pause` step uses human assist (+ optional `message`) instead of Playwright inspector
-- CLI `--no-assist`; docs `LIMITATIONS.md` rewritten around assist vs hard walls
+- CLI `--no-assist`; docs `limitations.md` rewritten around assist vs hard walls
 
 ## Non-goals
 

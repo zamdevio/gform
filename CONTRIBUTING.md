@@ -35,6 +35,8 @@ pnpm docs:build
 3. Prefer fixing limits via assist + clear run manifests over pretending walls don’t exist.
 4. Update `docs/` + `apps/docs/.vitepress/sidebar.ts` together when adding pages.
 5. Check `maintainer/phases/` before reinventing a subsystem.
+6. Big core purity work: follow [`maintainer/phases/refactor.md`](maintainer/phases/refactor.md) wave-by-wave — do not one-shot it.
+7. Agent rules: [`maintainer/agents/`](maintainer/agents/).
 
 ## PRs
 

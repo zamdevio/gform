@@ -1,0 +1,42 @@
+---
+alwaysApply: true
+---
+# gform
+
+## Source of truth
+- **Sprint / sequencing:** `maintainer/phases/active-phase.md`
+- **Major core refactor (ordered waves):** `maintainer/phases/refactor.md` — do **not** execute as one shot
+- **Soft/hard walls:** `maintainer/phases/limits.md`
+- **Shipped receipts:** `maintainer/shipped/README.md`
+- **Core maps:** `maintainer/systems/core/README.md`
+- **CLI map:** `maintainer/systems/cli.md`
+- **Agent guides:** `maintainer/agents/README.md` · architecture · rules · git · onboarding
+
+## Build gate
+- Before claiming done: `pnpm typecheck` and `pnpm build` (add `pnpm test` once Wave A lands).
+
+## Folder & type conventions (target — enforce on new code now)
+- Public types: `packages/core/src/types/<domain>/` with `index.ts` barrel.
+- Shared constants: `packages/core/src/shared/constants/`.
+- Op entries (as refactor lands): `packages/core/src/<op>/run.ts`.
+- Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`.
+- **Never** re-export adapter factories from the root core barrel.
+
+## Core purity (target — do not add new violations)
+- No `console.*` in `packages/core/src/**` (except until Wave C removes today's logger).
+- No new `process.*` / raw `node:fs` outside `runtime/` — prefer adapters or host hooks.
+- Host supplies adapters; core does not default-resolve Node.
+
+## Logging / JSON
+- Prefer `RunEmitter` direction of travel (see `maintainer/systems/core/logging.md`).
+- JSON = one host envelope, not core `console.log` of objects.
+
+## Docs boundary
+- **`docs/**`:** lowercase user docs; plain language; no `maintainer/` links in VitePress copy.
+- **`maintainer/**`:** not published to the docs site.
+- Renames: update `apps/docs/.vitepress/sidebar.ts` in the same change.
+
+## Product constraints
+- No CAPTCHA bypass; soft walls = human assist only.
+- Hard walls stop with reason and keep run artifacts.
+- Unscoped CLI name `gform`; engine `@zamdevio/gform-core`; docs `thegform.pages.dev`.
