@@ -1,9 +1,9 @@
-import { getCliRunOptions, type CliRunOptions } from "../run-options.js";
+import { getCliRunOptions } from "../run-options.js";
 import { style } from "../style.js";
-import { line, tipLine, verboseLine, stepLine, type LogFormatOptions } from "./format.js";
-import { canEmit, resolveRun, type LoggerMask } from "./policy.js";
-
-export type { LoggerMask } from "./policy.js";
+import type { CliRunOptions } from "../../types/run/index.js";
+import type { LogFormatOptions, LoggerMask } from "../../types/logger/index.js";
+import { line, tipLine, verboseLine, stepLine } from "./format.js";
+import { canEmit, resolveRun } from "./policy.js";
 
 function baseRun(run?: CliRunOptions): CliRunOptions {
   return run ?? getCliRunOptions();
@@ -40,7 +40,8 @@ export const logger = {
   success(msg: string, run?: CliRunOptions, mask?: LoggerMask): void {
     const r = effective(run, mask);
     if (!canEmit(r, "notice")) return;
-    console.log(line("notice", `${style.ok("✔")} ${msg}`, logFormat(r)));
+    // Thin check (U+2713) — reads cleaner in TTY than heavy ✔
+    console.log(line("notice", `${style.ok("✓")} ${msg}`, logFormat(r)));
   },
 
   warn(msg: string, run?: CliRunOptions, mask?: LoggerMask): void {

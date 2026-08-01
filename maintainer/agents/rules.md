@@ -8,9 +8,12 @@
 
 ## Layout
 
-- Shared `type` / `interface` that cross files → `packages/core/src/types/<domain>/`.
-- Do not re-export those types from logic files — import from `types/` (or root barrel at package boundary).
-- Shared constants → `packages/core/src/shared/constants/`.
+See **[`tree.md`](./tree.md)** (and `.cursor/rules/tree.mdc`).
+
+- Shared `type` / `interface` → `*/src/types/<domain>/`.
+- Shared constants → `*/src/shared/constants/`.
+- Do not `export type` from logic / command / render files; do not scatter magic strings.
+- Major modules: subdirs, small files, `index.ts` barrels.
 - Op entry → `src/<op>/run.ts` (target); avoid growing `engine/` further for new ops.
 
 ## Output contract
@@ -27,7 +30,8 @@
 ## Non-interactive
 
 - No prompts when stdin is not a TTY (or `--no-assist` / CI).
-- `auth login` and soft-wall assist require a human host.
+- Destructive confirms (`clean`): TTY → y/N default **N**; non-TTY → require `--yes`.
+- `auth create` / `verify` and soft-wall assist require a human host.
 
 ## Commits
 

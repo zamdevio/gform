@@ -57,16 +57,21 @@ CLI builds context, calls `runXxx`, renders or wraps `--json`.
 
 ---
 
-## 4. Type & constant layout (target)
+## 4. Type, constant & module layout (target)
+
+Canonical rule: [`tree.md`](./tree.md) · `.cursor/rules/tree.mdc`.
 
 ```text
 packages/core/src/types/<domain>/index.ts
-packages/core/src/shared/constants/<domain>.ts
+packages/core/src/shared/constants/
+packages/core/src/<system>/…/index.ts   # barrels + small files
+packages/cli/src/types/<domain>/index.ts
+packages/cli/src/shared/constants/
+packages/cli/src/commands/<cmd>/index.ts
 ```
 
-- Shared exported types/interfaces live under `types/` — not beside impl files.
-- Logic files **import and use** types/constants; they must **not** re-export `types/*` or `shared/*` barrels (no shim files like `config/types.ts`).
-- Shared constants live under `shared/constants/` — not ad-hoc next to ops.
+- Types → `types/`; constants → `shared/constants/`; logic exports functions only.
+- Prefer subdirs + barrels when a module grows (browsers, clean, auth, listing, …).
 
 ---
 

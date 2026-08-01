@@ -1,0 +1,13 @@
+import type { CleanScope } from "../../types/clean/index.js";
+
+export const CLI_NAME = "gform";
+export const CLI_MARK = "⚡";
+export const CLI_ROOT_TAGLINE = "Portable Google Forms automation";
+
+/** Default list top when neither `-T` nor `-F` is set. */
+export const DEFAULT_LIST_TOP = 10;
+
+/** Ordered clean scopes (excludes `all`). */
+export const CLEAN_SCOPES = ["artifacts", "history", "auth"] as const satisfies ReadonlyArray<
+  Exclude<CleanScope, "all">
+>;

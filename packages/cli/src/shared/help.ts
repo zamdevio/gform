@@ -1,5 +1,6 @@
 import { Help, type Command } from "commander";
-import { CLI_NAME, CLI_ROOT_TAGLINE, header } from "../shared/ansi.js";
+import { header } from "../shared/ansi.js";
+import { CLI_NAME, CLI_ROOT_TAGLINE } from "../shared/constants/index.js";
 import { style } from "../shared/style.js";
 
 const SECTION_HEADER = /^(Options|Commands|Arguments|Global Options):$/;
@@ -16,7 +17,7 @@ const COMMAND_SUBTITLES: Record<string, string> = {
   inspect: "public metadata + risk flags",
   run: "execute steps / list artifacts",
   policies: "named run presets",
-  auth: "save Google session for --auth",
+  auth: "Google session profiles",
   clean: "purge generated data only",
   delete: "remove library forms",
 };

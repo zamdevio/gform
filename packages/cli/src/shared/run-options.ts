@@ -1,18 +1,5 @@
-/** CLI output / log / list policy — host-only (not core). */
-export type CliRunOptions = {
-  debug: boolean;
-  quiet: boolean;
-  silent: boolean;
-  json: boolean;
-  jsonPretty: boolean;
-  noColor: boolean;
-  noLogChannel: boolean;
-  noLogPrefix: boolean;
-  /** Global list top (`-T`); ignored when `full`. */
-  top: number;
-  /** Global full list (`-F`). */
-  full: boolean;
-};
+import { DEFAULT_LIST_TOP } from "./constants/index.js";
+import type { CliRunOptions } from "../types/run/index.js";
 
 const defaults: CliRunOptions = {
   debug: false,
@@ -23,7 +10,7 @@ const defaults: CliRunOptions = {
   noColor: false,
   noLogChannel: false,
   noLogPrefix: false,
-  top: 10,
+  top: DEFAULT_LIST_TOP,
   full: false,
 };
 

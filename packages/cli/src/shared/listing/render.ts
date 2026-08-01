@@ -1,5 +1,7 @@
-import { getCliRunOptions, type CliRunOptions } from "../run-options.js";
+import { getCliRunOptions } from "../run-options.js";
 import { canPrintPrimary } from "../logger/policy.js";
+import type { CliRunOptions } from "../../types/run/index.js";
+import type { ListSlice } from "../../types/listing/index.js";
 import {
   formatBullet,
   formatBulletDetail,
@@ -9,7 +11,6 @@ import {
   formatSection,
   formatSummary,
 } from "./format.js";
-import type { ListSlice } from "./policy.js";
 
 function allowPrimary(run?: CliRunOptions): boolean {
   return canPrintPrimary(run ?? getCliRunOptions());

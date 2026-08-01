@@ -1,8 +1,5 @@
+import { CLI_MARK } from "./constants/index.js";
 import { style } from "./style.js";
-
-export const CLI_NAME = "gform";
-export const CLI_MARK = "⚡";
-export const CLI_ROOT_TAGLINE = "Portable Google Forms automation";
 
 export function stripAnsiVisible(s: string): string {
   return s.replace(/\u001b\[[0-9;]*m/g, "");

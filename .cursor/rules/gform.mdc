@@ -9,20 +9,21 @@ alwaysApply: true
 - **Soft/hard walls:** `maintainer/phases/limits.md`
 - **Shipped receipts:** `maintainer/shipped/README.md`
 - **Core maps:** `maintainer/systems/core/README.md`
-- **CLI map:** `maintainer/systems/cli.md`
+- **CLI map:** `maintainer/systems/cli/README.md`
 - **Agent guides:** `maintainer/agents/README.md` · architecture · rules · git · onboarding
 
 ## Build gate
 - Before claiming done: `pnpm typecheck` and `pnpm build` (add `pnpm test` once Wave A lands).
 
-## Folder & type conventions (target — enforce on new code now)
-- Public types: `packages/core/src/types/<domain>/` with `index.ts` barrel.
-- Shared constants: `packages/core/src/shared/constants/`.
-- Logic files import types/constants and use them — **no** re-export shims of `types/*` / `shared/*` from impl modules.
-- Op entries (as refactor lands): `packages/core/src/<op>/run.ts`.
-- Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`.
-- **Never** re-export adapter factories from the root core barrel.
-- Phases: `aliases.md`, `logger.md`, `engine.md`, `version.md`, `ci.md` under `maintainer/phases/`.
+## Folder / tree conventions
+- **Full layout rule:** [`tree.mdc`](tree.mdc) · prose [`maintainer/agents/tree.md`](../../maintainer/agents/tree.md)
+- **Types:** `*/src/types/<domain>/` (+ barrel). Logic never `export type` / re-export `types/*`
+- **Constants:** `*/src/shared/constants/` (names, id lists, codes) — same “no scatter” rule as types
+- **Modules:** prefer subdirs + small files + `index.ts` barrels for major systems/tools
+- Op entries (as refactor lands): `packages/core/src/<op>/run.ts`
+- Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`
+- **Never** re-export adapter factories from the root core barrel
+- Phases: `aliases.md`, `logger.md`, `engine.md`, `terminal.md`, `version.md`, `ci.md` under `maintainer/phases/`
 
 ## Core purity (target — do not add new violations)
 - No `console.*` in `packages/core/src/**` (except until Wave C removes today's logger).

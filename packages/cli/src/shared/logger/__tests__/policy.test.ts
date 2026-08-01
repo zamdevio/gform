@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canEmit, canPrintInfo, canPrintWarn } from "../policy.js";
-import type { CliRunOptions } from "../../run-options.js";
+import type { CliRunOptions } from "../../../types/run/index.js";
 
 const base: CliRunOptions = {
   debug: false,

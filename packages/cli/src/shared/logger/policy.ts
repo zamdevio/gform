@@ -1,18 +1,5 @@
-import type { CliRunOptions } from "../run-options.js";
-
-export type LogGate =
-  | "info"
-  | "notice"
-  | "warn"
-  | "detail"
-  | "tip"
-  | "verbose"
-  | "debug"
-  | "banner"
-  | "decorative"
-  | "primary";
-
-export type LoggerMask = Partial<CliRunOptions>;
+import type { CliRunOptions } from "../../types/run/index.js";
+import type { LogGate, LoggerMask } from "../../types/logger/index.js";
 
 export function canPrintCommandBanner(run: CliRunOptions): boolean {
   return !run.json && !run.silent;

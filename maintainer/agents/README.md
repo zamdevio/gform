@@ -5,6 +5,7 @@ Guides for humans and coding agents working in gform.
 | Page | What it covers |
 |------|----------------|
 | [**Architecture**](./architecture.md) | Topology, core purity, `runXxx`, types/constants layout, runtime subpaths |
+| [**Tree**](./tree.md) | Where types/constants live — no exports from logic files |
 | [**Rules**](./rules.md) | TypeScript/ESM, logging, errors, non-interactive safety |
 | [**Git**](./git.md) | Commits, no surprise pushes, version notes |
 | [**Onboarding**](./onboarding.md) | First-day path + PR checklist |

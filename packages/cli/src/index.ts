@@ -12,7 +12,7 @@ import { registerCommands } from "./commands/register.js";
 import { configureStyle } from "./shared/style.js";
 import { configureCliHelp, help } from "./shared/help.js";
 import { maybePrintCommandBanner } from "./shared/banner.js";
-import { CLI_ROOT_TAGLINE } from "./shared/ansi.js";
+import { CLI_ROOT_TAGLINE } from "./shared/constants/index.js";
 import { logger } from "./shared/logger/index.js";
 import { canPrintCommandBanner } from "./shared/logger/policy.js";
 import { createCliRunEmitter } from "./shared/run/render-run-event.js";

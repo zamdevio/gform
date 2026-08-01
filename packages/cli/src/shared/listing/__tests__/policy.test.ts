@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LIST_TOP, applyListPolicy, resolveListLimit } from "../policy.js";
+import { DEFAULT_LIST_TOP } from "../../constants/index.js";
+import { applyListPolicy, resolveListLimit } from "../policy.js";
 
 describe("listing policy", () => {
   it("defaults to DEFAULT_LIST_TOP", () => {

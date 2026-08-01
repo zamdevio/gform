@@ -1,0 +1,59 @@
+---
+description: Repo tree layout — types, constants, barrels, module split (core + CLI)
+alwaysApply: true
+---
+
+# Tree / layout conventions
+
+Twin prose: `maintainer/agents/tree.md`.
+
+## Prefer this shape
+
+```text
+<area>/<module>/
+  index.ts          # barrel — re-export public functions (not types)
+  <piece>.ts        # one concern per file; keep files small
+  __tests__/
+```
+
+- **Major systems/tools** get a **subdir** once a single file grows fat or gains a second concern (`system/browsers/`, `commands/clean/`, `engine/browser/`).
+- **Barrels:** every meaningful subdir has `index.ts` that re-exports the module’s public **functions/objects**. Callers import from the barrel or a specific file — not a random sibling deep path unless needed.
+- **Naming:** domain folders match the concept (`auth`, `run`, `listing`). Avoid dumping new code into a catch-all `utils/` when a domain exists.
+- **Split early:** prefer several small files over one 400-line god file.
+
+## Types
+
+| Package | Home |
+|---------|------|
+| Core | `packages/core/src/types/<domain>/index.ts` → barrel `types/index.ts` |
+| CLI | `packages/cli/src/types/<domain>/index.ts` → barrel `types/index.ts` |
+
+- Shared / exported `type` / `interface` live under `types/` — **not** next to logic.
+- Logic files **import** types. **Do not** `export type` / `export interface` from impl, command, or render files.
+- **Do not** re-export `types/*` from impl modules (no shims). Root package barrel may re-export types for the public API.
+- Zod-inferred config types may sit next to the schema until moved; prefer `types/config` for public surfaces.
+
+## Constants
+
+| Package | Home |
+|---------|------|
+| Core | `packages/core/src/shared/constants/` |
+| CLI | `packages/cli/src/shared/constants/` |
+
+- String codes, product names, fixed id lists (`CLEAN_SCOPES`, `CLI_NAME`, browser open ids) — **not** scattered in command files.
+- Prefer `as const` + types derived from constants when both are needed.
+
+## Logic (functions only)
+
+| Core | CLI |
+|------|-----|
+| `engine/**`, `config/**`, `system/**`, `paths/**`, `shared/**` (non-constant) | `commands/**`, `shared/**`, `edit/**` |
+
+Export **functions** (and value objects like `logger` / `listing`). Import types/constants from their homes.
+
+## Quick checks
+
+- Type used by 2+ files? → `types/<domain>/`
+- Constant used by 2+ files or part of CLI/core contract? → `shared/constants/`
+- File doing two jobs? → split + barrel
+- New op (target): `packages/core/src/<op>/run.ts` + `index.ts`

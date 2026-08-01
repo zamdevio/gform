@@ -1,6 +1,6 @@
 import type { RunEmitter, RunEvent } from "@zamdevio/gform-core";
 import { logger } from "../logger/index.js";
-import type { CliRunOptions } from "../run-options.js";
+import type { CliRunOptions } from "../../types/run/index.js";
 
 export function renderRunEvent(event: RunEvent, run: CliRunOptions): void {
   if (event.type !== "run.message") return;

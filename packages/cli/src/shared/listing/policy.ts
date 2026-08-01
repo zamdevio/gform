@@ -3,23 +3,8 @@
  * Host-owned presentation — easy to reuse from any list command.
  */
 
-export const DEFAULT_LIST_TOP = 10;
-
-export type ListPolicyInput = {
-  /** Show at most N rows (ignored when `full`). */
-  top?: number;
-  /** Show all rows. */
-  full?: boolean;
-};
-
-export type ListSlice<T> = {
-  shown: T[];
-  hidden: number;
-  truncated: boolean;
-  total: number;
-  /** Effective limit used (Infinity when full). */
-  limit: number;
-};
+import { DEFAULT_LIST_TOP } from "../constants/index.js";
+import type { ListPolicyInput, ListSlice } from "../../types/listing/index.js";
 
 /** Resolve how many rows to show. `full` wins over `top`. */
 export function resolveListLimit(input: ListPolicyInput = {}): number {

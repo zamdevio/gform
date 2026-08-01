@@ -1,7 +1,7 @@
 import { style } from "../style.js";
 import { appPrefix } from "../logger/format.js";
 
-const META_KEY_WIDTH = 10;
+const META_KEY_WIDTH = 12;
 const INDENT = "       ";
 
 /** Right-padded dim meta label + value (expgov inventory meta block). */

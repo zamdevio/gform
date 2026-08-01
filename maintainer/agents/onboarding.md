@@ -5,7 +5,7 @@
 1. Skim [`README.md`](../../README.md) + [`docs/guide.md`](../../docs/guide.md).
 2. Read [`architecture.md`](./architecture.md) purity rules.
 3. Read [`../phases/refactor.md`](../phases/refactor.md) — know what **not** to do in one giant PR.
-4. Maps: [`../systems/core/README.md`](../systems/core/README.md), [`../systems/cli.md`](../systems/cli.md).
+4. Maps: [`../systems/core/README.md`](../systems/core/README.md), [`../systems/cli/README.md`](../systems/cli/README.md).
 5. `pnpm install && pnpm typecheck && pnpm build && pnpm gform -- --help`
 
 ## Trace a command

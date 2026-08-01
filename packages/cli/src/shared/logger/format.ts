@@ -1,12 +1,6 @@
+import { CLI_NAME } from "../constants/index.js";
 import { style } from "../style.js";
-import { CLI_NAME } from "../ansi.js";
-
-export type LogFormatOptions = {
-  noLogChannel?: boolean;
-  noLogPrefix?: boolean;
-};
-
-export type LogLevel = "info" | "notice" | "warn" | "error" | "tip" | "verbose" | "debug";
+import type { LogFormatOptions, LogLevel } from "../../types/logger/index.js";
 
 /** Channel colors — i18nprune base + gform tip/verbose/debug. */
 const levelColor: Record<LogLevel, (s: string) => string> = {
