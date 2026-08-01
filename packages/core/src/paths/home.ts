@@ -18,6 +18,26 @@ export function authDir(home = getGformHome()): string {
   return join(home, "auth");
 }
 
+export function authProfilesDir(home = getGformHome()): string {
+  return join(authDir(home), "profiles");
+}
+
+export function authActiveFile(home = getGformHome()): string {
+  return join(authDir(home), "active.json");
+}
+
+export function authProfileDir(name: string, home = getGformHome()): string {
+  return join(authProfilesDir(home), safeSegment(name));
+}
+
+export function authProfileStoragePath(name: string, home = getGformHome()): string {
+  return join(authProfileDir(name, home), "storage.json");
+}
+
+export function authProfileMetaPath(name: string, home = getGformHome()): string {
+  return join(authProfileDir(name, home), "meta.json");
+}
+
 export function formsLibraryDir(home = getGformHome()): string {
   return join(home, "forms");
 }
@@ -30,13 +50,15 @@ export function historyFile(home = getGformHome()): string {
   return join(home, "history.jsonl");
 }
 
-export function defaultAuthPath(home = getGformHome()): string {
-  return join(authDir(home), "google.json");
-}
-
 /** Ensure critical dirs exist (self-heal). */
 export function ensureGformLayout(home = getGformHome()): void {
-  for (const dir of [home, authDir(home), formsLibraryDir(home), artifactsDir(home)]) {
+  for (const dir of [
+    home,
+    authDir(home),
+    authProfilesDir(home),
+    formsLibraryDir(home),
+    artifactsDir(home),
+  ]) {
     mkdirSync(dir, { recursive: true });
   }
   if (!existsSync(historyFile(home))) {

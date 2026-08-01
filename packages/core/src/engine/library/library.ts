@@ -23,6 +23,8 @@ import {
 } from "../../paths/home.js";
 import { clearArtifacts, listArtifactEntries } from "../artifacts/artifacts.js";
 import { readHistory, rewriteHistory } from "../artifacts/history.js";
+import { clearAllAuthProfiles, listAuthProfiles } from "../browser/profiles.js";
+import type { CleanPreview } from "../../types/library/index.js";
 
 function findFormFileInDir(dir: string, bare: string): string | null {
   for (const ext of [".yaml", ".yml"]) {
@@ -234,19 +236,23 @@ export function deleteAllLibraryForms(): string[] {
   return removed;
 }
 
-export function cleanPreview(): {
-  artifacts: ReturnType<typeof listArtifactEntries>;
-  historyLines: number;
-  authExists: boolean;
-  home: string;
-} {
+export function cleanPreview(opts?: { olderThanDays?: number }): CleanPreview {
   ensureGformLayout();
   const home = getGformHome();
+  const profiles = listAuthProfiles(home);
+  let artifacts = listArtifactEntries(home);
+  if (opts?.olderThanDays != null && Number.isFinite(opts.olderThanDays)) {
+    const cutoff = Date.now() - opts.olderThanDays * 24 * 60 * 60 * 1000;
+    artifacts = artifacts.filter((a) => a.mtimeMs < cutoff);
+  }
+  const history = readHistory();
   return {
-    artifacts: listArtifactEntries(home),
-    historyLines: readHistory().length,
-    authExists: existsSync(join(home, "auth", "google.json")),
     home,
+    artifacts,
+    historyLines: history.length,
+    historySample: history.slice(-12).reverse(),
+    authExists: profiles.length > 0,
+    authProfiles: profiles.map((p) => p.name),
   };
 }
 
@@ -272,14 +278,9 @@ export function cleanHistory(opts: { yes: boolean }): number {
   return count;
 }
 
-export function cleanAuth(opts: { yes: boolean }): boolean {
+export function cleanAuth(opts: { yes: boolean }): number {
   if (!opts.yes) {
     throw new ConfigError("Refusing to clean auth without --yes.");
   }
-  const path = join(getGformHome(), "auth", "google.json");
-  if (existsSync(path)) {
-    rmSync(path);
-    return true;
-  }
-  return false;
+  return clearAllAuthProfiles();
 }

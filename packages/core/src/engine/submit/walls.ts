@@ -27,9 +27,9 @@ export function softWallAssistMessage(outcome: SubmitOutcomeKind): string {
     case "captcha":
       return "CAPTCHA / bot check — solve it in the browser window (we do not bypass challenges).";
     case "login":
-      return "Google login / permission wall — sign in in the browser (or re-run with --auth after `gform auth login`).";
+      return "Google login / permission wall — sign in in the browser (or re-run with --auth after `gform auth create` / `activate`).";
     case "validation":
-      return "Form validation errors on the page — fix answers in the browser, then continue.";
+      return "Form validation errors on the page — fix answers in the browser, then continue. With --auth, signed-in Forms can differ (email collection / already-responded); try --headed or re-check answers.";
     default:
       return `Soft wall (${outcome}) — finish the hard part in the browser, then continue.`;
   }

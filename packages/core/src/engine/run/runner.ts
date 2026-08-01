@@ -30,17 +30,26 @@ import {
   writeBatchManifest,
   writeManifest,
 } from "../artifacts/artifacts.js";
-import { defaultAuthPath } from "../../paths/home.js";
 import { localIso } from "../../utils/time.js";
 import { canAssistHuman, waitForHuman } from "../submit/human.js";
 import { softWallAssistMessage } from "../submit/walls.js";
 import type {
   BatchOverrides,
+  BatchResult,
   RunOverrides,
   RunResult,
   VariantMode,
 } from "../../types/run/index.js";
 import type { BatchManifest, RunManifest } from "../../types/artifacts/index.js";
+import {
+  formatAbortDetail,
+  installBatchAbortHandlers,
+  isBrowserClosedError,
+  isRunAborted,
+  markRunAborted,
+  resetRunAbort,
+  setAbortNotify,
+} from "./abort.js";
 
 async function probePageGates(
   page: import("playwright").Page,
@@ -84,13 +93,13 @@ async function probePageGates(
         (afterBody.includes("you need permission") && !afterBody.includes("what is your age"));
       if (stillLogin) {
         throw new GformError(
-          "Login wall still present after assist. Save a session with `gform auth login` and re-run with --auth.",
+          "Login wall still present after assist. Create a profile with `gform auth create` and re-run with --auth.",
         );
       }
       return;
     }
     throw new GformError(
-      "Hit a Google login/permission wall. Re-run with --auth after `gform auth login`, or --headed --assist to sign in during the run.",
+      "Hit a Google login/permission wall. Re-run with --auth after `gform auth create` / `activate`, or --headed (assist) to sign in during the run.",
     );
   }
 }
@@ -149,7 +158,7 @@ export async function runForm(
   const session = await launchSession(config.options, {
     headed: overrides.headed,
     auth: overrides.auth,
-    authPath: overrides.authPath ?? defaultAuthPath(),
+    authProfile: overrides.authProfile,
     screenshotsDir,
   });
   const { page, context } = session;
@@ -191,6 +200,11 @@ export async function runForm(
     });
 
     for (let i = 0; i < config.steps.length; i++) {
+      if (isRunAborted()) {
+        throw new ActionError(
+          `Step ${i + 1} aborted — cancelled by signal`,
+        );
+      }
       const step = config.steps[i]!;
       const label = stepLabel(step);
       logger.step(i, config.steps.length, `${labelPrefix}${label}`);
@@ -206,25 +220,26 @@ export async function runForm(
           manifest.submit = stepResult;
           logger.debug(`submit outcome=${stepResult.outcome} evidence=${stepResult.evidence ?? "-"}`);
         }
-        if (overrides.trace) {
+        if (overrides.trace && !isRunAborted()) {
           const shot = join(screenshotsDir, `step-${String(i + 1).padStart(2, "0")}.png`);
-          await page.screenshot({ path: shot, fullPage: true });
+          await page.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
           logger.debug(`trace screenshot → ${shot}`);
         }
       } catch (error) {
         if (error instanceof SubmitError) {
           manifest.submit = error.result;
         }
-        const shot = join(
-          screenshotsDir,
-          `step-${String(i + 1).padStart(2, "0")}-FAILED.png`,
-        );
-        await page.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
-        const detail = error instanceof Error ? error.message : String(error);
-        const cancelled =
-          /has been closed|Target page|Target context|browser has been closed/i.test(
-            detail,
+        const cancelled = isBrowserClosedError(error) || isRunAborted();
+        if (cancelled) markRunAborted("browser-closed");
+
+        let shot: string | undefined;
+        if (!cancelled && !isRunAborted()) {
+          shot = join(
+            screenshotsDir,
+            `step-${String(i + 1).padStart(2, "0")}-FAILED.png`,
           );
+          await page.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
+        }
         if (cancelled && !manifest.submit) {
           manifest.submit = {
             outcome: "error",
@@ -232,18 +247,19 @@ export async function runForm(
             at: localIso(),
           };
         }
+        const shotSuffix = shot ? `. Screenshot: ${shot}` : "";
         throw new ActionError(
           cancelled
-            ? `Step ${i + 1} aborted (${label}) — browser closed (Ctrl+C / SIGINT?). Screenshot: ${shot}`
+            ? `Step ${i + 1} aborted (${label}) — browser closed (Ctrl+C / SIGINT?)${shotSuffix}`
             : error instanceof SubmitError
-              ? `Step ${i + 1} submit=${error.result.outcome}${error.result.evidence ? ` (${error.result.evidence})` : ""}. Screenshot: ${shot}`
-              : `Step ${i + 1} failed (${label}). Screenshot: ${shot}`,
-          { cause: error },
+              ? `Step ${i + 1} submit=${error.result.outcome}${error.result.evidence ? ` (${error.result.evidence})` : ""}${shotSuffix}`
+              : `Step ${i + 1} failed (${label})${shotSuffix}`,
+          { cause: cancelled && !overrides.debug ? undefined : error },
         );
       }
     }
 
-    if (overrides.pwTrace) {
+    if (overrides.pwTrace && !isRunAborted()) {
       const pwPath = join(runDir, "pw-trace.zip");
       await context.tracing.stop({ path: pwPath });
       manifest.paths!.pwTrace = pwPath;
@@ -257,17 +273,31 @@ export async function runForm(
     writeManifest(runDir, manifest);
     return { ok: true, runId, runDir, submit: manifest.submit };
   } catch (error) {
-    if (overrides.pwTrace) {
+    const aborted = isBrowserClosedError(error) || isRunAborted();
+    if (aborted) markRunAborted("browser-closed");
+    if (overrides.pwTrace && !aborted) {
       const pwPath = join(runDir, "pw-trace.zip");
       await context.tracing.stop({ path: pwPath }).catch(() => undefined);
       manifest.paths!.pwTrace = pwPath;
+    } else if (overrides.pwTrace) {
+      await context.tracing.stop().catch(() => undefined);
     }
-    manifest.status = "failed";
+    manifest.status = aborted ? "cancelled" : "failed";
     manifest.finishedAt = localIso();
     manifest.durationMs = Date.now() - startedMs;
-    manifest.error = error instanceof Error ? error.message : String(error);
+    manifest.error = aborted
+      ? "cancelled — interrupted (Ctrl+C / SIGINT?)"
+      : formatAbortDetail(error, Boolean(overrides.debug));
+    manifest.reason = aborted ? "signal" : manifest.reason;
     writeManifest(runDir, manifest);
-    return { ok: false, error, runId, runDir, submit: manifest.submit };
+    return {
+      ok: false,
+      aborted,
+      error,
+      runId,
+      runDir,
+      submit: manifest.submit,
+    };
   } finally {
     setLogSink(undefined);
     if (overrides.keepOpen) {
@@ -282,7 +312,23 @@ export async function runForm(
 export async function runFormBatch(
   config: FormConfig,
   overrides: BatchOverrides = {},
-): Promise<void> {
+): Promise<BatchResult> {
+  resetRunAbort();
+  setAbortNotify((msg) => logger.warn(msg));
+  const uninstallAbort = installBatchAbortHandlers();
+  try {
+    return await runFormBatchInner(config, overrides);
+  } finally {
+    uninstallAbort();
+    resetRunAbort();
+  }
+}
+
+async function runFormBatchInner(
+  config: FormConfig,
+  overrides: BatchOverrides,
+): Promise<BatchResult> {
+  const startedMs = Date.now();
   const repeat = Math.max(1, overrides.repeat ?? 1);
   const concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
   const delayMs = parseDelayMs(overrides.delay);
@@ -326,7 +372,14 @@ export async function runFormBatch(
         runId,
         artifactDir: runDir,
       });
-      return;
+      return {
+        success: 0,
+        failed: 0,
+        skipped: 1,
+        aborted: 0,
+        cancelledBySignal: false,
+        durationMs: Date.now() - startedMs,
+      };
     }
   }
 
@@ -369,10 +422,17 @@ export async function runFormBatch(
   let failures = 0;
   let skips = 0;
   let successes = 0;
+  let aborts = 0;
   const succeededInBatch = new Set<string>();
   const uniqueSeenInBatch = new Set<string>();
+  const abortLogged = new Set<string>();
 
   const runOne = async (runIndex: number): Promise<void> => {
+    if (isRunAborted()) {
+      aborts += 1;
+      return;
+    }
+
     const resolved = resolveConfigForRun(config, runIndex, variantMode);
     const fingerprint = fingerprintConfig(resolved);
     const answers = extractResolvedAnswers(resolved);
@@ -507,10 +567,15 @@ export async function runFormBatch(
     });
 
     if (result.runDir && result.runId) {
+      const childStatus = result.ok
+        ? "success"
+        : result.aborted || isBrowserClosedError(result.error) || isRunAborted()
+          ? "cancelled"
+          : "failed";
       batchManifest?.children.push({
         runId: result.runId,
         dir: result.runDir,
-        status: result.ok ? "success" : "failed",
+        status: childStatus,
       });
     }
 
@@ -534,6 +599,41 @@ export async function runFormBatch(
       return;
     }
 
+    const wasAbort =
+      Boolean(result.aborted) ||
+      isBrowserClosedError(result.error) ||
+      isRunAborted();
+    if (wasAbort) {
+      markRunAborted("browser-closed");
+      aborts += 1;
+      const key = result.runId ?? `idx-${runIndex}`;
+      if (!abortLogged.has(key)) {
+        abortLogged.add(key);
+        logger.warn(
+          `[run ${runIndex}/${repeat}] aborted — browser closed (Ctrl+C / SIGINT?)`,
+        );
+        if (overrides.debug) {
+          logger.debug(formatAbortDetail(result.error, true));
+        }
+      }
+      appendHistory({
+        ts: localIso(),
+        form: config.name,
+        fingerprint,
+        status: "failed",
+        runIndex,
+        totalRuns: repeat,
+        reason: "cancelled",
+        policy: overrides.policy,
+        batchId: batch?.batchId,
+        runId: result.runId,
+        artifactDir: result.runDir,
+        submit: result.submit?.outcome,
+      });
+      // Never continue scheduling after SIGINT — even with --continue-on-error.
+      return;
+    }
+
     failures += 1;
     appendHistory({
       ts: localIso(),
@@ -542,7 +642,7 @@ export async function runFormBatch(
       status: "failed",
       runIndex,
       totalRuns: repeat,
-      reason: result.error instanceof Error ? result.error.message : "unknown",
+      reason: formatAbortDetail(result.error, Boolean(overrides.debug)),
       policy: overrides.policy,
       batchId: batch?.batchId,
       runId: result.runId,
@@ -551,12 +651,16 @@ export async function runFormBatch(
     });
 
     if (result.error instanceof GformError || result.error instanceof ActionError) {
-      logger.error(`[run ${runIndex}/${repeat}] ${result.error.message}`);
-      if (result.error.cause instanceof Error) {
-        logger.error(result.error.cause.message);
+      logger.error(
+        `[run ${runIndex}/${repeat}] ${formatAbortDetail(result.error, Boolean(overrides.debug))}`,
+      );
+      if (overrides.debug && result.error.cause instanceof Error) {
+        logger.debug(result.error.cause.message);
       }
     } else if (result.error instanceof Error) {
-      logger.error(`[run ${runIndex}/${repeat}] ${result.error.message}`);
+      logger.error(
+        `[run ${runIndex}/${repeat}] ${formatAbortDetail(result.error, Boolean(overrides.debug))}`,
+      );
     }
 
     if (!overrides.continueOnError) {
@@ -566,30 +670,77 @@ export async function runFormBatch(
     }
   };
 
-  if (concurrency === 1) {
-    for (const runIndex of indices) {
-      await runOne(runIndex);
+  let hardFail: unknown;
+  try {
+    if (concurrency === 1) {
+      for (const runIndex of indices) {
+        if (isRunAborted()) {
+          aborts += indices.length - (runIndex - 1);
+          break;
+        }
+        await runOne(runIndex);
+      }
+    } else {
+      await mapPool(indices, concurrency, async (runIndex) => {
+        await runOne(runIndex);
+      });
     }
-  } else {
-    await mapPool(indices, concurrency, async (runIndex) => {
-      await runOne(runIndex);
-    });
+  } catch (error) {
+    if (isRunAborted() || isBrowserClosedError(error)) {
+      markRunAborted("browser-closed");
+    } else {
+      hardFail = error;
+    }
   }
+
+  const cancelledBySignal = isRunAborted() || aborts > 0;
 
   if (batch && batchManifest) {
     batchManifest.finishedAt = localIso();
-    batchManifest.summary = { success: successes, failed: failures, skipped: skips };
+    batchManifest.status = cancelledBySignal ? "cancelled" : "finished";
+    batchManifest.summary = {
+      success: successes,
+      failed: failures,
+      skipped: skips,
+      cancelled: aborts,
+    };
     writeBatchManifest(batch.batchDir, batchManifest);
     logger.debug(`batch manifest → ${join(batch.batchDir, "batch.json")}`);
   }
 
-  logger.info(
-    `Batch done: success=${successes} failed=${failures} skipped=${skips} variantMode=${variantMode}`,
-  );
+  if (cancelledBySignal) {
+    logger.warn(
+      `Stopping: cancelled ${aborts}/${repeat} · success=${successes} failed=${failures} skipped=${skips} · signal`,
+    );
+    if (process.exitCode == null || process.exitCode === 0) {
+      process.exitCode = 130;
+    }
+  } else {
+    logger.info(
+      `Batch done: success=${successes} failed=${failures} skipped=${skips} variantMode=${variantMode}`,
+    );
+  }
 
-  if (failures > 0) {
+  if (failures > 0 && !cancelledBySignal) {
     process.exitCode = 1;
   }
+
+  const result: BatchResult = {
+    success: successes,
+    failed: failures,
+    skipped: skips,
+    aborted: aborts,
+    cancelledBySignal,
+    durationMs: Date.now() - startedMs,
+    batchId: batch?.batchId,
+  };
+
+  if (hardFail) {
+    throw hardFail instanceof Error
+      ? hardFail
+      : new GformError("Run failed", { cause: hardFail });
+  }
+  return result;
 }
 
 function stepLabel(step: FormConfig["steps"][number]): string {

@@ -6,8 +6,6 @@ import type {
   RunMessageLevel,
 } from "../../types/shared/run/index.js";
 
-export type { RunEmitter, RunEvent, OperationId, RunMessageLevel, RunMessageChannel } from "../../types/shared/run/index.js";
-
 export const noopRunEmitter: RunEmitter = () => {};
 
 export function nowMs(): number {

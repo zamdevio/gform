@@ -110,19 +110,29 @@ export function listArtifactEntries(home = getGformHome()): ArtifactEntry[] {
     if (!statSync(path).isDirectory()) continue;
     const batch = readBatchManifest(path);
     if (batch) {
+      const status =
+        batch.status ??
+        (batch.finishedAt
+          ? (batch.summary?.cancelled ?? 0) > 0
+            ? "cancelled"
+            : "finished"
+          : "running");
       out.push({
         id: name,
         kind: "batch",
         path,
         form: batch.form,
         policy: batch.policy,
-        status: batch.finishedAt ? "finished" : "running",
+        status,
         startedAt: batch.startedAt,
+        repeat: batch.repeat,
+        concurrency: batch.concurrency,
         mtimeMs: statSync(path).mtimeMs,
       });
       continue;
     }
     const manifest = readManifest(path);
+    const eff = manifest?.effective ?? {};
     out.push({
       id: name,
       kind: "run",
@@ -132,6 +142,13 @@ export function listArtifactEntries(home = getGformHome()): ArtifactEntry[] {
       status: manifest?.status,
       submit: manifest?.submit?.outcome,
       startedAt: manifest?.startedAt,
+      durationMs: manifest?.durationMs,
+      headed: typeof eff.headed === "boolean" ? eff.headed : undefined,
+      auth: typeof eff.auth === "boolean" ? eff.auth : undefined,
+      variantMode:
+        typeof eff.variantMode === "string" ? eff.variantMode : undefined,
+      runIndex: manifest?.runIndex,
+      totalRuns: manifest?.totalRuns,
       mtimeMs: statSync(path).mtimeMs,
     });
   }

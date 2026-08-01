@@ -6,6 +6,7 @@ export type {
 } from "./submit/index.js";
 export type { WallKind } from "./walls/index.js";
 export type {
+  RunStatus,
   RunManifest,
   BatchManifest,
   ArtifactEntry,
@@ -17,6 +18,7 @@ export type {
   RunOverrides,
   BatchOverrides,
   RunResult,
+  BatchResult,
   RunPolicy,
   RunPolicyName,
   StepRunOptions,
@@ -27,6 +29,18 @@ export type {
   FormInspection,
 } from "./inspect/index.js";
 export type { BrowserSession, LaunchOverrides } from "./browser/index.js";
+export type {
+  AuthProfileMeta,
+  AuthActiveFile,
+  AuthProfileInfo,
+} from "./auth/index.js";
+export type { CleanPreview } from "./library/index.js";
+export type {
+  HostKind,
+  BrowserId,
+  BrowserCandidate,
+  LaunchChannel,
+} from "./system/index.js";
 export type { RuntimeKind } from "./runtime/index.js";
 export type { CoreContextPlaceholder } from "./context/index.js";
 export type { CliJsonEnvelopePlaceholder } from "./json/index.js";

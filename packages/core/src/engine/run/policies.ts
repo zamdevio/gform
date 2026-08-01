@@ -92,7 +92,7 @@ export function mergePolicyWithCli(
     headed: explicit.headed ? cli.headed : (cli.headed ?? base.headed),
     keepOpen: explicit.keepOpen ? cli.keepOpen : (cli.keepOpen ?? base.keepOpen),
     auth: cli.auth,
-    authPath: cli.authPath,
+    authProfile: cli.authProfile,
     skipInspect: cli.skipInspect,
     assist: explicit.assist ? cli.assist : (cli.assist ?? base.assist),
     repeat: explicit.repeat ? cli.repeat : (cli.repeat ?? base.repeat),

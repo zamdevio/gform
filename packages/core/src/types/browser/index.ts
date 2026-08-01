@@ -10,6 +10,7 @@ export type BrowserSession = {
 export type LaunchOverrides = {
   headed?: boolean;
   auth?: boolean;
-  authPath?: string;
+  /** Profile name; omit → active profile when `auth` is set. */
+  authProfile?: string;
   screenshotsDir?: string;
 };

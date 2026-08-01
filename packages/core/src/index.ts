@@ -9,6 +9,7 @@ export type {
   SubmitResult,
   SubmitClassifyOptions,
   WallKind,
+  RunStatus,
   RunManifest,
   BatchManifest,
   ArtifactEntry,
@@ -18,6 +19,7 @@ export type {
   RunOverrides,
   BatchOverrides,
   RunResult,
+  BatchResult,
   RunPolicy,
   RunPolicyName,
   StepRunOptions,
@@ -34,6 +36,14 @@ export type {
   OperationId,
   RunMessageLevel,
   RunMessageChannel,
+  AuthProfileMeta,
+  AuthActiveFile,
+  AuthProfileInfo,
+  CleanPreview,
+  HostKind,
+  BrowserId,
+  BrowserCandidate,
+  LaunchChannel,
 } from "./types/index.js";
 
 // Config
@@ -59,8 +69,11 @@ export {
   formsLibraryDir,
   artifactsDir,
   historyFile,
-  defaultAuthPath,
   authDir,
+  authProfilesDir,
+  authActiveFile,
+  authProfileDir,
+  authProfileStoragePath,
   stampId,
   safeSegment,
 } from "./paths/home.js";
@@ -127,9 +140,20 @@ export {
   appendHistory,
 } from "./engine/artifacts/index.js";
 export {
-  interactiveGoogleLogin,
+  createAuthProfile,
+  verifyAuthProfile,
   launchSession,
   closeSession,
+  waitUntilBrowserClosed,
+  ensureAuthLayout,
+  listAuthProfiles,
+  getActiveAuthProfileName,
+  resolveAuthStoragePath,
+  resolveAuthProfileForUse,
+  activateAuthProfile,
+  deleteAuthProfile,
+  clearAllAuthProfiles,
+  openSystemBrowser,
 } from "./engine/browser/index.js";
 export {
   canAssistHuman,
@@ -138,6 +162,12 @@ export {
   softWallAssistMessage,
   hardWallReason,
 } from "./engine/submit/index.js";
+
+export {
+  detectHost,
+  listBrowserCandidates,
+  hostHome,
+} from "./system/index.js";
 
 export { GFORM_CORE_API } from "./shared/constants/index.js";
 export {

@@ -1,10 +1,17 @@
+export type RunStatus =
+  | "success"
+  | "failed"
+  | "skipped"
+  | "running"
+  | "cancelled";
+
 export type RunManifest = {
   runId: string;
   batchId?: string;
   form: string;
   url?: string;
   policy?: string;
-  status: "success" | "failed" | "skipped" | "running";
+  status: RunStatus;
   fingerprint?: string;
   runIndex?: number;
   totalRuns?: number;
@@ -41,12 +48,19 @@ export type BatchManifest = {
   batchId: string;
   form: string;
   policy?: string;
+  /** Set when batch ends; `cancelled` when stopped by signal. */
+  status?: "finished" | "cancelled" | "running";
   startedAt: string;
   finishedAt?: string;
   repeat: number;
   concurrency: number;
   children: Array<{ runId: string; dir: string; status: string }>;
-  summary?: { success: number; failed: number; skipped: number };
+  summary?: {
+    success: number;
+    failed: number;
+    skipped: number;
+    cancelled?: number;
+  };
 };
 
 export type ArtifactEntry = {
@@ -58,6 +72,14 @@ export type ArtifactEntry = {
   status?: string;
   submit?: string;
   startedAt?: string;
+  durationMs?: number;
+  headed?: boolean;
+  auth?: boolean;
+  variantMode?: string;
+  repeat?: number;
+  concurrency?: number;
+  runIndex?: number;
+  totalRuns?: number;
   mtimeMs: number;
 };
 

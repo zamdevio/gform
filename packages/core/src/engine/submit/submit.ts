@@ -120,16 +120,31 @@ async function probeSubmitPage(page: Page): Promise<Probe | null> {
     return { outcome: "captcha", evidence: "captcha / unusual traffic" };
   }
 
-  // Still on viewform with required-field errors → validation
+  // Still on viewform with required-field errors → validation.
+  // Prefer formviewer error nodes — signed-in pages often have unrelated [role=alert] / aria-invalid.
   if (/viewform/i.test(url)) {
-    const errCount = await page
+    const fieldErrors = page.locator(
+      [
+        ".freebirdFormviewerViewItemsItemErrorMessage",
+        "[data-error]",
+        'div[role="heading"][aria-describedby] ~ div .RHiWt',
+        ".RHiWt",
+      ].join(", "),
+    );
+    const errCount = await fieldErrors
+      .filter({ hasNotText: /^\s*$/ })
+      .count()
+      .catch(() => 0);
+    // Fallback: invalid inputs inside the form viewer only
+    const invalidInputs = await page
       .locator(
-        '[role="alert"], .RHiWt, [aria-invalid="true"], .freebirdFormviewerViewItemsItemErrorMessage',
+        'form [aria-invalid="true"], .freebirdFormviewerViewFormContent [aria-invalid="true"]',
       )
       .count()
       .catch(() => 0);
-    if (errCount > 0) {
-      return { outcome: "validation", evidence: `${errCount} field error(s) on viewform` };
+    const n = Math.max(errCount, invalidInputs);
+    if (n > 0) {
+      return { outcome: "validation", evidence: `${n} field error(s) on viewform` };
     }
   }
 

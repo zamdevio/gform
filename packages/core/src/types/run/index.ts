@@ -7,7 +7,8 @@ export type RunOverrides = {
   headed?: boolean;
   keepOpen?: boolean;
   auth?: boolean;
-  authPath?: string;
+  /** Profile name; omit → active profile when `auth` is set. */
+  authProfile?: string;
   strict?: boolean;
   /** Soft-wall human assist (captcha/login/validation). Default: TTY. */
   assist?: boolean;
@@ -35,12 +36,24 @@ export type BatchOverrides = RunOverrides & {
 export type RunResult = {
   ok: boolean;
   skipped?: boolean;
+  /** True when cancelled by SIGINT/SIGTERM or closed browser mid-run. */
+  aborted?: boolean;
   reason?: string;
   error?: unknown;
   runId?: string;
   runDir?: string;
   fingerprint?: string;
   submit?: RunManifest["submit"];
+};
+
+export type BatchResult = {
+  success: number;
+  failed: number;
+  skipped: number;
+  aborted: number;
+  cancelledBySignal: boolean;
+  durationMs: number;
+  batchId?: string;
 };
 
 export type RunPolicyName = "safe" | "demo" | "load" | "watch";

@@ -199,7 +199,7 @@ export function assertInspectAllowsRun(
   if (flags.looksLoginWall && !opts.auth) {
     // Soft wall — allow run when assist can sign in headed, or --auth session.
     logger.warn(
-      "Form looks like a login wall. Use --auth after `gform auth login`, or --headed --assist to sign in during the run.",
+      "Form looks like a login wall. Use --auth after `gform auth create` / `activate`, or --headed (assist) to sign in during the run.",
     );
   }
   if (flags.looksAlreadyResponded) {

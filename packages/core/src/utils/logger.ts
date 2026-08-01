@@ -2,11 +2,8 @@
  * Core log bridge — no chalk / no console.
  * Host (CLI) installs a {@link RunEmitter} via {@link setHostEmit}.
  */
-import {
-  emitRunMessage,
-  type OperationId,
-  type RunEmitter,
-} from "../shared/run/index.js";
+import { emitRunMessage } from "../shared/run/index.js";
+import type { OperationId, RunEmitter } from "../types/shared/run/index.js";
 
 let hostEmit: RunEmitter | undefined;
 let activeOp: OperationId = "gform";

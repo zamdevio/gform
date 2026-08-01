@@ -107,7 +107,16 @@ async function fillText(page: Page, question: string, value: string): Promise<vo
   if ((await textbox.count()) === 0) {
     throw new ActionError(`Text input not found for "${question}"`);
   }
+  await textbox.click({ timeout: 5_000 });
   await textbox.fill(value);
+  // Google Forms (esp. signed-in) often needs input/change + blur to bind the value.
+  await textbox.evaluate((el, v) => {
+    const input = el as unknown as { value: string };
+    input.value = v;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, value);
+  await textbox.press("Tab").catch(() => undefined);
 }
 
 async function selectDropdown(page: Page, question: string, value: string): Promise<void> {
