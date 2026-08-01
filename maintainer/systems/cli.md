@@ -77,4 +77,6 @@ Printed once per command in `preAction` (skipped for `help`). Mark: `⚡`.
 ## Related phases
 
 - [`limits.md`](../phases/limits.md) — soft vs hard walls
-- [`systems/core-cli.md`](core-cli.md) — package split
+- [`refactor.md`](../phases/refactor.md) — runtime-agnostic core
+- [`systems/core/README.md`](core/README.md) — engine maps
+- [`systems/README.md`](README.md) — package split one-liner

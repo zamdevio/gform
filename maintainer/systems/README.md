@@ -1,0 +1,23 @@
+# Systems maps
+
+How subsystems wire **today**. Sequencing lives in `maintainer/phases/`.
+
+| Map | Topic |
+|-----|--------|
+| [`core/README.md`](core/README.md) | Engine sheets (config, runner, walls, runtime target, …) |
+| [`cli.md`](cli.md) | Commander host — help/banners/colors/`--ask` |
+| [`health.md`](health.md) | typecheck / test / knip / madge (Wave A) |
+
+## Package split (one-liner)
+
+```text
+packages/core   @zamdevio/gform-core   — domain engine (no commander)
+packages/cli    gform-cli (private)    — thin host
+root            gform                  — publishes bin + exports gform/core
+forms/ profiles/                       — repo examples only (not core source)
+```
+
+**Rule:** core must not import `commander`. Build: `pnpm core:build` then `pnpm cli:build`.
+
+Agents: [`../agents/README.md`](../agents/README.md).  
+Deep core maps: [`core/`](core/). Do **not** keep a separate `core-cli.md` — that overview lives here + `core/` + `cli.md`.
