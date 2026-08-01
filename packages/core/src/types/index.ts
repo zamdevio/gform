@@ -33,13 +33,21 @@ export type {
   AuthProfileMeta,
   AuthActiveFile,
   AuthProfileInfo,
+  GoogleSessionInfo,
 } from "./auth/index.js";
 export type { CleanPreview } from "./library/index.js";
 export type {
   HostKind,
   BrowserId,
+  BrowserOpenId,
   BrowserCandidate,
   LaunchChannel,
+  BrowserDefaultFile,
+  BrowserTargetInfo,
+  BrowserTargetStatus,
+  BrowserProbeResult,
+  BrowserSetupAction,
+  BrowserSetupPlan,
 } from "./system/index.js";
 export type { RuntimeKind } from "./runtime/index.js";
 export type { CoreContextPlaceholder } from "./context/index.js";

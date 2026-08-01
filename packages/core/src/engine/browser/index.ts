@@ -16,6 +16,17 @@ export {
   deleteAuthProfile,
   clearAllAuthProfiles,
   profileCount,
+  findProfileByAccountEmail,
 } from "./profiles.js";
-export { openSystemBrowser, looksLikeGoogleRejectedSignIn } from "./launch.js";
+export {
+  inspectGoogleSession,
+  urlLooksSignedOut,
+  urlLooksSignedInArea,
+} from "./session.js";
+export {
+  openSystemBrowser,
+  looksLikeGoogleRejectedSignIn,
+  launchChromium,
+  probeBrowser,
+} from "./launch.js";
 export { closeAllTrackedSessions } from "./sessions.js";

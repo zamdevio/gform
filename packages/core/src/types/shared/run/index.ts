@@ -14,6 +14,7 @@ export type OperationId =
   | "delete"
   | "clean"
   | "auth"
+  | "browsers"
   | "policies"
   | "version"
   | "help"

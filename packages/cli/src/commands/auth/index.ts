@@ -6,6 +6,8 @@ import {
   deleteAuthProfile,
   getActiveAuthProfileName,
   listAuthProfiles,
+  listBrowserTargets,
+  parseBrowserOpenId,
   verifyAuthProfile,
   GformError,
 } from "@zamdevio/gform-core";
@@ -14,7 +16,9 @@ import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 import { isPromptCancel } from "../../edit/cancel.js";
+import { pickBrowserOpenId } from "../browsers/pick.js";
 import { pickAuthProfile } from "./pick.js";
+import { renderSessionInfo } from "./session-render.js";
 
 export function registerAuthCommand(program: Command): void {
   const auth = program
@@ -28,14 +32,28 @@ export function registerAuthCommand(program: Command): void {
     .argument("[name]", "Profile name")
     .option("--url <url>", "Start URL")
     .option(
+      "--open <id>",
+      "Playwright launch browser for this create (chrome|brave|msedge|chromium|playwright)",
+    )
+    .option(
+      "--default-browser",
+      "Also open the login URL in the OS default browser (reference only; cookies do not transfer)",
+      false,
+    )
+    .option(
       "--system-browser",
-      "Also open the login URL in the OS default browser (reference only)",
+      "Deprecated alias for --default-browser",
       false,
     )
     .action(
       async (
         name: string | undefined,
-        opts: { url?: string; systemBrowser?: boolean },
+        opts: {
+          url?: string;
+          open?: string;
+          defaultBrowser?: boolean;
+          systemBrowser?: boolean;
+        },
       ) => {
         let profile = name?.trim();
         if (!profile) {
@@ -49,13 +67,67 @@ export function registerAuthCommand(program: Command): void {
           }
         }
         if (!profile) throw new GformError("Profile name required.");
-        const result = await createAuthProfile({
-          name: profile,
-          startUrl: opts.url,
-          openSystemBrowser: Boolean(opts.systemBrowser),
-        });
-        if (!result.activated) {
-          logger.tip(`Activate with: gform auth activate ${result.profile}`);
+
+        let openId = opts.open?.trim()
+          ? parseBrowserOpenId(opts.open)
+          : undefined;
+        const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+        if (openId) {
+          const target = listBrowserTargets().find((t) => t.id === openId);
+          if (target?.status === "missing") {
+            if (!tty) {
+              throw new GformError(
+                `Browser "${openId}" not available on this host. Run: gform browsers list`,
+              );
+            }
+            logger.warn(`Browser "${openId}" not found — pick another.`);
+            openId = await pickBrowserOpenId("Select an available browser");
+          } else if (target?.status === "found") {
+            logger.warn(
+              `Browser "${openId}" is only path-found (often fails on WSL→Windows). Prefer: gform browsers check ${openId}`,
+            );
+          }
+        }
+
+        const finishCreate = async (
+          open: typeof openId,
+          require: boolean,
+        ): Promise<void> => {
+          const result = await createAuthProfile({
+            name: profile!,
+            startUrl: opts.url,
+            openId: open,
+            requireOpenId: require,
+            openDefaultBrowser: Boolean(
+              opts.defaultBrowser || opts.systemBrowser,
+            ),
+          });
+          renderSessionInfo(result.session, { profile: result.profile });
+          listing.footer("auth create", "ok");
+          logger.tip(`Launched with open id=${result.openId}`);
+          if (!result.activated) {
+            logger.tip(`Activate with: gform auth activate ${result.profile}`);
+          }
+        };
+
+        try {
+          await finishCreate(openId, Boolean(opts.open?.trim()));
+        } catch (error) {
+          if (
+            tty &&
+            opts.open?.trim() &&
+            error instanceof GformError &&
+            /failed to launch|not found/i.test(error.message)
+          ) {
+            logger.err(error.message);
+            logger.warn("Pick another launch target…");
+            const retryId = await pickBrowserOpenId(
+              "Select a browser that can launch",
+            );
+            await finishCreate(retryId, true);
+            return;
+          }
+          throw error;
         }
       },
     );
@@ -103,7 +175,10 @@ export function registerAuthCommand(program: Command): void {
       listing.section("Profiles");
       for (const p of slice.shown) {
         const mark = p.active ? style.ok("● active") : style.dim("○");
-        listing.bullet(`${style.bold(p.name)}  ${mark}`);
+        const email = p.accountEmail
+          ? style.white(p.accountEmail)
+          : style.dim("(email unknown)");
+        listing.bullet(`${style.bold(p.name)}  ${mark}  ${email}`);
         listing.detail(
           [
             p.createdAt ? `created ${p.createdAt}` : null,
@@ -137,10 +212,21 @@ export function registerAuthCommand(program: Command): void {
         profile,
         headed: !opts.headless,
       });
+      renderSessionInfo(result.session, {
+        profile: result.profile,
+        duplicateOf: result.duplicateOf,
+      });
       if (result.ok) {
         logger.success(`${result.profile}: ${result.detail}`);
+        if (result.duplicateOf) {
+          logger.warn(
+            `Duplicate account also in profile "${result.duplicateOf}" — consider deleting one.`,
+          );
+        }
+        listing.footer("auth verify", "ok");
       } else {
-        logger.error(`${result.profile}: ${result.detail}`);
+        logger.err(`${result.profile}: ${result.detail}`);
+        listing.footer("auth verify", "fail");
         process.exitCode = 1;
       }
     });
@@ -168,6 +254,8 @@ export function registerAuthCommand(program: Command): void {
       listing.meta({
         name: info.name,
         active: info.active ? "yes" : "no",
+        email: info.accountEmail || "(unknown)",
+        label: info.accountLabel || undefined,
         created: info.createdAt || "-",
         updated: info.updatedAt || "-",
         verified: info.lastVerifiedAt || "never",

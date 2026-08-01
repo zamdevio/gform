@@ -39,11 +39,19 @@ export type {
   AuthProfileMeta,
   AuthActiveFile,
   AuthProfileInfo,
+  GoogleSessionInfo,
   CleanPreview,
   HostKind,
   BrowserId,
+  BrowserOpenId,
   BrowserCandidate,
   LaunchChannel,
+  BrowserDefaultFile,
+  BrowserTargetInfo,
+  BrowserTargetStatus,
+  BrowserProbeResult,
+  BrowserSetupAction,
+  BrowserSetupPlan,
 } from "./types/index.js";
 
 // Config
@@ -74,6 +82,8 @@ export {
   authActiveFile,
   authProfileDir,
   authProfileStoragePath,
+  browsersDir,
+  browsersDefaultFile,
   stampId,
   safeSegment,
 } from "./paths/home.js";
@@ -153,7 +163,11 @@ export {
   activateAuthProfile,
   deleteAuthProfile,
   clearAllAuthProfiles,
+  findProfileByAccountEmail,
   openSystemBrowser,
+  launchChromium,
+  probeBrowser,
+  inspectGoogleSession,
 } from "./engine/browser/index.js";
 export {
   canAssistHuman,
@@ -166,10 +180,21 @@ export {
 export {
   detectHost,
   listBrowserCandidates,
+  listBrowserTargets,
+  parseBrowserOpenId,
+  getDefaultBrowserId,
+  getDefaultBrowserFile,
+  setDefaultBrowserId,
+  clearDefaultBrowserId,
+  browserOpenLabel,
+  getHostArch,
+  getBrowserSetupPlan,
+  listBrowserSetupPlans,
+  CHROME_SETUP_DEB,
   hostHome,
 } from "./system/index.js";
 
-export { GFORM_CORE_API } from "./shared/constants/index.js";
+export { GFORM_CORE_API, BROWSER_OPEN_IDS } from "./shared/constants/index.js";
 export {
   noopRunEmitter,
   emitRunEvent,

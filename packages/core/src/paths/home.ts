@@ -50,6 +50,15 @@ export function historyFile(home = getGformHome()): string {
   return join(home, "history.jsonl");
 }
 
+export function browsersDir(home = getGformHome()): string {
+  return join(home, "browsers");
+}
+
+/** Preferred Playwright launch target for auth create / `--open` default. */
+export function browsersDefaultFile(home = getGformHome()): string {
+  return join(browsersDir(home), "default.json");
+}
+
 /** Ensure critical dirs exist (self-heal). */
 export function ensureGformLayout(home = getGformHome()): void {
   for (const dir of [
@@ -58,6 +67,7 @@ export function ensureGformLayout(home = getGformHome()): void {
     authProfilesDir(home),
     formsLibraryDir(home),
     artifactsDir(home),
+    browsersDir(home),
   ]) {
     mkdirSync(dir, { recursive: true });
   }

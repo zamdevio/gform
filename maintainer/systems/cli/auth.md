@@ -17,7 +17,7 @@ $GFORM_HOME/auth/
 | Subcommand | Behavior |
 |------------|----------|
 | `auth` (no args) | Rich Commander help + banner |
-| `auth create [name]` | One Playwright window (host Chrome/Brave/Edge); `--system-browser` opt-in for OS default |
+| `auth create [name]` | One Playwright window; `--open <id>` / `browsers default`; `--default-browser` for OS reference |
 | `auth activate [name]` | Set `active.json` (picker if omitted) |
 | `auth list` | Listing rows |
 | `auth verify [name]` | Session check |
@@ -34,6 +34,8 @@ $GFORM_HOME/auth/
 ## Google sign-in block
 
 Bundled Chromium (“Chrome for Testing”) is often rejected. Create uses `channel=chrome|msedge` when installed. OS default browser open is a **reference only** (cookies do not transfer).
+
+**Session gate:** create/verify require myaccount URL + Google auth cookies (rejects `account/about` and login pages). Email is stored in `meta.json`; duplicate emails across profiles are blocked on create and warned on verify.
 
 ## Core
 

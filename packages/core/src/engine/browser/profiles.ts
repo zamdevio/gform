@@ -185,6 +185,21 @@ export function activateAuthProfile(name: string, home = getGformHome()): string
   return seg;
 }
 
+/** Find another profile already bound to this Google account email. */
+export function findProfileByAccountEmail(
+  email: string,
+  opts?: { exclude?: string; home?: string },
+): AuthProfileInfo | null {
+  const needle = email.trim().toLowerCase();
+  if (!needle) return null;
+  const home = opts?.home ?? getGformHome();
+  for (const p of listAuthProfiles(home)) {
+    if (opts?.exclude && p.name === opts.exclude) continue;
+    if (p.accountEmail?.trim().toLowerCase() === needle) return p;
+  }
+  return null;
+}
+
 export function writeAuthProfileMeta(
   name: string,
   patch: Partial<AuthProfileMeta>,

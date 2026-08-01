@@ -31,8 +31,38 @@ Do **not** block aliases on live progress, or live progress on full JSON envelop
 | Work | Notes |
 |------|--------|
 | Shared CLI helper | One `withCommandTimer(name, fn)` (or listing.footer everywhere) |
-| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `clean`, `delete` |
+| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `clean`, `delete`, `browsers` |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
+
+### Honest timers (pause while prompting) — **todo, i18nprune-style**
+
+**Bug today:** commands that print a listing footer then ask `y/N` (e.g. `clean`) report `· ok · 2ms` *before* the prompt. Wall time after the human answers is ignored; footer implies the command already finished.
+
+**Target (match i18nprune):**
+
+1. Start timer at command entry.  
+2. **Pause / hold** the clock while waiting on stdin prompts (`confirm`, `select`, `input`, Enter-to-continue).  
+3. Resume after the prompt returns.  
+4. Print `cmd · ok|fail · Nms` **once**, after the real end of the action (including decline/abort).
+
+Until this lands: prefer printing the footer **after** confirms, or omit duration on prompt-heavy paths. Do **not** treat mid-command footers as final.
+
+---
+
+## 1b) Destructive confirms + TTY / CI policy — **todo**
+
+Today is inconsistent: `clean` uses TTY `y/N` (default **N**) via `confirmDestructive`; `delete` / `auth delete` still require `--yes` even on TTY.
+
+**Target (one shared host helper):**
+
+| Mode | Behavior |
+|------|----------|
+| **TTY** (stdin+stdout TTY) | Interactive confirm for deletes / cleans / other destructive ops — `y/N`, default **N**. `--yes` skips the prompt. |
+| **non-TTY** | No prompts. Require `--yes` (or fail with a clear message). |
+| **`CI=true` / `CI=1`** (and similar: `GITHUB_ACTIONS`, etc.) | Treat as non-interactive even if something looks TTY-ish. CLI owns this gate once (reuse everywhere). |
+| **`--json` / `--silent`** | Stay non-interactive for confirms (machine / quiet hosts). |
+
+Apply to at least: `delete`, `delete --all`, `auth delete`, `clean *`, future `browsers` wipe helpers. Same helper as clean’s `confirmDestructive` (extend, don’t fork).
 
 ---
 

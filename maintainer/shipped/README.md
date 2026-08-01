@@ -9,3 +9,4 @@
 | 2026-08-02 | CLI help/banner styling ([`systems/cli/`](../systems/cli/)) |
 | 2026-08-02 | `apps/docs` VitePress starter |
 | 2026-08-02 | Lowercase `docs/*`; `systems/core/*`; `agents/` + `.cursor/rules`; [`phases/refactor.md`](../phases/refactor.md) |
+| 2026-08-02 | Auth multi-profile; `browsers` list/check/default; auth `--open` / `--default-browser` |

@@ -1,2 +1,13 @@
+import type { BrowserOpenId } from "../../types/system/index.js";
+
 /** Stable string constants — Wave B moves labels / codes here. */
 export const GFORM_CORE_API = "gform-core" as const;
+
+/** Ordered `--open` / `browsers default` ids (host discovery + Playwright). */
+export const BROWSER_OPEN_IDS = [
+  "chrome",
+  "brave",
+  "msedge",
+  "chromium",
+  "playwright",
+] as const satisfies ReadonlyArray<BrowserOpenId>;

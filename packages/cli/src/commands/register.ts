@@ -11,6 +11,7 @@ import { registerDeleteCommand } from "./delete/index.js";
 import { registerCleanCommand } from "./clean/index.js";
 import { registerRunCommand } from "./run/index.js";
 import { registerAuthCommand } from "./auth/index.js";
+import { registerBrowsersCommand } from "./browsers/index.js";
 
 export function registerCommands(program: Command): void {
   registerListCommand(program);
@@ -25,4 +26,5 @@ export function registerCommands(program: Command): void {
   registerCleanCommand(program);
   registerRunCommand(program);
   registerAuthCommand(program);
+  registerBrowsersCommand(program);
 }

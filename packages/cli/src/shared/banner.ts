@@ -22,6 +22,12 @@ const SUBTITLES: Record<string, string> = {
   "auth verify": "check session still signed-in",
   "auth show": "profile metadata",
   "auth delete": "remove a profile",
+  browsers: "discover / probe / set default launch browser",
+  "browsers list": "paths, found/ready, ★ default",
+  "browsers check": "headless launch smoke test",
+  "browsers test": "headless launch smoke test",
+  "browsers default": "preferred browser for auth create",
+  "browsers setup": "host-aware install / guide for a browser",
   clean: "purge generated data only",
   "clean artifacts": "preview + remove run artifacts",
   "clean history": "preview + clear history.jsonl",
@@ -55,7 +61,11 @@ export function maybePrintCommandBanner(
 
   const path = commandPath(actionCommand, rootProgram);
   const title = path ? `${CLI_NAME} ${path}` : CLI_NAME;
+  // Prefer full path — bare leaf names collide (`browsers list` vs `list`).
   const subtitle =
-    SUBTITLES[path] ?? SUBTITLES[name] ?? actionCommand.description() ?? "";
+    SUBTITLES[path] ??
+    (path.includes(" ") ? "" : SUBTITLES[name]) ??
+    actionCommand.description() ??
+    "";
   console.log(`\n${header(title, { subtitle })}\n`);
 }

@@ -31,7 +31,21 @@ gform run my-form --headless --profile work
 
 Playwright’s bundled Chromium is branded **Chrome for Testing**. Google often rejects sign-in there.
 
-`gform auth create` opens **one** Playwright-controlled window (Chrome → Brave → Edge → Chromium, host-aware). Optional `--system-browser` also opens the OS default browser as a reference — **cookies do not transfer**; always finish sign-in in the gform window.
+`gform auth create` opens **one** Playwright-controlled window:
+
+1. `--open <id>` if set  
+2. else `gform browsers default`  
+3. else auto: Chrome → Brave → Edge → Chromium → Playwright  
+
+Optional `--default-browser` also opens the login URL in the **OS** default browser as a reference — **cookies do not transfer**; always finish sign-in in the gform window.
+
+See [browsers.md](./browsers.md).
+
+## Create / verify
+
+- `auth create` only saves after a **real** Google sign-in (myaccount + auth cookies). Pressing Enter on the login page is rejected.  
+- Account email is stored when readable; creating the same Google account under a second profile name is blocked.  
+- `auth verify` shows session status / email and fails on marketing redirects like `google.com/account/about`.
 
 ## Notes
 

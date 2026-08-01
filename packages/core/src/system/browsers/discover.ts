@@ -3,8 +3,8 @@
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { BrowserCandidate, HostKind } from "../types/system/index.js";
-import { detectHost, hostHome, wslWindowsUserHome } from "./host.js";
+import type { BrowserCandidate, HostKind } from "../../types/system/index.js";
+import { detectHost, hostHome, wslWindowsUserHome } from "../host.js";
 
 function firstExisting(paths: string[]): string | undefined {
   for (const p of paths) {
@@ -45,6 +45,13 @@ function windowsCandidates(home: string): BrowserCandidate[] {
       executablePath: firstExisting([
         join(pf, "Microsoft", "Edge", "Application", "msedge.exe"),
         join(pf86, "Microsoft", "Edge", "Application", "msedge.exe"),
+      ]),
+    },
+    {
+      id: "chromium",
+      label: "Chromium",
+      executablePath: firstExisting([
+        join(local, "Chromium", "Application", "chrome.exe"),
       ]),
     },
   ];
@@ -92,9 +99,12 @@ function wslCandidates(): BrowserCandidate[] {
       executablePath: firstExisting([
         "/usr/bin/google-chrome-stable",
         "/usr/bin/google-chrome",
-        "/usr/bin/chromium-browser",
-        "/usr/bin/chromium",
       ]),
+    },
+    {
+      id: "chromium",
+      label: "Chromium (Linux in WSL)",
+      executablePath: firstExisting(["/usr/bin/chromium-browser", "/usr/bin/chromium"]),
     },
   ];
 }
@@ -108,7 +118,6 @@ function linuxCandidates(): BrowserCandidate[] {
       executablePath: firstExisting([
         "/usr/bin/google-chrome-stable",
         "/usr/bin/google-chrome",
-        "/snap/bin/chromium",
       ]),
     },
     {
@@ -129,7 +138,11 @@ function linuxCandidates(): BrowserCandidate[] {
     {
       id: "chromium",
       label: "Chromium",
-      executablePath: firstExisting(["/usr/bin/chromium-browser", "/usr/bin/chromium"]),
+      executablePath: firstExisting([
+        "/usr/bin/chromium-browser",
+        "/usr/bin/chromium",
+        "/snap/bin/chromium",
+      ]),
     },
   ];
 }
@@ -157,6 +170,13 @@ function macosCandidates(): BrowserCandidate[] {
       label: "Microsoft Edge",
       executablePath: firstExisting([
         "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+      ]),
+    },
+    {
+      id: "chromium",
+      label: "Chromium",
+      executablePath: firstExisting([
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
       ]),
     },
   ];

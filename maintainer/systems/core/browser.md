@@ -8,6 +8,8 @@
 - Auth: `createAuthProfile`, `verifyAuthProfile`, `profiles.ts`, `launch.ts`
 - Session registry for SIGINT close-all
 - Optional `storageState` from active (or named) profile when `auth: true`
+- Preferred launch id: `$GFORM_HOME/browsers/default.json` via `system/browsers/`
+- `listBrowserTargets` / `probeBrowser` / `launchChromium({ preferId })`
 
 ## Auth layout
 

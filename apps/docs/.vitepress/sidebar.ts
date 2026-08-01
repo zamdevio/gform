@@ -13,6 +13,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
         { text: 'Guide', link: '/guide' },
         { text: 'Portable paths', link: '/portable' },
         { text: 'Install & auth', link: '/auth' },
+        { text: 'Browsers', link: '/browsers' },
       ],
     },
     {

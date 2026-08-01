@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { ConfigError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
 import { ensureGformLayout } from "../../paths/home.js";
@@ -10,9 +10,13 @@ import {
 import { localIso } from "../../utils/time.js";
 import type { FormOptions } from "../../types/config/index.js";
 import type { BrowserSession, LaunchOverrides } from "../../types/browser/index.js";
+import type { GoogleSessionInfo } from "../../types/auth/index.js";
+import type { BrowserOpenId } from "../../types/system/index.js";
+import { getDefaultBrowserId } from "../../system/index.js";
 import {
   activateAuthProfile,
   ensureAuthLayout,
+  findProfileByAccountEmail,
   profileCount,
   resolveAuthStoragePath,
   writeAuthProfileMeta,
@@ -22,6 +26,7 @@ import {
   looksLikeGoogleRejectedSignIn,
   openSystemBrowser,
 } from "./launch.js";
+import { inspectGoogleSession } from "./session.js";
 import { trackSession, untrackSession } from "./sessions.js";
 
 export async function launchSession(
@@ -110,9 +115,25 @@ export async function waitUntilBrowserClosed(session: BrowserSession): Promise<v
 export async function createAuthProfile(options: {
   name: string;
   startUrl?: string;
+  /**
+   * Playwright launch target for this create (`--open`).
+   * Overrides `gform browsers default` when set.
+   */
+  openId?: BrowserOpenId;
+  /** When openId is set, fail if that browser cannot launch. */
+  requireOpenId?: boolean;
   /** Opt-in: also open the login URL in the OS default browser (cookies do not transfer). */
+  openDefaultBrowser?: boolean;
+  /** @deprecated use openDefaultBrowser */
   openSystemBrowser?: boolean;
-}): Promise<{ profile: string; storagePath: string; activated: boolean; channel: string }> {
+}): Promise<{
+  profile: string;
+  storagePath: string;
+  activated: boolean;
+  channel: string;
+  openId: BrowserOpenId;
+  session: GoogleSessionInfo;
+}> {
   ensureAuthLayout();
   const raw = options.name.trim();
   const name = safeSegment(raw);
@@ -127,88 +148,151 @@ export async function createAuthProfile(options: {
       `Auth profile already exists: ${name}. Delete it first or pick another name.`,
     );
   }
-  mkdirSync(authProfileDir(name), { recursive: true });
+  const profileDir = authProfileDir(name);
+  mkdirSync(profileDir, { recursive: true });
+
+  const abortCreate = async (browser?: { close: () => Promise<void> }, context?: { close: () => Promise<void> }) => {
+    await context?.close().catch(() => undefined);
+    await browser?.close().catch(() => undefined);
+    rmSync(profileDir, { recursive: true, force: true });
+  };
 
   const startUrl =
     options.startUrl ?? "https://accounts.google.com/ServiceLogin?hl=en";
 
-  logger.info("Resolving system browser for Google sign-in…");
-  const launched = await launchChromium({
-    headed: true,
-    slowMo: 50,
-    preferSystemBrowser: true,
-  });
-  const { browser, channel, host, label } = launched;
+  const savedDefault = getDefaultBrowserId();
+  const preferId = options.openId ?? savedDefault ?? undefined;
+  const fromSavedDefault = Boolean(!options.openId && savedDefault);
 
-  if (channel === "chromium") {
-    logger.warn(
-      `Using ${label} on host=${host}. Google often blocks this — install Chrome/Brave/Edge on the host OS.`,
+  if (fromSavedDefault) {
+    logger.info(
+      `Using browsers default → ${savedDefault} (gform browsers default)`,
     );
+  } else if (options.openId) {
+    logger.info(`Using --open ${options.openId}`);
   } else {
-    logger.info(`Using ${label} (host=${host})`);
+    logger.info("Resolving browser for Google sign-in (auto discovery)…");
   }
 
-  if (options.openSystemBrowser) {
-    logger.info("Opening login URL in OS default browser (reference only; cookies do not transfer)…");
-    const opened = await openSystemBrowser(startUrl);
-    if (!opened) {
-      logger.warn(`Could not open system browser. Open manually: ${startUrl}`);
+  let browser: Awaited<ReturnType<typeof launchChromium>>["browser"] | undefined;
+  try {
+    const launched = await launchChromium({
+      headed: true,
+      slowMo: 50,
+      preferSystemBrowser: true,
+      preferId,
+      requirePreferId: Boolean(options.requireOpenId && options.openId),
+    });
+    browser = launched.browser;
+    const { channel, host, label, openId } = launched;
+
+    if (channel === "chromium" || openId === "playwright") {
+      logger.warn(
+        `Using ${label} on host=${host}. Google often blocks this — prefer Chrome via gform browsers default chrome.`,
+      );
+    } else {
+      logger.info(`Using ${label} (host=${host}, id=${openId})`);
     }
-  }
 
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 900 },
-    locale: "en-US",
-    extraHTTPHeaders: {
-      "Accept-Language": "en-US,en;q=0.9",
-    },
-  });
-  const page = await context.newPage();
+    const openRef = Boolean(options.openDefaultBrowser ?? options.openSystemBrowser);
+    if (openRef) {
+      logger.info(
+        "Opening login URL in OS default browser (reference only; cookies do not transfer)…",
+      );
+      const opened = await openSystemBrowser(startUrl);
+      if (!opened) {
+        logger.warn(`Could not open OS default browser. Open manually: ${startUrl}`);
+      }
+    }
 
-  logger.info("Navigating to Google sign-in…");
-  await page.goto(startUrl, { waitUntil: "domcontentloaded" });
-  logger.info(`When signed in, return here and press Enter to save profile "${name}"`);
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+      locale: "en-US",
+      extraHTTPHeaders: {
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+    });
+    const page = await context.newPage();
 
-  // Surface Google's automation block early.
-  await new Promise((r) => setTimeout(r, 800));
-  if (looksLikeGoogleRejectedSignIn(page.url())) {
-    logger.error(
-      'Google blocked this browser ("This browser or app may not be secure").',
+    logger.info("Navigating to Google sign-in…");
+    await page.goto(startUrl, { waitUntil: "domcontentloaded" });
+    logger.info(
+      `Sign in fully in the browser window, then press Enter here to save profile "${name}"`,
     );
-    logger.warn(
-      "Install Google Chrome (not Chromium-only) and re-run `gform auth create` — we prefer channel=chrome.",
-    );
-    logger.warn(`Or open manually: ${startUrl}`);
+
+    await new Promise((r) => setTimeout(r, 800));
+    if (looksLikeGoogleRejectedSignIn(page.url())) {
+      logger.error(
+        'Google blocked this browser ("This browser or app may not be secure").',
+      );
+      logger.warn(
+        "Install Google Chrome (not Chromium-only) and re-run `gform auth create`.",
+      );
+      logger.warn(`Or open manually: ${startUrl}`);
+    }
+
+    await waitForEnter();
+
+    if (looksLikeGoogleRejectedSignIn(page.url())) {
+      await abortCreate(browser, context);
+      throw new ConfigError(
+        "Google rejected sign-in in this browser. Install Chrome and retry `gform auth create`.",
+      );
+    }
+
+    logger.info("Checking that the session is really signed in…");
+    const session = await inspectGoogleSession(page, context, { navigate: true });
+    if (!session.signedIn) {
+      await abortCreate(browser, context);
+      throw new ConfigError(
+        `Not saving profile "${name}": ${session.detail}`,
+      );
+    }
+
+    if (session.email) {
+      const dup = findProfileByAccountEmail(session.email, { exclude: name });
+      if (dup) {
+        await abortCreate(browser, context);
+        throw new ConfigError(
+          `Google account ${session.email} is already saved as auth profile "${dup.name}". ` +
+            `Delete it first: gform auth delete ${dup.name} --yes`,
+        );
+      }
+    } else {
+      logger.warn(
+        "Signed in but could not read the account email — duplicate-account checks skipped.",
+      );
+    }
+
+    await context.storageState({ path: storagePath });
+    await context.close();
+    await browser.close();
+    browser = undefined;
+
+    const now = localIso();
+    writeAuthProfileMeta(name, {
+      name,
+      createdAt: now,
+      updatedAt: now,
+      lastVerifiedAt: now,
+      accountEmail: session.email ?? null,
+      accountLabel: session.label ?? null,
+    });
+
+    const activated = profileCount() === 1;
+    if (activated) activateAuthProfile(name);
+
+    logger.success(`Saved auth profile "${name}" → ${storagePath}`);
+    if (session.email) logger.info(`Account ${session.email}`);
+    if (activated) logger.info(`Activated "${name}" (first profile).`);
+    return { profile: name, storagePath, activated, channel, openId, session };
+  } catch (error) {
+    if (browser) await browser.close().catch(() => undefined);
+    if (existsSync(profileDir) && !existsSync(storagePath)) {
+      rmSync(profileDir, { recursive: true, force: true });
+    }
+    throw error;
   }
-
-  await waitForEnter();
-
-  if (looksLikeGoogleRejectedSignIn(page.url())) {
-    await context.close().catch(() => undefined);
-    await browser.close().catch(() => undefined);
-    throw new ConfigError(
-      "Google rejected sign-in in this browser. Install Chrome and retry `gform auth create`, or sign in with channel=chrome available.",
-    );
-  }
-
-  await context.storageState({ path: storagePath });
-  await context.close();
-  await browser.close();
-
-  const now = localIso();
-  writeAuthProfileMeta(name, {
-    name,
-    createdAt: now,
-    updatedAt: now,
-    lastVerifiedAt: null,
-  });
-
-  const activated = profileCount() === 1;
-  if (activated) activateAuthProfile(name);
-
-  logger.success(`Saved auth profile "${name}" → ${storagePath}`);
-  if (activated) logger.info(`Activated "${name}" (first profile).`);
-  return { profile: name, storagePath, activated, channel };
 }
 
 /**
@@ -217,14 +301,22 @@ export async function createAuthProfile(options: {
 export async function verifyAuthProfile(options: {
   profile?: string;
   headed?: boolean;
-}): Promise<{ profile: string; ok: boolean; detail: string }> {
+}): Promise<{
+  profile: string;
+  ok: boolean;
+  detail: string;
+  session: GoogleSessionInfo;
+  duplicateOf?: string;
+}> {
   ensureAuthLayout();
   const { profile, storagePath } = resolveAuthStoragePath(options.profile);
   const headed = options.headed ?? true;
+  const preferId = getDefaultBrowserId() ?? undefined;
 
   const { browser } = await launchChromium({
     headed,
     preferSystemBrowser: true,
+    preferId,
   });
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
@@ -234,30 +326,34 @@ export async function verifyAuthProfile(options: {
   const page = await context.newPage();
 
   try {
-    await page.goto("https://myaccount.google.com/?hl=en", {
-      waitUntil: "domcontentloaded",
-      timeout: 45_000,
-    });
-    await new Promise((r) => setTimeout(r, 1500));
-    const url = page.url();
-    const title = await page.title().catch(() => "");
-    const looksLogin =
-      /accounts\.google\.com\/.*(ServiceLogin|signin|InteractiveLogin)/i.test(url) ||
-      /sign in/i.test(title);
-
-    if (looksLogin) {
+    const session = await inspectGoogleSession(page, context, { navigate: true });
+    if (!session.signedIn) {
       return {
         profile,
         ok: false,
-        detail: `Session expired or logged out (landed on ${url}). Run: gform auth create ${profile}`,
+        detail: session.detail,
+        session,
       };
     }
 
-    writeAuthProfileMeta(profile, { lastVerifiedAt: localIso() });
+    let duplicateOf: string | undefined;
+    if (session.email) {
+      const dup = findProfileByAccountEmail(session.email, { exclude: profile });
+      if (dup) duplicateOf = dup.name;
+    }
+
+    writeAuthProfileMeta(profile, {
+      lastVerifiedAt: localIso(),
+      accountEmail: session.email ?? null,
+      accountLabel: session.label ?? null,
+    });
+
     return {
       profile,
       ok: true,
-      detail: `Signed-in session looks valid (${url})`,
+      detail: session.detail,
+      session,
+      duplicateOf,
     };
   } finally {
     await context.close().catch(() => undefined);

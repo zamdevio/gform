@@ -6,22 +6,59 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { promisify } from "node:util";
 import { chromium, type Browser } from "playwright";
-import { logger } from "../../utils/logger.js";
-import { detectHost, listBrowserCandidates } from "../../system/index.js";
+import {
+  detectHost,
+  findCandidateForOpenId,
+  listBrowserCandidates,
+  browserOpenLabel,
+} from "../../system/index.js";
 import type {
   BrowserCandidate,
+  BrowserOpenId,
+  BrowserProbeResult,
   HostKind,
   LaunchChannel,
 } from "../../types/system/index.js";
+import { ConfigError } from "../../utils/errors.js";
+import { logger } from "../../utils/logger.js";
 
 const execFileAsync = promisify(execFile);
 
 const AUTH_LAUNCH_ARGS = ["--disable-blink-features=AutomationControlled"];
 
+/** Keep human logs short — Playwright dumps full arg lists. */
+function summarizeLaunchError(message: string): string {
+  const pipe = /Remote debugging pipe file descriptors are not open/i.test(
+    message,
+  );
+  const first =
+    message
+      .split("\n")
+      .map((l) => l.trim())
+      .find(
+        (l) =>
+          l.length > 0 &&
+          !l.startsWith("<launching>") &&
+          !l.startsWith("- <launching>") &&
+          !l.startsWith("Browser logs:") &&
+          !l.startsWith("Call log:"),
+      ) ?? message.slice(0, 200);
+
+  if (pipe) {
+    return (
+      "Playwright cannot CDP-control this browser (remote debugging pipe not open). " +
+      "On WSL this is typical for Windows .exe under /mnt/c/…"
+    );
+  }
+  // Drop huge single-line launch argv noise
+  if (first.length > 220) return `${first.slice(0, 200)}…`;
+  return first;
+}
+
 async function tryLaunchCandidate(
   candidate: BrowserCandidate,
   opts: { headless: boolean; slowMo: number },
-): Promise<Browser | null> {
+): Promise<{ browser: Browser } | { error: string }> {
   const common = {
     headless: opts.headless,
     slowMo: opts.slowMo,
@@ -30,62 +67,154 @@ async function tryLaunchCandidate(
 
   // On WSL, Playwright channel=chrome looks for Linux Chrome — prefer exe path.
   const host = detectHost();
+  let lastError = "";
+
   if (host !== "wsl" && candidate.channel) {
     try {
-      return await chromium.launch({ ...common, channel: candidate.channel });
-    } catch {
-      // try executable
+      return { browser: await chromium.launch({ ...common, channel: candidate.channel }) };
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
     }
   }
 
   if (candidate.executablePath && existsSync(candidate.executablePath)) {
     try {
-      return await chromium.launch({
-        ...common,
-        executablePath: candidate.executablePath,
-      });
-    } catch {
-      return null;
+      return {
+        browser: await chromium.launch({
+          ...common,
+          executablePath: candidate.executablePath,
+        }),
+      };
+    } catch (error) {
+      const raw = error instanceof Error ? error.message : String(error);
+      lastError = summarizeLaunchError(raw);
+      if (host === "wsl" && candidate.executablePath.startsWith("/mnt/")) {
+        lastError +=
+          " Tip: use --open playwright, install Chrome inside WSL, or run gform on native Windows/macOS/Linux.";
+      }
+      return { error: lastError };
     }
   }
-  return null;
+
+  return {
+    error:
+      lastError ||
+      `No launchable path for ${candidate.label}` +
+        (candidate.executablePath ? ` (${candidate.executablePath})` : ""),
+  };
 }
 
-export async function launchChromium(opts: {
-  headed: boolean;
-  slowMo?: number;
-  /** Prefer real Chrome/Brave/Edge for Google sign-in. */
-  preferSystemBrowser?: boolean;
-}): Promise<{
+async function launchPlaywrightBundled(opts: {
+  headless: boolean;
+  slowMo: number;
+}): Promise<Browser> {
+  return chromium.launch({
+    headless: opts.headless,
+    slowMo: opts.slowMo,
+    args: AUTH_LAUNCH_ARGS,
+  });
+}
+
+export type LaunchResult = {
   browser: Browser;
   channel: LaunchChannel;
   host: HostKind;
   label: string;
   executablePath?: string;
-}> {
+  openId: BrowserOpenId;
+};
+
+/**
+ * Launch a Playwright-controlled Chromium-family browser.
+ * `preferId` tries that target first; `requirePreferId` fails hard if it cannot launch.
+ */
+export async function launchChromium(opts: {
+  headed: boolean;
+  slowMo?: number;
+  /** Prefer real Chrome/Brave/Edge for Google sign-in (auto chain). */
+  preferSystemBrowser?: boolean;
+  /** Preferred open id (`--open` or `browsers default`). */
+  preferId?: BrowserOpenId;
+  /** When preferId is set, throw instead of falling back. */
+  requirePreferId?: boolean;
+}): Promise<LaunchResult> {
   const slowMo = opts.slowMo ?? 0;
   const headless = !opts.headed;
   const host = detectHost();
+  const launchOpts = { headless, slowMo };
 
-  if (opts.preferSystemBrowser) {
+  if (opts.preferId) {
+    const id = opts.preferId;
+    if (id === "playwright") {
+      const browser = await launchPlaywrightBundled(launchOpts);
+      return {
+        browser,
+        channel: "chromium",
+        host,
+        label: browserOpenLabel("playwright"),
+        openId: "playwright",
+      };
+    }
+
+    const candidate = findCandidateForOpenId(id, host);
+    if (candidate) {
+      const launched = await tryLaunchCandidate(candidate, launchOpts);
+      if ("browser" in launched) {
+        const channel: LaunchChannel = candidate.executablePath
+          ? "executable"
+          : candidate.channel ?? "chromium";
+        logger.info(
+          `Launching ${candidate.label}${candidate.executablePath ? ` (${candidate.executablePath})` : ""}`,
+        );
+        return {
+          browser: launched.browser,
+          channel,
+          host,
+          label: candidate.label,
+          executablePath: candidate.executablePath,
+          openId: id,
+        };
+      }
+      if (opts.requirePreferId) {
+        throw new ConfigError(
+          `Browser "${id}" failed to launch on host=${host}.\n${launched.error}\nRun: gform browsers check ${id}`,
+        );
+      }
+      logger.warn(`Preferred browser "${id}" failed to launch — falling back.`);
+      logger.debug(launched.error);
+    } else if (opts.requirePreferId) {
+      throw new ConfigError(
+        `Browser "${id}" not found on host=${host}. Run: gform browsers list`,
+      );
+    } else {
+      logger.warn(
+        `Preferred browser "${id}" unavailable on host=${host} — falling back to auto discovery.`,
+      );
+    }
+  }
+
+  if (opts.preferSystemBrowser || opts.preferId) {
     const candidates = listBrowserCandidates(host);
     logger.debug(
       `host=${host} browser candidates=${candidates.map((c) => c.label).join(" | ") || "(none)"}`,
     );
 
     for (const candidate of candidates) {
-      const browser = await tryLaunchCandidate(candidate, { headless, slowMo });
-      if (!browser) continue;
+      const launched = await tryLaunchCandidate(candidate, launchOpts);
+      if (!("browser" in launched)) continue;
       const channel: LaunchChannel = candidate.executablePath
         ? "executable"
         : candidate.channel ?? "chromium";
-      logger.info(`Launching ${candidate.label}${candidate.executablePath ? ` (${candidate.executablePath})` : ""}`);
+      logger.info(
+        `Launching ${candidate.label}${candidate.executablePath ? ` (${candidate.executablePath})` : ""}`,
+      );
       return {
-        browser,
+        browser: launched.browser,
         channel,
         host,
         label: candidate.label,
         executablePath: candidate.executablePath,
+        openId: candidate.id,
       };
     }
 
@@ -108,17 +237,47 @@ export async function launchChromium(opts: {
     }
   }
 
-  const browser = await chromium.launch({
-    headless,
-    slowMo,
-    args: opts.preferSystemBrowser ? AUTH_LAUNCH_ARGS : undefined,
-  });
+  const browser = await launchPlaywrightBundled(launchOpts);
   return {
     browser,
     channel: "chromium",
     host,
-    label: "Playwright Chromium",
+    label: browserOpenLabel("playwright"),
+    openId: "playwright",
   };
+}
+
+/** Headless launch+close smoke test for a target id. */
+export async function probeBrowser(id: BrowserOpenId): Promise<BrowserProbeResult> {
+  const started = Date.now();
+  const host = detectHost();
+  const label = browserOpenLabel(id);
+  try {
+    const launched = await launchChromium({
+      headed: false,
+      slowMo: 0,
+      preferId: id,
+      requirePreferId: true,
+      preferSystemBrowser: true,
+    });
+    await launched.browser.close().catch(() => undefined);
+    return {
+      id,
+      label: launched.label,
+      ok: true,
+      durationMs: Date.now() - started,
+      host,
+    };
+  } catch (error) {
+    return {
+      id,
+      label,
+      ok: false,
+      durationMs: Date.now() - started,
+      host,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
 }
 
 /** Open a URL in the host GUI browser (hint only — cookies do not transfer). */
@@ -134,7 +293,6 @@ export async function openSystemBrowser(url: string): Promise<boolean> {
       return true;
     }
     if (host === "wsl") {
-      // Open on the Windows side — xdg-open inside WSL often does nothing useful.
       const cmd = existsSync("/mnt/c/Windows/System32/cmd.exe")
         ? "/mnt/c/Windows/System32/cmd.exe"
         : "cmd.exe";

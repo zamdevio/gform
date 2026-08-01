@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detectHost, winPathToWsl } from "../host.js";
-import { listBrowserCandidates } from "../browsers.js";
+import { listBrowserCandidates } from "../browsers/index.js";
 
 describe("host detection", () => {
   it("detectHost returns a known kind", () => {
