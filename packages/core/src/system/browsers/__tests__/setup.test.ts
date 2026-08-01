@@ -26,8 +26,12 @@ describe("browser setup plans", () => {
     }
   });
 
-  it("playwright plan is installable", () => {
+  it("playwright is noop when ready unless --force", () => {
     const plan = getBrowserSetupPlan("playwright");
-    expect(plan.action).toBe("install-playwright-chromium");
+    expect(plan.action).toBe("noop-ready");
+    const forced = getBrowserSetupPlan("playwright", detectHost(), "x64", {
+      force: true,
+    });
+    expect(forced.action).toBe("install-playwright-chromium");
   });
 });

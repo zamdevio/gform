@@ -61,7 +61,40 @@ function wslCandidates(): BrowserCandidate[] {
   const winHome = wslWindowsUserHome();
   const local = winHome ? join(winHome, "AppData", "Local") : null;
 
+  // Linux paths FIRST — Playwright can CDP-control these; /mnt/c .exe usually cannot.
   return [
+    {
+      id: "chrome",
+      channel: "chrome",
+      label: "Google Chrome (Linux in WSL)",
+      executablePath: firstExisting([
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/google-chrome",
+      ]),
+    },
+    {
+      id: "brave",
+      label: "Brave (Linux in WSL)",
+      executablePath: firstExisting([
+        "/usr/bin/brave-browser",
+        "/usr/bin/brave",
+        "/opt/brave.com/brave/brave-browser",
+      ]),
+    },
+    {
+      id: "msedge",
+      channel: "msedge",
+      label: "Microsoft Edge (Linux in WSL)",
+      executablePath: firstExisting([
+        "/usr/bin/microsoft-edge",
+        "/usr/bin/microsoft-edge-stable",
+      ]),
+    },
+    {
+      id: "chromium",
+      label: "Chromium (Linux in WSL)",
+      executablePath: firstExisting(["/usr/bin/chromium-browser", "/usr/bin/chromium"]),
+    },
     {
       id: "chrome",
       label: "Google Chrome (Windows via WSL)",
@@ -91,20 +124,6 @@ function wslCandidates(): BrowserCandidate[] {
         "/mnt/c/Program Files/Microsoft/Edge/Application/msedge.exe",
         "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
       ]),
-    },
-    {
-      id: "chrome",
-      channel: "chrome",
-      label: "Google Chrome (Linux in WSL)",
-      executablePath: firstExisting([
-        "/usr/bin/google-chrome-stable",
-        "/usr/bin/google-chrome",
-      ]),
-    },
-    {
-      id: "chromium",
-      label: "Chromium (Linux in WSL)",
-      executablePath: firstExisting(["/usr/bin/chromium-browser", "/usr/bin/chromium"]),
     },
   ];
 }
@@ -193,5 +212,9 @@ export function listBrowserCandidates(host: HostKind = detectHost()): BrowserCan
           ? macosCandidates()
           : linuxCandidates();
 
-  return raw.filter((c) => Boolean(c.channel || c.executablePath));
+  return raw.filter((c) => {
+    // On WSL, Playwright channel=chrome looks for Linux Chrome — require a real path.
+    if (host === "wsl") return Boolean(c.executablePath);
+    return Boolean(c.channel || c.executablePath);
+  });
 }

@@ -23,7 +23,8 @@ const SUBTITLES: Record<string, string> = {
   "auth show": "profile metadata",
   "auth delete": "remove a profile",
   browsers: "discover / probe / set default launch browser",
-  "browsers list": "paths, found/ready, ★ default",
+  // Avoid ★ in banner subtitle — some terminals render it width-1 and break the box.
+  "browsers list": "paths, found/ready, default",
   "browsers check": "headless launch smoke test",
   "browsers test": "headless launch smoke test",
   "browsers default": "preferred browser for auth create",
@@ -46,10 +47,13 @@ function commandPath(actionCommand: Command, rootProgram: Command): string {
   return parts.join(" ");
 }
 
+/** Parent cmds whose default action is only `outputHelp` — banner comes from formatHelp. */
+const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "browser", "clean"]);
+
 /**
  * One box banner per real command action.
- * Skipped for `help`, root default-action (bare `gform` → help), and when
- * formatHelp already owns the box (`-h` / `help`).
+ * Skipped for `help`, root/`-h`, and help-only parents (`auth`, `browsers`, `clean`)
+ * so formatHelp does not double-print a box.
  */
 export function maybePrintCommandBanner(
   actionCommand: Command,
@@ -59,7 +63,15 @@ export function maybePrintCommandBanner(
   if (name === "help") return;
   if (actionCommand === rootProgram) return;
 
+  // `-h` / `--help` → formatHelp owns the banner.
+  if (process.argv.includes("-h") || process.argv.includes("--help")) return;
+
   const path = commandPath(actionCommand, rootProgram);
+  // `gform auth` / `gform browsers` / `gform clean` → help only.
+  if (HELP_ONLY_PARENTS.has(path) || HELP_ONLY_PARENTS.has(name)) {
+    if (!path.includes(" ")) return;
+  }
+
   const title = path ? `${CLI_NAME} ${path}` : CLI_NAME;
   // Prefer full path — bare leaf names collide (`browsers list` vs `list`).
   const subtitle =

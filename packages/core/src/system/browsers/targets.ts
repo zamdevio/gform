@@ -23,13 +23,24 @@ export function isWslWindowsExe(path?: string): boolean {
   return Boolean(path && /^\/mnt\/[a-z]\//i.test(path));
 }
 
-/** Best candidate per BrowserId (first discovery win). */
+/** Prefer native/Linux paths over WSL `/mnt/<drive>/` Windows .exe. */
+function preferCandidate(prev: BrowserCandidate, next: BrowserCandidate): BrowserCandidate {
+  const prevWin = isWslWindowsExe(prev.executablePath);
+  const nextWin = isWslWindowsExe(next.executablePath);
+  if (prevWin && !nextWin) return next;
+  if (!prevWin && nextWin) return prev;
+  return prev;
+}
+
+/** Best candidate per BrowserId (native/Linux wins over WSL Windows .exe). */
 export function bestCandidateById(
   host: HostKind = detectHost(),
 ): Map<BrowserId, BrowserCandidate> {
   const map = new Map<BrowserId, BrowserCandidate>();
   for (const c of listBrowserCandidates(host)) {
-    if (!map.has(c.id)) map.set(c.id, c);
+    const prev = map.get(c.id);
+    if (!prev) map.set(c.id, c);
+    else map.set(c.id, preferCandidate(prev, c));
   }
   return map;
 }

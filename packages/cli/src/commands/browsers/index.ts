@@ -155,6 +155,11 @@ export function registerBrowsersCommand(program: Command): void {
     .argument("[id]", `Browser id (${idsHelp()}) — omit to list setup catalog`)
     .option("--yes", "Skip confirm when running install steps", false)
     .option(
+      "--force",
+      "Re-run install even when status is already ready",
+      false,
+    )
+    .option(
       "--print-only",
       "Show plan/commands only (never run install)",
       false,
@@ -163,10 +168,12 @@ export function registerBrowsersCommand(program: Command): void {
     .action(
       async (
         idRaw: string | undefined,
-        opts: { yes: boolean; printOnly: boolean; json: boolean },
+        opts: { yes: boolean; force: boolean; printOnly: boolean; json: boolean },
       ) => {
         if (!idRaw?.trim()) {
-          const plans = listBrowserSetupPlans();
+          const plans = listBrowserSetupPlans(undefined, undefined, {
+            force: opts.force,
+          });
           if (opts.json) {
             console.log(
               JSON.stringify(
@@ -182,7 +189,9 @@ export function registerBrowsersCommand(program: Command): void {
         }
 
         const id = parseBrowserOpenId(idRaw);
-        const plan = getBrowserSetupPlan(id);
+        const plan = getBrowserSetupPlan(id, undefined, undefined, {
+          force: opts.force,
+        });
         if (opts.json) {
           console.log(JSON.stringify({ plan }, null, 2));
           return;
@@ -196,6 +205,7 @@ export function registerBrowsersCommand(program: Command): void {
           if (plan.suggestDefault) {
             logger.tip(`Set default: gform browsers default ${plan.id}`);
           }
+          logger.tip("Already ready — pass --force to reinstall.");
           listing.footer(`browsers setup ${id}`, "ok");
           return;
         }

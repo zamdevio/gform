@@ -18,6 +18,8 @@ const COMMAND_SUBTITLES: Record<string, string> = {
   run: "execute steps / list artifacts",
   policies: "named run presets",
   auth: "Google session profiles",
+  browsers: "discover / probe / set default launch browser",
+  browser: "discover / probe / set default launch browser",
   clean: "purge generated data only",
   delete: "remove library forms",
 };

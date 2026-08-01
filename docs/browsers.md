@@ -27,7 +27,9 @@ List status: **ready** (likely launchable) · **found** (path exists; WSL→Wind
 - **WSL + Windows Chrome found:** installs **Linux** Chrome via Google’s `.deb` + apt (Playwright cannot control `/mnt/c/…` `.exe`).
 - **Already ready:** nothing to install — tip to `browsers default`.
 - **brave / msedge / chromium:** guided notes (manual) for now.
-- Confirm with `y/N` (default N); non-TTY needs `--yes`. Use `--print-only` to skip running commands.
+- If status is already **ready**, setup is a no-op (tip only). Use `--force` to reinstall.  
+- Confirm with `y/N` (default N); non-TTY needs `--yes`. Use `--print-only` to skip running commands.  
+- No `browsers add` — discovery re-scans paths every time (`list` / `setup` / launch).
 
 ## Auth create
 

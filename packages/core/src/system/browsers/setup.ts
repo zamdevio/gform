@@ -23,7 +23,11 @@ function isAmd64(arch: string): boolean {
   return arch === "x64" || arch === "x86_64";
 }
 
-function planChrome(host: HostKind, arch: string): BrowserSetupPlan {
+function planChrome(
+  host: HostKind,
+  arch: string,
+  force: boolean,
+): BrowserSetupPlan {
   const target = listBrowserTargets(host).find((t) => t.id === "chrome")!;
   const base = {
     id: "chrome" as const,
@@ -68,17 +72,18 @@ function planChrome(host: HostKind, arch: string): BrowserSetupPlan {
     };
   }
 
-  if (target.status === "ready") {
+  if (target.status === "ready" && !force) {
     return {
       ...base,
       setupSupported: true,
       action: "noop-ready",
-      headline: "Linux Google Chrome already looks ready for Playwright",
+      headline: "Google Chrome already looks ready for Playwright",
       notes: [
         target.executablePath
           ? `Path: ${target.executablePath}`
           : "Chrome channel available",
         "Tip: gform browsers default chrome",
+        "Force reinstall: gform browsers setup chrome --force",
       ],
       commands: [],
       suggestDefault: true,
@@ -116,8 +121,30 @@ function planChrome(host: HostKind, arch: string): BrowserSetupPlan {
   };
 }
 
-function planPlaywright(host: HostKind, arch: string): BrowserSetupPlan {
+function planPlaywright(
+  host: HostKind,
+  arch: string,
+  force: boolean,
+): BrowserSetupPlan {
   const target = listBrowserTargets(host).find((t) => t.id === "playwright")!;
+  if (target.status === "ready" && !force) {
+    return {
+      id: "playwright",
+      label: browserOpenLabel("playwright"),
+      host,
+      arch,
+      status: target.status,
+      setupSupported: true,
+      action: "noop-ready",
+      headline: "Playwright Chromium already marked ready — nothing to install",
+      notes: [
+        "Re-install only if browsers are missing: gform browsers setup playwright --force",
+        "Google often blocks sign-in in Chrome for Testing — prefer real Chrome when possible.",
+      ],
+      commands: [],
+      suggestDefault: false,
+    };
+  }
   return {
     id: "playwright",
     label: browserOpenLabel("playwright"),
@@ -126,7 +153,9 @@ function planPlaywright(host: HostKind, arch: string): BrowserSetupPlan {
     status: target.status,
     setupSupported: true,
     action: "install-playwright-chromium",
-    headline: "Ensure Playwright’s bundled Chromium is installed",
+    headline: force
+      ? "Force re-install Playwright’s bundled Chromium"
+      : "Ensure Playwright’s bundled Chromium is installed",
     notes: [
       "Useful fallback when system Chrome is missing or WSL→Windows .exe is not controllable.",
       "Google often blocks sign-in in Chrome for Testing — prefer real Chrome when possible.",
@@ -197,17 +226,20 @@ export function getBrowserSetupPlan(
   id: BrowserOpenId,
   host: HostKind = detectHost(),
   arch: string = getHostArch(),
+  opts?: { force?: boolean },
 ): BrowserSetupPlan {
-  if (id === "chrome") return planChrome(host, arch);
-  if (id === "playwright") return planPlaywright(host, arch);
+  const force = Boolean(opts?.force);
+  if (id === "chrome") return planChrome(host, arch, force);
+  if (id === "playwright") return planPlaywright(host, arch, force);
   return planManual(id, host, arch);
 }
 
 export function listBrowserSetupPlans(
   host: HostKind = detectHost(),
   arch: string = getHostArch(),
+  opts?: { force?: boolean },
 ): BrowserSetupPlan[] {
-  return BROWSER_OPEN_IDS.map((id) => getBrowserSetupPlan(id, host, arch));
+  return BROWSER_OPEN_IDS.map((id) => getBrowserSetupPlan(id, host, arch, opts));
 }
 
 export const CHROME_SETUP_DEB = {

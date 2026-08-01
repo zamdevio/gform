@@ -8,6 +8,8 @@ export function stripAnsiVisible(s: string): string {
 /** Columns for one code point (emoji/CJK = 2; em dash & Latin = 1). */
 function charWidth(cp: number): number {
   if (cp >= 0xfe00 && cp <= 0xfe0f) return 0; // variation selectors
+  // ★ BLACK STAR — Windows Terminal often paints this as 1 column; counting 2 breaks boxes.
+  if (cp === 0x2605 || cp === 0x2606) return 1;
   if (cp >= 0x1f000 && cp <= 0x1faff) return 2; // emoji blocks
   if (cp >= 0x2600 && cp <= 0x27bf) return 2; // misc symbols (⚡)
   if (cp >= 0x2300 && cp <= 0x23ff) return 2;

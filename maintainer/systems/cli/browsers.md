@@ -43,7 +43,9 @@ $GFORM_HOME/browsers/default.json
 | `manual` | brave/msedge/chromium / native Win/mac Chrome download |
 | `unsupported` | e.g. Chrome .deb on non-amd64 |
 
-Flags: `--yes` (non-interactive install), `--print-only` (never run).
+Flags: `--yes` (non-interactive install), `--force` (reinstall even if ready), `--print-only` (never run).
+
+No `browsers add` — WSL prefers Linux bins over `/mnt/c` `.exe`; after `.deb` install, `list` picks `/usr/bin/google-chrome` automatically.
 
 **WSL note:** Windows browser paths under `/mnt/c/…` show as `found`, not `ready`. Setup installs a **Linux** Chrome so CDP works.
 
