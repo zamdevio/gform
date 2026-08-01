@@ -14,10 +14,10 @@ hero:
   actions:
     - theme: brand
       text: Get started
-      link: /GUIDE
+      link: /guide
     - theme: alt
       text: Limits
-      link: /LIMITATIONS
+      link: /limitations
     - theme: alt
       text: GitHub
       link: https://github.com/zamdevio/gform
@@ -60,10 +60,10 @@ gform run last
 
 | Topic | Link |
 |-------|------|
-| [Guide](/GUIDE) | Day-to-day usage |
-| [Portable paths](/PORTABLE) | XDG home + form lookup |
-| [Artifacts](/ARTIFACTS) | Runs, submit outcomes, answers |
-| [Policies](/POLICIES) | Named presets |
-| [Auth](/AUTH) | Google session |
-| [Limitations](/LIMITATIONS) | Soft vs hard walls |
-| [Architecture](/ARCHITECTURE) | Core / CLI split |
+| [Guide](/guide) | Day-to-day usage |
+| [Portable paths](/portable) | XDG home + form lookup |
+| [Artifacts](/artifacts) | Runs, submit outcomes, answers |
+| [Policies](/policies) | Named presets |
+| [Auth](/auth) | Google session |
+| [Limitations](/limitations) | Soft vs hard walls |
+| [Architecture](/architecture) | Core / CLI split |

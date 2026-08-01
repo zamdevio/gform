@@ -2,8 +2,6 @@
 
 What gform will **not** fake, plus how soft walls get a human assist instead of dying silently.
 
-See also: [maintainer phase `limits.md`](../maintainer/phases/limits.md).
-
 ## Soft walls (human assist)
 
 On a TTY with a **headed** browser, soft walls pause: solve the hard bit in the window, press Enter, continue. Disable with `--no-assist`.

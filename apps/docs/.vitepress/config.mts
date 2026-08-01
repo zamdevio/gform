@@ -53,9 +53,9 @@ export default defineConfig({
   themeConfig: {
     logo: '/gform.svg',
     nav: [
-      { text: 'Guide', link: '/GUIDE' },
-      { text: 'Limits', link: '/LIMITATIONS' },
-      { text: 'Architecture', link: '/ARCHITECTURE' },
+      { text: 'Guide', link: '/guide' },
+      { text: 'Limits', link: '/limitations' },
+      { text: 'Architecture', link: '/architecture' },
     ],
     sidebar,
     search: {

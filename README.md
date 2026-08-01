@@ -31,13 +31,13 @@ Data lives in `~/.local/share/gform/` (override with `GFORM_HOME`).
 
 | Doc | Topic |
 |---|---|
-| [docs/PORTABLE.md](docs/PORTABLE.md) | XDG paths, form lookup, add/verify/delete/clean |
-| [docs/ARTIFACTS.md](docs/ARTIFACTS.md) | Artifacts, submit/answers facts, run list |
-| [docs/GUIDE.md](docs/GUIDE.md) | Day-to-day usage + edit --ask REPL |
-| [docs/POLICIES.md](docs/POLICIES.md) | Named run presets |
-| [docs/REPEAT.md](docs/REPEAT.md) | Repeat, pools, dedupe |
-| [docs/AUTH.md](docs/AUTH.md) | Optional Google session |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Soft walls (assist) vs hard walls |
+| [docs/portable.md](docs/portable.md) | XDG paths, form lookup, add/verify/delete/clean |
+| [docs/artifacts.md](docs/artifacts.md) | Artifacts, submit/answers facts, run list |
+| [docs/guide.md](docs/guide.md) | Day-to-day usage + edit --ask REPL |
+| [docs/policies.md](docs/policies.md) | Named run presets |
+| [docs/repeat.md](docs/repeat.md) | Repeat, pools, dedupe |
+| [docs/auth.md](docs/auth.md) | Optional Google session |
+| [docs/limitations.md](docs/limitations.md) | Soft walls (assist) vs hard walls |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev layout + PR notes |
 | [maintainer/README.md](maintainer/README.md) | Core/CLI systems map |
 

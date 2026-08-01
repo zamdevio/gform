@@ -1,0 +1,17 @@
+# Documentation
+
+User-facing docs for **gform** (synced into `apps/docs`).
+
+| Page | Topic |
+|------|--------|
+| [guide.md](./guide.md) | Day-to-day usage + edit `--ask` |
+| [portable.md](./portable.md) | XDG paths, form lookup, library |
+| [artifacts.md](./artifacts.md) | Runs, submit outcomes, answers |
+| [policies.md](./policies.md) | Named run presets |
+| [repeat.md](./repeat.md) | Repeat, pools, dedupe |
+| [auth.md](./auth.md) | Google session |
+| [limitations.md](./limitations.md) | Soft walls (assist) vs hard walls |
+| [architecture.md](./architecture.md) | Core / CLI split |
+
+Local site: `pnpm docs:dev` → http://localhost:8285  
+Prod: https://thegform.pages.dev

@@ -28,7 +28,7 @@
   --vp-c-brand-3: hsl(187 92% 42%);
   --vp-c-brand-soft: hsl(187 92% 42% / 0.12);
 
-  /* Hunter accent for hero gradient tail */
+  /* Amber accent for hero gradient tail */
   --gf-docs-amber: hsl(33 100% 50%);
 
   --vp-nav-bg-color: color-mix(in hsl, hsl(220 18% 98%) 88%, transparent);
@@ -184,7 +184,7 @@
  * Injected via `layout-top` in `.vitepress/theme/index.ts`.
  */
 
-.eg-docs-textures {
+.gf-docs-textures {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -192,15 +192,15 @@
   overflow: hidden;
 }
 
-.eg-docs-textures__grid,
-.eg-docs-textures__glow,
-.eg-docs-textures__noise {
+.gf-docs-textures__grid,
+.gf-docs-textures__glow,
+.gf-docs-textures__noise {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.eg-docs-textures__grid {
+.gf-docs-textures__grid {
   opacity: 0.34;
   background-image:
     linear-gradient(
@@ -218,7 +218,7 @@
   -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 32%, #000 6%, transparent 70%);
 }
 
-.dark .eg-docs-textures__grid {
+.dark .gf-docs-textures__grid {
   opacity: 0.42;
   background-image:
     linear-gradient(
@@ -233,25 +233,25 @@
     );
 }
 
-.eg-docs-textures__glow {
+.gf-docs-textures__glow {
   background:
     radial-gradient(circle at 18% -8%, hsl(187 92% 42% / 0.14) 0%, transparent 52%),
     radial-gradient(circle at 82% -12%, hsl(33 100% 50% / 0.12) 0%, transparent 48%);
 }
 
-.dark .eg-docs-textures__glow {
+.dark .gf-docs-textures__glow {
   background:
     radial-gradient(circle at 18% -8%, hsl(187 95% 48% / 0.12) 0%, transparent 52%),
     radial-gradient(circle at 82% -12%, hsl(33 100% 58% / 0.1) 0%, transparent 48%);
 }
 
-.eg-docs-textures__noise {
+.gf-docs-textures__noise {
   opacity: 0.028;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
-.dark .eg-docs-textures__noise {
+.dark .gf-docs-textures__noise {
   opacity: 0.04;
 }
 

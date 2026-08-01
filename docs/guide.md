@@ -9,7 +9,7 @@ pnpm build
 pnpm i -g .
 ```
 
-Data lives under `~/.local/share/gform/` (see [PORTABLE.md](./PORTABLE.md)).
+Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 
 ## Commands
 
@@ -42,7 +42,7 @@ gform verify my-form
 gform run my-form --policy demo
 ```
 
-Project `./forms/` is optional (cwd override). Prefer the library under `$GFORM_HOME/forms/`. Repo `forms/` and `profiles/` are **examples** (starter template / future snippets), not part of the core package — see [PORTABLE.md](./PORTABLE.md).
+Project `./forms/` is optional (cwd override). Prefer the library under `$GFORM_HOME/forms/`. Repo `forms/` and `profiles/` are **examples** (starter template / future snippets), not part of the core package — see [portable.md](./portable.md).
 
 **By hand:**
 

@@ -7,10 +7,10 @@ import { registerDocsSidebar } from './sidebar.js'
 
 /** Fixed decorative layers (grid + glow + noise); see `custom.css`. */
 function layoutTextures() {
-  return h('div', { class: 'eg-docs-textures', 'aria-hidden': 'true' }, [
-    h('div', { class: 'eg-docs-textures__grid' }),
-    h('div', { class: 'eg-docs-textures__glow' }),
-    h('div', { class: 'eg-docs-textures__noise' }),
+  return h('div', { class: 'gf-docs-textures', 'aria-hidden': 'true' }, [
+    h('div', { class: 'gf-docs-textures__grid' }),
+    h('div', { class: 'gf-docs-textures__glow' }),
+    h('div', { class: 'gf-docs-textures__noise' }),
   ])
 }
 
