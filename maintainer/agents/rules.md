@@ -9,6 +9,7 @@
 ## Layout
 
 - Shared `type` / `interface` that cross files → `packages/core/src/types/<domain>/`.
+- Do not re-export those types from logic files — import from `types/` (or root barrel at package boundary).
 - Shared constants → `packages/core/src/shared/constants/`.
 - Op entry → `src/<op>/run.ts` (target); avoid growing `engine/` further for new ops.
 

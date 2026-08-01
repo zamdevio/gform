@@ -3,8 +3,6 @@ import { dirname } from "node:path";
 import { historyFile, ensureGformLayout, getGformHome } from "../paths/home.js";
 import type { HistoryRecord } from "../types/artifacts/index.js";
 
-export type { HistoryRecord } from "../types/artifacts/index.js";
-
 export function readHistory(home = getGformHome()): HistoryRecord[] {
   ensureGformLayout(home);
   const file = historyFile(home);

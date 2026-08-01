@@ -22,12 +22,6 @@ import type {
   RunManifest,
 } from "../types/artifacts/index.js";
 
-export type {
-  ArtifactEntry,
-  BatchManifest,
-  RunManifest,
-} from "../types/artifacts/index.js";
-
 export function createBatchDir(opts: {
   form: string;
   policy?: string;

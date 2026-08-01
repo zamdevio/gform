@@ -11,7 +11,8 @@ import {
 } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseDocument } from "yaml";
-import { loadFormConfig, resolveFormPath, type LookupOptions } from "../config/load.js";
+import { loadFormConfig, resolveFormPath } from "../config/load.js";
+import type { LookupOptions } from "../types/config/index.js";
 import { ConfigError } from "../utils/errors.js";
 import {
   ensureGformLayout,

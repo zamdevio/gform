@@ -10,7 +10,6 @@
   ],
   "workspaces": {
     ".": {
-      "entry": ["packages/cli/bin/cli.ts"],
       "project": ["scripts/**/*.mjs"]
     },
     "packages/core": {
@@ -18,10 +17,6 @@
     },
     "packages/cli": {
       "project": ["bin/**/*.ts", "src/**/*.ts"]
-    },
-    "apps/docs": {
-      "entry": ["scripts/**/*.{js,mjs}"],
-      "project": ["scripts/**/*.{js,mjs}", ".vitepress/**/*.{ts,mts,js}"]
     }
   }
 }

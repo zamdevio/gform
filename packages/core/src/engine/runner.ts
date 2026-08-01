@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { FormConfig } from "../config/types.js";
+import type { FormConfig } from "../types/config/index.js";
 import { logger, setLogSink } from "../utils/logger.js";
 import { ActionError, GformError, SubmitError } from "../utils/errors.js";
 import { closeSession, launchSession, waitUntilBrowserClosed } from "./browser.js";
@@ -41,8 +41,6 @@ import type {
   VariantMode,
 } from "../types/run/index.js";
 import type { BatchManifest, RunManifest } from "../types/artifacts/index.js";
-
-export type { BatchOverrides, RunOverrides, RunResult } from "../types/run/index.js";
 
 async function probePageGates(
   page: import("playwright").Page,

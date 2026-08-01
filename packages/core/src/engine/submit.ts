@@ -14,8 +14,6 @@ import { canAssistHuman, waitForHuman } from "./human.js";
 import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
 import { logger } from "../utils/logger.js";
 
-export type { SubmitClassifyOptions } from "../types/submit/index.js";
-
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
     const count = await locator.count();

@@ -1,9 +1,5 @@
-/**
- * @zamdevio/gform-core — runtime-agnostic Google Forms automation engine.
- * No commander. CLI hosts live in packages/cli.
- */
+/** @zamdevio/gform-core — runtime-agnostic Google Forms automation engine. */
 
-// Public types (Wave B — prefer importing from here / types/*)
 export type {
   FormConfig,
   FormOptions,

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { FormConfig, Step } from "../config/types.js";
+import type { FormConfig, Step } from "../types/config/index.js";
 import { GformError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
 import type {

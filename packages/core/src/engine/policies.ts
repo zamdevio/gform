@@ -1,7 +1,5 @@
 import type { BatchOverrides, RunPolicy, RunPolicyName } from "../types/run/index.js";
 
-export type { RunPolicy, RunPolicyName } from "../types/run/index.js";
-
 export const RUN_POLICIES: Record<RunPolicyName, RunPolicy> = {
   safe: {
     name: "safe",

@@ -1,13 +1,11 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { chromium } from "playwright";
-import type { FormOptions } from "../config/types.js";
 import { ConfigError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
 import { defaultAuthPath, ensureGformLayout } from "../paths/home.js";
+import type { FormOptions } from "../types/config/index.js";
 import type { BrowserSession, LaunchOverrides } from "../types/browser/index.js";
-
-export type { BrowserSession, LaunchOverrides } from "../types/browser/index.js";
 
 function resolveStorageStatePath(pathValue: string): string {
   return isAbsolute(pathValue) ? pathValue : resolve(process.cwd(), pathValue);

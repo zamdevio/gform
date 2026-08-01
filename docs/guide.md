@@ -20,7 +20,7 @@ Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 | `gform add <source>` | Install YAML into `$GFORM_HOME/forms` |
 | `gform rename <from> <to>` | Rename library + cwd `./forms` twin |
 | `gform edit <form>` | `$EDITOR` / `--editor`, or `--ask` full config REPL |
-| `gform verify\|validate [target]` | Zod-check form config(s) |
+| `gform verify [target]` | Zod-check form config(s) |
 | `gform inspect <target>` | Public metadata + risk flags |
 | `gform run <form>` | Execute steps |
 | `gform run <form> --headed` / `--headless` | Visible vs unattended |

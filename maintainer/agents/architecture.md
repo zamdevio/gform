@@ -65,6 +65,7 @@ packages/core/src/shared/constants/<domain>.ts
 ```
 
 - Shared exported types/interfaces live under `types/` — not beside impl files.
+- Logic files **import and use** types/constants; they must **not** re-export `types/*` or `shared/*` barrels (no shim files like `config/types.ts`).
 - Shared constants live under `shared/constants/` — not ad-hoc next to ops.
 
 ---

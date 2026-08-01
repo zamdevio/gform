@@ -10,6 +10,11 @@ Contributor-only planning and systems maps. **`docs/`** is user-facing; **`maint
 |------|--------|
 | **What to build next** | [`phases/active-phase.md`](phases/active-phase.md) |
 | **Core refactor (waves)** | [`phases/refactor.md`](phases/refactor.md) |
+| **Engine subdirs** | [`phases/engine.md`](phases/engine.md) |
+| **CLI logger / quiet / json** | [`phases/logger.md`](phases/logger.md) |
+| **Command + flag aliases** | [`phases/aliases.md`](phases/aliases.md) |
+| **version + state cache** | [`phases/version.md`](phases/version.md) |
+| **GitHub Actions (OS matrix)** | [`phases/ci.md`](phases/ci.md) |
 | **Limits / assist** | [`phases/limits.md`](phases/limits.md) |
 | **What not to redo** | [`shipped/README.md`](shipped/README.md) |
 | **How subsystems wire** | [`systems/README.md`](systems/README.md), [`systems/core/`](systems/core/), [`systems/cli.md`](systems/cli.md) |

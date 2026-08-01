@@ -42,8 +42,7 @@ import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 export function registerVerifyCommand(program: Command): void {
   program
     .command("verify")
-    .alias("validate")
-    .description("Validate form YAML(s) via the same lookup layer as run")
+    .description("Verify form YAML(s) via the same lookup layer as run")
     .argument("[target]", "Form name/path (omit = verify global library)")
     .option("--forms-dir <dir>", "Override forms lookup root")
     .action((target: string | undefined, opts: { formsDir?: string }) => {

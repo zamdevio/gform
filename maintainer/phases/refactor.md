@@ -19,6 +19,8 @@
 - Root barrel **never** re-exports runtime adapter factories.
 - No `console.*` / no direct `process.*` / no direct `node:fs` in core domain after Wave E (adapters only).
 - Shared types → `src/types/<domain>/`; constants → `src/shared/constants/`.
+- **No type/constant re-export shims in logic files.** Impl modules `import type` / `import` and use; public surface is root barrel + `types/*` / `shared/*` barrels. Local-only consts stay next to the impl. Delete empty re-export files (`config/types.ts`-style).
+- Runtime-agnostic = **Linux / macOS / Windows** (WSL counts as Linux) + CI matrix — see [`ci.md`](ci.md).
 - User docs stay lowercase under `docs/`; no `maintainer/` links in VitePress prose.
 - Do not bypass CAPTCHA; soft-wall assist stays a host/system capability.
 
@@ -63,10 +65,18 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 1. [x] Move public interfaces/types from beside impls into `types/<domain>/index.ts`.
 2. [x] Update imports; keep runtime behavior identical.
 3. [x] Re-export types from root barrel via `types` (or `./types` subpath like i18nprune).
-4. [ ] Move magic strings / default labels into `shared/constants/` (stub exists; fill as Wave C touches labels).
-5. [ ] Commit (`refactor(core): move public types into types/ domains` + banner/cli notes if bundled).
+4. [x] Strip logic-file type re-export shims; delete `config/types.ts` (consumers → `types/*` or root).
+5. [ ] Move magic strings / default labels into `shared/constants/` (stub exists; fill as Wave C / labels touch).
+6. [x] Commit types move (`6f25462`); shim cleanup follows uncommitted for review.
 
-**Done when:** No exported `type`/`interface` living next to impl files that other packages import. ✅ (impl files may re-export for local convenience; consumers use root barrel.)
+**Done when:** No exported `type`/`interface` living next to impl files that other packages import. ✅
+
+**Follow-on (own phases, not Wave B):**
+- Engine subdirs → [`engine.md`](engine.md)
+- CLI logger + quiet/json flags → [`logger.md`](logger.md)
+- Command/flag aliases → [`aliases.md`](aliases.md)
+- `version --check/--reset` + `$GFORM_HOME/state/` → [`version.md`](version.md)
+- GitHub Actions OS matrix → [`ci.md`](ci.md)
 
 ---
 

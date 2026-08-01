@@ -6,8 +6,6 @@ import { ensureGformLayout, formsLibraryDir, getGformHome } from "../paths/home.
 import { formConfigSchema, type FormConfig } from "./schema.js";
 import type { LookupOptions } from "../types/config/index.js";
 
-export type { LookupOptions } from "../types/config/index.js";
-
 const FORM_EXTS = new Set([".yaml", ".yml"]);
 
 function isPathLike(value: string): boolean {

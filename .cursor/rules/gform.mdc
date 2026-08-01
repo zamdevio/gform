@@ -18,9 +18,11 @@ alwaysApply: true
 ## Folder & type conventions (target — enforce on new code now)
 - Public types: `packages/core/src/types/<domain>/` with `index.ts` barrel.
 - Shared constants: `packages/core/src/shared/constants/`.
+- Logic files import types/constants and use them — **no** re-export shims of `types/*` / `shared/*` from impl modules.
 - Op entries (as refactor lands): `packages/core/src/<op>/run.ts`.
 - Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`.
 - **Never** re-export adapter factories from the root core barrel.
+- Phases: `aliases.md`, `logger.md`, `engine.md`, `version.md`, `ci.md` under `maintainer/phases/`.
 
 ## Core purity (target — do not add new violations)
 - No `console.*` in `packages/core/src/**` (except until Wave C removes today's logger).
