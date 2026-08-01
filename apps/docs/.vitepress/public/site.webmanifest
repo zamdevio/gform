@@ -1,0 +1,14 @@
+{
+  "name": "gform docs",
+  "short_name": "gform",
+  "icons": [
+    {
+      "src": "/gform.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#0c1220",
+  "background_color": "#0c1220",
+  "display": "standalone"
+}
