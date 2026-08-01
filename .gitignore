@@ -1,8 +1,11 @@
 node_modules/
 dist/
+packages/*/dist/
+packages/*/node_modules/
 .playwright/
 *.log
 .DS_Store
 .env
 .env.*
 storage-state.json
+maintainer/temp/

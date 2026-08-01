@@ -1,7 +1,7 @@
 import { input, select, confirm } from "@inquirer/prompts";
-import type { Step } from "../../config/types.js";
+import type { Step } from "@gform/core";
 import { isPromptCancel } from "./cancel.js";
-import { logger } from "../../utils/logger.js";
+import { logger } from "@gform/core";
 
 export async function editStringPool(
   pool: string[] | undefined,

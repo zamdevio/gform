@@ -1,3 +1,4 @@
-# Project settings for pnpm v11+
+packages:
+  - "packages/*"
 allowBuilds:
   esbuild: true

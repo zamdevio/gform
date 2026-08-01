@@ -1,7 +1,6 @@
-import { resolveFormPath, type LookupOptions } from "../config/load.js";
-import type { FormConfig } from "../config/types.js";
-import { runAskRepl } from "./edit/menu.js";
-import { openInEditor, resolveEditor } from "./edit/editor.js";
+import { resolveFormPath, type LookupOptions, type FormConfig } from "@gform/core";
+import { runAskRepl } from "./menu.js";
+import { openInEditor, resolveEditor } from "./editor.js";
 
 export { openInEditor, resolveEditor };
 

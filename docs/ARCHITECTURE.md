@@ -4,34 +4,27 @@
 
 One shared automation engine. Many form configs. New Google Form = new YAML, not new code.
 
-## Components
+## Monorepo
 
 ```text
-bin/gform.ts          CLI entry (compiled to dist/bin/gform.js)
-src/cli.ts            commander: list | init | add | run | auth | …
-src/config/
-  schema.ts           Zod: FormConfig, options, steps
-  load.ts             resolve path, parse YAML, validate
-src/engine/
-  browser.ts          Playwright launch + optional storageState auth
-  actions.ts          radio | checkbox | text | select | next | submit | …
-  runner.ts           open URL → execute steps → artifacts on failure
-  init.ts             scaffold YAML from public form metadata
-  inspect.ts          FB_PUBLIC_LOAD_DATA_ + risk flags
-forms/*.yaml          per-form answers (the reuse surface)
-~/.local/share/gform/ XDG data home (auth, forms library, artifacts, history)
+packages/core/src/     @gform/core — config, engine, paths, utils
+packages/cli/src/      commander commands + edit/--ask UI
+dist/cli.js            published bin (tsup)
+docs/                  user docs
+maintainer/            contributor systems / phases
+forms/_template.yaml   starter only
 ```
 
 ## Data flow
 
 ```text
-forms/foo.yaml  (or $GFORM_HOME/forms/foo.yaml)
+$GFORM_HOME/forms/foo.yaml  (or optional ./forms/)
       │
       ▼
-config/load  ──zod──► FormConfig
+@gform/core load  ──zod──► FormConfig
       │
       ▼
-engine/runner
+@gform/core runner
       │
       ├─ browser.launch (+ storageState only if CLI --auth)
       ├─ page.goto(url)
@@ -44,14 +37,8 @@ Google Forms UI is multi-page JS. A `/formResponse` POST needs hidden `entry.*` 
 
 ## Reusability rules
 
-1. Engine knows **actions**, not business answers
+1. Core knows **actions**, not business answers
 2. Form YAML owns URL + ordered answers
 3. Auth is optional and CLI-opt-in (`--auth`)
-4. Button labels are configurable for locale
-5. CLI stays thin; logic lives in `engine/` + `config/`
-
-## Extension points
-
-- more actions (`date`, `grid`)
-- richer `gform init` (section page breaks, better pools)
-- CAPTCHA is **not** an extension target (see LIMITATIONS)
+4. CLI stays thin; logic lives in `@gform/core`
+5. Interactive `--ask` UI lives in `packages/cli` (no commander in core)

@@ -1,0 +1,21 @@
+{
+  "name": "gform-cli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workspace CLI sources for gform. Root package publishes the bin.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@gform/core": "workspace:*",
+    "@inquirer/prompts": "^8.5.2",
+    "chalk": "^6.0.0",
+    "commander": "^15.0.0",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "typescript": "^7.0.2"
+  }
+}

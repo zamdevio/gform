@@ -2,6 +2,16 @@
 
 Portable TypeScript CLI for Google Forms automation (YAML configs + Playwright).
 
+## Layout
+
+```text
+packages/core   @gform/core — engine (config, runner, inspect, artifacts)
+packages/cli    commander host + interactive edit --ask
+docs/           user docs
+maintainer/     contributor maps (not published)
+forms/          _template.yaml only (real forms live in $GFORM_HOME/forms)
+```
+
 ## Install
 
 ```bash
@@ -18,28 +28,24 @@ Data lives in `~/.local/share/gform/` (override with `GFORM_HOME`).
 | Doc | Topic |
 |---|---|
 | [docs/PORTABLE.md](docs/PORTABLE.md) | XDG paths, form lookup, add/verify/delete/clean |
-| [docs/ARTIFACTS.md](docs/ARTIFACTS.md) | Artifacts layout, `--trace` / `--pw-trace` / `--debug`, run list |
-| [docs/GUIDE.md](docs/GUIDE.md) | Day-to-day usage |
+| [docs/ARTIFACTS.md](docs/ARTIFACTS.md) | Artifacts, submit/answers facts, run list |
+| [docs/GUIDE.md](docs/GUIDE.md) | Day-to-day usage + edit --ask REPL |
 | [docs/POLICIES.md](docs/POLICIES.md) | Named run presets |
 | [docs/REPEAT.md](docs/REPEAT.md) | Repeat, pools, dedupe |
 | [docs/AUTH.md](docs/AUTH.md) | Optional Google session |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Hard can'ts |
+| [maintainer/README.md](maintainer/README.md) | Core/CLI systems map |
 
 ## Quick start
 
 ```bash
-# scaffold YAML from a live form URL (writes to $GFORM_HOME/forms)
 gform init 'https://docs.google.com/forms/d/e/…/viewform' --name contact
 gform edit contact --ask
-
 gform list
 gform verify contact
 gform run contact --policy demo
-
-# history (includes submit=ok|captcha|…; times are local)
 gform run list
 gform run last
-gform run show <id>
 ```
 
 ## Important flags

@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { ConfigError } from "../../utils/errors.js";
-import { logger } from "../../utils/logger.js";
+import { ConfigError, logger } from "@gform/core";
 
 const DETECT_EDITORS = ["cursor", "code", "nano", "vim"] as const;
 

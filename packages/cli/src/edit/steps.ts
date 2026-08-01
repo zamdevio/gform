@@ -1,9 +1,9 @@
 import { input, select, number, confirm, checkbox } from "@inquirer/prompts";
-import type { Step } from "../../config/types.js";
-import { stepSummary } from "../answers.js";
+import type { Step } from "@gform/core";
+import { stepSummary } from "@gform/core";
 import { editCheckboxPools, editStringPool, syncPoolWithValue } from "./pools.js";
 import { isPromptCancel } from "./cancel.js";
-import { logger } from "../../utils/logger.js";
+import { logger } from "@gform/core";
 
 const ACTIONS = [
   "text",
