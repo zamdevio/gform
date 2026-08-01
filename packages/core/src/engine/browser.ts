@@ -1,29 +1,13 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
-import {
-  chromium,
-  type Browser,
-  type BrowserContext,
-  type Page,
-} from "playwright";
+import { chromium } from "playwright";
 import type { FormOptions } from "../config/types.js";
 import { ConfigError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
 import { defaultAuthPath, ensureGformLayout } from "../paths/home.js";
+import type { BrowserSession, LaunchOverrides } from "../types/browser/index.js";
 
-export type BrowserSession = {
-  browser: Browser;
-  context: BrowserContext;
-  page: Page;
-  screenshotsDir?: string;
-};
-
-export type LaunchOverrides = {
-  headed?: boolean;
-  auth?: boolean;
-  authPath?: string;
-  screenshotsDir?: string;
-};
+export type { BrowserSession, LaunchOverrides } from "../types/browser/index.js";
 
 function resolveStorageStatePath(pathValue: string): string {
   return isAbsolute(pathValue) ? pathValue : resolve(process.cwd(), pathValue);

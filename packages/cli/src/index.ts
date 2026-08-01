@@ -23,7 +23,7 @@ export async function runCli(argv = process.argv): Promise<void> {
       if (opts.debug || argvHas("--debug")) setDebugEnabled(true);
       if (opts.noColor || argvHas("--no-color")) configureStyle(true);
       logger.debug(`GFORM_HOME=${getGformHome()}`);
-      maybePrintCommandBanner(actionCommand);
+      maybePrintCommandBanner(actionCommand, program);
     });
 
   configureCliHelp(program);

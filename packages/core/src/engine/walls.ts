@@ -1,11 +1,12 @@
-import type { SubmitOutcomeKind } from "../utils/errors.js";
+import type { SubmitOutcomeKind } from "../types/submit/index.js";
+import type { WallKind } from "../types/walls/index.js";
+
+export type { WallKind } from "../types/walls/index.js";
 
 /**
  * Soft walls: solvable with human help (visible browser + Enter).
  * Hard walls: no recovery even with a human — stop, reason, keep run state.
  */
-export type WallKind = "soft" | "hard" | "none";
-
 export function wallKindForSubmit(outcome: SubmitOutcomeKind): WallKind {
   switch (outcome) {
     case "captcha":

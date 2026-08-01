@@ -17,7 +17,7 @@ import {
   parseDelayMs,
   sleep,
 } from "./history.js";
-import { configHasPools, resolveConfigForRun, type VariantMode } from "./variants.js";
+import { configHasPools, resolveConfigForRun } from "./variants.js";
 import {
   extractResolvedAnswers,
   hasUniqueFieldCollision,
@@ -29,53 +29,20 @@ import {
   createRunDir,
   writeBatchManifest,
   writeManifest,
-  type BatchManifest,
-  type RunManifest,
 } from "./artifacts.js";
 import { defaultAuthPath } from "../paths/home.js";
 import { localIso } from "../utils/time.js";
 import { canAssistHuman, waitForHuman } from "./human.js";
 import { softWallAssistMessage } from "./walls.js";
+import type {
+  BatchOverrides,
+  RunOverrides,
+  RunResult,
+  VariantMode,
+} from "../types/run/index.js";
+import type { BatchManifest, RunManifest } from "../types/artifacts/index.js";
 
-export type RunOverrides = {
-  headed?: boolean;
-  keepOpen?: boolean;
-  auth?: boolean;
-  authPath?: string;
-  strict?: boolean;
-  /** Soft-wall human assist (captcha/login/validation). Default: TTY. */
-  assist?: boolean;
-  skipInspect?: boolean;
-  runIndex?: number;
-  totalRuns?: number;
-  trace?: boolean;
-  pwTrace?: boolean;
-  debug?: boolean;
-  policy?: string;
-  batchDir?: string;
-  batchId?: string;
-};
-
-export type BatchOverrides = RunOverrides & {
-  repeat?: number;
-  delay?: string;
-  once?: boolean;
-  skipDuplicates?: boolean;
-  concurrency?: number;
-  continueOnError?: boolean;
-  variantMode?: VariantMode;
-};
-
-export type RunResult = {
-  ok: boolean;
-  skipped?: boolean;
-  reason?: string;
-  error?: unknown;
-  runId?: string;
-  runDir?: string;
-  fingerprint?: string;
-  submit?: RunManifest["submit"];
-};
+export type { BatchOverrides, RunOverrides, RunResult } from "../types/run/index.js";
 
 async function probePageGates(
   page: import("playwright").Page,

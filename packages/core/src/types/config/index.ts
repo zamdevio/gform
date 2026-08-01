@@ -1,5 +1,9 @@
-/**
- * Public config types — Wave B moves real Zod-inferred shapes here.
- * Placeholder keeps the `types/config` barrel on the map.
- */
-export type ConfigTypesPlaceholder = never;
+import type { FormConfig, FormOptions, Step } from "../../config/schema.js";
+
+export type { FormConfig, FormOptions, Step };
+
+export type LookupOptions = {
+  cwd?: string;
+  /** CLI --forms-dir (overrides GFORM_FORMS_DIR). */
+  formsDir?: string;
+};

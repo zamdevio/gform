@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 import type { FormConfig, Step } from "../config/types.js";
 import { GformError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
+import type {
+  FormInspection,
+  FormRiskFlags,
+  InspectQuestion,
+} from "../types/inspect/index.js";
 
 const QUESTION_TYPES: Record<number, string> = {
   0: "short_text",
@@ -15,37 +20,6 @@ const QUESTION_TYPES: Record<number, string> = {
   9: "date",
   10: "time",
   13: "file_upload",
-};
-
-export type InspectQuestion = {
-  id: number | null;
-  title: string;
-  type: string;
-  typeCode: number;
-  entryId: number | null;
-  required: boolean | null;
-  options: string[];
-};
-
-export type FormRiskFlags = {
-  hasFileUpload: boolean;
-  invisibleCaptchaOnSubmit: boolean | null;
-  looksClosed: boolean;
-  looksLoginWall: boolean;
-  looksAlreadyResponded: boolean;
-  fillable: boolean;
-};
-
-export type FormInspection = {
-  url: string;
-  formId: string | null;
-  title: string | null;
-  description: string | null;
-  questionCount: number;
-  questions: InspectQuestion[];
-  typeCounts: Record<string, number>;
-  flags: FormRiskFlags;
-  notes: string[];
 };
 
 function stripHtml(value: string): string {

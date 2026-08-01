@@ -1,23 +1,6 @@
-import type { BatchOverrides } from "./runner.js";
-import type { VariantMode } from "./variants.js";
+import type { BatchOverrides, RunPolicy, RunPolicyName } from "../types/run/index.js";
 
-export type RunPolicyName = "safe" | "demo" | "load" | "watch";
-
-export type RunPolicy = {
-  name: RunPolicyName;
-  description: string;
-  defaults: BatchOverrides & {
-    headed?: boolean;
-    repeat?: number;
-    concurrency?: number;
-    delay?: string;
-    once?: boolean;
-    skipDuplicates?: boolean;
-    continueOnError?: boolean;
-    strict?: boolean;
-    variantMode?: VariantMode;
-  };
-};
+export type { RunPolicy, RunPolicyName } from "../types/run/index.js";
 
 export const RUN_POLICIES: Record<RunPolicyName, RunPolicy> = {
   safe: {

@@ -40,14 +40,33 @@ Pattern copy-cat: **nodehunter / expgov / i18nprune** (chalk tokens, box header,
 ╰────────────────────────────────╯
 ```
 
-Printed once per command in `preAction` (skipped for `help`). Mark: `⚡`.
+Printed once per **real** command in `preAction`. Mark: `⚡` (width 2 via `visibleWidth`; em dash stays width 1 — blanket non-ASCII=2 over-pads).
+
+**Skipped when help owns the box:**
+- `help` subcommand
+- root default action (bare `gform` → `outputHelp` / `formatHelp` already prepends the box)
+- `-h` / `--help` (Commander help path → `formatHelp` only)
 
 ## Help
 
 - Root bare `gform` → root help (exit 0)
 - `gform help [cmd]` ≡ `gform <cmd> -h`
-- Colorized Usage / Options / Commands; box header prepended
+- Colorized Usage / Options / Commands; box header prepended via `formatHelp`
 
+### Planned: Workflows + Examples (help polish)
+
+Do **before or with** Wave C/D `systems/cli/*` split — keep useful, not filler.
+
+1. **Root Workflows appendix** (expgov-style) after Commands, e.g.:
+   - New form → `init` → `edit --ask` → `verify` → `run --policy demo`
+   - Signed-in form → `auth login` → `run … --auth`
+   - Soft wall → headed TTY (assist) / `--no-assist` for CI
+   - Inspect history → `run list` / `run last` / `run show <id>`
+2. **Per-command Examples** via a small `commandHelp` map (Examples / Related), colorized like peers (`styleExampleLine`: bold blue `gform`, cyan path, dim flags).
+3. Real examples only — copy-pasteable argv that match shipped flags (`--policy demo`, `--no-assist`, `--forms-dir`, `run last`, etc.).
+4. Document in user `docs/guide.md` once shipped; maintainer sheet moves to `systems/cli/help.md` when the `cli/*` split lands (Wave C).
+
+Until then: colorized Usage/Options/Commands only.
 ## Global flags
 
 | Flag | Role |

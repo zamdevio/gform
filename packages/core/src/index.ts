@@ -3,6 +3,39 @@
  * No commander. CLI hosts live in packages/cli.
  */
 
+// Public types (Wave B — prefer importing from here / types/*)
+export type {
+  FormConfig,
+  FormOptions,
+  Step,
+  LookupOptions,
+  SubmitOutcomeKind,
+  SubmitResult,
+  SubmitClassifyOptions,
+  WallKind,
+  RunManifest,
+  BatchManifest,
+  ArtifactEntry,
+  HistoryRecord,
+  ResolvedAnswer,
+  VariantMode,
+  RunOverrides,
+  BatchOverrides,
+  RunResult,
+  RunPolicy,
+  RunPolicyName,
+  StepRunOptions,
+  InspectQuestion,
+  FormRiskFlags,
+  FormInspection,
+  BrowserSession,
+  LaunchOverrides,
+  RuntimeKind,
+  CoreContextPlaceholder,
+  CliJsonEnvelopePlaceholder,
+  RunEmitter,
+} from "./types/index.js";
+
 // Config
 export {
   loadFormConfig,
@@ -12,15 +45,11 @@ export {
   formSearchDirs,
   formsDir,
   listFormFiles,
-  type LookupOptions,
 } from "./config/load.js";
 export {
   formConfigSchema,
   formOptionsSchema,
   stepSchema,
-  type FormConfig,
-  type FormOptions,
-  type Step,
 } from "./config/schema.js";
 
 // Paths / XDG
@@ -42,20 +71,12 @@ export {
   ConfigError,
   ActionError,
   SubmitError,
-  type SubmitResult,
-  type SubmitOutcomeKind,
 } from "./utils/errors.js";
 export { logger, setDebugEnabled, isDebugEnabled, setLogSink } from "./utils/logger.js";
 export { localIso, localStamp } from "./utils/time.js";
 
 // Engine
-export {
-  runForm,
-  runFormBatch,
-  type RunOverrides,
-  type BatchOverrides,
-  type RunResult,
-} from "./engine/runner.js";
+export { runForm, runFormBatch } from "./engine/runner.js";
 export {
   inspectFormUrl,
   formatInspection,
@@ -80,44 +101,29 @@ export {
   getPolicy,
   mergePolicyWithCli,
   formatPolicyFlags,
-  type RunPolicy,
-  type RunPolicyName,
 } from "./engine/policies.js";
 export {
   findArtifact,
   listArtifactEntries,
   readManifest,
   readBatchManifest,
-  type RunManifest,
-  type BatchManifest,
-  type ArtifactEntry,
 } from "./engine/artifacts.js";
-export { readHistory, appendHistory, type HistoryRecord } from "./engine/history.js";
+export { readHistory, appendHistory } from "./engine/history.js";
 export {
   extractResolvedAnswers,
   formatAnswersBlock,
   uniqueFieldSignature,
   hasUniqueFieldCollision,
   stepSummary,
-  type ResolvedAnswer,
 } from "./engine/answers.js";
-export { configHasPools, resolveConfigForRun, type VariantMode } from "./engine/variants.js";
+export { configHasPools, resolveConfigForRun } from "./engine/variants.js";
 export { interactiveGoogleLogin, launchSession, closeSession } from "./engine/browser.js";
 export { canAssistHuman, waitForHuman } from "./engine/human.js";
 export {
   wallKindForSubmit,
   softWallAssistMessage,
   hardWallReason,
-  type WallKind,
 } from "./engine/walls.js";
 
-// Wave A skeletons (filled in later waves)
-export type {
-  ConfigTypesPlaceholder,
-  RuntimeKind,
-  CoreContextPlaceholder,
-  CliJsonEnvelopePlaceholder,
-  RunEmitter,
-} from "./types/index.js";
 export { GFORM_CORE_API } from "./shared/constants/index.js";
 export { noopRunEmitter, emitRunEvent } from "./shared/run/index.js";

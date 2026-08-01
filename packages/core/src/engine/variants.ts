@@ -1,6 +1,7 @@
 import type { FormConfig, Step } from "../config/types.js";
+import type { VariantMode } from "../types/run/index.js";
 
-export type VariantMode = "rotate" | "random";
+export type { VariantMode } from "../types/run/index.js";
 
 function pickIndex(length: number, runIndex: number, mode: VariantMode): number {
   if (length <= 0) return 0;

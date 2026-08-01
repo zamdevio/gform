@@ -1,1 +1,1 @@
-export type { FormConfig, FormOptions, Step } from "./schema.js";
+export type { FormConfig, FormOptions, Step } from "../types/config/index.js";

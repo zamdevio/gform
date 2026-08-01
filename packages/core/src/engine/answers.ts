@@ -1,9 +1,9 @@
 import type { FormConfig, Step } from "../config/types.js";
-import type { RunManifest } from "./artifacts.js";
+import type { ResolvedAnswer, RunManifest } from "../types/artifacts/index.js";
 import { listArtifactEntries, readManifest } from "./artifacts.js";
 import { getGformHome } from "../paths/home.js";
 
-export type ResolvedAnswer = NonNullable<RunManifest["answers"]>[number];
+export type { ResolvedAnswer } from "../types/artifacts/index.js";
 
 /** Snapshot answerable steps after pool resolution. */
 export function extractResolvedAnswers(config: FormConfig): ResolvedAnswer[] {

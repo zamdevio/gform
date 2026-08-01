@@ -2,15 +2,19 @@ import type { Locator, Page } from "playwright";
 import {
   ActionError,
   SubmitError,
-  type SubmitOutcomeKind,
-  type SubmitResult,
 } from "../utils/errors.js";
-import type { FormOptions } from "../config/types.js";
+import type {
+  SubmitClassifyOptions,
+  SubmitOutcomeKind,
+  SubmitResult,
+} from "../types/submit/index.js";
 import { GFORM_BUTTON_JSNAME } from "./locale.js";
 import { localIso } from "../utils/time.js";
 import { canAssistHuman, waitForHuman } from "./human.js";
 import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
 import { logger } from "../utils/logger.js";
+
+export type { SubmitClassifyOptions } from "../types/submit/index.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
@@ -133,13 +137,6 @@ async function probeSubmitPage(page: Page): Promise<Probe | null> {
 
   return null;
 }
-
-export type SubmitClassifyOptions = FormOptions & {
-  /** Pause for human on soft walls (captcha/login/validation). Default: TTY. */
-  assist?: boolean;
-  /** Visible browser required for assist; when false, soft walls fail with a tip. */
-  headed?: boolean;
-};
 
 async function waitForOutcome(
   page: Page,

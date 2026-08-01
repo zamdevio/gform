@@ -1,3 +1,5 @@
+import type { SubmitResult } from "../types/submit/index.js";
+
 export class GformError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);
@@ -18,23 +20,6 @@ export class ActionError extends GformError {
     this.name = "ActionError";
   }
 }
-
-export type SubmitOutcomeKind =
-  | "ok"
-  | "closed"
-  | "already"
-  | "login"
-  | "captcha"
-  | "validation"
-  | "timeout"
-  | "error";
-
-export type SubmitResult = {
-  outcome: SubmitOutcomeKind;
-  url?: string;
-  evidence?: string;
-  at: string;
-};
 
 export class SubmitError extends ActionError {
   readonly result: SubmitResult;

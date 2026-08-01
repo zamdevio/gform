@@ -1,14 +1,13 @@
 import type { Locator, Page } from "playwright";
-import { ActionError, type SubmitResult } from "../utils/errors.js";
+import { ActionError } from "../utils/errors.js";
+import type { SubmitResult } from "../types/submit/index.js";
 import type { FormOptions, Step } from "../config/types.js";
 import { GFORM_BUTTON_JSNAME } from "./locale.js";
 import { submitAndClassify } from "./submit.js";
 import { waitForHuman } from "./human.js";
+import type { StepRunOptions } from "../types/run/index.js";
 
-export type StepRunOptions = FormOptions & {
-  assist?: boolean;
-  headed?: boolean;
-};
+export type { StepRunOptions } from "../types/run/index.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {

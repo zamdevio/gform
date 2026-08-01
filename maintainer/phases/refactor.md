@@ -60,13 +60,13 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 
 ## Wave B — Types extraction (move-only)
 
-1. Move public interfaces/types from beside impls into `types/<domain>/index.ts`.
-2. Update imports; keep runtime behavior identical.
-3. Re-export types from root barrel via `types` (or `./types` subpath like i18nprune).
-4. Move magic strings / default labels into `shared/constants/`.
-5. Commit per domain if large (`config`, `submit`, `artifacts`, …).
+1. [x] Move public interfaces/types from beside impls into `types/<domain>/index.ts`.
+2. [x] Update imports; keep runtime behavior identical.
+3. [x] Re-export types from root barrel via `types` (or `./types` subpath like i18nprune).
+4. [ ] Move magic strings / default labels into `shared/constants/` (stub exists; fill as Wave C touches labels).
+5. [ ] Commit (`refactor(core): move public types into types/ domains` + banner/cli notes if bundled).
 
-**Done when:** No exported `type`/`interface` living next to impl files that other packages import.
+**Done when:** No exported `type`/`interface` living next to impl files that other packages import. ✅ (impl files may re-export for local convenience; consumers use root barrel.)
 
 ---
 

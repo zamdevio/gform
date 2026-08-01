@@ -4,14 +4,11 @@ import { parse as parseYaml } from "yaml";
 import { ConfigError } from "../utils/errors.js";
 import { ensureGformLayout, formsLibraryDir, getGformHome } from "../paths/home.js";
 import { formConfigSchema, type FormConfig } from "./schema.js";
+import type { LookupOptions } from "../types/config/index.js";
+
+export type { LookupOptions } from "../types/config/index.js";
 
 const FORM_EXTS = new Set([".yaml", ".yml"]);
-
-export type LookupOptions = {
-  cwd?: string;
-  /** CLI --forms-dir (overrides GFORM_FORMS_DIR). */
-  formsDir?: string;
-};
 
 function isPathLike(value: string): boolean {
   return (
