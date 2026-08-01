@@ -1,0 +1,111 @@
+import { z } from "zod";
+import { DEFAULT_LABELS } from "../engine/locale.js";
+
+const buttonLabelsSchema = z.object({
+  next: z.array(z.string().min(1)).default([...DEFAULT_LABELS.next]),
+  back: z.array(z.string().min(1)).default([...DEFAULT_LABELS.back]),
+  submit: z.array(z.string().min(1)).default([...DEFAULT_LABELS.submit]),
+});
+
+const uniqueOptionsSchema = z
+  .object({
+    /** history = all past successful runs; batch = this --repeat wave only */
+    scope: z.enum(["history", "batch"]).default("history"),
+    /** Question titles whose resolved values must not repeat for this form */
+    fields: z.array(z.string().min(1)).min(1),
+  })
+  .optional();
+
+export const formOptionsSchema = z.object({
+  headed: z.boolean().default(true),
+  slowMo: z.number().int().nonnegative().default(100),
+  timeoutMs: z.number().int().positive().default(30_000),
+  /** Force Google Forms UI language via hl= + browser locale (default en). */
+  locale: z.string().min(2).default("en-US"),
+  /**
+   * How to pick from step `pool`s across --repeat runs.
+   * rotate = deterministic by run index; random = Math.random each run.
+   */
+  variantMode: z.enum(["rotate", "random"]).default("rotate"),
+  labels: buttonLabelsSchema.default({
+    next: [...DEFAULT_LABELS.next],
+    back: [...DEFAULT_LABELS.back],
+    submit: [...DEFAULT_LABELS.submit],
+  }),
+  /**
+   * Prefer fine-grained uniqueness for listed questions over whole-payload fingerprint.
+   * Always enforced when set (independent of --skip-duplicates / --once).
+   */
+  unique: uniqueOptionsSchema,
+});
+
+const baseStep = z.object({
+  note: z.string().optional(),
+});
+
+const poolSchema = z.array(z.string().min(1)).min(1).optional();
+
+export const stepSchema = z.discriminatedUnion("action", [
+  baseStep.extend({
+    action: z.literal("radio"),
+    question: z.string().min(1),
+    value: z.string().min(1),
+    pool: poolSchema,
+  }),
+  baseStep.extend({
+    action: z.literal("checkbox"),
+    question: z.string().min(1),
+    values: z.array(z.string().min(1)).min(1),
+    pools: z.array(z.array(z.string().min(1)).min(1)).min(1).optional(),
+  }),
+  baseStep.extend({
+    action: z.literal("text"),
+    question: z.string().min(1),
+    value: z.string(),
+    pool: poolSchema,
+  }),
+  baseStep.extend({
+    action: z.literal("select"),
+    question: z.string().min(1),
+    value: z.string().min(1),
+    pool: poolSchema,
+  }),
+  baseStep.extend({
+    action: z.literal("next"),
+  }),
+  baseStep.extend({
+    action: z.literal("back"),
+  }),
+  baseStep.extend({
+    action: z.literal("submit"),
+  }),
+  baseStep.extend({
+    action: z.literal("pause"),
+  }),
+  baseStep.extend({
+    action: z.literal("wait"),
+    ms: z.number().int().nonnegative().default(1000),
+  }),
+]);
+
+export const formConfigSchema = z.object({
+  name: z.string().min(1),
+  url: z.url(),
+  options: formOptionsSchema.default({
+    headed: true,
+    slowMo: 100,
+    timeoutMs: 30_000,
+    locale: "en-US",
+    variantMode: "rotate",
+    labels: {
+      next: [...DEFAULT_LABELS.next],
+      back: [...DEFAULT_LABELS.back],
+      submit: [...DEFAULT_LABELS.submit],
+    },
+  }),
+  steps: z.array(stepSchema).min(1),
+});
+
+export type FormConfig = z.infer<typeof formConfigSchema>;
+export type FormOptions = z.infer<typeof formOptionsSchema>;
+export type Step = z.infer<typeof stepSchema>;

@@ -1,0 +1,22 @@
+# Copy to forms/my-form.yaml and edit.
+# Files starting with _ are ignored by `gform list`.
+
+name: my-form
+url: https://docs.google.com/forms/d/e/REPLACE_ME/viewform
+
+options:
+  headed: true
+  slowMo: 100
+  timeoutMs: 30000
+  locale: en-US
+  # Auth is NOT configured here. Use CLI: gform run my-form --auth
+  # labels optional — defaults cover EN + common locales; engine also uses jsname
+
+steps:
+  # - action: radio
+  #   question: "Exact question text"
+  #   value: "Option label"
+  # - action: next
+  # - action: submit
+
+  - action: pause

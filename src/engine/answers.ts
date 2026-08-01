@@ -1,0 +1,136 @@
+import type { FormConfig, Step } from "../config/types.js";
+import type { RunManifest } from "./artifacts.js";
+import { listArtifactEntries, readManifest } from "./artifacts.js";
+import { getGformHome } from "../paths/home.js";
+
+export type ResolvedAnswer = NonNullable<RunManifest["answers"]>[number];
+
+/** Snapshot answerable steps after pool resolution. */
+export function extractResolvedAnswers(config: FormConfig): ResolvedAnswer[] {
+  const out: ResolvedAnswer[] = [];
+  for (const step of config.steps) {
+    switch (step.action) {
+      case "radio":
+      case "text":
+      case "select":
+        out.push({
+          action: step.action,
+          question: step.question,
+          value: step.value,
+        });
+        break;
+      case "checkbox":
+        out.push({
+          action: step.action,
+          question: step.question,
+          values: [...step.values],
+        });
+        break;
+      default:
+        break;
+    }
+  }
+  return out;
+}
+
+export function formatAnswersBlock(
+  answers: ResolvedAnswer[] | undefined,
+  submit?: RunManifest["submit"],
+): string {
+  const lines: string[] = [];
+  if (answers?.length) {
+    lines.push("Answers (resolved)");
+    answers.forEach((a, i) => {
+      const q = a.question ?? "";
+      const val =
+        a.values != null ? a.values.join(", ") : (a.value ?? "");
+      lines.push(`  ${i + 1}. ${a.action}  ${q} → ${val}`);
+    });
+  }
+  if (submit) {
+    lines.push(
+      `Submit: ${submit.outcome}${submit.evidence ? ` (${submit.evidence})` : ""}`,
+    );
+  }
+  return lines.join("\n");
+}
+
+function answerValueForQuestion(
+  answers: ResolvedAnswer[],
+  question: string,
+): string | null {
+  const q = question.trim().toLowerCase();
+  const hit = answers.find(
+    (a) => a.question?.trim().toLowerCase() === q,
+  );
+  if (!hit) return null;
+  if (hit.values) return JSON.stringify(hit.values);
+  return hit.value ?? null;
+}
+
+/** Field signature for unique.fields checks. */
+export function uniqueFieldSignature(
+  config: FormConfig,
+  answers: ResolvedAnswer[],
+): string | null {
+  const unique = config.options.unique;
+  if (!unique?.fields?.length) return null;
+  const parts: string[] = [];
+  for (const field of unique.fields) {
+    const val = answerValueForQuestion(answers, field);
+    parts.push(`${field}=${val ?? ""}`);
+  }
+  return parts.join("\n");
+}
+
+/**
+ * True if a successful prior run already used the same unique field values.
+ * scope=batch → only check signatures already seen this batch.
+ */
+export function hasUniqueFieldCollision(opts: {
+  form: string;
+  signature: string;
+  scope: "history" | "batch";
+  batchSeen: Set<string>;
+  home?: string;
+}): boolean {
+  if (opts.scope === "batch") {
+    return opts.batchSeen.has(opts.signature);
+  }
+
+  if (opts.batchSeen.has(opts.signature)) return true;
+
+  const home = opts.home ?? getGformHome();
+  for (const entry of listArtifactEntries(home)) {
+    if (entry.kind !== "run") continue;
+    if (entry.form !== opts.form) continue;
+    if (entry.status !== "success") continue;
+    const manifest = readManifest(entry.path);
+    if (!manifest?.answers?.length) continue;
+    // Rebuild signature from stored answers using same field list encoded in signature keys
+    // Compare raw answer fingerprints stored when we also stash uniqueSignature on manifest
+    if (manifest.uniqueSignature === opts.signature) return true;
+  }
+  return false;
+}
+
+export function stepSummary(step: Step, index: number): string {
+  const n = index + 1;
+  if ("question" in step && typeof step.question === "string") {
+    const pool =
+      "pool" in step && step.pool?.length
+        ? ` pool=${step.pool.length}`
+        : "pools" in step && step.pools?.length
+          ? ` pools=${step.pools.length}`
+          : "";
+    const val =
+      "value" in step
+        ? ` = ${String(step.value).slice(0, 40)}`
+        : "values" in step
+          ? ` = [${step.values.join(", ").slice(0, 40)}]`
+          : "";
+    return `${n}. ${step.action} — ${step.question}${val}${pool}`;
+  }
+  if (step.action === "wait") return `${n}. wait ${step.ms}ms`;
+  return `${n}. ${step.action}`;
+}
