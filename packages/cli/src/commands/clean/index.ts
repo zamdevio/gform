@@ -1,83 +1,126 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError } from "@zamdevio/gform-core";
+import {
+  cleanArtifacts,
+  cleanAuth,
+  cleanHistory,
+  cleanPreview,
+  GformError,
+} from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
-import { editForm } from "../../edit/index.js";
-import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
+import { confirmDestructive } from "../../shared/confirm.js";
+import type { CleanScope } from "../../types/clean/index.js";
+import { renderCleanPreview } from "./render.js";
+
+function parseOlderThan(raw?: string): number | undefined {
+  if (raw == null || raw === "") return undefined;
+  const n = Number.parseInt(raw, 10);
+  if (!Number.isFinite(n) || n < 0) {
+    throw new GformError(`Invalid --older-than: ${raw}`);
+  }
+  return n;
+}
+
+async function runCleanScope(
+  scope: Exclude<CleanScope, "all">,
+  opts: { yes: boolean; olderThan?: string },
+): Promise<void> {
+  const olderThanDays = scope === "artifacts" ? parseOlderThan(opts.olderThan) : undefined;
+  const preview = cleanPreview(
+    olderThanDays != null ? { olderThanDays } : undefined,
+  );
+  renderCleanPreview(scope, preview, { olderThanDays });
+
+  const ok = await confirmDestructive({
+    message: `Delete ${scope}?`,
+    yes: opts.yes,
+  });
+  if (!ok) {
+    logger.warn("Aborted.");
+    process.exitCode = 1;
+    return;
+  }
+
+  if (scope === "artifacts") {
+    const result = cleanArtifacts({ yes: true, olderThanDays });
+    logger.success(
+      `Removed ${result.removed.length} artifact(s); kept ${result.kept.length}`,
+    );
+    return;
+  }
+  if (scope === "history") {
+    const n = cleanHistory({ yes: true });
+    logger.success(n ? `Cleared ${n} history line(s)` : "History already empty");
+    return;
+  }
+  const n = cleanAuth({ yes: true });
+  logger.success(n ? `Removed ${n} auth profile(s)` : "No auth profiles found");
+}
 
 export function registerCleanCommand(program: Command): void {
   const clean = program
     .command("clean")
-    .description("Clean generated data (artifacts/history/auth). Never deletes forms — use delete.");
-
-  clean
-    .command("preview")
-    .description("Show what clean would touch")
-    .action(() => {
-      const preview = cleanPreview();
-      console.log(`GFORM_HOME=${preview.home}`);
-      console.log(`artifacts=${preview.artifacts.length}`);
-      console.log(`historyLines=${preview.historyLines}`);
-      console.log(`auth=${preview.authExists ? "present" : "missing"}`);
-      console.log("Forms are NOT cleaned here — use: gform delete <name>|all --yes");
-      for (const a of preview.artifacts.slice(0, 20)) {
-        console.log(`  - [${a.kind}] ${a.id}\tform=${a.form ?? "?"}\tpolicy=${a.policy ?? "-"}`);
-      }
-      if (preview.artifacts.length > 20) {
-        console.log(`  … +${preview.artifacts.length - 20} more`);
-      }
-    });
+    .description(
+      "Purge generated data (artifacts / history / auth). Never deletes forms — use delete.",
+    );
 
   clean
     .command("artifacts")
-    .description("Remove run artifacts under GFORM_HOME/artifacts")
-    .option("--yes", "Confirm deletion", false)
-    .option("--older-than <days>", "Only remove artifacts older than N days")
-    .action((opts: { yes: boolean; olderThan?: string }) => {
-      const preview = cleanPreview();
-      console.log(`Artifacts to consider: ${preview.artifacts.length}`);
-      if (!opts.yes) {
-        logger.warn("Pass --yes to delete artifacts.");
-        process.exitCode = 1;
-        return;
-      }
-      const olderThanDays = opts.olderThan ? Number(opts.olderThan) : undefined;
-      const result = cleanArtifacts({ yes: true, olderThanDays });
-      logger.success(`Removed ${result.removed.length}; kept ${result.kept.length}`);
+    .description("Remove run artifacts (preview, then confirm)")
+    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .option("--older-than <days>", "Only artifacts older than N days")
+    .action(async (opts: { yes: boolean; olderThan?: string }) => {
+      await runCleanScope("artifacts", opts);
     });
 
   clean
     .command("history")
-    .description("Clear history.jsonl")
-    .option("--yes", "Confirm", false)
-    .action((opts: { yes: boolean }) => {
-      if (!opts.yes) {
-        logger.warn(`Would clear ${readHistory().length} history lines. Pass --yes.`);
-        process.exitCode = 1;
-        return;
-      }
-      const n = cleanHistory({ yes: true });
-      logger.success(`Cleared ${n} history lines`);
+    .description("Clear history.jsonl (preview, then confirm)")
+    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .action(async (opts: { yes: boolean }) => {
+      await runCleanScope("history", opts);
     });
 
   clean
     .command("auth")
-    .description("Remove saved Google session")
-    .option("--yes", "Confirm", false)
-    .action((opts: { yes: boolean }) => {
-      if (!opts.yes) {
-        logger.warn("Pass --yes to delete auth session.");
+    .description("Remove all auth profiles (preview, then confirm)")
+    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .action(async (opts: { yes: boolean }) => {
+      await runCleanScope("auth", opts);
+    });
+
+  clean
+    .command("all")
+    .description(
+      "Remove artifacts + history + auth profiles (preview, then confirm)",
+    )
+    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .option("--older-than <days>", "Only artifacts older than N days")
+    .action(async (opts: { yes: boolean; olderThan?: string }) => {
+      const olderThanDays = parseOlderThan(opts.olderThan);
+      const preview = cleanPreview(
+        olderThanDays != null ? { olderThanDays } : undefined,
+      );
+      renderCleanPreview("all", preview, { olderThanDays });
+
+      const ok = await confirmDestructive({
+        message: "Delete artifacts + history + auth profiles?",
+        yes: opts.yes,
+      });
+      if (!ok) {
+        logger.warn("Aborted.");
         process.exitCode = 1;
         return;
       }
-      const ok = cleanAuth({ yes: true });
-      logger.success(ok ? "Auth session removed" : "No auth session found");
+
+      const arts = cleanArtifacts({ yes: true, olderThanDays });
+      const hist = cleanHistory({ yes: true });
+      const auth = cleanAuth({ yes: true });
+      logger.success(
+        `Cleaned all: artifacts=${arts.removed.length} history=${hist} auth=${auth}`,
+      );
     });
 
   clean.action(() => {
-    logger.info("Use: gform clean preview | artifacts | history | auth");
-    logger.info("Forms are never cleaned here — use gform delete");
+    clean.outputHelp();
   });
-
 }

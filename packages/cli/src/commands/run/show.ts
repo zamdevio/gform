@@ -1,0 +1,174 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { BatchManifest, RunManifest } from "@zamdevio/gform-core";
+import { formatAnswersBlock, readManifest } from "@zamdevio/gform-core";
+import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
+import { style } from "../../shared/style.js";
+
+function statusStyle(status: string): string {
+  if (status === "success" || status === "finished") return style.ok(status);
+  if (status === "failed") return style.err(status);
+  if (status === "cancelled") return style.warn(status);
+  if (status === "skipped" || status === "running") return style.warn(status);
+  return style.white(status);
+}
+
+function yn(v: boolean | undefined): string | undefined {
+  if (v == null) return undefined;
+  return v ? "yes" : "no";
+}
+
+export function renderRunManifest(
+  manifest: RunManifest,
+  opts: { path: string; startedMs: number; logTail?: boolean; nested?: boolean },
+): void {
+  const run = getCliRunOptions();
+  const eff = manifest.effective ?? {};
+  listing.meta(
+    {
+      runId: manifest.runId,
+      batch: manifest.batchId,
+      form: manifest.form,
+      url: manifest.url,
+      policy: manifest.policy,
+      status: manifest.status,
+      submit: manifest.submit?.outcome,
+      index:
+        manifest.runIndex != null && manifest.totalRuns != null
+          ? `${manifest.runIndex}/${manifest.totalRuns}`
+          : undefined,
+      headed: yn(typeof eff.headed === "boolean" ? eff.headed : undefined),
+      auth: yn(typeof eff.auth === "boolean" ? eff.auth : undefined),
+      variant: typeof eff.variantMode === "string" ? eff.variantMode : undefined,
+      started: manifest.startedAt,
+      finished: manifest.finishedAt,
+      duration:
+        manifest.durationMs != null ? `${manifest.durationMs}ms` : undefined,
+      path: opts.path,
+    },
+    run,
+  );
+
+  if (manifest.error) {
+    listing.blank(run);
+    listing.section("Error", run);
+    listing.bullet(style.err(manifest.error), run);
+  }
+  if (manifest.reason) {
+    listing.blank(run);
+    listing.section("Reason", run);
+    listing.bullet(manifest.reason, run);
+  }
+
+  if (manifest.answers?.length) {
+    listing.blank(run);
+    listing.section("Answers", run);
+    const human = formatAnswersBlock(manifest.answers, manifest.submit);
+    if (human) {
+      for (const line of human.split("\n")) {
+        const t = line.trim();
+        if (!t || /^answers\b/i.test(t)) continue;
+        listing.bullet(t.replace(/^[-*]\s*/, ""), run);
+      }
+    } else {
+      for (const a of manifest.answers) {
+        const val = a.value ?? (a.values ? a.values.join(", ") : "") ?? "";
+        listing.bullet(
+          `${style.accent(a.action)} ${a.question ? style.white(a.question) : ""} ${val ? style.dim("→") + " " + val : ""}`.trim(),
+          run,
+        );
+      }
+    }
+  }
+
+  if (manifest.submit) {
+    listing.blank(run);
+    listing.section("Submit", run);
+    listing.bullet(
+      [
+        `outcome=${statusStyle(manifest.submit.outcome)}`,
+        manifest.submit.evidence ? `evidence=${manifest.submit.evidence}` : null,
+        manifest.submit.url ? `url=${manifest.submit.url}` : null,
+      ]
+        .filter(Boolean)
+        .join(` ${style.dim("·")} `),
+      run,
+    );
+  }
+
+  if (opts.logTail !== false && !opts.nested) {
+    const logPath = join(opts.path, "run.log");
+    if (existsSync(logPath)) {
+      const lines = readFileSync(logPath, "utf8").trim().split("\n").filter(Boolean);
+      const n = run.full ? lines.length : Math.min(run.top, 40);
+      const shown = lines.slice(-n);
+      listing.blank(run);
+      listing.section(`Log (last ${shown.length})`, run);
+      for (const line of shown) {
+        listing.detail(line, run);
+      }
+    }
+  }
+
+  if (!opts.nested) {
+    listing.footer("run show", "ok", Date.now() - opts.startedMs, run);
+  }
+}
+
+export function renderBatchManifest(
+  batch: BatchManifest,
+  opts: { path: string; startedMs: number; verbose?: boolean },
+): void {
+  const run = getCliRunOptions();
+  listing.meta(
+    {
+      batchId: batch.batchId,
+      form: batch.form,
+      policy: batch.policy,
+      status: batch.status ?? (batch.finishedAt ? "finished" : "running"),
+      repeat: String(batch.repeat),
+      concurrency: String(batch.concurrency),
+      started: batch.startedAt,
+      finished: batch.finishedAt,
+      success: batch.summary ? String(batch.summary.success) : undefined,
+      failed: batch.summary ? String(batch.summary.failed) : undefined,
+      skipped: batch.summary ? String(batch.summary.skipped) : undefined,
+      cancelled:
+        batch.summary?.cancelled != null
+          ? String(batch.summary.cancelled)
+          : undefined,
+      path: opts.path,
+    },
+    run,
+  );
+
+  if (batch.children.length) {
+    listing.blank(run);
+    listing.section(opts.verbose ? "Runs (verbose)" : "Children", run);
+    const slice = applyListPolicy(batch.children, listPolicyFromRun(run));
+    for (const child of slice.shown) {
+      listing.bullet(
+        `${style.bold(child.runId)}  ${statusStyle(child.status)}`,
+        run,
+      );
+      listing.detail(child.dir, run);
+      if (opts.verbose) {
+        const childManifest = readManifest(child.dir);
+        if (childManifest) {
+          listing.blank(run);
+          renderRunManifest(childManifest, {
+            path: child.dir,
+            startedMs: opts.startedMs,
+            logTail: false,
+            nested: true,
+          });
+          listing.blank(run);
+        }
+      }
+    }
+    listing.moreHidden(slice, run);
+  }
+
+  listing.footer("run show", "ok", Date.now() - opts.startedMs, run);
+}

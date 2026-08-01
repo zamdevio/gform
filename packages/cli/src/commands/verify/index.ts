@@ -1,10 +1,7 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError } from "@zamdevio/gform-core";
+import { verifyForm } from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
-import { editForm } from "../../edit/index.js";
-import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
+import { lookupFromOpts } from "../../shared/helpers.js";
 
 export function registerVerifyCommand(program: Command): void {
   program
@@ -28,5 +25,4 @@ export function registerVerifyCommand(program: Command): void {
       }
       if (failed) process.exitCode = 1;
     });
-
 }

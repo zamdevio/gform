@@ -1,0 +1,116 @@
+import type { FormInspection } from "@zamdevio/gform-core";
+import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
+import { style } from "../../shared/style.js";
+
+function flagLine(
+  label: string,
+  value: boolean | null,
+  kind: "ok" | "warn" | "err" | "dim",
+): string {
+  const text =
+    value === null ? "unknown" : value ? "yes" : "no";
+  const color =
+    kind === "ok"
+      ? style.ok
+      : kind === "warn"
+        ? style.warn
+        : kind === "err"
+          ? style.err
+          : style.dim;
+  return `${style.dim(label)} ${color(text)}`;
+}
+
+/** Human inspect output — listing style (host-owned). */
+export function renderInspection(inspection: FormInspection, startedMs: number): void {
+  const run = getCliRunOptions();
+  const { flags } = inspection;
+
+  listing.meta({
+    title: inspection.title ?? "(unknown)",
+    formId: inspection.formId ?? "(unknown)",
+    url: inspection.url,
+    questions: String(inspection.questionCount),
+  });
+
+  listing.blank();
+  listing.section("Flags");
+  listing.bullet(
+    flagLine("fillable", flags.fillable, flags.fillable ? "ok" : "warn"),
+  );
+  listing.bullet(
+    flagLine("closed", flags.looksClosed, flags.looksClosed ? "err" : "ok"),
+  );
+  listing.bullet(
+    flagLine(
+      "loginWall",
+      flags.looksLoginWall,
+      flags.looksLoginWall ? "warn" : "ok",
+    ),
+  );
+  listing.bullet(
+    flagLine(
+      "alreadyResponded",
+      flags.looksAlreadyResponded,
+      flags.looksAlreadyResponded ? "err" : "ok",
+    ),
+  );
+  listing.bullet(
+    flagLine(
+      "fileUpload",
+      flags.hasFileUpload,
+      flags.hasFileUpload ? "warn" : "ok",
+    ),
+  );
+  listing.bullet(
+    flagLine(
+      "invisibleCaptcha",
+      flags.invisibleCaptchaOnSubmit,
+      flags.invisibleCaptchaOnSubmit === true
+        ? "warn"
+        : flags.invisibleCaptchaOnSubmit === null
+          ? "dim"
+          : "ok",
+    ),
+  );
+
+  const typeBits = Object.entries(inspection.typeCounts)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([t, n]) => `${t}=${n}`);
+  if (typeBits.length) {
+    listing.blank();
+    listing.section("Types");
+    listing.bullet(typeBits.join(` ${style.dim("·")} `));
+  }
+
+  if (inspection.notes.length) {
+    listing.blank();
+    listing.section("Notes");
+    for (const note of inspection.notes) {
+      listing.bullet(style.warn(note));
+    }
+  }
+
+  const questions = inspection.questions;
+  if (questions.length) {
+    listing.blank();
+    listing.section("Questions");
+    const slice = applyListPolicy(questions, listPolicyFromRun(run));
+    for (const q of slice.shown) {
+      if (q.type === "section") {
+        listing.bullet(`${style.magenta("[section]")} ${style.bold(q.title)}`);
+        continue;
+      }
+      const req = q.required ? style.warn("required") : style.dim("optional");
+      listing.bullet(
+        `${style.accent(q.type)} ${style.dim("·")} ${req} ${style.dim("·")} ${style.white(q.title)}`,
+      );
+      if (q.options.length) {
+        listing.detail(q.options.join(` ${style.dim("·")} `));
+      }
+    }
+    listing.moreHidden(slice);
+  }
+
+  listing.footer("inspect", "ok", Date.now() - startedMs);
+}

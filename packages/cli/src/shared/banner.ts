@@ -1,5 +1,6 @@
 import type { Command } from "commander";
-import { header, CLI_NAME } from "./ansi.js";
+import { header } from "./ansi.js";
+import { CLI_NAME } from "./constants/index.js";
 
 const SUBTITLES: Record<string, string> = {
   list: "forms on the search path",
@@ -11,16 +12,21 @@ const SUBTITLES: Record<string, string> = {
   inspect: "public metadata + risk flags",
   run: "execute steps / list artifacts",
   "run list": "past runs and batches",
-  "run show": "manifest + log tail",
+  "run show": "manifest + log (use -v for batch children)",
   "run last": "most recent run/batch",
   policies: "named run presets",
-  auth: "save Google session for --auth",
-  "auth login": "interactive Google sign-in",
+  auth: "Google session profiles",
+  "auth create": "sign in (host Chrome/Brave/Edge)",
+  "auth activate": "set active profile for --auth",
+  "auth list": "list saved profiles",
+  "auth verify": "check session still signed-in",
+  "auth show": "profile metadata",
+  "auth delete": "remove a profile",
   clean: "purge generated data only",
-  "clean preview": "preview clean targets",
-  "clean artifacts": "remove run artifacts",
-  "clean history": "clear history.jsonl",
-  "clean auth": "remove saved Google session",
+  "clean artifacts": "preview + remove run artifacts",
+  "clean history": "preview + clear history.jsonl",
+  "clean auth": "preview + remove auth profiles",
+  "clean all": "preview + purge artifacts/history/auth",
   delete: "remove library forms",
 };
 

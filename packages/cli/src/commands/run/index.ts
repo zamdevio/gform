@@ -1,13 +1,26 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError, setDebugEnabled } from "@zamdevio/gform-core";
+import {
+  loadFormConfig,
+  findArtifact,
+  listArtifactEntries,
+  readBatchManifest,
+  readManifest,
+  getPolicy,
+  mergePolicyWithCli,
+  runFormBatch,
+  resolveFormPath,
+  resolveAuthProfileForUse,
+  GformError,
+  setDebugEnabled,
+} from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
-import { editForm } from "../../edit/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
+import { printRunIntro } from "./intro.js";
+import { renderBatchManifest, renderRunManifest } from "./show.js";
+import { pickAuthProfile } from "../auth/pick.js";
 
 export function registerRunCommand(program: Command): void {
   const run = program.command("run").description("Execute a form, or inspect past runs");
@@ -17,7 +30,10 @@ export function registerRunCommand(program: Command): void {
     .description("List past runs/batches from artifacts + history")
     .option("--form <name>", "Filter by form name")
     .option("--policy <name>", "Filter by policy")
-    .option("--status <status>", "success|failed|skipped|finished")
+    .option(
+      "--status <status>",
+      "success|failed|skipped|finished|cancelled|running",
+    )
     .option("--json", "JSON output", false)
     .action(
       (opts: {
@@ -59,12 +75,28 @@ export function registerRunCommand(program: Command): void {
               : e.status === "failed"
                 ? style.err
                 : style.warn;
+          const modeBits = [
+            e.kind === "batch" && e.repeat != null
+              ? `repeat=${e.repeat}`
+              : null,
+            e.kind === "batch" && e.concurrency != null
+              ? `concurrency=${e.concurrency}`
+              : null,
+            e.kind === "run" && e.runIndex != null && e.totalRuns != null
+              ? `idx=${e.runIndex}/${e.totalRuns}`
+              : null,
+            e.headed === true ? "headed" : e.headed === false ? "headless" : null,
+            e.auth === true ? "auth" : null,
+            e.variantMode ? `variant=${e.variantMode}` : null,
+            e.durationMs != null ? `${e.durationMs}ms` : null,
+          ].filter(Boolean);
           const bits = [
             style.dim(e.kind),
             `form=${style.white(e.form ?? "?")}`,
             e.policy ? `policy=${style.accent(e.policy)}` : null,
             `status=${statusColor(e.status ?? "?")}`,
             e.submit ? `submit=${style.white(e.submit)}` : null,
+            ...modeBits.map((b) => style.dim(String(b))),
           ].filter(Boolean);
           listing.bullet(`${style.bold(e.id)}`);
           listing.detail(bits.join(` ${style.dim("·")} `));
@@ -79,63 +111,96 @@ export function registerRunCommand(program: Command): void {
     .description("Show manifest (+ log tail) for a run/batch id")
     .argument("<id>", "Artifact id or prefix")
     .option("--json", "Raw JSON only", false)
-    .action((id: string, opts: { json: boolean }) => {
+    .option(
+      "-v, --verbose",
+      "For batches: expand each child run with full metadata",
+      false,
+    )
+    .action((id: string, opts: { json: boolean; verbose: boolean }) => {
+      const started = Date.now();
+      const runOpts = getCliRunOptions();
       const entry = findArtifact(id);
       if (!entry) {
         throw new GformError(`Artifact not found: ${id}`);
       }
-      console.log(`path: ${entry.path}`);
       if (entry.kind === "batch") {
         const batch = readBatchManifest(entry.path);
-        console.log(JSON.stringify(batch, null, 2));
+        if (!batch) throw new GformError(`Batch manifest missing: ${entry.path}`);
+        if (opts.json || runOpts.json) {
+          console.log(
+            runOpts.jsonPretty !== false
+              ? JSON.stringify(batch, null, 2)
+              : JSON.stringify(batch),
+          );
+          return;
+        }
+        renderBatchManifest(batch, {
+          path: entry.path,
+          startedMs: started,
+          verbose: opts.verbose,
+        });
         return;
       }
       const manifest = readManifest(entry.path);
-      if (opts.json) {
-        console.log(JSON.stringify(manifest, null, 2));
+      if (!manifest) throw new GformError(`Run manifest missing: ${entry.path}`);
+      if (opts.json || runOpts.json) {
+        console.log(
+          runOpts.jsonPretty !== false
+            ? JSON.stringify(manifest, null, 2)
+            : JSON.stringify(manifest),
+        );
         return;
       }
-      if (manifest) {
-        const human = formatAnswersBlock(manifest.answers, manifest.submit);
-        if (human) {
-          console.log(human);
-          console.log("");
-        }
-        console.log(JSON.stringify(manifest, null, 2));
-      }
-      const logPath = join(entry.path, "run.log");
-      if (existsSync(logPath)) {
-        const lines = readFileSync(logPath, "utf8").trim().split("\n");
-        console.log("\n--- run.log (last 40) ---");
-        console.log(lines.slice(-40).join("\n"));
-      }
+      renderRunManifest(manifest, { path: entry.path, startedMs: started });
     });
 
   run
     .command("last")
     .description("Show the most recent run/batch")
     .option("--json", "Raw JSON only", false)
-    .action((opts: { json: boolean }) => {
+    .option(
+      "-v, --verbose",
+      "For batches: expand each child run with full metadata",
+      false,
+    )
+    .action((opts: { json: boolean; verbose: boolean }) => {
+      const started = Date.now();
+      const runOpts = getCliRunOptions();
       const entries = listArtifactEntries();
       if (!entries.length) {
         logger.warn("No artifacts yet.");
         return;
       }
       const entry = entries[0]!;
-      console.log(`${entry.id}\t${entry.kind}\t${entry.path}`);
       if (entry.kind === "batch") {
-        console.log(JSON.stringify(readBatchManifest(entry.path), null, 2));
-      } else {
-        const manifest = readManifest(entry.path);
-        if (!opts.json && manifest) {
-          const human = formatAnswersBlock(manifest.answers, manifest.submit);
-          if (human) {
-            console.log(human);
-            console.log("");
-          }
+        const batch = readBatchManifest(entry.path);
+        if (!batch) throw new GformError(`Batch manifest missing: ${entry.path}`);
+        if (opts.json || runOpts.json) {
+          console.log(
+            runOpts.jsonPretty !== false
+              ? JSON.stringify(batch, null, 2)
+              : JSON.stringify(batch),
+          );
+          return;
         }
-        console.log(JSON.stringify(manifest, null, 2));
+        renderBatchManifest(batch, {
+          path: entry.path,
+          startedMs: started,
+          verbose: opts.verbose,
+        });
+        return;
       }
+      const manifest = readManifest(entry.path);
+      if (!manifest) throw new GformError(`Run manifest missing: ${entry.path}`);
+      if (opts.json || runOpts.json) {
+        console.log(
+          runOpts.jsonPretty !== false
+            ? JSON.stringify(manifest, null, 2)
+            : JSON.stringify(manifest),
+        );
+        return;
+      }
+      renderRunManifest(manifest, { path: entry.path, startedMs: started });
     });
 
   run
@@ -144,8 +209,8 @@ export function registerRunCommand(program: Command): void {
     .option("--forms-dir <dir>", "Override forms library root for name lookup")
     .option("--headed", "Show browser (watch only)", false)
     .option("--headless", "No browser window", false)
-    .option("--auth", "Load saved Google session", false)
-    .option("--auth-path <file>", "Session file (default: $GFORM_HOME/auth/google.json)")
+    .option("--auth", "Load Google session (active, picker, or first)", false)
+    .option("--profile <name>", "Auth profile for this run (implies --auth)")
     .option("--keep-open", "Leave browser open when finished", false)
     .option("--repeat <n>", "Run N times")
     .option("--delay <duration>", "Delay between sequential repeats (e.g. 2s)")
@@ -181,7 +246,7 @@ export function registerRunCommand(program: Command): void {
           headed: boolean;
           headless: boolean;
           auth: boolean;
-          authPath?: string;
+          profile?: string;
           keepOpen: boolean;
           repeat?: string;
           delay?: string;
@@ -199,10 +264,10 @@ export function registerRunCommand(program: Command): void {
         },
       ) => {
         if (!form) {
-          logger.info("Usage: gform run <form> [options]");
-          logger.info("       gform run list|show|last");
+          run.outputHelp();
           return;
         }
+        const started = Date.now();
         if (opts.debug || argvHas("--debug")) setDebugEnabled(true);
 
         const config = loadFormConfig(form, lookupFromOpts(opts));
@@ -240,13 +305,24 @@ export function registerRunCommand(program: Command): void {
           variantMode = opts.variantMode;
         }
 
+        const wantAuth = opts.auth || Boolean(opts.profile);
+        let authProfile = opts.profile?.trim();
+        if (wantAuth) {
+          const resolved = await resolveAuthProfileForUse({
+            profile: authProfile,
+            whenUnresolved: (profiles) =>
+              pickAuthProfile(profiles, "Select auth profile for this run"),
+          });
+          authProfile = resolved.profile;
+        }
+
         const merged = mergePolicyWithCli(
           policy,
           {
             headed,
             keepOpen: opts.keepOpen,
-            auth: opts.auth,
-            authPath: opts.authPath ?? defaultAuthPath(),
+            auth: wantAuth,
+            authProfile,
             repeat,
             delay: opts.delay,
             concurrency,
@@ -279,12 +355,25 @@ export function registerRunCommand(program: Command): void {
 
         logger.debug(`effective run opts=${JSON.stringify(merged)}`);
 
-        await runFormBatch(config, {
+        const batchOverrides = {
           ...merged,
           repeat: merged.repeat ?? 1,
           concurrency: merged.concurrency ?? 1,
+        };
+        printRunIntro(config, batchOverrides, {
+          formPath: resolveFormPath(form, lookupFromOpts(opts)),
         });
+
+        let status: "ok" | "fail" | "error" = "ok";
+        try {
+          const result = await runFormBatch(config, batchOverrides);
+          if (result.cancelledBySignal || result.aborted > 0) status = "fail";
+          else if (result.failed > 0) status = "fail";
+          listing.footer("run", status, result.durationMs);
+        } catch (error) {
+          listing.footer("run", "error", Date.now() - started);
+          throw error;
+        }
       },
     );
-
 }

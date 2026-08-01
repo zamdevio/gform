@@ -1,0 +1,53 @@
+import type { BatchOverrides, FormConfig } from "@zamdevio/gform-core";
+import { configHasPools, getActiveAuthProfileName } from "@zamdevio/gform-core";
+import { listing } from "../../shared/listing/index.js";
+import { getCliRunOptions } from "../../shared/run-options.js";
+import { style } from "../../shared/style.js";
+
+function shortUrl(url: string, max = 64): string {
+  if (url.length <= max) return url;
+  return `${url.slice(0, max - 1)}…`;
+}
+
+/** Primary listing block before step spam. Quiet keeps it; silent/json hide it. */
+export function printRunIntro(
+  config: FormConfig,
+  overrides: BatchOverrides,
+  opts: { formPath: string; batchId?: string },
+): void {
+  const run = getCliRunOptions();
+  const repeat = Math.max(1, overrides.repeat ?? 1);
+  const concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
+  const headed = overrides.headed ?? config.options.headed;
+  const authProfile = overrides.auth
+    ? overrides.authProfile?.trim() || getActiveAuthProfileName() || "(resolving…)"
+    : "none";
+  const assist =
+    overrides.assist === false ? "off" : overrides.assist === true ? "on" : "auto";
+
+  listing.meta(
+    {
+      form: config.name,
+      path: opts.formPath,
+      url: shortUrl(config.url),
+      steps: String(config.steps.length),
+      pools: configHasPools(config) ? "yes" : "no",
+      policy: overrides.policy ?? "(none)",
+      repeat: String(repeat),
+      concurrency: String(concurrency),
+      headed: headed ? "yes" : "no",
+      auth: authProfile,
+      assist,
+      strict: overrides.strict ? "yes" : "no",
+      variant: overrides.variantMode ?? config.options.variantMode,
+      batch: opts.batchId ?? (repeat > 1 ? "starting…" : undefined),
+    },
+    run,
+  );
+  listing.blank(run);
+  listing.summary(
+    `${style.bold(config.name)} ${style.dim("·")} ${repeat}× ${style.dim("·")} ${concurrency} worker${concurrency === 1 ? "" : "s"}`,
+    run,
+  );
+  listing.blank(run);
+}

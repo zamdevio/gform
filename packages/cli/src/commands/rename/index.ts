@@ -1,10 +1,6 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError } from "@zamdevio/gform-core";
+import { renameForm } from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
-import { editForm } from "../../edit/index.js";
-import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 
 export function registerRenameCommand(program: Command): void {
   program
@@ -20,5 +16,4 @@ export function registerRenameCommand(program: Command): void {
         console.log(`  ${path}`);
       }
     });
-
 }

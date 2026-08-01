@@ -1,10 +1,11 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError } from "@zamdevio/gform-core";
+import {
+  deleteAllLibraryForms,
+  deleteLibraryForm,
+  getGformHome,
+  previewLibraryForms,
+} from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
-import { editForm } from "../../edit/index.js";
-import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 
 export function registerDeleteCommand(program: Command): void {
   program
@@ -23,7 +24,9 @@ export function registerDeleteCommand(program: Command): void {
           );
         }
         if (!opts.yes) {
-          logger.warn("Pass --yes to delete all library forms. Forms only — use `gform clean` for artifacts.");
+          logger.warn(
+            "Pass --yes to delete all library forms. Forms only — use `gform clean` for artifacts.",
+          );
           process.exitCode = 1;
           return;
         }
@@ -50,5 +53,4 @@ export function registerDeleteCommand(program: Command): void {
       const path = deleteLibraryForm(target);
       logger.success(`Deleted ${path}`);
     });
-
 }
