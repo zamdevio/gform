@@ -8,7 +8,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@gform/core": "workspace:*",
+    "@zamdevio/gform-core": "workspace:*",
     "@inquirer/prompts": "^8.5.2",
     "chalk": "^6.0.0",
     "commander": "^15.0.0",

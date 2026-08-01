@@ -3,6 +3,12 @@ import { ActionError, type SubmitResult } from "../utils/errors.js";
 import type { FormOptions, Step } from "../config/types.js";
 import { GFORM_BUTTON_JSNAME } from "./locale.js";
 import { submitAndClassify } from "./submit.js";
+import { waitForHuman } from "./human.js";
+
+export type StepRunOptions = FormOptions & {
+  assist?: boolean;
+  headed?: boolean;
+};
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
@@ -136,7 +142,7 @@ async function selectDropdown(page: Page, question: string, value: string): Prom
 export async function runStep(
   page: Page,
   step: Step,
-  options: FormOptions,
+  options: StepRunOptions,
 ): Promise<SubmitResult | void> {
   switch (step.action) {
     case "radio":
@@ -162,7 +168,10 @@ export async function runStep(
     case "submit":
       return submitAndClassify(page, options);
     case "pause":
-      await page.pause();
+      await waitForHuman(
+        step.message ??
+          "Paused for a manual step (file upload, tricky field, etc.) — finish it in the browser.",
+      );
       return;
     case "wait":
       await new Promise((resolve) => setTimeout(resolve, step.ms));

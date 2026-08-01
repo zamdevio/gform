@@ -36,7 +36,7 @@ import {
   GformError,
   logger,
   setDebugEnabled,
-} from "@gform/core";
+} from "@zamdevio/gform-core";
 import { editForm } from "../../edit/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 
@@ -159,7 +159,12 @@ export function registerRunCommand(program: Command): void {
     .option("--once", "Skip if identical payload already succeeded", false)
     .option("--skip-duplicates", "Skip resolved fingerprints already succeeded", false)
     .option("--continue-on-error", "Keep repeating after failures", false)
-    .option("--strict", "Abort when invisible captcha flag is on", false)
+    .option("--strict", "Abort when invisible captcha / file-upload flags are on", false)
+    .option(
+      "--no-assist",
+      "Never pause for human on soft walls (captcha/login/validation)",
+      false,
+    )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
     .option("--variant-mode <mode>", "rotate|random")
     .option(
@@ -191,6 +196,7 @@ export function registerRunCommand(program: Command): void {
           skipDuplicates: boolean;
           continueOnError: boolean;
           strict: boolean;
+          noAssist: boolean;
           skipInspect: boolean;
           variantMode?: string;
           trace: boolean;
@@ -254,6 +260,7 @@ export function registerRunCommand(program: Command): void {
             skipDuplicates: opts.skipDuplicates,
             continueOnError: opts.continueOnError,
             strict: opts.strict,
+            assist: opts.noAssist ? false : undefined,
             skipInspect: opts.skipInspect,
             variantMode,
             trace: opts.trace,
@@ -271,6 +278,7 @@ export function registerRunCommand(program: Command): void {
             skipDuplicates: argvHas("--skip-duplicates"),
             continueOnError: argvHas("--continue-on-error"),
             strict: argvHas("--strict"),
+            assist: argvHas("--no-assist"),
             variantMode: argvHas("--variant-mode"),
           },
         );

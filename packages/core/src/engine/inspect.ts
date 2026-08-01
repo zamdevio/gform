@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FormConfig, Step } from "../config/types.js";
 import { GformError } from "../utils/errors.js";
+import { logger } from "../utils/logger.js";
 
 const QUESTION_TYPES: Record<number, string> = {
   0: "short_text",
@@ -213,30 +214,44 @@ export async function inspectFormUrl(url: string): Promise<FormInspection> {
 
 export function assertInspectAllowsRun(
   inspection: FormInspection,
-  opts: { auth?: boolean; strict?: boolean },
+  opts: { auth?: boolean; strict?: boolean; assist?: boolean },
 ): void {
   const { flags } = inspection;
   if (flags.looksClosed) {
-    throw new GformError("Form is closed / not accepting responses.");
+    throw new GformError(
+      "Hard wall: form is closed / not accepting responses. Nothing to assist.",
+    );
   }
   if (flags.looksLoginWall && !opts.auth) {
-    throw new GformError(
-      "Form requires Google sign-in. Re-run with --auth after `gform auth login`.",
+    // Soft wall — allow run when assist can sign in headed, or --auth session.
+    logger.warn(
+      "Form looks like a login wall. Use --auth after `gform auth login`, or --headed --assist to sign in during the run.",
     );
   }
   if (flags.looksAlreadyResponded) {
-    throw new GformError("This Google account already responded to the form.");
+    throw new GformError(
+      "Hard wall: this Google account already responded. Nothing to assist.",
+    );
   }
   if (flags.hasFileUpload) {
-    throw new GformError("Form has file-upload questions (unsupported).");
+    if (opts.strict) {
+      throw new GformError(
+        "Strict mode: form has file-upload questions. Add a `pause` step for the upload, or drop --strict.",
+      );
+    }
+    logger.warn(
+      "Form has file-upload questions — automation cannot pick OS files. Add a `pause` step (optional message) and complete uploads by hand.",
+    );
   }
   if (!flags.fillable && !opts.auth) {
-    throw new GformError(
-      "Form does not look fillable anonymously. Try --auth or check the URL.",
+    logger.warn(
+      "Form does not look fillable anonymously — try --auth or --headed --assist.",
     );
   }
   if (opts.strict && flags.invisibleCaptchaOnSubmit === true) {
-    throw new GformError("Strict mode: invisible captcha flag is enabled on this form.");
+    throw new GformError(
+      "Strict mode: invisible captcha flag is enabled (use non-strict + --assist to solve manually).",
+    );
   }
 }
 

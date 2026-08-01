@@ -5,12 +5,16 @@ Portable TypeScript CLI for Google Forms automation (YAML configs + Playwright).
 ## Layout
 
 ```text
-packages/core   @gform/core — engine (config, runner, inspect, artifacts)
+packages/core   @zamdevio/gform-core — engine (config, runner, inspect, artifacts)
 packages/cli    commander host + interactive edit --ask
-docs/           user docs
+apps/docs       VitePress → thegform.pages.dev
+docs/           user docs (synced into apps/docs)
 maintainer/     contributor maps (not published)
-forms/          _template.yaml only (real forms live in $GFORM_HOME/forms)
+forms/          repo examples / starter (_template.yaml) — not part of core
+profiles/       repo examples (unused at runtime — decide placement)
 ```
+
+Published CLI: unscoped `gform`. Engine: `@zamdevio/gform-core` (also `gform/core`). Repo: [zamdevio/gform](https://github.com/zamdevio/gform). Docs: [thegform.pages.dev](https://thegform.pages.dev).
 
 ## Install
 
@@ -33,8 +37,11 @@ Data lives in `~/.local/share/gform/` (override with `GFORM_HOME`).
 | [docs/POLICIES.md](docs/POLICIES.md) | Named run presets |
 | [docs/REPEAT.md](docs/REPEAT.md) | Repeat, pools, dedupe |
 | [docs/AUTH.md](docs/AUTH.md) | Optional Google session |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Hard can'ts |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Soft walls (assist) vs hard walls |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Dev layout + PR notes |
 | [maintainer/README.md](maintainer/README.md) | Core/CLI systems map |
+
+Local docs site: `pnpm docs:dev` (port 8285).
 
 ## Quick start
 
@@ -55,5 +62,7 @@ gform run last
 - `--debug` — god-tier developer diagnostics
 - `--policy safe|demo|load|watch` — presets (CLI flags override)
 - `--forms-dir <dir>` — override form name lookup root
+- `--no-assist` — never pause for captcha/login/validation (default: assist on TTY + headed)
+- `--no-color` — plain output
 
 Use only on forms you own or are authorized to submit to.

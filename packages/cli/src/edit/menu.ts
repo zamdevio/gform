@@ -1,9 +1,9 @@
 import { writeFileSync } from "node:fs";
 import { stringify } from "yaml";
 import { input, select, number, confirm, checkbox } from "@inquirer/prompts";
-import { formConfigSchema, type FormConfig, type FormOptions } from "@gform/core";
-import { loadFormConfig } from "@gform/core";
-import { logger } from "@gform/core";
+import { formConfigSchema, type FormConfig, type FormOptions } from "@zamdevio/gform-core";
+import { loadFormConfig } from "@zamdevio/gform-core";
+import { logger } from "@zamdevio/gform-core";
 import { isPromptCancel } from "./cancel.js";
 import { stepsMenu } from "./steps.js";
 import { openInEditor } from "./editor.js";

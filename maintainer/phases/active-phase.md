@@ -1,10 +1,15 @@
 # Active phase
 
-Monorepo split shipped: `@gform/core` + `packages/cli`.
+## In flight / just shipped
+
+- Naming: `@zamdevio/gform-core` + unscoped CLI `gform`; docs at `thegform.pages.dev`
+- Soft/hard walls: [`limits.md`](limits.md)
+- CLI host styling: [`../systems/cli.md`](../systems/cli.md)
 
 ## Next (not started)
 
-- Optional `apps/docs` (Astro/Pages) like peer Tools repos
-- Vitest / knip / madge parity
-- Publish `@gform/core` to npm when ready
-- Further CLI polish (borrow peer terminal helpers only if needed)
+- Vitest / knip / madge parity (held)
+- Publish `@zamdevio/gform-core` to npm when ready
+- Wire `profiles/` runtime lookup (still examples-only — decide placement first)
+- Further CLI polish (peer terminal helpers only if needed)
+- Deploy docs: `pnpm docs:deploy` → Cloudflare Pages project `thegform`

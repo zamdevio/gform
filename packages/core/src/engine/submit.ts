@@ -8,6 +8,9 @@ import {
 import type { FormOptions } from "../config/types.js";
 import { GFORM_BUTTON_JSNAME } from "./locale.js";
 import { localIso } from "../utils/time.js";
+import { canAssistHuman, waitForHuman } from "./human.js";
+import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
+import { logger } from "../utils/logger.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
@@ -131,13 +134,51 @@ async function probeSubmitPage(page: Page): Promise<Probe | null> {
   return null;
 }
 
+export type SubmitClassifyOptions = FormOptions & {
+  /** Pause for human on soft walls (captcha/login/validation). Default: TTY. */
+  assist?: boolean;
+  /** Visible browser required for assist; when false, soft walls fail with a tip. */
+  headed?: boolean;
+};
+
+async function waitForOutcome(
+  page: Page,
+  timeoutMs: number,
+): Promise<SubmitResult> {
+  const deadline = Date.now() + timeoutMs;
+  let lastUrl = page.url();
+
+  while (Date.now() < deadline) {
+    const probe = await probeSubmitPage(page);
+    lastUrl = page.url();
+    if (probe) {
+      return {
+        outcome: probe.outcome,
+        evidence: probe.evidence,
+        url: lastUrl,
+        at: localIso(),
+      };
+    }
+    await page.waitForTimeout(250);
+  }
+
+  return {
+    outcome: "timeout",
+    evidence: `no confirmation within ${timeoutMs}ms`,
+    url: lastUrl,
+    at: localIso(),
+  };
+}
+
 /**
  * Click Submit and classify the outcome from URL + DOM facts.
+ * Soft walls (captcha/login/validation): optional human assist when TTY + headed.
+ * Hard walls: throw after logging — run manifests still capture state upstream.
  * Throws SubmitError when outcome !== ok.
  */
 export async function submitAndClassify(
   page: Page,
-  options: FormOptions,
+  options: SubmitClassifyOptions,
 ): Promise<SubmitResult> {
   const at = localIso();
   try {
@@ -154,30 +195,43 @@ export async function submitAndClassify(
     throw new SubmitError(result, { cause: error });
   }
 
-  const deadline = Date.now() + options.timeoutMs;
-  let lastUrl = page.url();
+  let result = await waitForOutcome(page, options.timeoutMs);
+  if (result.outcome === "ok") return result;
 
-  while (Date.now() < deadline) {
-    const probe = await probeSubmitPage(page);
-    lastUrl = page.url();
-    if (probe) {
-      const result: SubmitResult = {
-        outcome: probe.outcome,
-        evidence: probe.evidence,
-        url: lastUrl,
-        at: localIso(),
-      };
-      if (result.outcome === "ok") return result;
+  const wall = wallKindForSubmit(result.outcome);
+  const assist = canAssistHuman(options.assist);
+
+  if (wall === "soft" && assist) {
+    if (options.headed === false) {
+      logger.warn(
+        `${softWallAssistMessage(result.outcome)} Re-run with --headed (assist needs a visible browser).`,
+      );
       throw new SubmitError(result);
     }
-    await page.waitForTimeout(250);
+    await waitForHuman(softWallAssistMessage(result.outcome));
+    result = await waitForOutcome(page, options.timeoutMs);
+    if (result.outcome === "ok") {
+      logger.success("Human assist cleared the wall — submit ok.");
+      return result;
+    }
+    // Another soft wall → one more assist pass, then fail.
+    if (wallKindForSubmit(result.outcome) === "soft") {
+      await waitForHuman(softWallAssistMessage(result.outcome));
+      result = await waitForOutcome(page, options.timeoutMs);
+      if (result.outcome === "ok") {
+        logger.success("Human assist cleared the wall — submit ok.");
+        return result;
+      }
+    }
   }
 
-  const result: SubmitResult = {
-    outcome: "timeout",
-    evidence: `no confirmation within ${options.timeoutMs}ms`,
-    url: lastUrl,
-    at: localIso(),
-  };
+  if (wallKindForSubmit(result.outcome) === "hard") {
+    logger.error(hardWallReason(result.outcome, result.evidence));
+  } else if (wallKindForSubmit(result.outcome) === "soft" && !assist) {
+    logger.warn(
+      `${softWallAssistMessage(result.outcome)} Pass --assist on a TTY with --headed, or fix offline.`,
+    );
+  }
+
   throw new SubmitError(result);
 }

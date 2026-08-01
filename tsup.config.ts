@@ -23,7 +23,7 @@ export default defineConfig({
       js: "#!/usr/bin/env node",
     };
     options.alias = {
-      "@gform/core": coreSrc,
+      "@zamdevio/gform-core": coreSrc,
     };
   },
 });

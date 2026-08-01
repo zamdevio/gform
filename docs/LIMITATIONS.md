@@ -1,35 +1,46 @@
 # Limitations
 
-What this tool **cannot** reliably do. Don’t expect workarounds here.
+What gform will **not** fake, plus how soft walls get a human assist instead of dying silently.
 
-## 1. File uploads
+See also: [maintainer phase `limits.md`](../maintainer/phases/limits.md).
 
-Google Forms file questions need OS file choosers / Drive flows. Not supported in the step DSL. Skip those forms or fill uploads manually.
+## Soft walls (human assist)
 
-## 2. CAPTCHA / bot challenges
+On a TTY with a **headed** browser, soft walls pause: solve the hard bit in the window, press Enter, continue. Disable with `--no-assist`.
 
-If Google shows CAPTCHA, reCAPTCHA, or similar, automation stops. We will **not** add CAPTCHA bypass.
+| Wall | Assist |
+|---|---|
+| CAPTCHA / unusual traffic | Solve in browser — **no bypass** |
+| Login / permission | Sign in in browser, or use `gform auth login` + `--auth` |
+| Field validation errors after submit | Fix answers in browser |
+| File uploads | Put a `pause` step (optional `message:`) before/after the upload question |
 
-## 3. Forms that hard-require Google sign-in (without a saved session)
+Unattended / headless: soft walls fail with a clear tip (`--headed`, `--auth`, or `--no-assist` for CI).
 
-If the owner enables “Sign in required”, “verified email”, or “limit to 1 response per user”, anonymous runs fail.
+## Hard walls (stop + reason + keep run state)
 
-**Mitigation we do support:** auth layer — opt-in with CLI `--auth` after `gform auth login`. See [AUTH.md](AUTH.md).
+No amount of clicking helps. We **stop**, log why, and write the run manifest / history as usual.
 
-That is **not** credential stuffing or password automation. You sign in interactively once; later runs reuse cookies.
+| Wall | Why |
+|---|---|
+| Form closed / not accepting | Owner closed it |
+| Already responded | Limit-to-1 for this Google account |
+| Timeout / browser closed mid-run | No recoverable page state |
+| Strict mode + invisible captcha flag | You asked to abort early (`--strict`) |
 
-## Also out of scope
+## Still out of scope (by design)
 
 | Thing | Why |
 |---|---|
-| Bulk spam / fabricated research responses | Abusive; ruins form data |
-| Bypassing org SSO policies / 2FA prompts every time | Human must complete challenges when Google asks |
+| CAPTCHA / bot-challenge **bypass** | Abuse vector; assist only |
+| Headless email+password Google login in YAML | Unsafe and brittle — use `gform auth login` |
+| Bulk spam / fabricated research spam | Abusive |
 | Guaranteed survival after the owner redesigns questions | Update your YAML |
-| Headless Google login from email+password in YAML | Unsafe and brittle; use `gform auth login` instead |
 
 ## What works well
 
 - Public forms (no login)
-- Signed-in forms **after** `gform auth login` + `gform run … --auth`
+- Signed-in forms after `gform auth login` + `--auth`
+- Soft walls with `--policy demo|watch` (headed) + assist on TTY
 - Multi-page radio / checkbox / text / dropdown + Next/Submit
-- Fully unattended runs when YAML is complete and has no `pause`
+- Fully unattended runs when YAML is complete and `--no-assist` (or non-TTY)

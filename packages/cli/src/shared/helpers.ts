@@ -1,5 +1,5 @@
-import type { LookupOptions } from "@gform/core";
-import { ensureGformLayout } from "@gform/core";
+import type { LookupOptions } from "@zamdevio/gform-core";
+import { ensureGformLayout } from "@zamdevio/gform-core";
 
 export function lookupFromOpts(opts: { formsDir?: string }): LookupOptions {
   return { formsDir: opts.formsDir };

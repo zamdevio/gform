@@ -1,10 +1,16 @@
 {
-  "name": "@gform/core",
+  "name": "@zamdevio/gform-core",
   "version": "1.0.0",
   "private": false,
   "type": "module",
   "description": "Google Forms automation engine — config, runner, inspect, artifacts.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zamdevio/gform.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://thegform.pages.dev",
   "sideEffects": false,
   "engines": {
     "node": ">=20"

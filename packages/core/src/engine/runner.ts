@@ -34,6 +34,8 @@ import {
 } from "./artifacts.js";
 import { defaultAuthPath } from "../paths/home.js";
 import { localIso } from "../utils/time.js";
+import { canAssistHuman, waitForHuman } from "./human.js";
+import { softWallAssistMessage } from "./walls.js";
 
 export type RunOverrides = {
   headed?: boolean;
@@ -41,6 +43,8 @@ export type RunOverrides = {
   auth?: boolean;
   authPath?: string;
   strict?: boolean;
+  /** Soft-wall human assist (captcha/login/validation). Default: TTY. */
+  assist?: boolean;
   skipInspect?: boolean;
   runIndex?: number;
   totalRuns?: number;
@@ -75,7 +79,7 @@ export type RunResult = {
 
 async function probePageGates(
   page: import("playwright").Page,
-  opts: { auth?: boolean },
+  opts: { auth?: boolean; assist?: boolean; headed?: boolean },
 ): Promise<void> {
   const url = page.url();
   const bodyText = ((await page.locator("body").innerText().catch(() => "")) || "").toLowerCase();
@@ -84,7 +88,9 @@ async function probePageGates(
     bodyText.includes("no longer accepting responses") ||
     bodyText.includes("not accepting responses")
   ) {
-    throw new GformError("Form is closed / not accepting responses.");
+    throw new GformError(
+      "Hard wall: form is closed / not accepting responses. Nothing to assist — run state is saved.",
+    );
   }
 
   if (
@@ -92,18 +98,35 @@ async function probePageGates(
     bodyText.includes("you have already filled out this form") ||
     bodyText.includes("you've already responded")
   ) {
-    throw new GformError("This Google account already responded to the form.");
+    throw new GformError(
+      "Hard wall: this Google account already responded. Nothing to assist — run state is saved.",
+    );
   }
 
-  if (
+  const loginWall =
     url.includes("accounts.google.com") ||
-    (bodyText.includes("you need permission") && !bodyText.includes("what is your age"))
-  ) {
-    if (!opts.auth) {
-      throw new GformError(
-        "Hit a Google login/permission wall. Re-run with --auth after `gform auth login`.",
-      );
+    (bodyText.includes("you need permission") && !bodyText.includes("what is your age"));
+
+  if (loginWall && !opts.auth) {
+    if (canAssistHuman(opts.assist) && opts.headed !== false) {
+      await waitForHuman(softWallAssistMessage("login"));
+      const afterUrl = page.url();
+      const afterBody = (
+        (await page.locator("body").innerText().catch(() => "")) || ""
+      ).toLowerCase();
+      const stillLogin =
+        afterUrl.includes("accounts.google.com") ||
+        (afterBody.includes("you need permission") && !afterBody.includes("what is your age"));
+      if (stillLogin) {
+        throw new GformError(
+          "Login wall still present after assist. Save a session with `gform auth login` and re-run with --auth.",
+        );
+      }
+      return;
     }
+    throw new GformError(
+      "Hit a Google login/permission wall. Re-run with --auth after `gform auth login`, or --headed --assist to sign in during the run.",
+    );
   }
 }
 
@@ -178,9 +201,12 @@ export async function runForm(
       assertInspectAllowsRun(inspection, {
         auth: overrides.auth,
         strict: overrides.strict,
+        assist: overrides.assist,
       });
       if (inspection.flags.invisibleCaptchaOnSubmit === true && !overrides.strict) {
-        logger.warn("Invisible captcha flag is on — submit may fail.");
+        logger.warn(
+          "Invisible captcha flag is on — if challenged, --assist will pause for you to solve it (headed).",
+        );
       }
     }
 
@@ -193,7 +219,11 @@ export async function runForm(
       waitUntil: "domcontentloaded",
       timeout: config.options.timeoutMs,
     });
-    await probePageGates(page, { auth: overrides.auth });
+    await probePageGates(page, {
+      auth: overrides.auth,
+      assist: overrides.assist,
+      headed: overrides.headed ?? config.options.headed,
+    });
 
     for (let i = 0; i < config.steps.length; i++) {
       const step = config.steps[i]!;
@@ -202,7 +232,11 @@ export async function runForm(
       logger.debug(`executing step ${i + 1}: ${JSON.stringify(step)}`);
 
       try {
-        const stepResult = await runStep(page, step, config.options);
+        const stepResult = await runStep(page, step, {
+          ...config.options,
+          assist: overrides.assist,
+          headed: overrides.headed ?? config.options.headed,
+        });
         if (step.action === "submit" && stepResult) {
           manifest.submit = stepResult;
           logger.debug(`submit outcome=${stepResult.outcome} evidence=${stepResult.evidence ?? "-"}`);
@@ -340,9 +374,12 @@ export async function runFormBatch(
     assertInspectAllowsRun(inspection, {
       auth: overrides.auth,
       strict: overrides.strict,
+      assist: overrides.assist,
     });
     if (inspection.flags.invisibleCaptchaOnSubmit === true && !overrides.strict) {
-      logger.warn("Invisible captcha flag is on — submit may fail.");
+      logger.warn(
+        "Invisible captcha flag is on — if challenged, --assist will pause for you to solve it (headed).",
+      );
     }
   }
 

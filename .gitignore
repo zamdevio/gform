@@ -9,3 +9,7 @@ packages/*/node_modules/
 .env.*
 storage-state.json
 maintainer/temp/
+# VitePress copy: `apps/docs/content/` (ignored — run `pnpm docs:sync`).
+apps/docs/content/
+apps/docs/.vitepress/cache/
+apps/docs/.vitepress/dist/

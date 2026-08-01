@@ -1,2 +1,3 @@
-# Optional reusable answer snippets (wire-up later if needed).
-# For now, put answers directly in forms/*.yaml.
+# Repo example — answer snippets (not part of @zamdevio/gform-core).
+# Future: runtime may load from $GFORM_HOME/profiles + cwd.
+# For now, put answers directly in form YAML under $GFORM_HOME/forms/.

@@ -22,7 +22,7 @@ export type RunPolicy = {
 export const RUN_POLICIES: Record<RunPolicyName, RunPolicy> = {
   safe: {
     name: "safe",
-    description: "Single headless submit; block duplicates; strict captcha gate",
+    description: "Single headless submit; block duplicates; strict captcha (no assist)",
     defaults: {
       headed: false,
       repeat: 1,
@@ -35,7 +35,7 @@ export const RUN_POLICIES: Record<RunPolicyName, RunPolicy> = {
   },
   demo: {
     name: "demo",
-    description: "One headed run so someone can watch (no clicking needed)",
+    description: "One headed run; soft walls pause for human assist on TTY",
     defaults: {
       headed: true,
       repeat: 1,
@@ -60,7 +60,7 @@ export const RUN_POLICIES: Record<RunPolicyName, RunPolicy> = {
   },
   watch: {
     name: "watch",
-    description: "Headed single run, keep browser open at the end",
+    description: "Headed single run, keep browser open; soft walls can assist",
     defaults: {
       headed: true,
       repeat: 1,
@@ -103,6 +103,7 @@ export function mergePolicyWithCli(
     strict?: boolean;
     keepOpen?: boolean;
     variantMode?: boolean;
+    assist?: boolean;
   },
 ): BatchOverrides {
   const base = policy?.defaults ?? {};
@@ -112,6 +113,7 @@ export function mergePolicyWithCli(
     auth: cli.auth,
     authPath: cli.authPath,
     skipInspect: cli.skipInspect,
+    assist: explicit.assist ? cli.assist : (cli.assist ?? base.assist),
     repeat: explicit.repeat ? cli.repeat : (cli.repeat ?? base.repeat),
     delay: explicit.delay ? cli.delay : (cli.delay ?? base.delay),
     concurrency: explicit.concurrency

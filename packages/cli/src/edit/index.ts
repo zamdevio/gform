@@ -1,4 +1,4 @@
-import { resolveFormPath, type LookupOptions, type FormConfig } from "@gform/core";
+import { resolveFormPath, type LookupOptions, type FormConfig } from "@zamdevio/gform-core";
 import { runAskRepl } from "./menu.js";
 import { openInEditor, resolveEditor } from "./editor.js";
 

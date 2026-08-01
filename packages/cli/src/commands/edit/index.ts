@@ -35,7 +35,7 @@ import {
   getGformHome,
   GformError,
   logger,
-} from "@gform/core";
+} from "@zamdevio/gform-core";
 import { editForm } from "../../edit/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 

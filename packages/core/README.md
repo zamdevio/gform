@@ -1,5 +1,7 @@
-# @gform/core
+# @zamdevio/gform-core
 
 Runtime-agnostic Google Forms automation engine (config, Playwright runner, inspect, artifacts).
 
-The installable CLI lives in the repo root / `packages/cli`. This package has **no** `commander` dependency.
+The installable CLI is the root package `gform` (`pnpm i -g gform`). You can also import via `gform/core` from the root package. This package has **no** `commander` dependency.
+
+Repo examples (`forms/`, `profiles/`) stay at the monorepo root — they are not shipped as source inside this package.

@@ -81,6 +81,8 @@ export const stepSchema = z.discriminatedUnion("action", [
   }),
   baseStep.extend({
     action: z.literal("pause"),
+    /** Shown when waiting for the operator (file pickers, manual fields, etc.). */
+    message: z.string().optional(),
   }),
   baseStep.extend({
     action: z.literal("wait"),

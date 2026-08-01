@@ -10,7 +10,8 @@
     "dist",
     "forms/_template.yaml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CONTRIBUTING.md"
   ],
   "exports": {
     ".": "./dist/cli.js",
@@ -25,13 +26,18 @@
     "postbuild": "chmod +x dist/cli.js",
     "prepare": "pnpm build",
     "typecheck": "pnpm core:typecheck && pnpm cli:typecheck",
-    "core:build": "pnpm --filter @gform/core build",
-    "core:typecheck": "pnpm --filter @gform/core typecheck",
+    "core:build": "pnpm --filter @zamdevio/gform-core build",
+    "core:typecheck": "pnpm --filter @zamdevio/gform-core typecheck",
     "cli:build": "tsup",
     "cli:typecheck": "pnpm --filter gform-cli typecheck",
     "cli:dev": "tsx --tsconfig tsconfig.json packages/cli/bin/cli.ts",
     "dev": "pnpm cli:dev",
-    "gform": "pnpm cli:dev"
+    "gform": "pnpm cli:dev",
+    "docs:sync": "pnpm --filter @zamdevio/gform-docs sync",
+    "docs:sync:verify": "pnpm --filter @zamdevio/gform-docs sync:verify",
+    "docs:dev": "pnpm --filter @zamdevio/gform-docs dev",
+    "docs:build": "pnpm --filter @zamdevio/gform-docs build",
+    "docs:deploy": "pnpm --filter @zamdevio/gform-docs run deploy"
   },
   "keywords": [
     "google-forms",
@@ -39,8 +45,20 @@
     "cli",
     "automation"
   ],
-  "author": "",
+  "author": {
+    "name": "Abdisamed Mohamed",
+    "email": "me@zamdev.io",
+    "url": "https://zamdev.io"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zamdevio/gform.git"
+  },
+  "homepage": "https://thegform.pages.dev",
+  "bugs": {
+    "url": "https://github.com/zamdevio/gform/issues"
+  },
   "dependencies": {
     "@inquirer/prompts": "^8.5.2",
     "chalk": "^6.0.0",
@@ -50,7 +68,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@gform/core": "workspace:*",
+    "@zamdevio/gform-core": "workspace:*",
     "@types/node": "^26.1.2",
     "tsup": "^8.5.0",
     "tsx": "^4.23.1",

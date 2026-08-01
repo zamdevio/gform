@@ -41,7 +41,14 @@ gform init 'https://…/viewform' --name contact --cwd --force
 Writes `$GFORM_HOME/forms/<name>.yaml` by default (and `./forms/` with `--cwd`).
 Uses the same public metadata as `gform inspect`. Review placeholder answers before submit.
 
-This repo only ships `forms/_template.yaml`. Real forms live in the library (or optional cwd `./forms/` override).
+## Repo assets (examples, not core)
+
+| Path | Role |
+|---|---|
+| `forms/_template.yaml` | Starter YAML users copy; shipped with the published root package via `files[]` |
+| `profiles/` | Example answer snippets (future: load from `$GFORM_HOME/profiles` + cwd) |
+
+These live at **repo root** as examples/assets. They are **not** source inside `@zamdevio/gform-core` or `packages/cli`. Real forms belong in `$GFORM_HOME/forms/` (or an optional cwd `./forms/` override).
 
 ## Library commands
 

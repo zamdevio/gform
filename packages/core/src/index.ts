@@ -1,5 +1,5 @@
 /**
- * @gform/core — runtime-agnostic Google Forms automation engine.
+ * @zamdevio/gform-core — runtime-agnostic Google Forms automation engine.
  * No commander. CLI hosts live in packages/cli.
  */
 
@@ -103,3 +103,10 @@ export {
 } from "./engine/answers.js";
 export { configHasPools, resolveConfigForRun, type VariantMode } from "./engine/variants.js";
 export { interactiveGoogleLogin, launchSession, closeSession } from "./engine/browser.js";
+export { canAssistHuman, waitForHuman } from "./engine/human.js";
+export {
+  wallKindForSubmit,
+  softWallAssistMessage,
+  hardWallReason,
+  type WallKind,
+} from "./engine/walls.js";
