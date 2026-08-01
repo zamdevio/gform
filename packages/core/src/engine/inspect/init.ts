@@ -1,9 +1,9 @@
 import { writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { inspectFormUrl } from "./inspect.js";
-import type { FormInspection } from "../types/inspect/index.js";
-import { formsLibraryDir, ensureGformLayout, safeSegment } from "../paths/home.js";
-import { ConfigError } from "../utils/errors.js";
+import type { FormInspection } from "../../types/inspect/index.js";
+import { formsLibraryDir, ensureGformLayout, safeSegment } from "../../paths/home.js";
+import { ConfigError } from "../../utils/errors.js";
 
 function yamlQuote(value: string): string {
   if (

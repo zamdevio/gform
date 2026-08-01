@@ -15,12 +15,12 @@ import {
   getGformHome,
   safeSegment,
   stampId,
-} from "../paths/home.js";
+} from "../../paths/home.js";
 import type {
   ArtifactEntry,
   BatchManifest,
   RunManifest,
-} from "../types/artifacts/index.js";
+} from "../../types/artifacts/index.js";
 
 export function createBatchDir(opts: {
   form: string;

@@ -2,17 +2,17 @@ import type { Locator, Page } from "playwright";
 import {
   ActionError,
   SubmitError,
-} from "../utils/errors.js";
+} from "../../utils/errors.js";
 import type {
   SubmitClassifyOptions,
   SubmitOutcomeKind,
   SubmitResult,
-} from "../types/submit/index.js";
-import { GFORM_BUTTON_JSNAME } from "./locale.js";
-import { localIso } from "../utils/time.js";
+} from "../../types/submit/index.js";
+import { GFORM_BUTTON_JSNAME } from "../browser/locale.js";
+import { localIso } from "../../utils/time.js";
 import { canAssistHuman, waitForHuman } from "./human.js";
 import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
-import { logger } from "../utils/logger.js";
+import { logger } from "../../utils/logger.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {

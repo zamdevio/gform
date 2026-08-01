@@ -24,7 +24,8 @@ User docs stay in `docs/` (lowercase). This folder is maintainer-only.
 ```text
 packages/core/src/
   config/     schema + load
-  engine/     runner, actions, submit, inspect, …
+  engine/     run/ submit/ inspect/ library/ artifacts/ browser/
+  types/      public domain types
   paths/      GFORM_HOME
   utils/      logger, errors, time
   index.ts    fat barrel (everything)

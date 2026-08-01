@@ -14,8 +14,8 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 
 ## Next
 
-1. Finish Wave B hygiene (no logic-file type re-export shims) — in review
-2. [`engine.md`](engine.md) — split flat `engine/` into subdirs
+1. Wave B hygiene landed (`940f6ad`); CLI locked to **`verify`** only
+2. [`engine.md`](engine.md) — subdir split (working tree; review before commit)
 3. Wave C emit + [`logger.md`](logger.md) (CLI logger / quiet / json flags)
 4. [`aliases.md`](aliases.md) — canonical `verify`; `ls`/`rm` + flag shorts (after logger globals)
 5. [`version.md`](version.md) — `version --check/--reset` + `$GFORM_HOME/state/version.json`

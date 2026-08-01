@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_LABELS } from "../engine/locale.js";
+import { DEFAULT_LABELS } from "../engine/browser/locale.js";
 
 const buttonLabelsSchema = z.object({
   next: z.array(z.string().min(1)).default([...DEFAULT_LABELS.next]),

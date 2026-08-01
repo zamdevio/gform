@@ -72,14 +72,22 @@ export { logger, setDebugEnabled, isDebugEnabled, setLogSink } from "./utils/log
 export { localIso, localStamp } from "./utils/time.js";
 
 // Engine
-export { runForm, runFormBatch } from "./engine/runner.js";
+export { runForm, runFormBatch } from "./engine/run/index.js";
+export {
+  listPolicies,
+  getPolicy,
+  mergePolicyWithCli,
+  formatPolicyFlags,
+} from "./engine/run/index.js";
+export { configHasPools, resolveConfigForRun } from "./engine/run/index.js";
 export {
   inspectFormUrl,
   formatInspection,
   assertInspectAllowsRun,
   fingerprintConfig,
-} from "./engine/inspect.js";
-export { initFormFromUrl, renderFormYaml } from "./engine/init.js";
+  initFormFromUrl,
+  renderFormYaml,
+} from "./engine/inspect/index.js";
 export {
   addFormToLibrary,
   renameForm,
@@ -91,35 +99,32 @@ export {
   cleanArtifacts,
   cleanHistory,
   cleanAuth,
-} from "./engine/library.js";
-export {
-  listPolicies,
-  getPolicy,
-  mergePolicyWithCli,
-  formatPolicyFlags,
-} from "./engine/policies.js";
-export {
-  findArtifact,
-  listArtifactEntries,
-  readManifest,
-  readBatchManifest,
-} from "./engine/artifacts.js";
-export { readHistory, appendHistory } from "./engine/history.js";
-export {
   extractResolvedAnswers,
   formatAnswersBlock,
   uniqueFieldSignature,
   hasUniqueFieldCollision,
   stepSummary,
-} from "./engine/answers.js";
-export { configHasPools, resolveConfigForRun } from "./engine/variants.js";
-export { interactiveGoogleLogin, launchSession, closeSession } from "./engine/browser.js";
-export { canAssistHuman, waitForHuman } from "./engine/human.js";
+} from "./engine/library/index.js";
 export {
+  findArtifact,
+  listArtifactEntries,
+  readManifest,
+  readBatchManifest,
+  readHistory,
+  appendHistory,
+} from "./engine/artifacts/index.js";
+export {
+  interactiveGoogleLogin,
+  launchSession,
+  closeSession,
+} from "./engine/browser/index.js";
+export {
+  canAssistHuman,
+  waitForHuman,
   wallKindForSubmit,
   softWallAssistMessage,
   hardWallReason,
-} from "./engine/walls.js";
+} from "./engine/submit/index.js";
 
 export { GFORM_CORE_API } from "./shared/constants/index.js";
 export { noopRunEmitter, emitRunEvent } from "./shared/run/index.js";

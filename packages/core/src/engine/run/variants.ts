@@ -1,5 +1,5 @@
-import type { FormConfig, Step } from "../types/config/index.js";
-import type { VariantMode } from "../types/run/index.js";
+import type { FormConfig, Step } from "../../types/config/index.js";
+import type { VariantMode } from "../../types/run/index.js";
 
 function pickIndex(length: number, runIndex: number, mode: VariantMode): number {
   if (length <= 0) return 0;

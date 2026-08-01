@@ -1,18 +1,19 @@
 # Engine
 
-**Paths today:** `packages/core/src/engine/{runner,actions,submit,variants,answers,inspect,init}.ts`
+**Paths today:** `packages/core/src/engine/{run,submit,inspect,library,artifacts,browser}/`
 
 ## Responsibilities
 
-| Module | Role |
-|--------|------|
-| `runner.ts` | `runForm` / `runFormBatch` — inspect gates, step loop, manifests, history |
-| `actions.ts` | Per-step Playwright fills (radio/checkbox/text/select/next/back/submit/pause/wait) |
-| `submit.ts` | Click Submit + classify outcome (`ok\|captcha\|login\|…`) |
-| `variants.ts` | Pool rotate/random resolution per repeat |
-| `answers.ts` | Resolved answers for manifests / `run show` |
-| `inspect.ts` | Public form metadata + risk flags |
-| `init.ts` | Scaffold YAML from URL |
+| Subdir | Modules | Role |
+|--------|---------|------|
+| `run/` | `runner`, `actions`, `variants`, `policies` | Batch/run loop, steps, pools, named presets |
+| `submit/` | `submit`, `walls`, `human` | Submit classify + soft/hard walls + TTY assist |
+| `inspect/` | `inspect`, `init` | Public metadata + YAML scaffold from URL |
+| `library/` | `library`, `answers` | add/rename/verify/delete/clean + resolved answers |
+| `artifacts/` | `artifacts`, `history` | Run/batch dirs, manifests, history.jsonl |
+| `browser/` | `browser`, `locale` | Playwright session, auth storage, button labels |
+
+Barrels export **values only**; types live under `packages/core/src/types/<domain>/`.
 
 ## Data flow (today)
 

@@ -1,7 +1,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { historyFile, ensureGformLayout, getGformHome } from "../paths/home.js";
-import type { HistoryRecord } from "../types/artifacts/index.js";
+import { historyFile, ensureGformLayout, getGformHome } from "../../paths/home.js";
+import type { HistoryRecord } from "../../types/artifacts/index.js";
 
 export function readHistory(home = getGformHome()): HistoryRecord[] {
   ensureGformLayout(home);

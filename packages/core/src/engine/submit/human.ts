@@ -1,4 +1,4 @@
-import { logger } from "../utils/logger.js";
+import { logger } from "../../utils/logger.js";
 
 /** True when we can pause for a human (interactive terminal). */
 export function canAssistHuman(override?: boolean): boolean {

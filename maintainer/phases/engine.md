@@ -1,6 +1,6 @@
 # Phase: `packages/core/src/engine` subdirectory layout
 
-> **Draft — move-only refactor.** Do after Wave B shim cleanup; prefer before or early in Wave C so emit/logger touch fewer flat files.
+> **Status:** layout move done in working tree (review before commit). Prefer before Wave C so emit/logger touch fewer flat files.
 
 **Goal:** Stop the 15-file flat `engine/` dump. Group by domain with barrels; **no behavior change**.
 

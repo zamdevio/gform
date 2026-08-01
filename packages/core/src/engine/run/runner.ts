@@ -1,46 +1,46 @@
 import { join } from "node:path";
-import type { FormConfig } from "../types/config/index.js";
-import { logger, setLogSink } from "../utils/logger.js";
-import { ActionError, GformError, SubmitError } from "../utils/errors.js";
-import { closeSession, launchSession, waitUntilBrowserClosed } from "./browser.js";
+import type { FormConfig } from "../../types/config/index.js";
+import { logger, setLogSink } from "../../utils/logger.js";
+import { ActionError, GformError, SubmitError } from "../../utils/errors.js";
+import { closeSession, launchSession, waitUntilBrowserClosed } from "../browser/browser.js";
 import { runStep } from "./actions.js";
-import { withEnglishUi } from "./locale.js";
+import { withEnglishUi } from "../browser/locale.js";
 import {
   assertInspectAllowsRun,
   fingerprintConfig,
   inspectFormUrl,
-} from "./inspect.js";
+} from "../inspect/inspect.js";
 import {
   appendHistory,
   hasSuccessfulFingerprint,
   mapPool,
   parseDelayMs,
   sleep,
-} from "./history.js";
+} from "../artifacts/history.js";
 import { configHasPools, resolveConfigForRun } from "./variants.js";
 import {
   extractResolvedAnswers,
   hasUniqueFieldCollision,
   uniqueFieldSignature,
-} from "./answers.js";
+} from "../library/answers.js";
 import {
   appendRunLog,
   createBatchDir,
   createRunDir,
   writeBatchManifest,
   writeManifest,
-} from "./artifacts.js";
-import { defaultAuthPath } from "../paths/home.js";
-import { localIso } from "../utils/time.js";
-import { canAssistHuman, waitForHuman } from "./human.js";
-import { softWallAssistMessage } from "./walls.js";
+} from "../artifacts/artifacts.js";
+import { defaultAuthPath } from "../../paths/home.js";
+import { localIso } from "../../utils/time.js";
+import { canAssistHuman, waitForHuman } from "../submit/human.js";
+import { softWallAssistMessage } from "../submit/walls.js";
 import type {
   BatchOverrides,
   RunOverrides,
   RunResult,
   VariantMode,
-} from "../types/run/index.js";
-import type { BatchManifest, RunManifest } from "../types/artifacts/index.js";
+} from "../../types/run/index.js";
+import type { BatchManifest, RunManifest } from "../../types/artifacts/index.js";
 
 async function probePageGates(
   page: import("playwright").Page,

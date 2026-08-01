@@ -1,5 +1,5 @@
-import type { SubmitOutcomeKind } from "../types/submit/index.js";
-import type { WallKind } from "../types/walls/index.js";
+import type { SubmitOutcomeKind } from "../../types/submit/index.js";
+import type { WallKind } from "../../types/walls/index.js";
 
 /**
  * Soft walls: solvable with human help (visible browser + Enter).
