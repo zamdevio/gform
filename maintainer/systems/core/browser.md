@@ -1,19 +1,27 @@
 # Browser / session
 
-**Path today:** `packages/core/src/engine/browser.ts`
+**Path today:** `packages/core/src/engine/browser/`
 
 ## Responsibilities
 
 - `launchSession` / `closeSession` / `waitUntilBrowserClosed`
-- Optional `storageState` from `$GFORM_HOME/auth/google.json` when `--auth`
-- `interactiveGoogleLogin` — headed sign-in + Enter to save (HITL)
+- Auth: `createAuthProfile`, `verifyAuthProfile`, `profiles.ts`, `launch.ts`
+- Session registry for SIGINT close-all
+- Optional `storageState` from active (or named) profile when `auth: true`
+
+## Auth layout
+
+```text
+$GFORM_HOME/auth/active.json
+$GFORM_HOME/auth/profiles/<name>/{storage.json,meta.json}
+```
+
+`resolveAuthProfileForUse`: explicit → active → host `whenUnresolved` callback.
 
 ## Impurity today
 
-`node:fs`, `process.cwd()`, `process.on(SIGINT|SIGTERM)`, `process.stdin` for Enter.
+`node:fs`, `process.on(SIGINT|SIGTERM)`, `process.stdin`, `child_process` for `xdg-open`/`open`.
 
 ## Target
 
-- Playwright stays a core dependency (automation engine) but launch options come from ctx/opts.
-- Signal / stdin / TTY → **host adapters** (`system.isTty`, `system.waitForEnter`, `system.onSignal`) so Workers/non-Node hosts do not pull Node process APIs through the root barrel.
-- Auth file path IO via `adapters.fs`.
+Signal / stdin / TTY / open-URL → host adapters. Auth IO via `adapters.fs`.

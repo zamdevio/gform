@@ -6,7 +6,10 @@ Default:
 
 ```text
 ~/.local/share/gform/
-  auth/google.json
+  auth/
+    active.json
+    profiles/<name>/storage.json
+    profiles/<name>/meta.json
   forms/                 # global library (gform add)
   artifacts/             # batches + runs
   history.jsonl
@@ -69,11 +72,10 @@ gform delete all --yes
 ## Clean (generated only)
 
 ```bash
-gform clean preview
-gform clean artifacts --yes
+gform clean artifacts              # preview, then y/N (default N)
+gform clean artifacts --yes        # skip prompt (required non-TTY)
 gform clean artifacts --older-than 7 --yes
-gform clean history --yes
-gform clean auth --yes
+gform clean all                    # artifacts + history + auth
 ```
 
 Forms are **not** cleaned — use `gform delete`.

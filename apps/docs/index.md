@@ -32,7 +32,7 @@ features:
   - title: Policies
     details: Named presets (safe, demo, load, watch) merge cleanly with CLI flags.
   - title: Auth when needed
-    details: Interactive gform auth login once; later runs reuse cookies with --auth.
+    details: gform auth create (system Chrome preferred); later runs use --auth or --profile.
   - title: Core SDK
     details: "@zamdevio/gform-core — same engine the CLI uses; also gform/core from the root package."
 ---

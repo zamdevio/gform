@@ -6,13 +6,15 @@
 
 ```text
 $GFORM_HOME/          (default: $XDG_DATA_HOME/gform or ~/.local/share/gform)
-  auth/google.json
+  auth/
+    active.json
+    profiles/<name>/{storage.json,meta.json}
   forms/
   artifacts/
   history.jsonl
 ```
 
-`ensureGformLayout`, `formsLibraryDir`, `artifactsDir`, `stampId`, `safeSegment`.
+`ensureGformLayout`, `authProfilesDir`, `formsLibraryDir`, `artifactsDir`, `stampId`, `safeSegment`.
 
 ## Impurity today
 
@@ -20,4 +22,4 @@ $GFORM_HOME/          (default: $XDG_DATA_HOME/gform or ~/.local/share/gform)
 
 ## Target
 
-Host resolves home via env adapter and passes `paths: CoreResolvedPaths` into `createCoreContext`. Core never reads `process.env` directly.
+Host resolves home via env adapter and passes `paths: CoreResolvedPaths` into `createCoreContext`.

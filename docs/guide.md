@@ -24,9 +24,10 @@ Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 | `gform inspect <target>` | Public metadata + risk flags |
 | `gform run <form>` | Execute steps |
 | `gform run <form> --headed` / `--headless` | Visible vs unattended |
-| `gform run <form> --auth` | Load `$GFORM_HOME/auth/google.json` |
-| `gform run list\|show\|last` | Artifact history (includes `submit=` outcome) |
-| `gform auth login` | Save Google session for `--auth` |
+| `gform run <form> --auth` | Load session (active → picker → first) |
+| `gform run <form> --profile <name>` | One-shot profile (implies `--auth`) |
+| `gform run list\|show\|last` | Artifact history (listing UI; `--json` raw) |
+| `gform auth create\|activate\|list` | Google session profiles |
 
 `<form>` can be a name (`contact`) or a path (`forms/foo.yaml`).
 
@@ -131,4 +132,4 @@ On step failure, screenshots land under `$GFORM_HOME/artifacts/<runId>/screensho
 - [ ] All pages answered in YAML
 - [ ] Last step is `submit` (not `pause`)
 - [ ] `gform run … --headless` (or `--policy load`)
-- [ ] Only if needed: `gform auth login` then `--auth`
+- [ ] Only if needed: `gform auth create` → `activate` → `--auth`

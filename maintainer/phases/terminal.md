@@ -1,0 +1,94 @@
+# Phase: Terminal UX protocols
+
+> **Status:** drafted after auth/abort slice. Ship in parallel with [`aliases.md`](aliases.md); JSON envelopes after both stabilize.
+
+**Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
+
+---
+
+## Parallel tracks
+
+| Track | Doc | Relationship |
+|-------|-----|--------------|
+| **Aliases** | [`aliases.md`](aliases.md) | Argv preprocess (`ls`/`rm`/`val`, `-jp`, …) — **parallel** with this phase |
+| **Terminal** | this file | Timers, `--live`/`--progress`, OSC-8 links, progress protocols |
+| **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After aliases + terminal basics; smoke `-j`/`-jp` per command |
+
+Do **not** block aliases on live progress, or live progress on full JSON envelopes.
+
+---
+
+## Already shipped (baseline)
+
+- Listing footers: `list` / `inspect` / `auth list` / **`run`** → `cmd · ok|fail · Nms`
+- SIGINT warn-before-stop + coloured warn via host logger
+- Print-and-go emit → `[gform] [level] …`
+
+---
+
+## 1) Timers (expand)
+
+| Work | Notes |
+|------|--------|
+| Shared CLI helper | One `withCommandTimer(name, fn)` (or listing.footer everywhere) |
+| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `clean`, `delete` |
+| Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
+
+---
+
+## 2) Live progress (opt-in)
+
+**Default stays print-and-go.** No spinner by default.
+
+| Flag | Behavior |
+|------|----------|
+| `--progress` / `--live` | Optional redrawing status (single line or small block) for concurrent runs |
+| off | Today’s line-based emit |
+
+Ship only after abort handling stays clean under redraw + SIGINT (already mostly there). Prefer **one** status line + worker logs below, not a full TUI.
+
+---
+
+## 3) Terminal protocols
+
+| Protocol | Use |
+|----------|-----|
+| **OSC-8 hyperlinks** | Form URLs, artifact paths, docs links in `inspect` / `run show` / list details — clickable in supporting terminals |
+| **Progress (optional)** | OSC / `\r` redraw for `--live` only; never corrupt JSON mode |
+| **Title (optional)** | `process.title` / OSC-0 while a batch runs (`gform run contact 2/5`) |
+| **BEL** | Avoid unless user-facing hard failure and TTY |
+
+Respect `NO_COLOR`, `--json`, `--silent`. Links degrade to plain URLs when OSC-8 unsupported (or always print raw URL + optional linked label).
+
+---
+
+## 4) JSON envelopes (after)
+
+Wave D: stable `-j` / `-jp` shapes for `auth`, `inspect`, `run list|show`, etc. Smoke matrix:
+
+```bash
+gform list -j
+gform inspect <target> -j
+gform run list -j
+gform auth list -j
+gform run show <id> -j
+```
+
+Pretty default via `--json-pretty` / `-jp` (aliases phase).
+
+---
+
+## Ordering suggestion
+
+1. Finish aliases preprocess (shorts + command aliases) — parallel start OK  
+2. Terminal: shared timers + OSC-8 links on inspect/run  
+3. Terminal: `--live` / `--progress` (guarded)  
+4. JSON envelope smoke + docs  
+
+---
+
+## Out of scope here
+
+- Full Ink/React TUI  
+- Mutating historical artifact statuses (write-layer only going forward — `cancelled` already)  
+- Changing default log style away from `[gform] [level]`

@@ -88,7 +88,7 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 4. [x] Move chalk/console logger **to CLI** (`packages/cli/src/shared/logger`).
 5. [x] CLI: `createCliRunEmitter` → maps events to human logger; `preAction` installs host emit.
 6. [x] Keep `setLogSink` for `run.log` mirror from the bridge.
-7. [x] Maintainer: `systems/cli/README.md` + `systems/cli/emit.md`; stub `cli.md`.
+7. [x] Maintainer: `systems/cli/README.md` + `emit.md` + `listing.md` (no top-level `cli.md`).
 
 **Done when:** `rg 'console\\.' packages/core/src` is empty; CLI output still looks the same; `systems/cli/emit.md` exists. ✅ (working tree — review before commit)
 

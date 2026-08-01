@@ -5,7 +5,7 @@ How subsystems wire **today**. Sequencing lives in `maintainer/phases/`.
 | Map | Topic |
 |-----|--------|
 | [`core/README.md`](core/README.md) | Engine sheets (config, runner, walls, runtime target, …) |
-| [`cli/README.md`](cli/README.md) · [`cli/emit.md`](cli/emit.md) | Commander host — logger, emit pipe (`cli.md` stub) |
+| [`cli/README.md`](cli/README.md) · [`cli/emit.md`](cli/emit.md) · [`cli/listing.md`](cli/listing.md) | Commander host — logger, emit, listings |
 | [`health.md`](health.md) | typecheck / test / knip / madge |
 
 ## Package split (one-liner)
@@ -20,4 +20,4 @@ forms/ profiles/                       — repo examples only (not core source)
 **Rule:** core must not import `commander`. Build: `pnpm core:build` then `pnpm cli:build`.
 
 Agents: [`../agents/README.md`](../agents/README.md).  
-Deep core maps: [`core/`](core/). Do **not** keep a separate `core-cli.md` — that overview lives here + `core/` + `cli.md`.
+Deep core maps: [`core/`](core/). Do **not** keep a separate `core-cli.md` — that overview lives here + `core/` + [`cli/`](cli/).

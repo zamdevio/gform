@@ -8,7 +8,7 @@
 | `renameForm` | Library + optional cwd twin |
 | `verifyForm` | Zod check via lookup |
 | `deleteLibraryForm` / `deleteAll…` | Library only |
-| `cleanArtifacts` / `cleanHistory` / `cleanAuth` | Generated data only |
+| `cleanPreview` / `cleanArtifacts` / `cleanHistory` / `cleanAuth` | Generated data only (`clean all` = all three; forms via `delete`) |
 
 ## Target
 

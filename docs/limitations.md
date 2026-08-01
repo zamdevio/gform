@@ -9,7 +9,7 @@ On a TTY with a **headed** browser, soft walls pause: solve the hard bit in the 
 | Wall | Assist |
 |---|---|
 | CAPTCHA / unusual traffic | Solve in browser — **no bypass** |
-| Login / permission | Sign in in browser, or use `gform auth login` + `--auth` |
+| Login / permission | Sign in in browser, or use `gform auth create` + `--auth` |
 | Field validation errors after submit | Fix answers in browser |
 | File uploads | Put a `pause` step (optional `message:`) before/after the upload question |
 
@@ -31,14 +31,14 @@ No amount of clicking helps. We **stop**, log why, and write the run manifest / 
 | Thing | Why |
 |---|---|
 | CAPTCHA / bot-challenge **bypass** | Abuse vector; assist only |
-| Headless email+password Google login in YAML | Unsafe and brittle — use `gform auth login` |
+| Headless email+password Google login in YAML | Unsafe and brittle — use `gform auth create` |
 | Bulk spam / fabricated research spam | Abusive |
 | Guaranteed survival after the owner redesigns questions | Update your YAML |
 
 ## What works well
 
 - Public forms (no login)
-- Signed-in forms after `gform auth login` + `--auth`
+- Signed-in forms after `gform auth create` + `--auth`
 - Soft walls with `--policy demo|watch` (headed) + assist on TTY
 - Multi-page radio / checkbox / text / dropdown + Next/Submit
 - Fully unattended runs when YAML is complete and `--no-assist` (or non-TTY)
