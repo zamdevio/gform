@@ -34,11 +34,16 @@ function syncRunOptionsFromGlobals(program: Command): void {
     noColor?: boolean;
     noLogChannel?: boolean;
     noLogPrefix?: boolean;
+    top?: string;
+    full?: boolean;
   }>();
 
   const noColor =
     Boolean(opts.noColor) || argvHas("--no-color") || Boolean(process.env.NO_COLOR);
   configureStyle(noColor);
+
+  const topRaw = opts.top != null ? Number(opts.top) : 10;
+  const top = Number.isFinite(topRaw) && topRaw > 0 ? Math.floor(topRaw) : 10;
 
   setCliRunOptions({
     debug: Boolean(opts.debug) || argvHas("--debug"),
@@ -50,6 +55,8 @@ function syncRunOptionsFromGlobals(program: Command): void {
     noLogChannel:
       Boolean(opts.noLogChannel) || argvHas("--no-log-channel") || argvHas("-nlc"),
     noLogPrefix: Boolean(opts.noLogPrefix) || argvHas("--no-log-prefix") || argvHas("-nlp"),
+    top,
+    full: Boolean(opts.full) || argvHas("--full") || argvHas("-F"),
   });
 
   const run = getCliRunOptions();
@@ -74,7 +81,9 @@ export async function runCli(argv = process.argv): Promise<void> {
     .option("--no-color", "Disable ANSI colors", false)
     .option("--no-log-channel", "Omit [info]/[warn] tags on human log lines", false)
     .option("--no-log-prefix", "Omit [gform] prefix on human log lines", false)
-  // Multi-char shorts (-jp, -ncl, -nlc, -nlp) land via aliases preprocess — see phases/aliases.md.
+    .option("-T, --top <n>", "List limit for human/list outputs", "10")
+    .option("-F, --full", "Show full lists (ignore --top)", false)
+    // Multi-char shorts (-jp, -ncl, -nlc, -nlp) via aliases preprocess — phases/aliases.md
     .hook("preAction", (_thisCommand, actionCommand) => {
       syncRunOptionsFromGlobals(program);
       const name = actionCommand.name();

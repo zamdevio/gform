@@ -5,7 +5,8 @@ Thin Commander host — argv, banners, help, `--ask` UI, **logger + emit pipe**.
 | Doc | Covers |
 |-----|--------|
 | [`emit.md`](emit.md) | `RunEmitter` → CLI logger |
-| [`../cli.md`](../cli.md) | Legacy stub (redirect) — command map + color tokens until further split |
+| [`listing.md`](listing.md) | Primary list payload + `-T`/`-F` policy |
+| [`../cli.md`](../cli.md) | Stub — command map + color tokens |
 
 ## Stack
 

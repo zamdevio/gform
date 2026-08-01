@@ -11,6 +11,8 @@ const base: CliRunOptions = {
   noColor: false,
   noLogChannel: false,
   noLogPrefix: false,
+  top: 10,
+  full: false,
 };
 
 describe("logger policy", () => {

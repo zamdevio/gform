@@ -5,6 +5,9 @@ import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInsp
 import { logger } from "../../shared/logger/index.js";
 import { editForm } from "../../edit/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
+import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
+import { style } from "../../shared/style.js";
 
 export function registerRunCommand(program: Command): void {
   const run = program.command("run").description("Execute a form, or inspect past runs");
@@ -23,26 +26,51 @@ export function registerRunCommand(program: Command): void {
         status?: string;
         json: boolean;
       }) => {
+        const started = Date.now();
+        const runOpts = getCliRunOptions();
         const entries = listArtifactEntries().filter((e) => {
           if (opts.form && e.form !== opts.form) return false;
           if (opts.policy && e.policy !== opts.policy) return false;
           if (opts.status && e.status !== opts.status) return false;
           return true;
         });
-        if (opts.json) {
-          console.log(JSON.stringify(entries, null, 2));
+        if (opts.json || runOpts.json) {
+          const pretty = runOpts.jsonPretty !== false;
+          console.log(pretty ? JSON.stringify(entries, null, 2) : JSON.stringify(entries));
           return;
         }
         if (!entries.length) {
           logger.warn("No artifacts yet.");
           return;
         }
-        for (const e of entries) {
-          const submit = e.submit ? `\tsubmit=${e.submit}` : "";
-          console.log(
-            `${e.id}\t${e.kind}\tform=${e.form ?? "?"}\tpolicy=${e.policy ?? "-"}\tstatus=${e.status ?? "?"}${submit}`,
-          );
+        const slice = applyListPolicy(entries, listPolicyFromRun(runOpts));
+        listing.meta({
+          runs: String(entries.length),
+          shown: slice.truncated
+            ? `${slice.shown.length}/${slice.total}`
+            : String(slice.total),
+        });
+        listing.blank();
+        listing.section("Artifacts");
+        for (const e of slice.shown) {
+          const statusColor =
+            e.status === "success" || e.status === "finished"
+              ? style.ok
+              : e.status === "failed"
+                ? style.err
+                : style.warn;
+          const bits = [
+            style.dim(e.kind),
+            `form=${style.white(e.form ?? "?")}`,
+            e.policy ? `policy=${style.accent(e.policy)}` : null,
+            `status=${statusColor(e.status ?? "?")}`,
+            e.submit ? `submit=${style.white(e.submit)}` : null,
+          ].filter(Boolean);
+          listing.bullet(`${style.bold(e.id)}`);
+          listing.detail(bits.join(` ${style.dim("·")} `));
         }
+        listing.moreHidden(slice);
+        listing.footer("run list", "ok", Date.now() - started);
       },
     );
 

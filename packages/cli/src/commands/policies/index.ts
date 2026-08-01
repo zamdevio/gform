@@ -1,9 +1,9 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError } from "@zamdevio/gform-core";
-import { editForm } from "../../edit/index.js";
-import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
+import { listPolicies } from "@zamdevio/gform-core";
+import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
+import { style } from "../../shared/style.js";
+import { logger } from "../../shared/logger/index.js";
 
 export function registerPoliciesCommand(program: Command): void {
   program
@@ -11,18 +11,37 @@ export function registerPoliciesCommand(program: Command): void {
     .description("List named run policy presets")
     .option("--json", "JSON output", false)
     .action((opts: { json: boolean }) => {
+      const started = Date.now();
+      const run = getCliRunOptions();
       const policies = listPolicies();
-      if (opts.json) {
-        console.log(JSON.stringify(policies, null, 2));
+      if (opts.json || run.json) {
+        const pretty = run.jsonPretty !== false;
+        console.log(pretty ? JSON.stringify(policies, null, 2) : JSON.stringify(policies));
         return;
       }
-      for (const policy of policies) {
+      if (!policies.length) {
+        logger.warn("No policies registered.");
+        return;
+      }
+      const slice = applyListPolicy(policies, listPolicyFromRun(run));
+      listing.meta({
+        policies: String(policies.length),
+        shown: slice.truncated ? `${slice.shown.length}/${slice.total}` : String(slice.total),
+      });
+      listing.blank();
+      listing.section("Presets");
+      for (const policy of slice.shown) {
         const d = policy.defaults;
-        console.log(
-          `${policy.name}\t${policy.description}\trepeat=${d.repeat ?? 1} concurrency=${d.concurrency ?? 1}`,
+        listing.bullet(
+          `${style.bold(policy.name)}  ${style.dim("—")} ${style.white(policy.description)}`,
+        );
+        listing.detail(
+          `repeat=${d.repeat ?? 1} ${style.dim("·")} concurrency=${d.concurrency ?? 1}`,
         );
       }
-      console.log("\nUsage: gform run <form> --policy load");
+      listing.moreHidden(slice);
+      listing.blank();
+      listing.summary("Usage: gform run <form> --policy load");
+      listing.footer("policies", "ok", Date.now() - started);
     });
-
 }

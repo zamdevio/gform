@@ -8,9 +8,10 @@ export type LogFormatOptions = {
 
 export type LogLevel = "info" | "notice" | "warn" | "error" | "tip" | "verbose" | "debug";
 
+/** Channel colors — i18nprune base + gform tip/verbose/debug. */
 const levelColor: Record<LogLevel, (s: string) => string> = {
-  info: style.accent,
-  notice: style.ok,
+  info: style.ok,
+  notice: style.warn,
   warn: style.warn,
   error: style.err,
   tip: style.tip,
@@ -19,15 +20,17 @@ const levelColor: Record<LogLevel, (s: string) => string> = {
 };
 
 function joinLogParts(parts: string[]): string {
-  return parts.filter(Boolean).join(" ");
+  return parts.filter((p) => p.length > 0).join(" ");
 }
 
-function appPrefix(): string {
-  return style.dim(`[${CLI_NAME}]`);
+/** `[label]` — dim brackets, colored inner (i18nprune). */
+export function bracketTag(label: string, color: (s: string) => string): string {
+  return `${style.dim("[")}${color(label)}${style.dim("]")}`;
 }
 
-function bracketTag(tag: string, color: (s: string) => string): string {
-  return color(`[${tag}]`);
+/** `[gform]` — dim brackets, bold cyan name. */
+export function appPrefix(): string {
+  return `${style.dim("[")}${style.bold(style.accent(CLI_NAME))}${style.dim("]")}`;
 }
 
 function formatTaggedLine(
@@ -70,7 +73,7 @@ export function stepLine(
   message: string,
   format: LogFormatOptions = {},
 ): string {
-  const mark = style.dim(`[${index}/${total}]`);
+  const mark = `${style.dim("[")}${style.dim(`${index}/${total}`)}${style.dim("]")}`;
   const parts: string[] = [];
   if (!format.noLogPrefix) parts.push(appPrefix());
   if (!format.noLogChannel) parts.push(mark);

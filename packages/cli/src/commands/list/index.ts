@@ -1,10 +1,18 @@
 import type { Command } from "commander";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { listResolvableForms, loadFormConfig, interactiveGoogleLogin, formatInspection, inspectFormUrl, findArtifact, listArtifactEntries, readBatchManifest, readManifest, formatAnswersBlock, readHistory, addFormToLibrary, cleanArtifacts, cleanAuth, cleanHistory, cleanPreview, deleteAllLibraryForms, deleteLibraryForm, previewLibraryForms, renameForm, verifyForm, formatPolicyFlags, getPolicy, listPolicies, mergePolicyWithCli, initFormFromUrl, runFormBatch, configHasPools, defaultAuthPath, formsLibraryDir, getGformHome, GformError } from "@zamdevio/gform-core";
+import {
+  listResolvableForms,
+  loadFormConfig,
+  inspectFormUrl,
+  readHistory,
+  formatPolicyFlags,
+  configHasPools,
+  getGformHome,
+} from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
-import { editForm } from "../../edit/index.js";
-import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
+import { lookupFromOpts } from "../../shared/helpers.js";
+import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
+import { style } from "../../shared/style.js";
 
 export function registerListCommand(program: Command): void {
   program
@@ -14,27 +22,31 @@ export function registerListCommand(program: Command): void {
     .option("--policy", "Fetch live risk flags (slower)", false)
     .option("--json", "JSON output", false)
     .action(async (opts: { formsDir?: string; policy: boolean; json: boolean }) => {
+      const started = Date.now();
+      const run = getCliRunOptions();
       const lookup = lookupFromOpts(opts);
       const forms = listResolvableForms(lookup);
       if (!forms.length) {
         logger.warn("No forms found on search path. Try: gform add ./forms/foo.yaml");
         return;
       }
+
       const rows = [];
       for (const form of forms) {
         const config = loadFormConfig(form.path, lookup);
         const hist = readHistory().filter((h) => h.form === config.name);
+        const history = {
+          ok: hist.filter((h) => h.status === "success").length,
+          fail: hist.filter((h) => h.status === "failed").length,
+          skip: hist.filter((h) => h.status === "skipped").length,
+        };
         const row: Record<string, unknown> = {
           name: form.name,
           path: form.path,
           source: form.source,
           steps: config.steps.length,
           pools: configHasPools(config),
-          history: {
-            ok: hist.filter((h) => h.status === "success").length,
-            fail: hist.filter((h) => h.status === "failed").length,
-            skip: hist.filter((h) => h.status === "skipped").length,
-          },
+          history,
         };
         if (opts.policy) {
           try {
@@ -46,16 +58,36 @@ export function registerListCommand(program: Command): void {
           }
         }
         rows.push(row);
-        if (!opts.json) {
-          const h = row.history as { ok: number; fail: number; skip: number };
-          const pools = configHasPools(config) ? "pools" : "no-pools";
-          const pol = opts.policy ? `\tpolicy=${row.policy}` : "";
-          console.log(
-            `${form.name}\t${form.path}\t${config.steps.length} steps\t${pools}\tok=${h.ok} fail=${h.fail} skip=${h.skip}${pol}`,
-          );
-        }
       }
-      if (opts.json) console.log(JSON.stringify(rows, null, 2));
-    });
 
+      if (opts.json || run.json) {
+        const pretty = run.jsonPretty !== false;
+        console.log(pretty ? JSON.stringify(rows, null, 2) : JSON.stringify(rows));
+        return;
+      }
+
+      const slice = applyListPolicy(rows, listPolicyFromRun(run));
+      listing.meta({
+        forms: String(rows.length),
+        home: getGformHome(),
+        shown: slice.truncated ? `${slice.shown.length}/${slice.total}` : String(slice.total),
+      });
+      listing.blank();
+      listing.section("Forms");
+      for (const row of slice.shown) {
+        const h = row.history as { ok: number; fail: number; skip: number };
+        const pools = row.pools ? style.accent("pools") : style.dim("no-pools");
+        const stats = `${style.ok(`ok=${h.ok}`)} ${style.err(`fail=${h.fail}`)} ${style.dim(`skip=${h.skip}`)}`;
+        const pol =
+          opts.policy && row.policy != null
+            ? ` ${style.dim("·")} ${style.warn(String(row.policy))}`
+            : "";
+        listing.bullet(
+          `${style.bold(String(row.name))}  ${style.white(`${row.steps} steps`)} ${style.dim("·")} ${pools} ${style.dim("·")} ${stats}${pol}`,
+        );
+        listing.detail(String(row.path));
+      }
+      listing.moreHidden(slice);
+      listing.footer("list", "ok", Date.now() - started);
+    });
 }
