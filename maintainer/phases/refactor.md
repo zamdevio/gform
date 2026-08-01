@@ -82,15 +82,15 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 
 ## Wave C — `RunEmitter` + strip `console.*` from core
 
-1. Define `RunEvent` / `RunEmitter` in `types/shared/run/`.
-2. Implement `emitRunEvent` / `noopRunEmitter` / `emitRunMessage` in `shared/run/`.
-3. Replace `logger.*` calls inside core with `emitRunMessage(host?.emit, …)`.
-4. Move chalk/console logger **to CLI** (`packages/cli/src/shared/logger` or keep thin re-export).
-5. CLI: `createCliRunEmitter` → maps events to human logger; wire every command that calls core.
-6. Keep `setLogSink` behavior as CLI-side file mirror from the same emitter (optional).
-7. **Maintainer maps:** split `systems/cli.md` → `systems/cli/README.md` + `systems/cli/emit.md` (host emitter pipe). Keep a short stub at `cli.md` that points at `cli/` if anything still links the old path, or update all links in the same change.
+1. [x] Define `RunEvent` / `RunEmitter` in `types/shared/run/`.
+2. [x] Implement `emitRunEvent` / `noopRunEmitter` / `emitRunMessage` in `shared/run/`.
+3. [x] Core `utils/logger` is emit-bridge only (`setHostEmit`); no chalk/console. (Thread `host.emit` into op signatures later if needed.)
+4. [x] Move chalk/console logger **to CLI** (`packages/cli/src/shared/logger`).
+5. [x] CLI: `createCliRunEmitter` → maps events to human logger; `preAction` installs host emit.
+6. [x] Keep `setLogSink` for `run.log` mirror from the bridge.
+7. [x] Maintainer: `systems/cli/README.md` + `systems/cli/emit.md`; stub `cli.md`.
 
-**Done when:** `rg 'console\\.' packages/core/src` is empty; CLI output still looks the same; `systems/cli/emit.md` exists.
+**Done when:** `rg 'console\\.' packages/core/src` is empty; CLI output still looks the same; `systems/cli/emit.md` exists. ✅ (working tree — review before commit)
 
 ---
 

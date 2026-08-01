@@ -5,7 +5,7 @@ How subsystems wire **today**. Sequencing lives in `maintainer/phases/`.
 | Map | Topic |
 |-----|--------|
 | [`core/README.md`](core/README.md) | Engine sheets (config, runner, walls, runtime target, …) |
-| [`cli.md`](cli.md) | Commander host — help/banners/colors/`--ask` (→ `cli/*` in Waves C/D) |
+| [`cli/README.md`](cli/README.md) · [`cli/emit.md`](cli/emit.md) | Commander host — logger, emit pipe (`cli.md` stub) |
 | [`health.md`](health.md) | typecheck / test / knip / madge |
 
 ## Package split (one-liner)

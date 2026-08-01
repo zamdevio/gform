@@ -14,10 +14,10 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 
 ## Next
 
-1. Wave B hygiene landed (`940f6ad`); CLI locked to **`verify`** only
-2. [`engine.md`](engine.md) — subdir split (working tree; review before commit)
-3. Wave C emit + [`logger.md`](logger.md) (CLI logger / quiet / json flags)
-4. [`aliases.md`](aliases.md) — canonical `verify`; `ls`/`rm` + flag shorts (after logger globals)
+1. Engine subdirs landed (`1379461`); CLI locked to **`verify`** only
+2. Wave C emit + CLI logger (working tree — review before commit)
+3. [`aliases.md`](aliases.md) — `ls`/`rm`/`val` + remaining short flags via preprocess
+4. (logger globals `-q/-s/-j/…` already on root; alias preprocess still pending)
 5. [`version.md`](version.md) — `version --check/--reset` + `$GFORM_HOME/state/version.json`
 6. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
 7. Hold publishing core / profiles runtime until after purity waves

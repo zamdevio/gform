@@ -1,6 +1,6 @@
 # Phase: CLI logger + output policy
 
-> **Draft — implement as its own wave** (sizeable; port patterns from i18nprune, don’t invent a second style).
+> **Status:** core emit bridge + CLI logger/policy/flags landed with Wave C (working tree). Remaining: JSON envelopes (Wave D), alias preprocess shorts, prettier success line style tweaks.
 
 **Goal:** Sexy, channel-aware CLI logger in `packages/cli` (not core). Core keeps emitting via `RunEmitter` (Wave C); CLI maps events → logger channels. Add global output flags.
 

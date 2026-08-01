@@ -47,13 +47,14 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`.
 | Short | Long | Ship with |
 |-------|------|-----------|
 | `-j` | `--json` | logger / Wave D |
-| `-jp` | `--json-pretty <bool>` | default `"true"` |
-| `-q` | `--quiet` | logger |
-| `-s` | `--silent` | logger |
-| `-ncl` | `--no-color` | now |
-| `-nlc` | `--no-log-channel` | logger |
-| `-nlp` | `--no-log-prefix` | logger |
-| `-d` | `--debug` | now |
+| `-jp` | `--json-pretty <bool>` | default `"true"` — **preprocess** (Commander forbids multi-char `-jp`) |
+| `-q` | `--quiet` | root option now |
+| `-s` | `--silent` | root option now |
+| `-ncl` | `--no-color` | **preprocess** (long registered now) |
+| `-nlc` | `--no-log-channel` | **preprocess** |
+| `-nlp` | `--no-log-prefix` | **preprocess** |
+| `-d` | `--debug` | root option now |
+| `-j` | `--json` | root option now |
 
 ---
 

@@ -30,4 +30,10 @@ export type { BrowserSession, LaunchOverrides } from "./browser/index.js";
 export type { RuntimeKind } from "./runtime/index.js";
 export type { CoreContextPlaceholder } from "./context/index.js";
 export type { CliJsonEnvelopePlaceholder } from "./json/index.js";
-export type { RunEmitter } from "./shared/run/index.js";
+export type {
+  RunEmitter,
+  RunEvent,
+  OperationId,
+  RunMessageLevel,
+  RunMessageChannel,
+} from "./shared/run/index.js";

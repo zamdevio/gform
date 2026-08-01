@@ -1,9 +1,10 @@
 import { input, select, number, confirm, checkbox } from "@inquirer/prompts";
 import type { Step } from "@zamdevio/gform-core";
+import { logger } from "../shared/logger/index.js";
 import { stepSummary } from "@zamdevio/gform-core";
 import { editCheckboxPools, editStringPool, syncPoolWithValue } from "./pools.js";
 import { isPromptCancel } from "./cancel.js";
-import { logger } from "@zamdevio/gform-core";
+import {  } from "@zamdevio/gform-core";
 
 const ACTIONS = [
   "text",

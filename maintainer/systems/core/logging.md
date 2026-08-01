@@ -1,30 +1,15 @@
-# Logging & emit (today → target)
+# Logging & emit
 
-## Today
+## Today (Wave C)
 
-`packages/core/src/utils/logger.ts` — chalk + **`console.log` / `console.error`**, optional `setLogSink` for `run.log`.
+| Layer | Role |
+|-------|------|
+| `types/shared/run` | `RunEvent` / `RunEmitter` / `OperationId` |
+| `shared/run` | `emitRunEvent`, `emitRunMessage`, `noopRunEmitter` |
+| `utils/logger.ts` | **Bridge only** — no chalk / no `console.*`; `setHostEmit` + `setLogSink` |
+| CLI `shared/logger/` | Human sink — `[gform] [info] …` + quiet/silent/json policy |
+| CLI `createCliRunEmitter` | Maps `run.message` → CLI logger |
 
-CLI and core share this logger. Hosts cannot cleanly subscribe without monkey-patching.
+**Rules:** no `console.*` in `packages/core/src/**`; host chooses human vs json; emit errors swallowed.
 
-## Target (i18nprune pattern)
-
-| Channel | Role |
-|---------|------|
-| `RunEmitter` | Streaming events: `run.message`, progress, started/completed |
-| CLI human pipe | `createCliRunEmitter(run)` → maps events → styled logger |
-| `--json` | **One** final envelope on stdout (`{ ok, kind, data, issues, meta }`) — not event NDJSON |
-
-Core helpers (target paths):
-
-```text
-types/shared/run/     RunEmitter, RunEvent, …
-shared/run/           emitRunEvent, noopRunEmitter, emitRunMessage
-```
-
-**Rules:**
-
-- No `console.*` in `packages/core/src/**`
-- Core never decides JSON vs human — host does
-- Swallow emit errors so a bad host subscriber cannot crash the engine
-
-See [`phases/refactor.md`](../../phases/refactor.md) Wave C–D.
+See [`../cli/emit.md`](../cli/emit.md), [`phases/logger.md`](../../phases/logger.md), [`phases/refactor.md`](../../phases/refactor.md) Wave C–D.

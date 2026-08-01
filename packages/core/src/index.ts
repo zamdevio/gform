@@ -30,6 +30,10 @@ export type {
   CoreContextPlaceholder,
   CliJsonEnvelopePlaceholder,
   RunEmitter,
+  RunEvent,
+  OperationId,
+  RunMessageLevel,
+  RunMessageChannel,
 } from "./types/index.js";
 
 // Config
@@ -68,7 +72,16 @@ export {
   ActionError,
   SubmitError,
 } from "./utils/errors.js";
-export { logger, setDebugEnabled, isDebugEnabled, setLogSink } from "./utils/logger.js";
+export {
+  logger,
+  setDebugEnabled,
+  isDebugEnabled,
+  setLogSink,
+  setHostEmit,
+  getHostEmit,
+  setActiveOp,
+  getActiveOp,
+} from "./utils/logger.js";
 export { localIso, localStamp } from "./utils/time.js";
 
 // Engine
@@ -127,4 +140,9 @@ export {
 } from "./engine/submit/index.js";
 
 export { GFORM_CORE_API } from "./shared/constants/index.js";
-export { noopRunEmitter, emitRunEvent } from "./shared/run/index.js";
+export {
+  noopRunEmitter,
+  emitRunEvent,
+  emitRunMessage,
+  nowMs,
+} from "./shared/run/index.js";

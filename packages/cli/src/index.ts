@@ -1,11 +1,61 @@
 import { Command } from "commander";
-import { GformError, logger, setDebugEnabled, getGformHome } from "@zamdevio/gform-core";
+import {
+  GformError,
+  getGformHome,
+  setDebugEnabled,
+  setHostEmit,
+  setActiveOp,
+  type OperationId,
+} from "@zamdevio/gform-core";
 import { bootstrap, argvHas } from "./shared/helpers.js";
 import { registerCommands } from "./commands/register.js";
 import { configureStyle } from "./shared/style.js";
 import { configureCliHelp, help } from "./shared/help.js";
 import { maybePrintCommandBanner } from "./shared/banner.js";
 import { CLI_ROOT_TAGLINE } from "./shared/ansi.js";
+import { logger } from "./shared/logger/index.js";
+import { canPrintCommandBanner } from "./shared/logger/policy.js";
+import { createCliRunEmitter } from "./shared/run/render-run-event.js";
+import { getCliRunOptions, setCliRunOptions } from "./shared/run-options.js";
+
+function parseJsonPretty(raw: unknown): boolean {
+  if (raw === undefined || raw === true || raw === "true" || raw === "1") return true;
+  if (raw === false || raw === "false" || raw === "0") return false;
+  return true;
+}
+
+function syncRunOptionsFromGlobals(program: Command): void {
+  const opts = program.opts<{
+    debug?: boolean;
+    quiet?: boolean;
+    silent?: boolean;
+    json?: boolean;
+    jsonPretty?: string | boolean;
+    noColor?: boolean;
+    noLogChannel?: boolean;
+    noLogPrefix?: boolean;
+  }>();
+
+  const noColor =
+    Boolean(opts.noColor) || argvHas("--no-color") || Boolean(process.env.NO_COLOR);
+  configureStyle(noColor);
+
+  setCliRunOptions({
+    debug: Boolean(opts.debug) || argvHas("--debug"),
+    quiet: Boolean(opts.quiet) || argvHas("--quiet") || argvHas("-q"),
+    silent: Boolean(opts.silent) || argvHas("--silent") || argvHas("-s"),
+    json: Boolean(opts.json) || argvHas("--json") || argvHas("-j"),
+    jsonPretty: parseJsonPretty(opts.jsonPretty),
+    noColor,
+    noLogChannel:
+      Boolean(opts.noLogChannel) || argvHas("--no-log-channel") || argvHas("-nlc"),
+    noLogPrefix: Boolean(opts.noLogPrefix) || argvHas("--no-log-prefix") || argvHas("-nlp"),
+  });
+
+  const run = getCliRunOptions();
+  setDebugEnabled(run.debug);
+  setHostEmit(run.json ? undefined : createCliRunEmitter(run));
+}
 
 export async function runCli(argv = process.argv): Promise<void> {
   bootstrap();
@@ -16,14 +66,25 @@ export async function runCli(argv = process.argv): Promise<void> {
     .name("gform")
     .description(CLI_ROOT_TAGLINE)
     .version("1.0.0")
-    .option("--debug", "God-tier developer diagnostics on stderr + run.log", false)
+    .option("-d, --debug", "God-tier developer diagnostics on stderr + run.log", false)
+    .option("-q, --quiet", "Less non-essential output", false)
+    .option("-s, --silent", "Suppress info/warn (errors still print)", false)
+    .option("-j, --json", "Machine-readable output (commands that support it)", false)
+    .option("--json-pretty <bool>", "Pretty-print JSON when --json is on (default: true)", "true")
     .option("--no-color", "Disable ANSI colors", false)
-    .hook("preAction", (thisCommand, actionCommand) => {
-      const opts = thisCommand.optsWithGlobals?.() ?? thisCommand.opts();
-      if (opts.debug || argvHas("--debug")) setDebugEnabled(true);
-      if (opts.noColor || argvHas("--no-color")) configureStyle(true);
+    .option("--no-log-channel", "Omit [info]/[warn] tags on human log lines", false)
+    .option("--no-log-prefix", "Omit [gform] prefix on human log lines", false)
+  // Multi-char shorts (-jp, -ncl, -nlc, -nlp) land via aliases preprocess — see phases/aliases.md.
+    .hook("preAction", (_thisCommand, actionCommand) => {
+      syncRunOptionsFromGlobals(program);
+      const name = actionCommand.name();
+      const op = (name === "gform" ? "gform" : name) as OperationId;
+      setActiveOp(op);
+      const run = getCliRunOptions();
+      if (canPrintCommandBanner(run)) {
+        maybePrintCommandBanner(actionCommand, program);
+      }
       logger.debug(`GFORM_HOME=${getGformHome()}`);
-      maybePrintCommandBanner(actionCommand, program);
     });
 
   configureCliHelp(program);
@@ -45,8 +106,8 @@ export async function runCli(argv = process.argv): Promise<void> {
     await program.parseAsync(argv);
   } catch (error) {
     if (error instanceof GformError) {
-      logger.error(error.message);
-      if (error.cause instanceof Error) logger.error(error.cause.message);
+      logger.err(error.message);
+      if (error.cause instanceof Error) logger.err(error.cause.message);
       process.exitCode = 1;
       return;
     }

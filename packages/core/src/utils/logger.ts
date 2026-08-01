@@ -1,7 +1,33 @@
-import chalk from "chalk";
+/**
+ * Core log bridge — no chalk / no console.
+ * Host (CLI) installs a {@link RunEmitter} via {@link setHostEmit}.
+ */
+import {
+  emitRunMessage,
+  type OperationId,
+  type RunEmitter,
+} from "../shared/run/index.js";
 
+let hostEmit: RunEmitter | undefined;
+let activeOp: OperationId = "gform";
 let debugEnabled = false;
 let logSink: ((line: string) => void) | undefined;
+
+export function setHostEmit(emit?: RunEmitter): void {
+  hostEmit = emit;
+}
+
+export function getHostEmit(): RunEmitter | undefined {
+  return hostEmit;
+}
+
+export function setActiveOp(op: OperationId): void {
+  activeOp = op;
+}
+
+export function getActiveOp(): OperationId {
+  return activeOp;
+}
 
 export function setDebugEnabled(enabled: boolean): void {
   debugEnabled = enabled;
@@ -15,45 +41,45 @@ export function setLogSink(sink?: (line: string) => void): void {
   logSink = sink;
 }
 
-function emit(line: string): void {
-  logSink?.(stripAnsi(line));
-}
-
-function stripAnsi(value: string): string {
-  return value.replace(/\u001b\[[0-9;]*m/g, "");
+function sink(tag: string, message: string): void {
+  logSink?.(`${tag} ${message}`);
 }
 
 export const logger = {
   info(message: string) {
-    const line = `${chalk.cyan("ℹ")} ${message}`;
-    console.log(line);
-    emit(`INFO ${message}`);
+    emitRunMessage(hostEmit, { op: activeOp, level: "info", message });
+    sink("INFO", message);
   },
   success(message: string) {
-    const line = `${chalk.green("✔")} ${message}`;
-    console.log(line);
-    emit(`OK ${message}`);
+    emitRunMessage(hostEmit, { op: activeOp, level: "notice", message });
+    sink("OK", message);
   },
   warn(message: string) {
-    const line = `${chalk.yellow("⚠")} ${message}`;
-    console.log(line);
-    emit(`WARN ${message}`);
+    emitRunMessage(hostEmit, { op: activeOp, level: "warn", message });
+    sink("WARN", message);
   },
   error(message: string) {
-    const line = `${chalk.red("✖")} ${message}`;
-    console.error(line);
-    emit(`ERR ${message}`);
+    emitRunMessage(hostEmit, { op: activeOp, level: "error", message });
+    sink("ERR", message);
   },
   step(index: number, total: number, message: string) {
-    const line = `${chalk.dim(`[${index + 1}/${total}]`)} ${message}`;
-    console.log(line);
-    emit(`STEP ${index + 1}/${total} ${message}`);
+    emitRunMessage(hostEmit, {
+      op: activeOp,
+      level: "info",
+      channel: "step",
+      message,
+      data: { index: index + 1, total },
+    });
+    sink("STEP", `${index + 1}/${total} ${message}`);
   },
-  /** God-tier developer diagnostics — only with --debug. */
   debug(message: string) {
     if (!debugEnabled) return;
-    const line = `${chalk.magenta("DBG")} ${message}`;
-    console.error(line);
-    emit(`DBG ${message}`);
+    emitRunMessage(hostEmit, {
+      op: activeOp,
+      level: "detail",
+      channel: "verbose",
+      message,
+    });
+    sink("DBG", message);
   },
 };
