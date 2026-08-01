@@ -1,18 +1,13 @@
 import { resolveFormPath, type LookupOptions, type FormConfig } from "@zamdevio/gform-core";
 import { runAskRepl } from "./menu.js";
-import { openInEditor, resolveEditor } from "./editor.js";
+import { openInEditor } from "./editor.js";
 
-export { openInEditor, resolveEditor };
-
-export function resolveEditPath(
-  target: string,
-  lookup: LookupOptions = {},
-): string {
+function resolveEditPath(target: string, lookup: LookupOptions = {}): string {
   return resolveFormPath(target, lookup);
 }
 
 /** Full interactive config REPL. */
-export async function askAndWriteForm(filePath: string): Promise<FormConfig> {
+async function askAndWriteForm(filePath: string): Promise<FormConfig> {
   return runAskRepl(filePath);
 }
 

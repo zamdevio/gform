@@ -45,7 +45,7 @@ export {
   type SubmitResult,
   type SubmitOutcomeKind,
 } from "./utils/errors.js";
-export { logger, setDebugEnabled, setLogSink } from "./utils/logger.js";
+export { logger, setDebugEnabled, isDebugEnabled, setLogSink } from "./utils/logger.js";
 export { localIso, localStamp } from "./utils/time.js";
 
 // Engine
@@ -110,3 +110,14 @@ export {
   hardWallReason,
   type WallKind,
 } from "./engine/walls.js";
+
+// Wave A skeletons (filled in later waves)
+export type {
+  ConfigTypesPlaceholder,
+  RuntimeKind,
+  CoreContextPlaceholder,
+  CliJsonEnvelopePlaceholder,
+  RunEmitter,
+} from "./types/index.js";
+export { GFORM_CORE_API } from "./shared/constants/index.js";
+export { noopRunEmitter, emitRunEvent } from "./shared/run/index.js";

@@ -149,5 +149,3 @@ export function syncPoolWithValue(step: Step): Step {
   }
   return step;
 }
-
-export { isPromptCancel };

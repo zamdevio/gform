@@ -1,0 +1,27 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "@zamdevio/gform-core",
+    "@inquirer/prompts",
+    "chalk",
+    "commander",
+    "yaml"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": ["packages/cli/bin/cli.ts"],
+      "project": ["scripts/**/*.mjs"]
+    },
+    "packages/core": {
+      "project": ["src/**/*.ts"]
+    },
+    "packages/cli": {
+      "project": ["bin/**/*.ts", "src/**/*.ts"]
+    },
+    "apps/docs": {
+      "entry": ["scripts/**/*.{js,mjs}"],
+      "project": ["scripts/**/*.{js,mjs}", ".vitepress/**/*.{ts,mts,js}"]
+    }
+  }
+}

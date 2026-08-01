@@ -13,5 +13,6 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 
 ## Next
 
-1. Finish Wave 0 leftovers if any; start **Wave A** (vitest / knip / madge + type/constant skeletons) per `refactor.md`
-2. Hold publishing core / profiles runtime until after purity waves
+1. **Wave A** health gates — landed (vitest / knip / madge + type skeletons); commit if not yet
+2. Start **Wave B** (types extraction) per [`refactor.md`](refactor.md)
+3. Hold publishing core / profiles runtime until after purity waves

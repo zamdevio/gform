@@ -44,15 +44,15 @@ Groundwork that does **not** change engine behavior.
 
 Bring i18nprune-style tooling and folder rules **before** moving logic.
 
-1. Add root `vitest.config.ts` + `packages/core` vitest; script `pnpm test` (smoke placeholder ok).
-2. Add `knip.json` + `pnpm knip` (start loose; tighten later).
-3. Add `scripts/madge/run.mjs` + `madge:circular|orphans|leaves` (copy from i18nprune/expgov).
-4. Document gates in `maintainer/systems/health.md`.
-5. Create empty skeletons (barrels only):
+1. [x] Add root `vitest.config.ts` + `packages/core` vitest; script `pnpm test` (smoke placeholder ok).
+2. [x] Add `knip.json` + `pnpm knip` (start loose; tighten later).
+3. [x] Add `scripts/madge/run.mjs` + `madge:circular|orphans|leaves` (copy from i18nprune/expgov; no `--ts-config` on TS 7).
+4. [x] Document gates in `maintainer/systems/health.md`.
+5. [x] Create empty skeletons (barrels only):
    - `packages/core/src/types/` (`config`, `run`, `runtime`, `context`, `json`, …)
    - `packages/core/src/shared/constants/`
    - `packages/core/src/shared/run/` (stubs)
-6. Commit. **Do not** relocate engine modules yet.
+6. [x] Commit. **Do not** relocate engine modules yet.
 
 **Done when:** `pnpm typecheck && pnpm test && pnpm knip && pnpm madge:circular` run from root.
 
@@ -78,8 +78,9 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 4. Move chalk/console logger **to CLI** (`packages/cli/src/shared/logger` or keep thin re-export).
 5. CLI: `createCliRunEmitter` → maps events to human logger; wire every command that calls core.
 6. Keep `setLogSink` behavior as CLI-side file mirror from the same emitter (optional).
+7. **Maintainer maps:** split `systems/cli.md` → `systems/cli/README.md` + `systems/cli/emit.md` (host emitter pipe). Keep a short stub at `cli.md` that points at `cli/` if anything still links the old path, or update all links in the same change.
 
-**Done when:** `rg 'console\\.' packages/core/src` is empty; CLI output still looks the same.
+**Done when:** `rg 'console\\.' packages/core/src` is empty; CLI output still looks the same; `systems/cli/emit.md` exists.
 
 ---
 
@@ -89,8 +90,9 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 2. Add CLI `--json` on ops that need machine output (`run list`, `inspect`, `verify`, …) — start with list/inspect.
 3. Human mode: emitter on; JSON mode: `noopRunEmitter` + single stdout envelope.
 4. Document in `docs/cli/json.md` (create when first flag ships).
+5. **Maintainer maps:** add `systems/cli/json.md` (envelope contract + which commands support `--json`). Optional later: `systems/cli/commands.md` if the command→core table outgrows `cli/README.md`.
 
-**Done when:** At least two commands support `--json` with a stable envelope shape.
+**Done when:** At least two commands support `--json` with a stable envelope shape; `systems/cli/json.md` exists.
 
 ---
 
