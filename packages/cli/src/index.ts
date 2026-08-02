@@ -115,7 +115,17 @@ export async function runCli(argv = process.argv): Promise<void> {
       help(program, command);
     });
 
-  program.action(() => {
+  // Unknown tokens land here (not "too many arguments"). Real subcommands win.
+  program.allowExcessArguments(true).action(function unknownOrHelp(this: Command) {
+    const extras = this.args;
+    if (extras.length > 0) {
+      syncRunOptionsFromGlobals(program);
+      logger.err(`unknown command '${String(extras[0])}'`);
+      logger.tip("Run gform — or gform help — for the command list.");
+      program.outputHelp();
+      process.exitCode = 1;
+      return;
+    }
     program.outputHelp();
   });
 
