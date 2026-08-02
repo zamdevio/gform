@@ -1,5 +1,5 @@
 /**
- * gform docs chrome — slate surfaces, cyan accent (CLI), amber accent glow.
+ * GForm docs chrome — slate surfaces, cyan accent (CLI), amber accent glow.
  * Palette aligned with packages/cli style helpers (cyan accent, #FF8C00 tips).
  */
 
@@ -170,13 +170,140 @@
   border-radius: var(--gf-docs-radius);
 }
 
-/* Home hero image — subtle amber ring */
+/* Nav logo — keep mark crisp next to GForm title */
+.VPNavBarTitle .logo {
+  height: 28px;
+  width: 28px;
+  border-radius: 7px;
+}
+
+.VPNavBarTitle .title {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* Home hero — brand-first column + balanced mark */
+.VPHome {
+  margin-bottom: 0;
+}
+
+.VPHero {
+  padding-bottom: 56px !important;
+}
+
+@media (min-width: 960px) {
+  .VPHero {
+    padding-top: calc(var(--vp-nav-height) + 56px) !important;
+    padding-bottom: 64px !important;
+  }
+
+  .VPHero .container {
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+  }
+
+  .VPHero.has-image .main {
+    max-width: 560px;
+  }
+
+  .VPHero .image-container {
+    transform: none;
+    min-height: 320px;
+  }
+
+  .VPHero .image-src {
+    max-width: 280px !important;
+    max-height: 280px !important;
+  }
+}
+
+.VPHero .name {
+  font-size: clamp(2.75rem, 6vw, 4rem) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.2em;
+}
+
+.VPHero .text {
+  font-size: clamp(1.65rem, 3.6vw, 2.35rem) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+  color: var(--vp-c-text-1);
+}
+
+.VPHero .tagline {
+  max-width: 36rem;
+  font-size: clamp(1rem, 1.6vw, 1.2rem) !important;
+  line-height: 1.55 !important;
+  font-weight: 450;
+  padding-top: 16px !important;
+}
+
+.VPHero .actions {
+  padding-top: 28px !important;
+  gap: 2px;
+}
+
 .VPHero .image {
-  filter: drop-shadow(0 12px 32px hsl(33 100% 50% / 0.18));
+  filter: drop-shadow(0 16px 40px hsl(33 100% 50% / 0.16));
 }
 
 .dark .VPHero .image {
-  filter: drop-shadow(0 12px 40px hsl(187 95% 48% / 0.22));
+  filter: drop-shadow(0 18px 48px hsl(187 95% 48% / 0.2));
+}
+
+.VPHero .image-bg {
+  background-image:
+    radial-gradient(circle at 35% 30%, hsl(187 92% 42% / 0.35), transparent 55%),
+    radial-gradient(circle at 70% 70%, hsl(33 100% 50% / 0.28), transparent 58%);
+  filter: blur(48px);
+  opacity: 0.9;
+}
+
+.dark .VPHero .image-bg {
+  background-image:
+    radial-gradient(circle at 35% 30%, hsl(187 95% 48% / 0.32), transparent 55%),
+    radial-gradient(circle at 70% 70%, hsl(33 100% 58% / 0.22), transparent 58%);
+}
+
+/* Home feature grid — quieter cards, clearer hierarchy */
+.VPFeatures .items {
+  gap: 12px;
+}
+
+.VPFeatures .item {
+  padding: 6px !important;
+}
+
+.VPFeatures .VPFeature {
+  border-radius: 14px;
+  border-color: color-mix(in hsl, var(--vp-c-border) 70%, transparent);
+  background: color-mix(in hsl, var(--vp-c-bg-elv) 88%, transparent);
+}
+
+.VPFeatures .title {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.VPFeatures .details {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Home markdown sections under the feature grid */
+.VPHome .vp-doc {
+  max-width: 720px;
+  margin-inline: auto;
+  padding-top: 8px;
+}
+
+.VPHome .vp-doc h2 {
+  margin-top: 2.4rem;
+  border-top: none;
+  letter-spacing: -0.02em;
 }
 
 /**

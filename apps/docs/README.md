@@ -1,4 +1,4 @@
-# gform docs site (`apps/docs`)
+# GForm docs site (`apps/docs`)
 
 VitePress app for user-facing documentation. **Source of truth:** root `docs/`; synced copy: `apps/docs/content/` (gitignored — run `pnpm docs:sync`).
 

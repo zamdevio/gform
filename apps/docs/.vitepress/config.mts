@@ -24,7 +24,8 @@ function docsChunkByPackage(id: string): string | undefined {
 }
 
 export default defineConfig({
-  title: 'gform',
+  title: 'GForm',
+  titleTemplate: ':title · GForm',
   description:
     'Portable Google Forms automation CLI — YAML configs, Playwright, soft-wall human assist.',
   lang: 'en-US',
@@ -32,7 +33,9 @@ export default defineConfig({
   srcDir: 'content',
   cleanUrls: true,
   ignoreDeadLinks: true,
-  site: 'https://thegform.pages.dev',
+  sitemap: {
+    hostname: 'https://thegform.pages.dev',
+  },
   transformHead: transformDocsHead,
   vite: {
     publicDir,
@@ -52,10 +55,31 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/gform.svg',
+    siteTitle: 'GForm',
     nav: [
       { text: 'Guide', link: '/guide' },
-      { text: 'Limits', link: '/limitations' },
-      { text: 'Architecture', link: '/architecture' },
+      {
+        text: 'Commands',
+        items: [
+          { text: 'Overview', link: '/commands/' },
+          { text: 'init', link: '/commands/init' },
+          { text: 'edit', link: '/commands/edit' },
+          { text: 'verify', link: '/commands/verify' },
+          { text: 'run', link: '/commands/run' },
+          { text: 'auth', link: '/commands/auth' },
+          { text: 'list', link: '/commands/list' },
+        ],
+      },
+      {
+        text: 'Reference',
+        items: [
+          { text: 'Artifacts', link: '/artifacts' },
+          { text: 'Policies', link: '/policies' },
+          { text: 'Portable paths', link: '/portable' },
+          { text: 'Limitations', link: '/limitations' },
+          { text: 'Architecture', link: '/architecture' },
+        ],
+      },
     ],
     sidebar,
     search: {

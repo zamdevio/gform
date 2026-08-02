@@ -20,7 +20,7 @@ function docsPageUrl(relativePath: string): string {
 /** Per-page Open Graph tags for VitePress. */
 export function transformDocsHead(ctx: { pageData: DocsPageData }): HeadConfig[] {
   const { pageData } = ctx
-  const headline = pageData.title ? `${pageData.title} | gform` : 'gform docs'
+  const headline = pageData.title ? `${pageData.title} · GForm` : 'GForm docs'
   const description =
     pageData.description ??
     'Portable Google Forms automation CLI — YAML configs, Playwright, soft-wall human assist.'
@@ -32,7 +32,7 @@ export function transformDocsHead(ctx: { pageData: DocsPageData }): HeadConfig[]
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:type', content: 'article' }],
-    ['meta', { property: 'og:site_name', content: 'gform Docs' }],
+    ['meta', { property: 'og:site_name', content: 'GForm' }],
     ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'twitter:title', content: headline }],
     ['meta', { name: 'twitter:description', content: description }],
