@@ -8,6 +8,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | [`listing.md`](listing.md) | Primary list payload + `-T`/`-F` policy |
 | [`auth.md`](auth.md) | Multi-profile Google sessions |
 | [`browsers.md`](browsers.md) | Launch targets, default, check/probe |
+| [`doctor.md`](doctor.md) | Host health (`doctor` / `--auth` / `--browser`) |
 
 ## Stack
 
@@ -67,7 +68,8 @@ Workflows + Examples — [`phases/aliases.md`](../../phases/aliases.md): root ap
 | `run` (+ list/show/last) | `runFormBatch` / artifacts |
 | `policies` | `listPolicies` |
 | `auth` (create/activate/list/verify/…) | auth profiles + browser login |
-| `browsers` (list/check/default) | targets + preferred launch id |
+| `browsers` (list/check/default/setup) | targets + preferred launch id |
+| `doctor` | `collectDoctorReport` (+ optional `--auth` / `--browser`) |
 | `clean` / `delete` | clean* / delete* |
 
 ## Related

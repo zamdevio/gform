@@ -5,11 +5,14 @@
 ## Responsibilities
 
 - `launchSession` / `closeSession` / `waitUntilBrowserClosed`
-- Auth: `createAuthProfile`, `verifyAuthProfile`, `profiles.ts`, `launch.ts`
+- Auth: `createAuthProfile`, `verifyAuthProfile`, `profiles.ts`, `launch.ts`, `session.ts`
+- Session probe: `inspectGoogleSession` → `signed_in` \| `signed_out` \| `inconclusive` (network/timeout ≠ logout)
+- Meta: `lastVerifyStatus` / `lastVerifyAt` / `lastVerifiedAt` / email (verify mutates)
 - Session registry for SIGINT close-all
 - Optional `storageState` from active (or named) profile when `auth: true`
 - Preferred launch id: `$GFORM_HOME/browsers/default.json` via `system/browsers/`
 - `listBrowserTargets` / `probeBrowser` / `launchChromium({ preferId })`
+- Host health: `system/doctor.ts` → `collectDoctorReport` (CLI `gform doctor`)
 
 ## Auth layout
 

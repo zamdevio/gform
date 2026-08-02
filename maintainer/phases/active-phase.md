@@ -13,12 +13,13 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - Wave A–C: types, engine subdirs, emit + CLI logger
 - Auth multi-profile + host-aware browser discovery (WSL/Win/mac/Linux)
 - Inspect/run intro; `run show -v`; richer `run list`; SIGINT + run footer timers; `cancelled` status on write
-- Interactive `clean` (y/N); tree layout rules; **`browsers` top-level** (list/check/default) + auth `--open` / `--default-browser`
+- Interactive `clean` (y/N); tree layout rules; **`browsers` top-level** (list/check/default/setup) + auth `--open` / `--default-browser`
 - Auth create/verify session gate (myaccount + cookies; email + duplicate block)
+- **`gform doctor`** (+ `--auth` live verify, `--browser` launch probe); versions / library / last run / home writable; verify mutates meta (`ok` / `invalid` / `inconclusive` — network ≠ logout)
 
 ## Next (parallel OK)
 
-1. **[`aliases.md`](aliases.md)** — `ls`/`rm`/`val` + short flags via preprocess ← **next after browsers commit**  
+1. **[`aliases.md`](aliases.md)** — `ls`/`rm`/`val` + short flags via preprocess ← **next**  
 2. **[`terminal.md`](terminal.md)** — honest timers (pause on prompts), **TTY deletes + `CI=` non-interactive**, OSC-8, `--live`/`--progress`, JSON smokes  
 3. [`version.md`](version.md) — `version --check/--reset`  
 4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows  

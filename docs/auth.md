@@ -45,7 +45,12 @@ See [browsers.md](./browsers.md).
 
 - `auth create` only saves after a **real** Google sign-in (myaccount + auth cookies). Pressing Enter on the login page is rejected.  
 - Account email is stored when readable; creating the same Google account under a second profile name is blocked.  
-- `auth verify` shows session status / email and fails on marketing redirects like `google.com/account/about`.
+- `auth verify` classifies the session:
+  - **ok** — signed in; refreshes `lastVerifiedAt` / email in `meta.json`
+  - **invalid** — confirmed signed out (login / about / no cookies); meta → `lastVerifyStatus: invalid`
+  - **inconclusive** — network, timeout, or launch failure; recorded but **not** treated as logout
+
+Quick host snapshot (saved meta only): `gform doctor`. Live verify all profiles: `gform doctor --auth` (see [doctor.md](./doctor.md)).
 
 ## Notes
 

@@ -65,5 +65,7 @@ gform run last
 | [Artifacts](/artifacts) | Runs, submit outcomes, answers |
 | [Policies](/policies) | Named presets |
 | [Auth](/auth) | Google session |
+| [Browsers](/browsers) | Launch / setup / default |
+| [Doctor](/doctor) | Host health check |
 | [Limitations](/limitations) | Soft vs hard walls |
 | [Architecture](/architecture) | Core / CLI split |

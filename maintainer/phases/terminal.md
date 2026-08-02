@@ -31,7 +31,7 @@ Do **not** block aliases on live progress, or live progress on full JSON envelop
 | Work | Notes |
 |------|--------|
 | Shared CLI helper | One `withCommandTimer(name, fn)` (or listing.footer everywhere) |
-| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `clean`, `delete`, `browsers` |
+| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `clean`, `delete`, `browsers`, `doctor` |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
 
 ### Honest timers (pause while prompting) — **todo, i18nprune-style**

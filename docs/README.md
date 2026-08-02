@@ -10,6 +10,8 @@ User-facing docs for **gform** (synced into `apps/docs`).
 | [policies.md](./policies.md) | Named run presets |
 | [repeat.md](./repeat.md) | Repeat, pools, dedupe |
 | [auth.md](./auth.md) | Google session |
+| [browsers.md](./browsers.md) | Launch browsers / setup / default |
+| [doctor.md](./doctor.md) | Host health check |
 | [limitations.md](./limitations.md) | Soft walls (assist) vs hard walls |
 | [architecture.md](./architecture.md) | Core / CLI split |
 

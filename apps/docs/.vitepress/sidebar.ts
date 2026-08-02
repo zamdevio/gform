@@ -14,6 +14,8 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
         { text: 'Portable paths', link: '/portable' },
         { text: 'Install & auth', link: '/auth' },
         { text: 'Browsers', link: '/browsers' },
+        { text: 'Doctor', link: '/doctor' },
+
       ],
     },
     {
