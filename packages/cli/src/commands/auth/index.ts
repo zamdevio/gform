@@ -1,5 +1,4 @@
 import type { Command } from "commander";
-import { input } from "@inquirer/prompts";
 import {
   activateAuthProfile,
   createAuthProfile,
@@ -15,9 +14,10 @@ import { logger } from "../../shared/logger/index.js";
 import { confirmDestructive } from "../../shared/confirm.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath } from "../../shared/link/index.js";
+import { input } from "../../shared/prompt.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
-import { attachWallTimer, duringPrompt } from "../../shared/timer/index.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 import { isPromptCancel } from "../../edit/cancel.js";
 import { pickBrowserOpenId } from "../browsers/pick.js";
 import { pickAuthProfile } from "./pick.js";
@@ -26,7 +26,6 @@ import {
   formatVerifyDetailLine,
   formatVerifyStatus,
 } from "./status.js";
-
 export function registerAuthCommand(program: Command): void {
   const auth = program
     .command("auth")
@@ -62,9 +61,7 @@ export function registerAuthCommand(program: Command): void {
         if (!profile) {
           try {
             profile = (
-              await duringPrompt(() =>
-                input({ message: "Profile name", default: "default" }),
-              )
+              await input({ message: "Profile name", default: "default" })
             ).trim();
           } catch (error) {
             if (isPromptCancel(error)) {
@@ -89,9 +86,7 @@ export function registerAuthCommand(program: Command): void {
               );
             }
             logger.warn(`Browser "${openId}" not found — pick another.`);
-            openId = await duringPrompt(() =>
-              pickBrowserOpenId("Select an available browser"),
-            );
+            openId = await pickBrowserOpenId("Select an available browser");
           } else if (target?.status === "found") {
             logger.warn(
               `Browser "${openId}" is only path-found (often fails on WSL→Windows). Prefer: gform browsers check ${openId}`,
@@ -132,8 +127,8 @@ export function registerAuthCommand(program: Command): void {
           ) {
             logger.err(error.message);
             logger.warn("Pick another launch target…");
-            const retryId = await duringPrompt(() =>
-              pickBrowserOpenId("Select a browser that can launch"),
+            const retryId = await pickBrowserOpenId(
+              "Select a browser that can launch",
             );
             await finishCreate(retryId, true);
             return;
@@ -245,8 +240,9 @@ export function registerAuthCommand(program: Command): void {
       if (!profile) {
         profile = getActiveAuthProfileName() ?? undefined;
         if (!profile) {
-          profile = await duringPrompt(() =>
-            pickAuthProfile(listAuthProfiles(), "Verify profile"),
+          profile = await pickAuthProfile(
+            listAuthProfiles(),
+            "Verify profile",
           );
         }
       }
@@ -357,9 +353,7 @@ export function registerAuthCommand(program: Command): void {
       try {
         const profile =
           name?.trim() ||
-          (await duringPrompt(() =>
-            pickAuthProfile(listAuthProfiles(), "Delete profile"),
-          ));
+          (await pickAuthProfile(listAuthProfiles(), "Delete profile"));
         if (!profile) {
           listing.footer("auth delete", "fail", timer.elapsedMs());
           return;

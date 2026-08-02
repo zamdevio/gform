@@ -1,7 +1,6 @@
-import { confirm } from "@inquirer/prompts";
+import { confirm } from "./prompt.js";
 import { logger } from "./logger/index.js";
 import { getCliRunOptions } from "./run-options.js";
-import { duringPrompt } from "./timer/index.js";
 import { isPromptCancel } from "../edit/cancel.js";
 
 function envFlagTruthy(name: string): boolean {
@@ -24,7 +23,7 @@ export function isInteractiveHost(): boolean {
  * Destructive confirm: interactive TTY → y/N (default **no**);
  * non-interactive (non-TTY / CI / json / silent) → require `--yes`.
  * Returns false on cancel / declined / missing --yes.
- * Wall timer pauses during the prompt when one is attached.
+ * Wall timer pauses during the prompt when one is attached (via prompt façade).
  */
 export async function confirmDestructive(opts: {
   message: string;
@@ -45,11 +44,17 @@ export async function confirmDestructive(opts: {
   }
 
   try {
-    return await duringPrompt(() =>
-      confirm({ message: opts.message, default: false }),
-    );
+    return await confirm({ message: opts.message, default: false });
   } catch (error) {
-    if (isPromptCancel(error)) return false;
+    if (isPromptCancel(error) || isForceCloseAsDecline(error)) return false;
     throw error;
   }
+}
+
+function isForceCloseAsDecline(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return (
+    error.name === "ExitPromptError" ||
+    /force closed the prompt/i.test(error.message)
+  );
 }

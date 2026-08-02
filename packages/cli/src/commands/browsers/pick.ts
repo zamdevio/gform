@@ -1,4 +1,4 @@
-import { select } from "@inquirer/prompts";
+import { select } from "../../shared/prompt.js";
 import {
   GformError,
   listBrowserTargets,

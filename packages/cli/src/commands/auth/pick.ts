@@ -1,4 +1,4 @@
-import { select } from "@inquirer/prompts";
+import { select } from "../../shared/prompt.js";
 import type { AuthProfileInfo } from "@zamdevio/gform-core";
 import { GformError } from "@zamdevio/gform-core";
 import { isPromptCancel } from "../../edit/cancel.js";
