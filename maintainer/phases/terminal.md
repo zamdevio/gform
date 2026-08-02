@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** §1 honest timers + §1b TTY/CI confirms **landed** (`shared/timer`, `confirmDestructive`). Next: OSC-8, `--live`/`--progress`, then Wave D JSON. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
+> **Status:** §1 honest timers + §1b TTY/CI confirms + **OSC-8 hyperlinks** landed (full form/login URLs — no truncation). Next: `--live`/`--progress`, then Wave D JSON. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -77,12 +77,14 @@ Ship only after abort handling stays clean under redraw + SIGINT (already mostly
 
 | Protocol | Use |
 |----------|------|
-| **OSC-8 hyperlinks** | Form URLs, artifact paths, docs links in `inspect` / `run show` / list details — clickable in supporting terminals |
+| **OSC-8 hyperlinks** | Form URLs, artifact paths, docs links in `inspect` / `run show` / list details — clickable in supporting terminals — **landed** (`shared/link`) |
 | **Progress (optional)** | OSC / `\r` redraw for `--live` only; never corrupt JSON mode |
 | **Title (optional)** | `process.title` / OSC-0 while a batch runs (`gform run contact 2/5`) |
 | **BEL** | Avoid unless user-facing hard failure and TTY |
 
 Respect `NO_COLOR`, `--json`, `--silent`. Links degrade to plain URLs when OSC-8 unsupported (or always print raw URL + optional linked label).
+
+**OSC-8 helpers:** `packages/cli/src/shared/link/` — `linkUrl` / `linkPath` / `supportsOsc8`. Gate: TTY + known terminal (WT / iTerm / WezTerm / VTE≥50 / …) or `FORCE_HYPERLINK=1`; off under `NO_COLOR` / CI / non-TTY. Wired on inspect, run intro/show, list, init/add/restore/verify/delete, auth session, browsers list.
 
 ---
 
@@ -106,7 +108,7 @@ Pretty default via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../system
 
 1. Aliases preprocess — **done** ([`systems/cli/aliases.md`](../systems/cli/aliases.md))
 2. Terminal: honest timers + TTY/CI deletes — **done** (this slice)
-3. Terminal: OSC-8 links on inspect/run
+3. Terminal: OSC-8 links on inspect/run — **done** (`shared/link`)
 4. Terminal: `--live` / `--progress` (guarded)
 5. JSON envelope smoke + docs
 

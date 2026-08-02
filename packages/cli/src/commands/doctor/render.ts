@@ -1,6 +1,7 @@
 import type { DoctorReport } from "@zamdevio/gform-core";
 import { formatVerifyDetailLine, formatVerifyStatus } from "../auth/status.js";
 import { listing } from "../../shared/listing/index.js";
+import { linkPath, linkifyHttpUrls } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 import { style } from "../../shared/style.js";
 
@@ -27,7 +28,7 @@ export function renderDoctorReport(report: DoctorReport): void {
 
   listing.meta({
     at: report.at,
-    home: report.home,
+    home: linkPath(report.home),
     writable: report.homeWritable ? "yes" : "no",
     host: report.host,
     arch: report.arch,
@@ -81,7 +82,7 @@ export function renderDoctorReport(report: DoctorReport): void {
     listing.bullet(
       `${style.bold(row.id)}${star}  ${markStatus(row.status)}  ${style.white(row.label)}`,
     );
-    if (row.path) listing.detail(style.dim(row.path));
+    if (row.path) listing.detail(style.dim(linkPath(row.path)));
   }
 
   if (report.browserProbe) {
@@ -131,7 +132,7 @@ export function renderDoctorReport(report: DoctorReport): void {
       listing.bullet(
         `${style.bold(row.profile)}  ${markStatus(st)}  ${row.email ? style.white(row.email) : style.dim("(email unknown)")}`,
       );
-      listing.detail(style.dim(row.detail));
+      listing.detail(style.dim(linkifyHttpUrls(row.detail)));
     }
   } else {
     listing.blank();

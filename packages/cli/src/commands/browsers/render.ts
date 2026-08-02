@@ -10,6 +10,7 @@ import {
   getHostArch,
 } from "@zamdevio/gform-core";
 import { listing } from "../../shared/listing/index.js";
+import { linkPath, linkifyHttpUrls } from "../../shared/link/index.js";
 import { style } from "../../shared/style.js";
 
 function markStatus(status: BrowserTargetInfo["status"]): string {
@@ -24,7 +25,7 @@ export function renderBrowsersList(targets: BrowserTargetInfo[]): void {
   const preferred = getDefaultBrowserId();
 
   listing.meta({
-    home: getGformHome(),
+    home: linkPath(getGformHome()),
     host,
     default: preferred ?? "(auto discovery)",
     targets: String(targets.length),
@@ -39,7 +40,7 @@ export function renderBrowsersList(targets: BrowserTargetInfo[]): void {
     const head = `${style.bold(t.id)}${star}  ${markStatus(t.status)}  ${style.white(t.label)}`;
     listing.bullet(head);
     if (t.executablePath) {
-      listing.detail(t.executablePath);
+      listing.detail(linkPath(t.executablePath));
     }
     if (t.note) {
       listing.detail(style.dim(t.note));
@@ -88,7 +89,7 @@ export function renderBrowserDefault(opts: {
 }): void {
   const started = Date.now();
   listing.meta({
-    home: getGformHome(),
+    home: linkPath(getGformHome()),
     host: detectHost(),
     default: opts.id ?? "(cleared — auto discovery)",
     updated: opts.updatedAt,
@@ -126,7 +127,7 @@ function markAction(action: BrowserSetupPlan["action"]): string {
 export function renderBrowserSetupCatalog(plans: BrowserSetupPlan[]): void {
   const started = Date.now();
   listing.meta({
-    home: getGformHome(),
+    home: linkPath(getGformHome()),
     host: detectHost(),
     arch: getHostArch(),
     plans: String(plans.length),
@@ -147,19 +148,19 @@ export function renderBrowserSetupCatalog(plans: BrowserSetupPlan[]): void {
 /** Detail view for one setup plan. */
 export function renderBrowserSetupPlan(plan: BrowserSetupPlan): void {
   listing.meta({
-    home: getGformHome(),
+    home: linkPath(getGformHome()),
     host: plan.host,
     arch: plan.arch,
     id: plan.id,
     status: plan.status,
     action: plan.action,
-    path: plan.executablePath,
+    path: plan.executablePath ? linkPath(plan.executablePath) : undefined,
   });
   listing.blank();
   listing.section("Plan");
   listing.bullet(style.white(plan.headline));
   for (const note of plan.notes) {
-    listing.detail(style.dim(note));
+    listing.detail(style.dim(linkifyHttpUrls(note)));
   }
   if (plan.commands.length) {
     listing.blank();

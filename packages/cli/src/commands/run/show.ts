@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { BatchManifest, RunManifest } from "@zamdevio/gform-core";
 import { formatAnswersBlock, readManifest } from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
@@ -30,7 +31,7 @@ export function renderRunManifest(
       runId: manifest.runId,
       batch: manifest.batchId,
       form: manifest.form,
-      url: manifest.url,
+      url: manifest.url ? linkUrl(manifest.url) : undefined,
       policy: manifest.policy,
       status: manifest.status,
       submit: manifest.submit?.outcome,
@@ -45,8 +46,8 @@ export function renderRunManifest(
       finished: manifest.finishedAt,
       duration:
         manifest.durationMs != null ? `${manifest.durationMs}ms` : undefined,
-      config: manifest.config?.path,
-      path: opts.path,
+      config: manifest.config?.path ? linkPath(manifest.config.path) : undefined,
+      path: linkPath(opts.path),
     },
     run,
   );
@@ -90,7 +91,9 @@ export function renderRunManifest(
       [
         `outcome=${statusStyle(manifest.submit.outcome)}`,
         manifest.submit.evidence ? `evidence=${manifest.submit.evidence}` : null,
-        manifest.submit.url ? `url=${manifest.submit.url}` : null,
+        manifest.submit.url
+          ? `url=${linkUrl(manifest.submit.url)}`
+          : null,
       ]
         .filter(Boolean)
         .join(` ${style.dim("·")} `),
@@ -139,8 +142,8 @@ export function renderBatchManifest(
         batch.summary?.cancelled != null
           ? String(batch.summary.cancelled)
           : undefined,
-      config: batch.config?.path,
-      path: opts.path,
+      config: batch.config?.path ? linkPath(batch.config.path) : undefined,
+      path: linkPath(opts.path),
     },
     run,
   );
@@ -154,7 +157,7 @@ export function renderBatchManifest(
         `${style.bold(child.runId)}  ${statusStyle(child.status)}`,
         run,
       );
-      listing.detail(child.dir, run);
+      listing.detail(linkPath(child.dir), run);
       if (opts.verbose) {
         const childManifest = readManifest(child.dir);
         if (childManifest) {

@@ -11,6 +11,7 @@ import {
 import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts } from "../../shared/helpers.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
@@ -43,6 +44,7 @@ export function registerListCommand(program: Command): void {
         const row: Record<string, unknown> = {
           name: form.name,
           path: form.path,
+          url: config.url,
           source: form.source,
           steps: config.steps.length,
           pools: configHasPools(config),
@@ -69,7 +71,7 @@ export function registerListCommand(program: Command): void {
       const slice = applyListPolicy(rows, listPolicyFromRun(run));
       listing.meta({
         forms: String(rows.length),
-        home: getGformHome(),
+        home: linkPath(getGformHome()),
         shown: slice.truncated ? `${slice.shown.length}/${slice.total}` : String(slice.total),
       });
       listing.blank();
@@ -85,7 +87,10 @@ export function registerListCommand(program: Command): void {
         listing.bullet(
           `${style.bold(String(row.name))}  ${style.white(`${row.steps} steps`)} ${style.dim("·")} ${pools} ${style.dim("·")} ${stats}${pol}`,
         );
-        listing.detail(String(row.path));
+        listing.detail(linkPath(String(row.path)));
+        if (typeof row.url === "string" && row.url) {
+          listing.detail(linkUrl(row.url));
+        }
       }
       listing.moreHidden(slice);
       listing.footer("list", "ok", Date.now() - started);

@@ -5,13 +5,9 @@ import {
   listAuthProfiles,
 } from "@zamdevio/gform-core";
 import { listing } from "../../shared/listing/index.js";
+import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
-
-function shortUrl(url: string, max = 64): string {
-  if (url.length <= max) return url;
-  return `${url.slice(0, max - 1)}…`;
-}
 
 /** Primary listing block before step spam. Quiet keeps it; silent/json hide it. */
 export function printRunIntro(
@@ -46,8 +42,8 @@ export function printRunIntro(
   listing.meta(
     {
       form: config.name,
-      path: opts.formPath,
-      url: shortUrl(config.url),
+      path: linkPath(opts.formPath),
+      url: linkUrl(config.url),
       steps: String(config.steps.length),
       pools: configHasPools(config) ? "yes" : "no",
       policy: overrides.policy ?? "(none)",

@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { verifyForm } from "@zamdevio/gform-core";
+import { linkPath } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts } from "../../shared/helpers.js";
 
@@ -17,7 +18,7 @@ export function registerVerifyCommand(program: Command): void {
       }
       let failed = 0;
       for (const row of results) {
-        if (row.ok) logger.success(`${row.name} → ${row.path}`);
+        if (row.ok) logger.success(`${row.name} → ${linkPath(row.path)}`);
         else {
           failed += 1;
           logger.err(`${row.name}: ${row.error}`);

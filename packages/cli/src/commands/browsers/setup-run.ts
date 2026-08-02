@@ -3,6 +3,7 @@ import {
   CHROME_SETUP_DEB,
   type BrowserSetupPlan,
 } from "@zamdevio/gform-core";
+import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 
 function runShell(command: string): Promise<number> {
@@ -27,7 +28,9 @@ export async function executeBrowserSetup(
   }
 
   if (plan.action === "install-linux-chrome-deb") {
-    logger.info(`Downloading Chrome .deb → ${CHROME_SETUP_DEB.path}`);
+    logger.info(
+      `Downloading Chrome .deb → ${linkPath(CHROME_SETUP_DEB.path)} (${linkUrl(CHROME_SETUP_DEB.url)})`,
+    );
     const dl = await runShell(
       `wget -O ${CHROME_SETUP_DEB.path} ${CHROME_SETUP_DEB.url}`,
     );

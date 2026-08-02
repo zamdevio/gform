@@ -16,6 +16,7 @@ import {
 import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { linkPath } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 import { printRunIntro } from "./intro.js";
@@ -101,6 +102,7 @@ export function registerRunCommand(program: Command): void {
           ].filter(Boolean);
           listing.bullet(`${style.bold(e.id)}`);
           listing.detail(bits.join(` ${style.dim("·")} `));
+          listing.detail(linkPath(e.path));
         }
         listing.moreHidden(slice);
         listing.footer("run list", "ok", Date.now() - started);

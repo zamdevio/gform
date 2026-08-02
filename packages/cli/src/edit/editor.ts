@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { ConfigError } from "@zamdevio/gform-core";
+import { linkPath } from "../shared/link/index.js";
 import { logger } from "../shared/logger/index.js";
 
 const DETECT_EDITORS = ["cursor", "code", "nano", "vim"] as const;
@@ -29,7 +30,7 @@ export function openInEditor(filePath: string, editor?: string): void {
     throw new ConfigError(`File does not exist: ${filePath}`);
   }
   const bin = resolveEditor(editor);
-  logger.info(`Opening ${filePath} with ${bin}`);
+  logger.info(`Opening ${linkPath(filePath)} with ${bin}`);
   const result = spawnSync(bin, [filePath], {
     stdio: "inherit",
     shell: false,

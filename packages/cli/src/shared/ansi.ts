@@ -1,8 +1,12 @@
 import { CLI_MARK } from "./constants/index.js";
 import { style } from "./style.js";
 
+/** Strip SGR + OSC-8 so visible width / fixtures ignore hyperlink chrome. */
 export function stripAnsiVisible(s: string): string {
-  return s.replace(/\u001b\[[0-9;]*m/g, "");
+  return s
+    .replace(/\u001b\]8;[^\u0007]*\u0007/g, "")
+    .replace(/\u001b\]8;[^\u001b]*\u001b\\/g, "")
+    .replace(/\u001b\[[0-9;]*m/g, "");
 }
 
 /** Columns for one code point (emoji/CJK = 2; em dash & Latin = 1). */

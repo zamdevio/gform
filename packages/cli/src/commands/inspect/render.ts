@@ -1,5 +1,6 @@
 import type { FormInspection } from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
@@ -29,7 +30,7 @@ export function renderInspection(inspection: FormInspection, startedMs: number):
   listing.meta({
     title: inspection.title ?? "(unknown)",
     formId: inspection.formId ?? "(unknown)",
-    url: inspection.url,
+    url: linkUrl(inspection.url),
     questions: String(inspection.questionCount),
   });
 

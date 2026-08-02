@@ -7,6 +7,7 @@ import {
 } from "@zamdevio/gform-core";
 import { confirmDestructive } from "../../shared/confirm.js";
 import { listing } from "../../shared/listing/index.js";
+import { linkPath } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 import { style } from "../../shared/style.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
@@ -23,7 +24,7 @@ export function registerDeleteCommand(program: Command): void {
         if (target === "all") {
           const preview = previewLibraryForms();
           listing.meta({
-            library: `${getGformHome()}/forms`,
+            library: linkPath(`${getGformHome()}/forms`),
             forms: String(preview.length),
           });
           listing.blank();
@@ -35,7 +36,7 @@ export function registerDeleteCommand(program: Command): void {
               listing.bullet(
                 `${style.bold(row.name)}  ${style.white(`${row.steps} steps`)} ${style.dim("·")} ${style.dim(String(row.bytes))}B`,
               );
-              listing.detail(row.path);
+              listing.detail(linkPath(row.path));
             }
           }
           listing.blank();
@@ -61,7 +62,7 @@ export function registerDeleteCommand(program: Command): void {
           (f) => f.name === target.replace(/\.(ya?ml)$/i, ""),
         );
         listing.meta({
-          library: `${getGformHome()}/forms`,
+          library: linkPath(`${getGformHome()}/forms`),
           target: preview?.name ?? target,
         });
         listing.blank();
@@ -69,7 +70,7 @@ export function registerDeleteCommand(program: Command): void {
           listing.summary(
             `Would delete library form: ${preview.name} (${preview.steps} steps)`,
           );
-          listing.detail(preview.path);
+          listing.detail(linkPath(preview.path));
         } else {
           listing.summary(`Would delete library form named: ${target}`);
         }
@@ -85,7 +86,7 @@ export function registerDeleteCommand(program: Command): void {
           return;
         }
         const path = deleteLibraryForm(target);
-        logger.success(`Deleted ${path}`);
+        logger.success(`Deleted ${linkPath(path)}`);
         listing.footer("delete", "ok", timer.elapsedMs());
       } finally {
         timer.dispose();

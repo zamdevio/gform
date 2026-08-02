@@ -1,6 +1,7 @@
 import type { CleanPreview } from "@zamdevio/gform-core";
 import type { CleanScope } from "../../types/clean/index.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { linkPath } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
@@ -22,7 +23,7 @@ export function renderCleanPreview(
   const run = getCliRunOptions();
 
   listing.meta({
-    home: preview.home,
+    home: linkPath(preview.home),
     scope,
     olderThan:
       opts?.olderThanDays != null ? `${opts.olderThanDays}d` : undefined,

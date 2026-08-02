@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { renameForm } from "@zamdevio/gform-core";
+import { linkPath } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 
 export function registerRenameCommand(program: Command): void {
@@ -13,7 +14,7 @@ export function registerRenameCommand(program: Command): void {
       const result = renameForm({ from, to, force: opts.force });
       logger.success(`Renamed ${result.from} → ${result.to}`);
       for (const path of result.renamed) {
-        console.log(`  ${path}`);
+        console.log(`  ${linkPath(path)}`);
       }
     });
 }

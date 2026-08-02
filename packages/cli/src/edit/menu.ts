@@ -8,6 +8,7 @@ import {
   type FormOptions,
 } from "@zamdevio/gform-core";
 import { logger } from "../shared/logger/index.js";
+import { linkPath } from "../shared/link/index.js";
 import { isPromptCancel } from "./cancel.js";
 import { stepsMenu } from "./steps.js";
 import { openInEditor } from "./editor.js";
@@ -185,7 +186,7 @@ export async function runAskRepl(filePath: string): Promise<FormConfig> {
         writeFileSync(filePath, serializeConfig(draft), "utf8");
         draft = loadFormConfig(filePath);
         dirty = false;
-        logger.success(`Saved ${filePath}`);
+        logger.success(`Saved ${linkPath(filePath)}`);
         continue;
       }
       if (choice === "editor") {

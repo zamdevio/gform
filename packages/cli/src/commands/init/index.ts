@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { join } from "node:path";
 import { formsLibraryDir, initFormFromUrl } from "@zamdevio/gform-core";
+import { linkPath } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 
 export function registerInitCommand(program: Command): void {
@@ -23,7 +24,7 @@ export function registerInitCommand(program: Command): void {
           outPath: opts.out,
           force: opts.force,
         });
-        logger.success(`Wrote ${result.path}`);
+        logger.success(`Wrote ${linkPath(result.path)}`);
         logger.info(
           `${result.inspection.questionCount} question(s) · review placeholders before run`,
         );
@@ -35,11 +36,11 @@ export function registerInitCommand(program: Command): void {
             outPath: join(process.cwd(), "forms", `${result.name}.yaml`),
             force: opts.force,
           });
-          logger.success(`Also wrote ${local.path}`);
+          logger.success(`Also wrote ${linkPath(local.path)}`);
         }
 
         if (!opts.out && !opts.cwd) {
-          logger.info(`Library: ${formsLibraryDir()}`);
+          logger.info(`Library: ${linkPath(formsLibraryDir())}`);
         }
       },
     );

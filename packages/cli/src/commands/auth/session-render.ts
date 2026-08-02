@@ -1,5 +1,6 @@
 import type { AuthVerifyStatus, GoogleSessionInfo } from "@zamdevio/gform-core";
 import { listing } from "../../shared/listing/index.js";
+import { linkUrl } from "../../shared/link/index.js";
 import { style } from "../../shared/style.js";
 import { formatVerifyStatus } from "./status.js";
 
@@ -26,7 +27,7 @@ export function renderSessionInfo(
     kind: session.kind,
     email: session.email ?? "(unknown)",
     label: session.label,
-    url: session.url,
+    url: session.url ? linkUrl(session.url) : undefined,
   });
   if (opts?.savedStatus) {
     listing.blank();

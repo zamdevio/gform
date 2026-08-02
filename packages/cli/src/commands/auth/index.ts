@@ -14,6 +14,7 @@ import {
 import { logger } from "../../shared/logger/index.js";
 import { confirmDestructive } from "../../shared/confirm.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
+import { linkPath } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 import { attachWallTimer, duringPrompt } from "../../shared/timer/index.js";
@@ -205,7 +206,7 @@ export function registerAuthCommand(program: Command): void {
           [
             p.createdAt ? `created ${p.createdAt}` : null,
             formatVerifyDetailLine(p),
-            p.storagePath,
+            p.storagePath ? linkPath(p.storagePath) : null,
           ]
             .filter(Boolean)
             .join(` ${style.dim("·")} `),

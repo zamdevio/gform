@@ -1,5 +1,6 @@
 import type { Command } from "commander";
 import { addFormToLibrary } from "@zamdevio/gform-core";
+import { linkPath } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts } from "../../shared/helpers.js";
 
@@ -19,7 +20,7 @@ export function registerAddCommand(program: Command): void {
           force: opts.force,
           lookup: lookupFromOpts(opts),
         });
-        logger.success(`Added ${result.name} → ${result.path}`);
+        logger.success(`Added ${result.name} → ${linkPath(result.path)}`);
       },
     );
 }
