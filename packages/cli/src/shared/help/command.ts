@@ -1,0 +1,246 @@
+import type { Command } from "commander";
+import { CLI_NAME, docsCommandUrl } from "../constants/index.js";
+import type { CommandHelpExtra } from "../../types/help/index.js";
+
+const NOTE_LIVE =
+  "On a TTY, run shows a live worker panel by default. Opt out with -nl / --no-live.";
+const NOTE_LIST = "Human lists respect global -T / -F (default top 10 unless --full).";
+const NOTE_JSON = "Use global -j / --json when this command supports machine-readable output.";
+
+/**
+ * Invocation path keys (e.g. `run`, `run list`, `auth create`).
+ * `docs` is a command slug under the docs site (`DOCS_SITE_ORIGIN/commands/<slug>`).
+ */
+const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
+  list: {
+    workflows: [
+      "Browse library          list",
+      "Limit rows              list -T 5",
+      "JSON                    list -j",
+    ],
+    examples: [`${CLI_NAME} list`, `${CLI_NAME} list -T 5`, `${CLI_NAME} ls -F`],
+    related: ["inspect", "run", "verify"],
+    notes: [NOTE_LIST, NOTE_JSON],
+    docs: "list",
+  },
+  init: {
+    workflows: [
+      "Scaffold from URL       init <url> -n <name>",
+      "Write into library      init <url> -n <name>  (then add)",
+    ],
+    examples: [
+      `${CLI_NAME} init https://docs.google.com/forms/d/e/…/viewform -n contact`,
+      `${CLI_NAME} init <url> -n contact -o ./contact.yaml`,
+    ],
+    related: ["add", "edit", "verify", "run"],
+    notes: [
+      "Form names list, show, last (and aliases ls, sh) are reserved for run subcommands.",
+    ],
+    docs: "init",
+  },
+  add: {
+    examples: [`${CLI_NAME} add ./contact.yaml`, `${CLI_NAME} add ./contact.yaml -f`],
+    related: ["list", "edit", "run"],
+    notes: ["--save-as cannot use reserved run names (list, show, last, ls, sh)."],
+    docs: "add",
+  },
+  edit: {
+    workflows: ["Interactive edit       edit <form>", "Open pools / unique    edit <form>"],
+    examples: [`${CLI_NAME} edit contact`],
+    related: ["verify", "run", "inspect"],
+    notes: ["Use step pools when you plan --repeat so each wave gets distinct answers."],
+    docs: "edit",
+  },
+  verify: {
+    examples: [`${CLI_NAME} verify contact`, `${CLI_NAME} ver contact`],
+    related: ["inspect", "run", "edit"],
+    docs: "verify",
+  },
+  inspect: {
+    examples: [`${CLI_NAME} inspect contact`, `${CLI_NAME} inspect ./contact.yaml`],
+    related: ["verify", "run", "doctor"],
+    docs: "inspect",
+  },
+  run: {
+    workflows: [
+      "Single run              run <form>",
+      "Repeat + workers        run <form> -r 10 -C 5",
+      "Print-and-go logs       run <form> -nl",
+      "Browse artifacts        run list · run show <id>",
+    ],
+    examples: [
+      `${CLI_NAME} run contact`,
+      `${CLI_NAME} run contact -r 5 -C 5`,
+      `${CLI_NAME} run contact -r 10 -C 3 -nl`,
+      `${CLI_NAME} run contact --policy load`,
+      `${CLI_NAME} run list`,
+      `${CLI_NAME} run show <id>`,
+    ],
+    related: ["inspect", "policies", "auth", "clean"],
+    notes: [
+      NOTE_LIVE,
+      "If -C exceeds -r, gform warns and clamps workers to the repeat count.",
+      "Soft walls pause for human assist unless --no-assist.",
+    ],
+    docs: "run",
+  },
+  "run list": {
+    examples: [
+      `${CLI_NAME} run list`,
+      `${CLI_NAME} run list --form contact`,
+      `${CLI_NAME} run list --status failed`,
+    ],
+    related: ["run show", "clean artifacts"],
+    notes: [NOTE_LIST],
+    docs: "run",
+  },
+  "run show": {
+    examples: [`${CLI_NAME} run show <id>`, `${CLI_NAME} run show <id> -v`],
+    related: ["run list", "restore"],
+    docs: "run",
+  },
+  policies: {
+    examples: [`${CLI_NAME} policies`, `${CLI_NAME} run contact --policy safe`],
+    related: ["run"],
+    docs: "policies",
+  },
+  auth: {
+    workflows: [
+      "Create session          auth create",
+      "Activate profile        auth activate <name>",
+      "Verify cookie jar       auth verify",
+    ],
+    examples: [
+      `${CLI_NAME} auth create`,
+      `${CLI_NAME} auth list`,
+      `${CLI_NAME} auth verify`,
+      `${CLI_NAME} run contact --auth`,
+    ],
+    related: ["run", "doctor", "browsers"],
+    docs: "auth",
+  },
+  "auth create": {
+    examples: [`${CLI_NAME} auth create`, `${CLI_NAME} auth create --name work`],
+    related: ["auth verify", "auth activate", "run"],
+    docs: "auth",
+  },
+  "auth list": {
+    examples: [`${CLI_NAME} auth list`, `${CLI_NAME} auth ls`],
+    related: ["auth show", "auth activate"],
+    notes: [NOTE_LIST],
+    docs: "auth",
+  },
+  browsers: {
+    workflows: [
+      "Discover               browsers list",
+      "Smoke launch           browsers check",
+      "Set default            browsers default <id>",
+    ],
+    examples: [
+      `${CLI_NAME} browsers list`,
+      `${CLI_NAME} br check`,
+      `${CLI_NAME} browsers default chrome`,
+    ],
+    related: ["doctor", "auth", "run"],
+    docs: "browsers",
+  },
+  doctor: {
+    examples: [
+      `${CLI_NAME} doctor`,
+      `${CLI_NAME} doctor --auth`,
+      `${CLI_NAME} doctor --browser`,
+    ],
+    related: ["auth", "browsers", "version"],
+    docs: "doctor",
+  },
+  clean: {
+    workflows: [
+      "Artifacts only         clean artifacts",
+      "Everything             clean all",
+    ],
+    examples: [
+      `${CLI_NAME} clean artifacts`,
+      `${CLI_NAME} clean history`,
+      `${CLI_NAME} clean all -y`,
+    ],
+    related: ["run list", "auth"],
+    notes: ["Destructive paths confirm on TTY; non-TTY / CI need -y / --yes."],
+    docs: "clean",
+  },
+  restore: {
+    examples: [
+      `${CLI_NAME} restore <id>`,
+      `${CLI_NAME} rs <id> --save-as contact2`,
+    ],
+    related: ["run show", "add"],
+    notes: ["--save-as cannot use reserved run names (list, show, last, ls, sh)."],
+    docs: "restore",
+  },
+  rename: {
+    examples: [`${CLI_NAME} rename contact contact2`, `${CLI_NAME} ren old new -f`],
+    related: ["list", "add"],
+    notes: ["Target name cannot be a reserved run subcommand (list, show, last, ls, sh)."],
+    docs: "rename",
+  },
+  version: {
+    examples: [
+      `${CLI_NAME} version`,
+      `${CLI_NAME} -V`,
+      `${CLI_NAME} version --check`,
+    ],
+    related: ["doctor"],
+    docs: "version",
+  },
+  delete: {
+    examples: [`${CLI_NAME} delete contact`, `${CLI_NAME} rm contact -y`],
+    related: ["list", "clean"],
+    notes: ["Destructive — TTY confirms; CI / non-TTY need -y."],
+    docs: "delete",
+  },
+  help: {
+    examples: [
+      `${CLI_NAME} help`,
+      `${CLI_NAME} help run`,
+      `${CLI_NAME} help auth create`,
+    ],
+    docs: "help",
+  },
+};
+
+function helpCommandPath(cmd: Command): string {
+  const parts: string[] = [];
+  let cur: Command | null | undefined = cmd;
+  while (cur && cur.parent) {
+    parts.unshift(cur.name());
+    cur = cur.parent;
+  }
+  if (parts[0] === CLI_NAME) parts.shift();
+  return parts.join(" ");
+}
+
+function appendSection(lines: string[], header: string, body: string[]): void {
+  if (!body.length) return;
+  lines.push("", header);
+  for (const line of body) lines.push(`  ${line}`);
+}
+
+/** Raw appendix for Commander formatHelp (before colorize). */
+export function formatCommandHelpExtras(cmd: Command): string {
+  const path = helpCommandPath(cmd);
+  const extra = COMMAND_HELP_EXTRAS[path];
+  if (!extra) return "";
+
+  const lines: string[] = [];
+  appendSection(lines, "Workflows:", extra.workflows ?? []);
+  appendSection(lines, "Examples:", extra.examples ?? []);
+  appendSection(
+    lines,
+    "Related:",
+    extra.related?.length ? [extra.related.join("  ·  ")] : [],
+  );
+  appendSection(lines, "Notes:", extra.notes ?? []);
+  if (extra.docs) {
+    lines.push("", `Documentation: ${docsCommandUrl(extra.docs)}`);
+  }
+  return lines.length ? lines.join("\n") : "";
+}

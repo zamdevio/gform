@@ -12,4 +12,5 @@ export const CLEAN_SCOPES = ["artifacts", "history", "auth"] as const satisfies 
   Exclude<CleanScope, "all">
 >;
 
+export { DOCS_SITE_ORIGIN, docsCommandUrl } from "./docs.js";
 export { commandSubtitle } from "./subtitles.js";
