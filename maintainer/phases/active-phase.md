@@ -22,9 +22,10 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - **`gform version`** — command + `-V` (no `--version`); `--check` / `--reset` + `$GFORM_HOME/state/version.json`
 - **Post-banner update notice** — yellow `▲` `[notice]` after command header; 24h cache refresh; `GFORM_UPDATE_PACKAGE` smoke override
 - **OSC-8 hyperlinks** — `shared/link` on inspect / run / list / path success lines (TTY + known terminal; `FORCE_HYPERLINK`)
+- **`--live` / `--progress`** — single stderr batch status line (`shared/progress`); off under json/quiet/silent/non-TTY
 
 ## Next (parallel OK)
 
-1. **[`terminal.md`](terminal.md)** — `--live`/`--progress`, then JSON smokes ← **next**
+1. **[`terminal.md`](terminal.md)** — Wave D JSON smokes ← **next**
 2. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
 3. Hold publishing core until after purity waves

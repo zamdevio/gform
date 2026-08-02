@@ -43,20 +43,20 @@ function sink(tag: string, message: string): void {
 }
 
 export const logger = {
-  info(message: string) {
-    emitRunMessage(hostEmit, { op: activeOp, level: "info", message });
+  info(message: string, data?: Record<string, string | number | boolean | null>) {
+    emitRunMessage(hostEmit, { op: activeOp, level: "info", message, data });
     sink("INFO", message);
   },
-  success(message: string) {
-    emitRunMessage(hostEmit, { op: activeOp, level: "notice", message });
+  success(message: string, data?: Record<string, string | number | boolean | null>) {
+    emitRunMessage(hostEmit, { op: activeOp, level: "notice", message, data });
     sink("OK", message);
   },
-  warn(message: string) {
-    emitRunMessage(hostEmit, { op: activeOp, level: "warn", message });
+  warn(message: string, data?: Record<string, string | number | boolean | null>) {
+    emitRunMessage(hostEmit, { op: activeOp, level: "warn", message, data });
     sink("WARN", message);
   },
-  error(message: string) {
-    emitRunMessage(hostEmit, { op: activeOp, level: "error", message });
+  error(message: string, data?: Record<string, string | number | boolean | null>) {
+    emitRunMessage(hostEmit, { op: activeOp, level: "error", message, data });
     sink("ERR", message);
   },
   step(index: number, total: number, message: string) {

@@ -12,11 +12,14 @@ import {
   resolveAuthProfileForUse,
   GformError,
   setDebugEnabled,
+  setHostEmit,
 } from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath } from "../../shared/link/index.js";
+import { canPrintLiveProgress, createBatchStatusLine } from "../../shared/progress/index.js";
+import { createCliRunEmitter } from "../../shared/run/render-run-event.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 import { printRunIntro } from "./intro.js";
@@ -239,6 +242,8 @@ export function registerRunCommand(program: Command): void {
       "Record Playwright trace.zip into the run artifact dir (open with playwright show-trace)",
       false,
     )
+    .option("--progress", "Redraw a live batch status line on stderr (TTY)", false)
+    .option("--live", "Alias for --progress", false)
     .action(
       async (
         form: string | undefined,
@@ -262,6 +267,8 @@ export function registerRunCommand(program: Command): void {
           variantMode?: string;
           trace: boolean;
           pwTrace: boolean;
+          progress: boolean;
+          live: boolean;
         },
       ) => {
         if (!form) {
@@ -368,6 +375,21 @@ export function registerRunCommand(program: Command): void {
           formPath,
         });
 
+        const wantLive = canPrintLiveProgress(
+          runOpts,
+          Boolean(opts.progress || opts.live),
+        );
+        const statusLine = createBatchStatusLine({
+          form: config.name,
+          total: batchOverrides.repeat ?? 1,
+          concurrency: batchOverrides.concurrency ?? 1,
+          enabled: wantLive,
+        });
+        const baseEmit = runOpts.json ? undefined : createCliRunEmitter(runOpts);
+        if (wantLive && baseEmit) {
+          setHostEmit(statusLine.wrap(baseEmit));
+        }
+
         let status: "ok" | "fail" | "error" = "ok";
         try {
           const result = await runFormBatch(config, batchOverrides);
@@ -382,6 +404,11 @@ export function registerRunCommand(program: Command): void {
         } catch (error) {
           listing.footer("run", "error", Date.now() - started);
           throw error;
+        } finally {
+          statusLine.done();
+          if (wantLive) {
+            setHostEmit(baseEmit);
+          }
         }
       },
     );

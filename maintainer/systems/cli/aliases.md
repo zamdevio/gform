@@ -76,7 +76,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `restore` | `-a` | `--save-as` |
 | `restore` | `-o` | `--out` |
 
-Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / doctor `--auth`/`--browser`.
+Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--progress` / `--live` / doctor `--auth`/`--browser`.
 
 ---
 

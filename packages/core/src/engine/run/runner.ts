@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { FormConfig } from "../../types/config/index.js";
-import { logger, setLogSink } from "../../utils/logger.js";
+import { logger, setLogSink, getHostEmit, getActiveOp } from "../../utils/logger.js";
+import { emitRunMessage } from "../../shared/run/index.js";
 import { ActionError, GformError, SubmitError } from "../../utils/errors.js";
 import { closeSession, launchSession, waitUntilBrowserClosed } from "../browser/browser.js";
 import { runStep } from "./actions.js";
@@ -512,6 +513,7 @@ async function runFormBatchInner(
         skips += 1;
         logger.warn(
           `[run ${runIndex}/${repeat}] skipped unique-field collision scope=${config.options.unique.scope}`,
+          { batch: true, runIndex, total: repeat, phase: "skip" },
         );
         const { runId, runDir } = createRunDir({
           form: config.name,
@@ -567,6 +569,7 @@ async function runFormBatchInner(
       skips += 1;
       logger.warn(
         `[run ${runIndex}/${repeat}] skipped duplicate fingerprint=${fingerprint.slice(0, 12)}…`,
+        { batch: true, runIndex, total: repeat, phase: "skip" },
       );
       const { runId, runDir } = createRunDir({
         form: config.name,
@@ -618,6 +621,7 @@ async function runFormBatchInner(
 
     logger.info(
       `[run ${runIndex}/${repeat}] variant=${variantMode} fingerprint=${fingerprint.slice(0, 12)}…`,
+      { batch: true, runIndex, total: repeat, phase: "start" },
     );
     logger.debug(
       `resolved answers sample: ${JSON.stringify(
@@ -653,6 +657,14 @@ async function runFormBatchInner(
       successes += 1;
       succeededInBatch.add(fingerprint);
       if (uniqueSig) uniqueSeenInBatch.add(uniqueSig);
+      // Progress-only signal for --live (channel verbose → not printed unless --debug).
+      emitRunMessage(getHostEmit(), {
+        op: getActiveOp(),
+        level: "detail",
+        channel: "verbose",
+        message: `[run ${runIndex}/${repeat}] ok`,
+        data: { batch: true, runIndex, total: repeat, phase: "ok" },
+      });
       appendHistory({
         ts: localIso(),
         form: config.name,
@@ -681,6 +693,7 @@ async function runFormBatchInner(
         abortLogged.add(key);
         logger.warn(
           `[run ${runIndex}/${repeat}] aborted — browser closed (Ctrl+C / SIGINT?)`,
+          { batch: true, runIndex, total: repeat, phase: "abort" },
         );
         if (overrides.debug) {
           logger.debug(formatAbortDetail(result.error, true));
@@ -723,6 +736,7 @@ async function runFormBatchInner(
     if (result.error instanceof GformError || result.error instanceof ActionError) {
       logger.error(
         `[run ${runIndex}/${repeat}] ${formatAbortDetail(result.error, Boolean(overrides.debug))}`,
+        { batch: true, runIndex, total: repeat, phase: "fail" },
       );
       if (overrides.debug && result.error.cause instanceof Error) {
         logger.debug(result.error.cause.message);
@@ -730,6 +744,7 @@ async function runFormBatchInner(
     } else if (result.error instanceof Error) {
       logger.error(
         `[run ${runIndex}/${repeat}] ${formatAbortDetail(result.error, Boolean(overrides.debug))}`,
+        { batch: true, runIndex, total: repeat, phase: "fail" },
       );
     }
 

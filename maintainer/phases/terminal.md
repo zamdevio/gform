@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** §1 honest timers + §1b TTY/CI confirms + **OSC-8 hyperlinks** landed (full form/login URLs — no truncation). Next: `--live`/`--progress`, then Wave D JSON. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
+> **Status:** §1 timers + §1b confirms + OSC-8 + **`--live`/`--progress`** landed. Next: Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -60,16 +60,18 @@ Wired: `delete`, `delete all`, `auth delete`, `clean *`. Same helper: `confirmDe
 
 ---
 
-## 2) Live progress (opt-in)
+## 2) Live progress (opt-in) — **landed**
 
 **Default stays print-and-go.** No spinner by default.
 
 | Flag | Behavior |
 |------|----------|
-| `--progress` / `--live` | Optional redrawing status (single line or small block) for concurrent runs |
+| `--progress` / `--live` | Optional redrawing status (single stderr line) for batch runs — **landed** (`shared/progress`) |
 | off | Today’s line-based emit |
 
-Ship only after abort handling stays clean under redraw + SIGINT (already mostly there). Prefer **one** status line + worker logs below, not a full TUI.
+Gate: stderr TTY && flag && not `--json` / `-q` / `-s`. Clears the status line before each log, then redraws. Core attaches `{ batch, runIndex, total, phase }` on batch lifecycle messages; success is a verbose progress-only tick (no extra print line).
+
+Prefer **one** status line + worker logs below, not a full TUI.
 
 ---
 
@@ -109,7 +111,7 @@ Pretty default via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../system
 1. Aliases preprocess — **done** ([`systems/cli/aliases.md`](../systems/cli/aliases.md))
 2. Terminal: honest timers + TTY/CI deletes — **done** (this slice)
 3. Terminal: OSC-8 links on inspect/run — **done** (`shared/link`)
-4. Terminal: `--live` / `--progress` (guarded)
+4. Terminal: `--live` / `--progress` (guarded) — **done** (`shared/progress`)
 5. JSON envelope smoke + docs
 
 ---
