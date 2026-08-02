@@ -17,10 +17,11 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - Auth create/verify session gate (myaccount + cookies; email + duplicate block)
 - **`gform doctor`** (+ `--auth` live verify, `--browser` launch probe); versions / library / last run / home writable; verify mutates meta (`ok` / `invalid` / `inconclusive` — network ≠ logout)
 - **CLI aliases** — [`../systems/cli/aliases.md`](../systems/cli/aliases.md): `ls`/`rm`/`ver`/`br` + run/init shorts + `-jp`/`-ncl`/…; help dim short + Options inject; global `-d` only
+- **Terminal §1/§1b** — honest timers (`shared/timer`) + TTY/CI destructive confirms on clean/delete/auth delete
 
 ## Next (parallel OK)
 
-1. **[`terminal.md`](terminal.md)** — honest timers (pause on prompts), **TTY deletes + `CI=` non-interactive**, OSC-8, `--live`/`--progress`, JSON smokes ← **next**
+1. **[`terminal.md`](terminal.md)** — OSC-8, `--live`/`--progress`, then JSON smokes ← **next**
 2. [`version.md`](version.md) — `version --check/--reset`
 3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
 4. Hold publishing core until after purity waves

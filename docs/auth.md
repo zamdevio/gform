@@ -55,5 +55,6 @@ Quick host snapshot (saved meta only): `gform doctor`. Live verify all profiles:
 ## Notes
 
 - No `--auth` / `--profile` → no session loaded even if profiles exist  
-- `gform clean auth --yes` removes all profiles  
+- `gform clean auth` removes all profiles (y/N on TTY; `--yes` for non-TTY / CI)  
+- `gform auth delete [name]` same confirm policy  
 - `gform auth` (no subcommand) shows rich help  

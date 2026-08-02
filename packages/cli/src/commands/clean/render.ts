@@ -13,14 +13,13 @@ function statusStyle(status: string): string {
   return style.white(status);
 }
 
-/** Rich dry-run listing of what a clean scope would remove. */
+/** Rich dry-run listing of what a clean scope would remove (no footer — caller owns it). */
 export function renderCleanPreview(
   scope: CleanScope,
   preview: CleanPreview,
   opts?: { olderThanDays?: number },
 ): void {
   const run = getCliRunOptions();
-  const started = Date.now();
 
   listing.meta({
     home: preview.home,
@@ -106,5 +105,4 @@ export function renderCleanPreview(
       ? "Would remove artifacts + history + auth profiles (forms untouched)"
       : `Would remove ${scope} (forms untouched — use gform delete)`,
   );
-  listing.footer(`clean ${scope}`, "ok", Date.now() - started);
 }

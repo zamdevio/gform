@@ -9,6 +9,8 @@ import {
 import { logger } from "../../shared/logger/index.js";
 import { confirmDestructive } from "../../shared/confirm.js";
 import { CLEAN_SCOPES } from "../../shared/constants/index.js";
+import { listing } from "../../shared/listing/index.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 import type { CleanScope } from "../../types/clean/index.js";
 import { renderCleanPreview } from "./render.js";
 
@@ -25,36 +27,42 @@ async function runCleanScope(
   scope: Exclude<CleanScope, "all">,
   opts: { yes: boolean; olderThan?: string },
 ): Promise<void> {
-  const olderThanDays = scope === "artifacts" ? parseOlderThan(opts.olderThan) : undefined;
-  const preview = cleanPreview(
-    olderThanDays != null ? { olderThanDays } : undefined,
-  );
-  renderCleanPreview(scope, preview, { olderThanDays });
-
-  const ok = await confirmDestructive({
-    message: `Delete ${scope}?`,
-    yes: opts.yes,
-  });
-  if (!ok) {
-    logger.warn("Aborted.");
-    process.exitCode = 1;
-    return;
-  }
-
-  if (scope === "artifacts") {
-    const result = cleanArtifacts({ yes: true, olderThanDays });
-    logger.success(
-      `Removed ${result.removed.length} artifact(s); kept ${result.kept.length}`,
+  const timer = attachWallTimer();
+  const cmd = `clean ${scope}`;
+  try {
+    const olderThanDays = scope === "artifacts" ? parseOlderThan(opts.olderThan) : undefined;
+    const preview = cleanPreview(
+      olderThanDays != null ? { olderThanDays } : undefined,
     );
-    return;
+    renderCleanPreview(scope, preview, { olderThanDays });
+
+    const ok = await confirmDestructive({
+      message: `Delete ${scope}?`,
+      yes: opts.yes,
+    });
+    if (!ok) {
+      logger.warn("Aborted.");
+      process.exitCode = 1;
+      listing.footer(cmd, "fail", timer.elapsedMs());
+      return;
+    }
+
+    if (scope === "artifacts") {
+      const result = cleanArtifacts({ yes: true, olderThanDays });
+      logger.success(
+        `Removed ${result.removed.length} artifact(s); kept ${result.kept.length}`,
+      );
+    } else if (scope === "history") {
+      const n = cleanHistory({ yes: true });
+      logger.success(n ? `Cleared ${n} history line(s)` : "History already empty");
+    } else {
+      const n = cleanAuth({ yes: true });
+      logger.success(n ? `Removed ${n} auth profile(s)` : "No auth profiles found");
+    }
+    listing.footer(cmd, "ok", timer.elapsedMs());
+  } finally {
+    timer.dispose();
   }
-  if (scope === "history") {
-    const n = cleanHistory({ yes: true });
-    logger.success(n ? `Cleared ${n} history line(s)` : "History already empty");
-    return;
-  }
-  const n = cleanAuth({ yes: true });
-  logger.success(n ? `Removed ${n} auth profile(s)` : "No auth profiles found");
 }
 
 export function registerCleanCommand(program: Command): void {
@@ -64,10 +72,12 @@ export function registerCleanCommand(program: Command): void {
       `Purge generated data (${CLEAN_SCOPES.join(" / ")}). Never deletes forms — use delete.`,
     );
 
+  const yesOpt = "Skip confirm (required non-TTY / CI)";
+
   clean
     .command("artifacts")
     .description("Remove run artifacts (preview, then confirm)")
-    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .option("--yes", yesOpt, false)
     .option("--older-than <days>", "Only artifacts older than N days")
     .action(async (opts: { yes: boolean; olderThan?: string }) => {
       await runCleanScope("artifacts", opts);
@@ -76,7 +86,7 @@ export function registerCleanCommand(program: Command): void {
   clean
     .command("history")
     .description("Clear history.jsonl (preview, then confirm)")
-    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .option("--yes", yesOpt, false)
     .action(async (opts: { yes: boolean }) => {
       await runCleanScope("history", opts);
     });
@@ -84,7 +94,7 @@ export function registerCleanCommand(program: Command): void {
   clean
     .command("auth")
     .description("Remove all auth profiles (preview, then confirm)")
-    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .option("--yes", yesOpt, false)
     .action(async (opts: { yes: boolean }) => {
       await runCleanScope("auth", opts);
     });
@@ -94,31 +104,38 @@ export function registerCleanCommand(program: Command): void {
     .description(
       "Remove artifacts + history + auth profiles (preview, then confirm)",
     )
-    .option("--yes", "Skip confirm prompt (required non-TTY)", false)
+    .option("--yes", yesOpt, false)
     .option("--older-than <days>", "Only artifacts older than N days")
     .action(async (opts: { yes: boolean; olderThan?: string }) => {
-      const olderThanDays = parseOlderThan(opts.olderThan);
-      const preview = cleanPreview(
-        olderThanDays != null ? { olderThanDays } : undefined,
-      );
-      renderCleanPreview("all", preview, { olderThanDays });
+      const timer = attachWallTimer();
+      try {
+        const olderThanDays = parseOlderThan(opts.olderThan);
+        const preview = cleanPreview(
+          olderThanDays != null ? { olderThanDays } : undefined,
+        );
+        renderCleanPreview("all", preview, { olderThanDays });
 
-      const ok = await confirmDestructive({
-        message: "Delete artifacts + history + auth profiles?",
-        yes: opts.yes,
-      });
-      if (!ok) {
-        logger.warn("Aborted.");
-        process.exitCode = 1;
-        return;
+        const ok = await confirmDestructive({
+          message: "Delete artifacts + history + auth profiles?",
+          yes: opts.yes,
+        });
+        if (!ok) {
+          logger.warn("Aborted.");
+          process.exitCode = 1;
+          listing.footer("clean all", "fail", timer.elapsedMs());
+          return;
+        }
+
+        const arts = cleanArtifacts({ yes: true, olderThanDays });
+        const hist = cleanHistory({ yes: true });
+        const auth = cleanAuth({ yes: true });
+        logger.success(
+          `Cleaned all: artifacts=${arts.removed.length} history=${hist} auth=${auth}`,
+        );
+        listing.footer("clean all", "ok", timer.elapsedMs());
+      } finally {
+        timer.dispose();
       }
-
-      const arts = cleanArtifacts({ yes: true, olderThanDays });
-      const hist = cleanHistory({ yes: true });
-      const auth = cleanAuth({ yes: true });
-      logger.success(
-        `Cleaned all: artifacts=${arts.removed.length} history=${hist} auth=${auth}`,
-      );
     });
 
   clean.action(() => {

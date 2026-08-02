@@ -12,9 +12,11 @@ import {
   GformError,
 } from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
+import { confirmDestructive } from "../../shared/confirm.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
+import { attachWallTimer, duringPrompt } from "../../shared/timer/index.js";
 import { isPromptCancel } from "../../edit/cancel.js";
 import { pickBrowserOpenId } from "../browsers/pick.js";
 import { pickAuthProfile } from "./pick.js";
@@ -329,19 +331,35 @@ export function registerAuthCommand(program: Command): void {
     .command("delete")
     .description("Delete an auth profile")
     .argument("[name]", "Profile name")
-    .option("--yes", "Confirm deletion", false)
+    .option("--yes", "Skip confirm (required non-TTY / CI)", false)
     .action(async (name: string | undefined, opts: { yes: boolean }) => {
-      const profile =
-        name?.trim() ||
-        (await pickAuthProfile(listAuthProfiles(), "Delete profile"));
-      if (!profile) return;
-      if (!opts.yes) {
-        logger.warn(`Pass --yes to delete auth profile "${profile}".`);
-        process.exitCode = 1;
-        return;
+      const timer = attachWallTimer();
+      try {
+        const profile =
+          name?.trim() ||
+          (await duringPrompt(() =>
+            pickAuthProfile(listAuthProfiles(), "Delete profile"),
+          ));
+        if (!profile) {
+          listing.footer("auth delete", "fail", timer.elapsedMs());
+          return;
+        }
+        const ok = await confirmDestructive({
+          message: `Delete auth profile "${profile}"?`,
+          yes: opts.yes,
+        });
+        if (!ok) {
+          logger.warn("Aborted.");
+          process.exitCode = 1;
+          listing.footer("auth delete", "fail", timer.elapsedMs());
+          return;
+        }
+        deleteAuthProfile(profile);
+        logger.success(`Deleted auth profile "${profile}"`);
+        listing.footer("auth delete", "ok", timer.elapsedMs());
+      } finally {
+        timer.dispose();
       }
-      deleteAuthProfile(profile);
-      logger.success(`Deleted auth profile "${profile}"`);
     });
 
   // Parent with no subcommand → rich Commander help (banner via preAction).

@@ -5,52 +5,90 @@ import {
   getGformHome,
   previewLibraryForms,
 } from "@zamdevio/gform-core";
+import { confirmDestructive } from "../../shared/confirm.js";
+import { listing } from "../../shared/listing/index.js";
 import { logger } from "../../shared/logger/index.js";
+import { style } from "../../shared/style.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 
 export function registerDeleteCommand(program: Command): void {
   program
     .command("delete")
     .description("Delete form YAML(s) from the global library only")
     .argument("<target>", "Form name or 'all'")
-    .option("--yes", "Skip confirmation (required to actually delete)", false)
-    .action((target: string, opts: { yes: boolean }) => {
-      if (target === "all") {
-        const preview = previewLibraryForms();
-        console.log(`Library: ${getGformHome()}/forms`);
-        console.log(`Total: ${preview.length} form(s)`);
-        for (const row of preview) {
-          console.log(
-            `  - ${row.name}\tsteps=${row.steps}\tbytes=${row.bytes}\tmtime=${row.mtime}`,
-          );
-        }
-        if (!opts.yes) {
-          logger.warn(
-            "Pass --yes to delete all library forms. Forms only — use `gform clean` for artifacts.",
-          );
-          process.exitCode = 1;
+    .option("--yes", "Skip confirm (required non-TTY / CI)", false)
+    .action(async (target: string, opts: { yes: boolean }) => {
+      const timer = attachWallTimer();
+      try {
+        if (target === "all") {
+          const preview = previewLibraryForms();
+          listing.meta({
+            library: `${getGformHome()}/forms`,
+            forms: String(preview.length),
+          });
+          listing.blank();
+          listing.section("Forms");
+          if (!preview.length) {
+            listing.bullet(style.dim("(none)"));
+          } else {
+            for (const row of preview) {
+              listing.bullet(
+                `${style.bold(row.name)}  ${style.white(`${row.steps} steps`)} ${style.dim("·")} ${style.dim(String(row.bytes))}B`,
+              );
+              listing.detail(row.path);
+            }
+          }
+          listing.blank();
+          listing.summary("Would delete all library forms (cwd ./forms untouched)");
+
+          const ok = await confirmDestructive({
+            message: `Delete all ${preview.length} library form(s)?`,
+            yes: opts.yes,
+          });
+          if (!ok) {
+            logger.warn("Aborted.");
+            process.exitCode = 1;
+            listing.footer("delete", "fail", timer.elapsedMs());
+            return;
+          }
+          const removed = deleteAllLibraryForms();
+          logger.success(`Deleted ${removed.length} library form(s)`);
+          listing.footer("delete", "ok", timer.elapsedMs());
           return;
         }
-        const removed = deleteAllLibraryForms();
-        logger.success(`Deleted ${removed.length} library form(s)`);
-        return;
-      }
 
-      if (!opts.yes) {
         const preview = previewLibraryForms().find(
           (f) => f.name === target.replace(/\.(ya?ml)$/i, ""),
         );
+        listing.meta({
+          library: `${getGformHome()}/forms`,
+          target: preview?.name ?? target,
+        });
+        listing.blank();
         if (preview) {
-          console.log(
-            `Will delete library form: ${preview.name} (${preview.steps} steps, ${preview.path})`,
+          listing.summary(
+            `Would delete library form: ${preview.name} (${preview.steps} steps)`,
           );
+          listing.detail(preview.path);
         } else {
-          console.log(`Will delete library form named: ${target}`);
+          listing.summary(`Would delete library form named: ${target}`);
         }
-        logger.warn("Pass --yes to confirm. Use `gform clean` for artifacts/history/auth.");
-        process.exitCode = 1;
-        return;
+
+        const ok = await confirmDestructive({
+          message: `Delete library form "${preview?.name ?? target}"?`,
+          yes: opts.yes,
+        });
+        if (!ok) {
+          logger.warn("Aborted. Use `gform clean` for artifacts/history/auth.");
+          process.exitCode = 1;
+          listing.footer("delete", "fail", timer.elapsedMs());
+          return;
+        }
+        const path = deleteLibraryForm(target);
+        logger.success(`Deleted ${path}`);
+        listing.footer("delete", "ok", timer.elapsedMs());
+      } finally {
+        timer.dispose();
       }
-      const path = deleteLibraryForm(target);
-      logger.success(`Deleted ${path}`);
     });
 }

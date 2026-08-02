@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** drafted after auth/abort slice. Aliases shipped ([`systems/cli/aliases.md`](../systems/cli/aliases.md)); JSON envelopes after terminal basics stabilize.
+> **Status:** §1 honest timers + §1b TTY/CI confirms **landed** (`shared/timer`, `confirmDestructive`). Next: OSC-8, `--live`/`--progress`, then Wave D JSON. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -23,6 +23,8 @@ Do **not** block live progress on full JSON envelopes.
 - Listing footers: `list` / `inspect` / `auth list` / **`run`** → `cmd · ok|fail · Nms`
 - SIGINT warn-before-stop + coloured warn via host logger
 - Print-and-go emit → `[gform] [level] …`
+- **Honest timers** — `shared/timer` (`attachWallTimer` / `duringPrompt`); clean/delete/auth delete footer once after confirm
+- **Destructive confirms** — TTY y/N (default N); non-TTY / `CI` / `--json` / `--silent` require `--yes` (`confirmDestructive`)
 
 ---
 
@@ -30,39 +32,31 @@ Do **not** block live progress on full JSON envelopes.
 
 | Work | Notes |
 |------|--------|
-| Shared CLI helper | One `withCommandTimer(name, fn)` (or listing.footer everywhere) |
-| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `clean`, `delete`, `browsers`, `doctor` |
+| Shared CLI helper | `attachWallTimer` + `duringPrompt` (i18nprune-style) — **landed** for clean/delete/auth delete |
+| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `browsers`, `doctor`, … still ad-hoc `Date.now()` |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
 
-### Honest timers (pause while prompting) — **todo, i18nprune-style**
+### Honest timers (pause while prompting) — **landed** for destructive paths
 
-**Bug today:** commands that print a listing footer then ask `y/N` (e.g. `clean`) report `· ok · 2ms` *before* the prompt. Wall time after the human answers is ignored; footer implies the command already finished.
-
-**Target (match i18nprune):**
-
-1. Start timer at command entry.  
-2. **Pause / hold** the clock while waiting on stdin prompts (`confirm`, `select`, `input`, Enter-to-continue).  
+1. Start timer at command entry (`attachWallTimer`).  
+2. **Pause** while waiting on stdin prompts (`duringPrompt` around `confirm` / pickers).  
 3. Resume after the prompt returns.  
-4. Print `cmd · ok|fail · Nms` **once**, after the real end of the action (including decline/abort).
+4. Print `cmd · ok|fail · Nms` **once**, after the real end (including decline/abort).
 
-Until this lands: prefer printing the footer **after** confirms, or omit duration on prompt-heavy paths. Do **not** treat mid-command footers as final.
+Still todo: roll the same helper across remaining listing cmds; do **not** print mid-command footers before prompts.
 
 ---
 
-## 1b) Destructive confirms + TTY / CI policy — **todo**
-
-Today is inconsistent: `clean` uses TTY `y/N` (default **N**) via `confirmDestructive`; `delete` / `auth delete` still require `--yes` even on TTY.
-
-**Target (one shared host helper):**
+## 1b) Destructive confirms + TTY / CI policy — **landed**
 
 | Mode | Behavior |
 |------|----------|
-| **TTY** (stdin+stdout TTY) | Interactive confirm for deletes / cleans / other destructive ops — `y/N`, default **N**. `--yes` skips the prompt. |
-| **non-TTY** | No prompts. Require `--yes` (or fail with a clear message). |
-| **`CI=true` / `CI=1`** (and similar: `GITHUB_ACTIONS`, etc.) | Treat as non-interactive even if something looks TTY-ish. CLI owns this gate once (reuse everywhere). |
-| **`--json` / `--silent`** | Stay non-interactive for confirms (machine / quiet hosts). |
+| **TTY** (stdin+stdout TTY) | Interactive confirm — `y/N`, default **N**. `--yes` skips. |
+| **non-TTY** | No prompts. Require `--yes`. |
+| **`CI=true` / `CI=1`** (and `GITHUB_ACTIONS`) | Treat as non-interactive. |
+| **`--json` / `--silent`** | Non-interactive for confirms. |
 
-Apply to at least: `delete`, `delete --all`, `auth delete`, `clean *`, future `browsers` wipe helpers. Same helper as clean’s `confirmDestructive` (extend, don’t fork).
+Wired: `delete`, `delete all`, `auth delete`, `clean *`. Same helper: `confirmDestructive`.
 
 ---
 
@@ -111,9 +105,10 @@ Pretty default via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../system
 ## Ordering suggestion
 
 1. Aliases preprocess — **done** ([`systems/cli/aliases.md`](../systems/cli/aliases.md))
-2. Terminal: shared timers + OSC-8 links on inspect/run
-3. Terminal: `--live` / `--progress` (guarded)
-4. JSON envelope smoke + docs
+2. Terminal: honest timers + TTY/CI deletes — **done** (this slice)
+3. Terminal: OSC-8 links on inspect/run
+4. Terminal: `--live` / `--progress` (guarded)
+5. JSON envelope smoke + docs
 
 ---
 

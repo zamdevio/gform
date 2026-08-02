@@ -15,3 +15,4 @@
 | 2026-08-02 | Auth verify verdicts (`ok` / `invalid` / `inconclusive`); meta mutation; session gate |
 | 2026-08-02 | `gform doctor` (+ `--auth` / `--browser`); library + last-run + home writable |
 | 2026-08-02 | CLI aliases — `ver`/`br`/`ls`/`rm` + flag shorts ([`systems/cli/aliases.md`](../systems/cli/aliases.md)) |
+| 2026-08-02 | Honest timers + TTY/CI destructive confirms (clean/delete/auth delete) |

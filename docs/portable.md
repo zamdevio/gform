@@ -62,7 +62,8 @@ gform rename police police-slm
 gform edit police-slm --ask
 gform verify police
 gform verify                 # all in global library
-gform delete police          # preview; needs --yes
+gform delete police              # preview, then y/N (default N)
+gform delete police --yes        # skip prompt (required non-TTY / CI)
 gform delete all --yes
 ```
 
@@ -73,7 +74,7 @@ gform delete all --yes
 
 ```bash
 gform clean artifacts              # preview, then y/N (default N)
-gform clean artifacts --yes        # skip prompt (required non-TTY)
+gform clean artifacts --yes        # skip prompt (required non-TTY / CI)
 gform clean artifacts --older-than 7 --yes
 gform clean all                    # artifacts + history + auth
 ```
