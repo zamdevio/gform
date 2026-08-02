@@ -16,3 +16,17 @@ export function forceShowCursor(): void {
     /* ignore */
   }
 }
+
+/**
+ * BEL (`\x07`) — soft terminal “nudge” when the operator hits a wall
+ * (e.g. Esc at the top-level edit menu with nowhere to go).
+ * Skipped when stdout is not a TTY.
+ */
+export function notifyBell(): void {
+  if (!process.stdout.isTTY) return;
+  try {
+    process.stdout.write("\x07");
+  } catch {
+    /* ignore */
+  }
+}

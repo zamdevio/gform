@@ -1,11 +1,10 @@
-import { input, select, number, confirm, checkbox } from "@inquirer/prompts";
+import { input, select, number, confirm, checkbox } from "../shared/prompt.js";
 import type { Step } from "@zamdevio/gform-core";
 import { logger } from "../shared/logger/index.js";
 import { stepSummary } from "@zamdevio/gform-core";
+import { reclaimStdoutLines } from "../shared/progress/cursor.js";
 import { editCheckboxPools, editStringPool, syncPoolWithValue } from "./pools.js";
-import { isPromptCancel } from "./cancel.js";
-import {  } from "@zamdevio/gform-core";
-
+import { isPromptCancel, rethrowEditAbort } from "./cancel.js";
 const ACTIONS = [
   "text",
   "radio",
@@ -101,107 +100,119 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
   let current = { ...step };
 
   while (true) {
-    const choice = await select({
-      message: `Edit step ${stepSummary(current, index)}`,
-      choices: [
-        { name: "Change action type", value: "action" },
-        ...( "question" in current
-          ? [{ name: "Edit question", value: "question" as const }]
-          : []),
-        ...(current.action === "text" ||
-        current.action === "radio" ||
-        current.action === "select"
-          ? [
-              { name: "Edit value", value: "value" as const },
-              { name: "Edit pool", value: "pool" as const },
-            ]
-          : []),
-        ...(current.action === "checkbox"
-          ? [
-              { name: "Edit values", value: "values" as const },
-              { name: "Edit pools", value: "pools" as const },
-            ]
-          : []),
-        ...(current.action === "wait"
-          ? [{ name: "Edit wait ms", value: "ms" as const }]
-          : []),
-        { name: "Done", value: "done" },
-      ],
-    });
+    let choice: string;
+    try {
+      choice = await select({
+        message: `Edit step ${stepSummary(current, index)}`,
+        choices: [
+          { name: "Change action type", value: "action" },
+          ...( "question" in current
+            ? [{ name: "Edit question", value: "question" as const }]
+            : []),
+          ...(current.action === "text" ||
+          current.action === "radio" ||
+          current.action === "select"
+            ? [
+                { name: "Edit value", value: "value" as const },
+                { name: "Edit pool", value: "pool" as const },
+              ]
+            : []),
+          ...(current.action === "checkbox"
+            ? [
+                { name: "Edit values", value: "values" as const },
+                { name: "Edit pools", value: "pools" as const },
+              ]
+            : []),
+          ...(current.action === "wait"
+            ? [{ name: "Edit wait ms", value: "ms" as const }]
+            : []),
+          { name: "Done", value: "done" },
+        ],
+      });
+    } catch (error) {
+      // Esc on step editor ≡ Done
+      if (isPromptCancel(error)) return syncPoolWithValue(current);
+      rethrowEditAbort(error);
+    }
 
     if (choice === "done") return syncPoolWithValue(current);
 
-    if (choice === "action") {
-      const next = (await select({
-        message: "New action",
-        choices: ACTIONS.map((a) => ({ name: a, value: a })),
-        default: current.action,
-      })) as ActionKind;
-      current = await migrateAction(current, next);
-      continue;
-    }
+    try {
+      if (choice === "action") {
+        const next = (await select({
+          message: "New action",
+          choices: ACTIONS.map((a) => ({ name: a, value: a })),
+          default: current.action,
+        })) as ActionKind;
+        current = await migrateAction(current, next);
+        continue;
+      }
 
-    if (choice === "question" && "question" in current) {
-      current = {
-        ...current,
-        question: await input({
-          message: "Question",
-          default: current.question,
-        }),
-      } as Step;
-      continue;
-    }
+      if (choice === "question" && "question" in current) {
+        current = {
+          ...current,
+          question: await input({
+            message: "Question",
+            default: current.question,
+          }),
+        } as Step;
+        continue;
+      }
 
-    if (
-      choice === "value" &&
-      (current.action === "text" ||
-        current.action === "radio" ||
-        current.action === "select")
-    ) {
-      const value = await input({ message: "Value", default: current.value });
-      current = syncPoolWithValue({ ...current, value });
-      continue;
-    }
+      if (
+        choice === "value" &&
+        (current.action === "text" ||
+          current.action === "radio" ||
+          current.action === "select")
+      ) {
+        const value = await input({ message: "Value", default: current.value });
+        current = syncPoolWithValue({ ...current, value });
+        continue;
+      }
 
-    if (
-      choice === "pool" &&
-      (current.action === "text" ||
-        current.action === "radio" ||
-        current.action === "select")
-    ) {
-      const pool = await editStringPool(current.pool, "Pool");
-      current = { ...current, pool };
-      continue;
-    }
+      if (
+        choice === "pool" &&
+        (current.action === "text" ||
+          current.action === "radio" ||
+          current.action === "select")
+      ) {
+        const pool = await editStringPool(current.pool, "Pool");
+        current = { ...current, pool };
+        continue;
+      }
 
-    if (choice === "values" && current.action === "checkbox") {
-      const raw = await input({
-        message: "Values (comma-separated)",
-        default: current.values.join(", "),
-      });
-      current = {
-        ...current,
-        values: raw
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      };
-      continue;
-    }
+      if (choice === "values" && current.action === "checkbox") {
+        const raw = await input({
+          message: "Values (comma-separated)",
+          default: current.values.join(", "),
+        });
+        current = {
+          ...current,
+          values: raw
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+        };
+        continue;
+      }
 
-    if (choice === "pools" && current.action === "checkbox") {
-      current = {
-        ...current,
-        pools: await editCheckboxPools(current.pools),
-      };
-      continue;
-    }
+      if (choice === "pools" && current.action === "checkbox") {
+        current = {
+          ...current,
+          pools: await editCheckboxPools(current.pools),
+        };
+        continue;
+      }
 
-    if (choice === "ms" && current.action === "wait") {
-      current = {
-        ...current,
-        ms: (await number({ message: "Wait ms", default: current.ms })) ?? current.ms,
-      };
+      if (choice === "ms" && current.action === "wait") {
+        current = {
+          ...current,
+          ms: (await number({ message: "Wait ms", default: current.ms })) ?? current.ms,
+        };
+      }
+    } catch (error) {
+      if (isPromptCancel(error)) continue;
+      rethrowEditAbort(error);
     }
   }
 }
@@ -210,22 +221,33 @@ export async function stepsMenu(steps: Step[]): Promise<Step[]> {
   let current = [...steps];
 
   while (true) {
-    console.log("\nSteps:");
+    // "Steps:" + one row per step — reclaim (ANSI DL) after the select returns
+    const listingLines = 1 + current.length;
+    console.log("Steps:");
     current.forEach((s, i) => console.log(`  ${stepSummary(s, i)}`));
 
-    const action = await select({
-      message: "Steps",
-      choices: [
-        { name: "Edit one step", value: "edit" },
-        { name: "Insert step", value: "insert" },
-        { name: "Delete step", value: "delete" },
-        { name: "Reorder (move)", value: "move" },
-        { name: "Bulk edit answers", value: "bulk" },
-        { name: "Bulk: append to selected pools", value: "bulkPool" },
-        { name: "Bulk: clear pools on selected", value: "clearPools" },
-        { name: "Back", value: "back" },
-      ],
-    });
+    let action: string;
+    try {
+      action = await select({
+        message: "Steps",
+        choices: [
+          { name: "Edit one step", value: "edit" },
+          { name: "Insert step", value: "insert" },
+          { name: "Delete step", value: "delete" },
+          { name: "Reorder (move)", value: "move" },
+          { name: "Bulk edit answers", value: "bulk" },
+          { name: "Bulk: append to selected pools", value: "bulkPool" },
+          { name: "Bulk: clear pools on selected", value: "clearPools" },
+          { name: "Back", value: "back" },
+        ],
+      });
+    } catch (error) {
+      reclaimStdoutLines(listingLines);
+      if (isPromptCancel(error)) return current;
+      rethrowEditAbort(error);
+    }
+
+    reclaimStdoutLines(listingLines);
 
     if (action === "back") return current;
 
@@ -381,11 +403,9 @@ export async function stepsMenu(steps: Step[]): Promise<Step[]> {
         }
       }
     } catch (error) {
-      if (isPromptCancel(error)) {
-        logger.info("Back (Esc).");
-        continue;
-      }
-      throw error;
+      // Esc on nested step prompts — stay in Steps (silent)
+      if (isPromptCancel(error)) continue;
+      rethrowEditAbort(error);
     }
   }
 }

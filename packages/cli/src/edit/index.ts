@@ -1,14 +1,19 @@
-import { resolveFormPath, type LookupOptions, type FormConfig } from "@zamdevio/gform-core";
+import {
+  loadFormConfig,
+  resolveFormPath,
+  type LookupOptions,
+} from "@zamdevio/gform-core";
 import { runAskRepl } from "./menu.js";
 import { openInEditor } from "./editor.js";
+import { duringPrompt } from "../shared/timer/index.js";
+import { listing } from "../shared/listing/index.js";
+import { logger } from "../shared/logger/index.js";
+import { linkPath, linkUrl } from "../shared/link/index.js";
+import { getCliRunOptions } from "../shared/run-options.js";
+import type { EditAskResult } from "../types/edit/index.js";
 
 function resolveEditPath(target: string, lookup: LookupOptions = {}): string {
   return resolveFormPath(target, lookup);
-}
-
-/** Full interactive config REPL. */
-async function askAndWriteForm(filePath: string): Promise<FormConfig> {
-  return runAskRepl(filePath);
 }
 
 export async function editForm(opts: {
@@ -18,7 +23,7 @@ export async function editForm(opts: {
   print?: boolean;
   openAfterAsk?: boolean;
   lookup?: LookupOptions;
-}): Promise<{ path: string }> {
+}): Promise<{ path: string; ask?: EditAskResult }> {
   const path = resolveEditPath(opts.target, opts.lookup);
 
   if (opts.print) {
@@ -27,13 +32,31 @@ export async function editForm(opts: {
   }
 
   if (opts.ask) {
-    await askAndWriteForm(path);
+    const ask = await runAskRepl(path);
     if (opts.openAfterAsk) {
-      openInEditor(path, opts.editor);
+      await duringPrompt(async () => {
+        openInEditor(path, opts.editor);
+      });
+      logger.info(`Opened editor after ask · ${linkPath(path)}`);
     }
-    return { path };
+    return { path, ask };
   }
 
-  openInEditor(path, opts.editor);
+  const config = loadFormConfig(path);
+  const run = getCliRunOptions();
+  listing.meta(
+    {
+      form: config.name,
+      path: linkPath(path),
+      url: linkUrl(config.url),
+      steps: String(config.steps.length),
+      variant: config.options.variantMode,
+    },
+    run,
+  );
+  listing.blank(run);
+  await duringPrompt(async () => {
+    openInEditor(path, opts.editor);
+  });
   return { path };
 }
