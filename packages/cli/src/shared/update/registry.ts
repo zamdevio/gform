@@ -1,4 +1,4 @@
-import { NPM_REGISTRY_LATEST_URL } from "../constants/update.js";
+import { npmRegistryLatestUrl } from "../constants/update.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 
@@ -20,7 +20,7 @@ export function isPublishedVersionNewer(latest: string, current: string): boolea
 }
 
 export async function fetchLatestPublishedVersion(
-  url = NPM_REGISTRY_LATEST_URL,
+  url = npmRegistryLatestUrl(),
 ): Promise<string | null> {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);

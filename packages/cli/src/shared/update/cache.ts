@@ -5,7 +5,7 @@ import {
   versionStateFile,
 } from "@zamdevio/gform-core";
 import {
-  NPM_REGISTRY_LATEST_URL,
+  npmRegistryLatestUrl,
   UPDATE_STATE_SCHEMA_VERSION,
 } from "../constants/update.js";
 
@@ -21,6 +21,10 @@ export type UpdateStateFile = {
 
 export function getUpdateStateFilePath(home = getGformHome()): string {
   return versionStateFile(home);
+}
+
+export function msSinceLastAttempt(state: UpdateStateFile, nowMs: number): number {
+  return nowMs - state.lastAttemptMs;
 }
 
 function emptyState(registryEndpoint: string): UpdateStateFile {
@@ -83,7 +87,7 @@ function parseV1(raw: unknown, registryEndpoint: string): UpdateStateFile | null
 }
 
 export function readUpdateState(
-  registryEndpoint = NPM_REGISTRY_LATEST_URL,
+  registryEndpoint = npmRegistryLatestUrl(),
   home = getGformHome(),
 ): UpdateStateFile {
   const filePath = getUpdateStateFilePath(home);

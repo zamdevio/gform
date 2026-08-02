@@ -20,6 +20,7 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - **Terminal §1/§1b** — honest timers (`shared/timer`) + TTY/CI destructive confirms on clean/delete/auth delete
 - **Artifact ids** — 16-hex dirs, `config.yaml` snapshot, `artifacts/index.json` cache + heal, `gform restore` / `rs`
 - **`gform version`** — command + `-V` (no `--version`); `--check` / `--reset` + `$GFORM_HOME/state/version.json`
+- **Post-banner update notice** — yellow `▲` `[notice]` after command header; 24h cache refresh; `GFORM_UPDATE_PACKAGE` smoke override
 
 ## Next (parallel OK)
 

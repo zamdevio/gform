@@ -30,9 +30,11 @@ $GFORM_HOME/
 | `gform version --check` | Fetch npm latest; print current vs latest + install hint if behind |
 | `gform version --reset` | Delete `state/version.json` |
 
-**Env opt-out:** `GFORM_NO_UPDATE_CHECK=1`.
+**Env opt-out:** `GFORM_NO_UPDATE_CHECK=1` (also skips in `CI` / `GITHUB_ACTIONS`).
 
-Soft notice on other commands — **out of v1**.
+**Post-banner soft notice** (i18nprune-style): after command header, yellow `▲` `[notice]` when cached/live latest is newer than CLI — gated by `canEmit(…, 'notice')` (off under `-q` / `-s` / `--json`). Skipped on `version`. Background refresh via `ensureUpdateCacheRefreshed` (24h).
+
+**Smoke override:** `GFORM_UPDATE_PACKAGE=i18nprune` fetches that package’s `latest` while install hints still say `gform`.
 
 ---
 

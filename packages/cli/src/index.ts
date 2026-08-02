@@ -19,6 +19,7 @@ import { logger } from "./shared/logger/index.js";
 import { canPrintCommandBanner } from "./shared/logger/policy.js";
 import { createCliRunEmitter } from "./shared/run/render-run-event.js";
 import { getCliRunOptions, setCliRunOptions } from "./shared/run-options.js";
+import { ensureUpdateCacheRefreshed } from "./shared/update/index.js";
 
 function parseJsonPretty(raw: unknown): boolean {
   if (raw === undefined || raw === true || raw === "true" || raw === "1") return true;
@@ -90,14 +91,15 @@ export async function runCli(argv = process.argv): Promise<void> {
     .option("-T, --top <n>", "List limit for human/list outputs", "10")
     .option("-F, --full", "Show full lists (ignore --top)", false)
     // Multi-char shorts (-jp, -ncl, -nlc, -nlp) + command aliases: argv/preprocessArgv
-    .hook("preAction", (_thisCommand, actionCommand) => {
+    .hook("preAction", async (_thisCommand, actionCommand) => {
       syncRunOptionsFromGlobals(program);
       const name = actionCommand.name();
       const op = (name === "gform" ? "gform" : name) as OperationId;
       setActiveOp(op);
       const run = getCliRunOptions();
+      await ensureUpdateCacheRefreshed({ jsonOutput: run.json });
       if (canPrintCommandBanner(run)) {
-        maybePrintCommandBanner(actionCommand, program);
+        await maybePrintCommandBanner(actionCommand, program);
       }
       logger.debug(`GFORM_HOME=${getGformHome()}`);
     });

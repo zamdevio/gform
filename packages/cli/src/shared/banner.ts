@@ -1,6 +1,8 @@
 import type { Command } from "commander";
 import { header } from "./ansi.js";
 import { CLI_NAME, commandSubtitle } from "./constants/index.js";
+import { getCliRunOptions } from "./run-options.js";
+import { maybePrintUpdateNoticeAfterBanner } from "./update/notice.js";
 
 function commandPath(actionCommand: Command, rootProgram: Command): string {
   const parts: string[] = [];
@@ -19,11 +21,12 @@ const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "clean"]);
  * One box banner per real command action.
  * Skipped for `help`, root/`-h`, and help-only parents (`auth`, `browsers`, `clean`)
  * so formatHelp does not double-print a box.
+ * When a newer npm version is known, prints a yellow ▲ `[notice]` after the header.
  */
-export function maybePrintCommandBanner(
+export async function maybePrintCommandBanner(
   actionCommand: Command,
   rootProgram: Command,
-): void {
+): Promise<void> {
   const name = actionCommand.name();
   if (name === "help") return;
   if (actionCommand === rootProgram) return;
@@ -40,4 +43,5 @@ export function maybePrintCommandBanner(
   const title = path ? `${CLI_NAME} ${path}` : CLI_NAME;
   const subtitle = commandSubtitle(path, () => actionCommand.description());
   console.log(`\n${header(title, { subtitle })}\n`);
+  await maybePrintUpdateNoticeAfterBanner(getCliRunOptions(), path);
 }

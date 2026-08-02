@@ -2,22 +2,38 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** Published npm package name for the CLI bin. */
+/** Published npm package name for the CLI bin (install hints). */
 export const CLI_PACKAGE_NAME = "gform";
 
-/** npm registry latest endpoint for {@link CLI_PACKAGE_NAME}. */
-export const NPM_REGISTRY_LATEST_URL = `https://registry.npmjs.org/${CLI_PACKAGE_NAME}/latest`;
+/**
+ * Package name used for registry `latest` lookups.
+ * Override with `GFORM_UPDATE_PACKAGE=i18nprune` (etc.) to smoke-test the update notice
+ * against a published package newer than this CLI.
+ */
+export function updateRegistryPackageName(): string {
+  const raw = process.env.GFORM_UPDATE_PACKAGE?.trim();
+  if (raw) return raw;
+  return CLI_PACKAGE_NAME;
+}
+
+/** npm registry latest endpoint (respects `GFORM_UPDATE_PACKAGE`). */
+export function npmRegistryLatestUrl(): string {
+  return `https://registry.npmjs.org/${updateRegistryPackageName()}/latest`;
+}
 
 export const UPDATE_STATE_SCHEMA_VERSION = 1 as const;
+
+/** Soft-notice throttle (ms). Explicit `version --check` always fetches. */
+export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 export const ENV_GFORM_NO_UPDATE_CHECK = "GFORM_NO_UPDATE_CHECK";
 
 function readPackageVersion(): string {
   const here = dirname(fileURLToPath(import.meta.url));
   const candidates = [
-    join(here, "../package.json"), // bundled dist/cli.js → repo root
-    join(here, "../../../package.json"), // gform-cli package.json
-    join(here, "../../../../../package.json"), // src → monorepo root
+    join(here, "../package.json"),
+    join(here, "../../../package.json"),
+    join(here, "../../../../../package.json"),
   ];
   for (const candidate of candidates) {
     try {

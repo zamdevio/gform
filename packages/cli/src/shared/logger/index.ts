@@ -30,10 +30,11 @@ export const logger = {
     console.log(line("info", msg, logFormat(r)));
   },
 
+  /** `[gform] [notice] …` — warn-styled (stderr) but respects the info/notice gate. */
   notice(msg: string, run?: CliRunOptions, mask?: LoggerMask): void {
     const r = effective(run, mask);
     if (!canEmit(r, "notice")) return;
-    console.log(line("notice", msg, logFormat(r)));
+    console.warn(line("notice", msg, logFormat(r)));
   },
 
   /** Green success — same gate as notice/info. */

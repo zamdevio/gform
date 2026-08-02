@@ -1,9 +1,15 @@
-import { CLI_PACKAGE_NAME, CLI_VERSION, ENV_GFORM_NO_UPDATE_CHECK, NPM_REGISTRY_LATEST_URL, UPDATE_STATE_SCHEMA_VERSION } from "../constants/update.js";
+import {
+  CLI_VERSION,
+  ENV_GFORM_NO_UPDATE_CHECK,
+  npmRegistryLatestUrl,
+  UPDATE_STATE_SCHEMA_VERSION,
+} from "../constants/update.js";
 import { logger } from "../logger/index.js";
 import { style } from "../style.js";
 import { getCliRunOptions } from "../run-options.js";
 import type { LoggerMask } from "../../types/logger/index.js";
 import { readUpdateState, resetUpdateState, writeUpdateState } from "./cache.js";
+import { printGlobalInstallHints } from "./installHint.js";
 import { fetchLatestPublishedVersion, isPublishedVersionNewer } from "./registry.js";
 
 /** Stay visible under global `-q` / `-s`. */
@@ -53,16 +59,13 @@ export function printVersionCheckReport(latest: string | null): void {
   );
   logger.info(formatLatestLine(latest), run, VERSION_OUTPUT_UNGATED);
   if (latest && isPublishedVersionNewer(latest, CLI_VERSION)) {
-    logger.info(
-      `${style.accent("pnpm")} add -g ${CLI_PACKAGE_NAME}@latest or ${style.accent("npm")} install -g ${CLI_PACKAGE_NAME}@latest`,
-      run,
-      VERSION_OUTPUT_UNGATED,
-    );
+    printGlobalInstallHints(run, VERSION_OUTPUT_UNGATED, "info");
   }
 }
 
 export async function runVersionCheck(): Promise<void> {
   const run = getCliRunOptions();
+  const endpoint = npmRegistryLatestUrl();
   if (truthyEnv(process.env[ENV_GFORM_NO_UPDATE_CHECK])) {
     logger.warn(
       `Update check skipped (${ENV_GFORM_NO_UPDATE_CHECK} is set).`,
@@ -74,7 +77,7 @@ export async function runVersionCheck(): Promise<void> {
   }
 
   const now = Date.now();
-  const prev = readUpdateState();
+  const prev = readUpdateState(endpoint);
   const latest = await fetchLatestPublishedVersion();
 
   if (!latest) {
@@ -84,7 +87,7 @@ export async function runVersionCheck(): Promise<void> {
       lastSuccessMs: prev.lastSuccessMs,
       latestRegistryVersion: prev.latestRegistryVersion,
       lastError: "fetch_failed",
-      registryEndpoint: NPM_REGISTRY_LATEST_URL,
+      registryEndpoint: endpoint,
       cliVersionWhenRecorded: prev.cliVersionWhenRecorded,
     });
     logger.warn(
@@ -102,7 +105,7 @@ export async function runVersionCheck(): Promise<void> {
     lastSuccessMs: now,
     latestRegistryVersion: latest,
     lastError: null,
-    registryEndpoint: NPM_REGISTRY_LATEST_URL,
+    registryEndpoint: endpoint,
     cliVersionWhenRecorded: CLI_VERSION,
   });
   printVersionCheckReport(latest);
