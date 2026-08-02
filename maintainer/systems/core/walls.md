@@ -1,13 +1,17 @@
 # Soft / hard walls
 
-**Paths today:** `packages/core/src/engine/{walls,human}.ts` (+ hooks in runner/submit/inspect)
+**Paths today:** `packages/core/src/engine/submit/{walls,human}.ts` (+ hooks in runner/submit/inspect)
 
-User-facing: [`docs/limitations.md`](../../../docs/limitations.md). Phase: [`phases/limits.md`](../../phases/limits.md).
+User-facing: [`docs/limitations.md`](../../../docs/limitations.md).
 
 | Kind | Examples | Behavior |
 |------|----------|----------|
 | Soft | captcha, login, validation, file pause | Assist on TTY + headed → wait for human → re-probe |
-| Hard | closed, already, timeout, dead browser | Stop, reason, keep manifest/history |
+| Hard | closed, already-responded, timeout, dead browser | Stop, reason, keep manifest/history |
+
+**Never:** CAPTCHA bypass, credential stuffing, SSO/2FA automation beyond saved session cookies.
+
+Also shipped: `pause` step uses human assist (+ optional `message`); CLI `--no-assist` / `-na`; inspect softens file-upload / login to warn (`--strict` still hard-fails).
 
 ## Impurity today
 

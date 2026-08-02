@@ -1,22 +1,14 @@
-# Phase: CLI command + flag aliases
+# CLI command + flag aliases
 
-> **Shipped** — `packages/cli/src/argv/` (`preprocessArgv` + help injection). Canonical is **`verify` only** (no `validate`). Short is **`ver`** (not `val`).
+One canonical name per command; positional + short-flag aliases from a single argv map under `packages/cli/src/argv/`.
 
-**Goal:** One canonical name per command; positional + short-flag aliases from a single argv map. Help shows `ls, list` / `ver, verify` / `br, browsers` — never two full names for the same job.
+**Help:** `ls, list` / `ver, verify` / `br, browsers` — never two full names. Short + comma are **dim**; canonical is **bold green**. Multi-char globals inject into Options (`-jp, --json-pretty`).
 
-**Help styling:** short + comma are **dim**; canonical name is **bold green**. Multi-char globals inject into Options (`-jp, --json-pretty`).
-
----
-
-## Canonical: `verify` only
-
-| Canonical | Short alias | Not used |
-|-----------|-------------|----------|
-| **`verify`** | `ver` | ~~`validate`~~ · ~~`val`~~ |
+**Canonical verify:** `verify` only (not `validate`); short is **`ver`** (not `val`).
 
 ---
 
-## Positional command aliases
+## Positional
 
 ### Top-level
 
@@ -43,7 +35,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 
 ---
 
-## Global flag aliases
+## Global flags
 
 | Short | Long | Notes |
 |-------|------|-------|
@@ -51,7 +43,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `-jp` | `--json-pretty <bool>` | bare `-jp` → `true` |
 | `-q` | `--quiet` | Commander root |
 | `-s` | `--silent` | Commander root |
-| `-ncl` | `--no-color` | preprocess (keep `-ncl`, not `-nc`) |
+| `-ncl` | `--no-color` | preprocess (not `-nc`) |
 | `-nlc` | `--no-log-channel` | preprocess |
 | `-nlp` | `--no-log-prefix` | preprocess |
 | `-d` | `--debug` | **global only** — run reads `getCliRunOptions().debug` |
@@ -62,7 +54,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 
 ---
 
-## Per-command flag aliases
+## Per-command flags
 
 | Command | Short | Long |
 |---------|-------|------|
@@ -86,16 +78,20 @@ Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` /
 
 ## Implementation
 
-1. `packages/cli/src/argv/{commandAliases,flagAliases,inject-help,index}.ts` + `preprocessArgv`.
-2. Help injection: commands + Options shorts; column realign after inject.
-3. `setArgvSnapshot` so `argvHas('--long')` sees expanded shorts.
-4. Vitest: `argv/__tests__/preprocess.test.ts`.
+| Piece | Path |
+|-------|------|
+| Positional maps | `argv/commandAliases.ts` |
+| Flag maps | `argv/flagAliases.ts` |
+| Preprocess | `argv/index.ts` → `preprocessArgv` |
+| Help inject | `argv/inject-help.ts` |
+| Argv snapshot | `shared/helpers.ts` → `setArgvSnapshot` (so `argvHas('--long')` sees expanded shorts) |
+| Tests | `argv/__tests__/preprocess.test.ts` |
 
----
+Wired in `runCli` before `program.parseAsync`.
 
 ## Locked
 
-- **One name:** `verify` (not validate); short **`ver`**.
+- **One name:** `verify`; short **`ver`**.
 - **Browsers:** `br` (+ silent `browser`); never `browser, browsers` in help.
 - **Unix:** `ls`→`list`, `rm`→`delete`.
 - **Color:** `-ncl` (not `-nc`).

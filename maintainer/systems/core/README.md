@@ -60,5 +60,5 @@ const { payload, issues } = await runForm(ctx, opts, { emit: cliEmitter });
 
 - CLI host: [`../cli/README.md`](../cli/README.md)
 - Systems hub / package split: [`../README.md`](../README.md)
-- Soft/hard walls phase: [`../../phases/limits.md`](../../phases/limits.md)
+- Soft/hard walls: [`walls.md`](walls.md)
 - Ordered refactor: [`../../phases/refactor.md`](../../phases/refactor.md)

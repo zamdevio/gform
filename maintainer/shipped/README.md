@@ -5,10 +5,13 @@
 | 2026-08-02 | Initial flat gform import |
 | 2026-08-02 | Monorepo: `@zamdevio/gform-core` + thin `packages/cli` |
 | 2026-08-02 | Naming → `@zamdevio/gform-core`; docs `thegform.pages.dev` |
-| 2026-08-02 | Soft/hard walls + human assist ([`phases/limits.md`](../phases/limits.md)) |
+| 2026-08-02 | Soft/hard walls + human assist ([`systems/core/walls.md`](../systems/core/walls.md)) |
 | 2026-08-02 | CLI help/banner styling ([`systems/cli/`](../systems/cli/)) |
 | 2026-08-02 | `apps/docs` VitePress starter |
-| 2026-08-02 | Lowercase `docs/*`; `systems/core/*`; `agents/` + `.cursor/rules`; [`phases/refactor.md`](../phases/refactor.md) |
+| 2026-08-02 | Lowercase `docs/*`; `systems/core/*`; `agents/` + `.cursor/rules`; refactor plan ([`phases/refactor.md`](../phases/refactor.md)) |
+| 2026-08-02 | Engine subdomain layout ([`systems/core/engine.md`](../systems/core/engine.md)) |
+| 2026-08-02 | CLI logger + emit pipe ([`systems/cli/emit.md`](../systems/cli/emit.md)) — JSON envelopes still Wave D |
 | 2026-08-02 | Auth multi-profile; `browsers` list/check/default/setup; auth `--open` / `--default-browser` |
 | 2026-08-02 | Auth verify verdicts (`ok` / `invalid` / `inconclusive`); meta mutation; session gate |
 | 2026-08-02 | `gform doctor` (+ `--auth` / `--browser`); library + last-run + home writable |
+| 2026-08-02 | CLI aliases — `ver`/`br`/`ls`/`rm` + flag shorts ([`systems/cli/aliases.md`](../systems/cli/aliases.md)) |

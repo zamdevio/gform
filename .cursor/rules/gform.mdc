@@ -6,10 +6,10 @@ alwaysApply: true
 ## Source of truth
 - **Sprint / sequencing:** `maintainer/phases/active-phase.md`
 - **Major core refactor (ordered waves):** `maintainer/phases/refactor.md` — do **not** execute as one shot
-- **Soft/hard walls:** `maintainer/phases/limits.md`
+- **Soft/hard walls:** `maintainer/systems/core/walls.md`
 - **Shipped receipts:** `maintainer/shipped/README.md`
 - **Core maps:** `maintainer/systems/core/README.md`
-- **CLI map:** `maintainer/systems/cli/README.md`
+- **CLI map:** `maintainer/systems/cli/README.md` · aliases · emit
 - **Agent guides:** `maintainer/agents/README.md` · architecture · rules · git · onboarding
 
 ## Build gate
@@ -23,7 +23,7 @@ alwaysApply: true
 - Op entries (as refactor lands): `packages/core/src/<op>/run.ts`
 - Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`
 - **Never** re-export adapter factories from the root core barrel
-- Phases: `aliases.md`, `logger.md`, `engine.md`, `terminal.md`, `version.md`, `ci.md` under `maintainer/phases/`
+- Phases (active/draft only): `active-phase.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
 
 ## Core purity (target — do not add new violations)
 - No `console.*` in `packages/core/src/**` (except until Wave C removes today's logger).

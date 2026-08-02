@@ -4,6 +4,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 
 | Doc | Covers |
 |-----|--------|
+| [`aliases.md`](aliases.md) | Positional + flag argv map (`preprocessArgv`) |
 | [`emit.md`](emit.md) | `RunEmitter` → CLI logger |
 | [`listing.md`](listing.md) | Primary list payload + `-T`/`-F` policy |
 | [`auth.md`](auth.md) | Multi-profile Google sessions |
@@ -14,7 +15,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 
 | Piece | Path |
 |-------|------|
-| Args | `commander` + `argv/preprocessArgv` (aliases) |
+| Args | `commander` + `argv/preprocessArgv` ([`aliases.md`](aliases.md)) |
 | Colors | `chalk` + `shared/style.ts` |
 | Logger | `shared/logger/` — `[gform] [info] …` |
 | Emit | `shared/run/render-run-event.ts` → `createCliRunEmitter` |
@@ -24,17 +25,9 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | Prompts | `@inquirer/prompts` |
 | Build | `tsup` → `dist/cli.js` |
 
-## Command / flag aliases
+## Aliases (summary)
 
-Single argv map — [`phases/aliases.md`](../../phases/aliases.md). Help shows `ls, list` / `ver, verify` / `br, browsers` (never two full names). Shorts are dim; canonical bold green.
-
-| Short | Expands to |
-|-------|------------|
-| `ls` / `rm` / `ver` / `br` | `list` / `delete` / `verify` / `browsers` |
-| `run ls` / `run sh` | `run list` / `run show` |
-| `-jp` / `-ncl` / `-nlc` / `-nlp` | `--json-pretty` / `--no-color` / `--no-log-channel` / `--no-log-prefix` |
-| `run -P` / `-r` / `-C` / `-A` / `-D` / `-pr` / `-vm` / `-sd` / `-si` / `-na` | policy / repeat / concurrency / auth / delay / profile / variant-mode / skip-duplicates / skip-inspect / no-assist |
-| `init -n` / `-o` / `-f` | name / out / force (`-f` also on add/rename) |
+Full tables: [`aliases.md`](aliases.md). Help shows `ls, list` / `ver, verify` / `br, browsers` (never two full names). Shorts dim; canonical bold green.
 
 ## Global output flags
 
@@ -46,7 +39,7 @@ Single argv map — [`phases/aliases.md`](../../phases/aliases.md). Help shows `
 | `--json-pretty` / `-jp` | Default `true` |
 | `--no-log-channel` / `-nlc` | Drop `[info]` tags |
 | `--no-log-prefix` / `-nlp` | Drop `[gform]` |
-| `-d, --debug` | Debug channel + core debug bridge |
+| `-d, --debug` | Debug channel + core debug bridge (global only) |
 | `--no-color` / `-ncl` | Plain text |
 | `-T, --top <n>` | List limit (default 10) |
 | `-F, --full` | Full lists |
@@ -86,6 +79,6 @@ Workflows + Examples appendix — root + per-command copy-paste argv (optional f
 
 ## Related
 
-- [`phases/logger.md`](../../phases/logger.md) · [`phases/aliases.md`](../../phases/aliases.md) (shipped)
+- [`emit.md`](emit.md) · [`aliases.md`](aliases.md)
 - [`phases/refactor.md`](../../phases/refactor.md) Wave C/D
 - [`../core/README.md`](../core/README.md)

@@ -7,16 +7,16 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 ## Recently shipped
 
 - Naming: `@zamdevio/gform-core`, docs `thegform.pages.dev`
-- Soft/hard walls: [`limits.md`](limits.md)
+- Soft/hard walls: [`../systems/core/walls.md`](../systems/core/walls.md)
 - CLI styling + listing: [`../systems/cli/README.md`](../systems/cli/README.md)
 - Docs lowercase + `systems/core/*` maps + `agents/` + `.cursor/rules`
-- Wave A–C: types, engine subdirs, emit + CLI logger
+- Wave A–C: types, engine subdirs, emit + CLI logger ([`../systems/cli/emit.md`](../systems/cli/emit.md))
 - Auth multi-profile + host-aware browser discovery (WSL/Win/mac/Linux)
 - Inspect/run intro; `run show -v`; richer `run list`; SIGINT + run footer timers; `cancelled` status on write
 - Interactive `clean` (y/N); tree layout rules; **`browsers` top-level** (list/check/default/setup) + auth `--open` / `--default-browser`
 - Auth create/verify session gate (myaccount + cookies; email + duplicate block)
 - **`gform doctor`** (+ `--auth` live verify, `--browser` launch probe); versions / library / last run / home writable; verify mutates meta (`ok` / `invalid` / `inconclusive` — network ≠ logout)
-- **CLI aliases** — [`aliases.md`](aliases.md): `ls`/`rm`/`ver`/`br` + run/init shorts + `-jp`/`-ncl`/…; help dim short + Options inject; global `-d` only
+- **CLI aliases** — [`../systems/cli/aliases.md`](../systems/cli/aliases.md): `ls`/`rm`/`ver`/`br` + run/init shorts + `-jp`/`-ncl`/…; help dim short + Options inject; global `-d` only
 
 ## Next (parallel OK)
 

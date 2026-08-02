@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** drafted after auth/abort slice. Ship in parallel with [`aliases.md`](aliases.md); JSON envelopes after both stabilize.
+> **Status:** drafted after auth/abort slice. Aliases shipped ([`systems/cli/aliases.md`](../systems/cli/aliases.md)); JSON envelopes after terminal basics stabilize.
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -10,11 +10,11 @@
 
 | Track | Doc | Relationship |
 |-------|-----|--------------|
-| **Aliases** | [`aliases.md`](aliases.md) | Argv preprocess (`ls`/`rm`/`ver`/`br`, `-jp`, …) — **shipped** |
+| **Aliases** | [`systems/cli/aliases.md`](../systems/cli/aliases.md) | Argv preprocess — **shipped** |
 | **Terminal** | this file | Timers, `--live`/`--progress`, OSC-8 links, progress protocols |
-| **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After aliases + terminal basics; smoke `-j`/`-jp` per command |
+| **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After terminal basics; smoke `-j`/`-jp` per command |
 
-Do **not** block aliases on live progress, or live progress on full JSON envelopes.
+Do **not** block live progress on full JSON envelopes.
 
 ---
 
@@ -82,7 +82,7 @@ Ship only after abort handling stays clean under redraw + SIGINT (already mostly
 ## 3) Terminal protocols
 
 | Protocol | Use |
-|----------|-----|
+|----------|------|
 | **OSC-8 hyperlinks** | Form URLs, artifact paths, docs links in `inspect` / `run show` / list details — clickable in supporting terminals |
 | **Progress (optional)** | OSC / `\r` redraw for `--live` only; never corrupt JSON mode |
 | **Title (optional)** | `process.title` / OSC-0 while a batch runs (`gform run contact 2/5`) |
@@ -104,13 +104,13 @@ gform auth list -j
 gform run show <id> -j
 ```
 
-Pretty default via `--json-pretty` / `-jp` (aliases phase).
+Pretty default via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../systems/cli/aliases.md)).
 
 ---
 
 ## Ordering suggestion
 
-1. Finish aliases preprocess (shorts + command aliases) — **done**
+1. Aliases preprocess — **done** ([`systems/cli/aliases.md`](../systems/cli/aliases.md))
 2. Terminal: shared timers + OSC-8 links on inspect/run
 3. Terminal: `--live` / `--progress` (guarded)
 4. JSON envelope smoke + docs

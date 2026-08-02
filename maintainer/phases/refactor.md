@@ -71,10 +71,10 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 
 **Done when:** No exported `type`/`interface` living next to impl files that other packages import. ✅
 
-**Follow-on (own phases, not Wave B):**
-- Engine subdirs → [`engine.md`](engine.md)
-- CLI logger + quiet/json flags → [`logger.md`](logger.md)
-- Command/flag aliases → [`aliases.md`](aliases.md)
+**Follow-on (own phases / systems maps):**
+- Engine subdirs → [`systems/core/engine.md`](../systems/core/engine.md) (done)
+- CLI logger + quiet/json flags → [`systems/cli/emit.md`](../systems/cli/emit.md) (done; JSON envelopes = Wave D)
+- Command/flag aliases → [`systems/cli/aliases.md`](../systems/cli/aliases.md) (done)
 - `version --check/--reset` + `$GFORM_HOME/state/` → [`version.md`](version.md)
 - GitHub Actions OS matrix → [`ci.md`](ci.md)
 
