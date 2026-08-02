@@ -6,7 +6,7 @@
 
 | Channel | Style | Gate |
 |---------|--------|------|
-| Status logs | `[gform] [level] …` (i18nprune brackets) | quiet / silent / json |
+| Status logs | `[gform] [level] …` (bracket tags) | quiet / silent / json |
 | Primary lists | expgov meta + `·` bullets + footer | **on** under quiet; off under silent / json |
 
 ## Policy

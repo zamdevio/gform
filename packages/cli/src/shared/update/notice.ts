@@ -83,7 +83,7 @@ export async function resolveUpdateNotice(): Promise<UpdateNoticeResolution> {
 }
 
 /**
- * Post-banner update notice (i18nprune-style ▲ yellow notice).
+ * Post-banner update notice (▲ yellow notice).
  * Skipped for `version`, when notice gate is off, or when no newer semver is known.
  */
 export async function maybePrintUpdateNoticeAfterBanner(

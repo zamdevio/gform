@@ -2,7 +2,7 @@
 
 ## Long arc
 
-Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.md`](refactor.md)** — execute wave-by-wave, not one PR. OS matrix: **[`ci.md`](ci.md)**.
+Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md)** — execute wave-by-wave, not one PR. OS matrix: **[`ci.md`](ci.md)**.
 
 ## Recently shipped
 
@@ -23,6 +23,7 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - **Post-banner update notice** — yellow `▲` `[notice]` after command header; 24h cache refresh; `GFORM_UPDATE_PACKAGE` smoke override
 - **OSC-8 hyperlinks** — `shared/link` on inspect / run / list / path success lines (TTY + known terminal; `FORCE_HYPERLINK`)
 - **Live worker panel** — default on TTY (`shared/progress`); `--no-live` / `-nl` for print-and-go; slick finish lines
+- **Help appendix** — Workflows / Examples / Documentation ([`../systems/cli/help.md`](../systems/cli/help.md))
 
 ## Next (parallel OK)
 

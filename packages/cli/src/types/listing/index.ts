@@ -1,4 +1,4 @@
-/** List truncation policy input (expgov / i18nprune `-T` / `-F`). */
+/** List truncation policy input (`-T` / `-F`). */
 export type ListPolicyInput = {
   /** Show at most N rows (ignored when `full`). */
   top?: number;

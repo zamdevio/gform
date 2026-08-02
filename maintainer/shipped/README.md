@@ -18,3 +18,4 @@
 | 2026-08-02 | Honest timers + TTY/CI destructive confirms (clean/delete/auth delete) |
 | 2026-08-02 | Artifact 16-hex ids + `config.yaml` snapshot + index cache + `gform restore` |
 | 2026-08-02 | `gform version` command + `-V` (no `--version`); npm `--check` / `--reset` |
+| 2026-08-03 | Help Workflows / Examples / Documentation appendix ([`systems/cli/help.md`](../systems/cli/help.md)); live panel + `--no-live`; reserved form names |

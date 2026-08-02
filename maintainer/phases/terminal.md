@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. Opt out: `--no-live` / `-nl`. Next: Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
+> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. Opt out: `--no-live` / `-nl` (Commander `live` boolean — no false default). Cursor hide + live redraw. Help appendix: [`systems/cli/help.md`](../systems/cli/help.md). Next: Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -32,7 +32,7 @@ Do **not** block live progress on full JSON envelopes.
 
 | Work | Notes |
 |------|--------|
-| Shared CLI helper | `attachWallTimer` + `duringPrompt` (i18nprune-style) — **landed** for clean/delete/auth delete |
+| Shared CLI helper | `attachWallTimer` + `duringPrompt` — **landed** for clean/delete/auth delete |
 | Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `browsers`, `doctor`, … still ad-hoc `Date.now()` |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
 
@@ -64,9 +64,16 @@ Wired: `delete`, `delete all`, `auth delete`, `clean *`. Same helper: `confirmDe
 
 | Mode | Flag | Behavior |
 |------|------|----------|
-| **Live (default)** | (none, TTY) | One stderr **row per worker** (concurrency slots) + summary; hushes `info` / `step` / per-run finish spam; keep `warn` / `error` / batch summary |
+| **Live (default)** | (none, TTY) | One stderr **row per worker** (concurrency slots) + summary; hushes `info` / `step` / per-run finish / batch summary spam; keep `warn` / `error` |
 | **Print-and-go** | `--no-live` / `-nl` | Full scrolling `[gform]` lines; no worker panel |
 | Off | `--json` / `-q` / `-s` / non-TTY | No panel |
+
+Implementation notes:
+
+- Hide cursor while the panel is up (`\x1b[?25l`); restore on `done` / SIGINT  
+- Paint: `rewindStderrForRedraw` → `\x1b[K` + width-fitted line + `\n`; heartbeat paused around clear→print→paint  
+- Clamp: if `-C` > `-r`, warn and use `min(C, r)` workers  
+- Final summary: slick `contact · 5× · ✓3 ✗1 …` (not “Batch done” for single runs)
 
 Worker rows (not one row per repeat): with `-r 100 -C 5` you get **5** updating slots. Metadata: run index, phase/step, submit outcome. Summary line: `completed/total` + counts + elapsed.
 

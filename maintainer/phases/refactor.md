@@ -2,13 +2,11 @@
 
 > **Do not execute as one PR.** Follow waves in order. Each wave ends green (`typecheck` + existing smoke) before the next. Prefer subagent-driven or executing-plans once a wave starts.
 
-**Goal:** Make `@zamdevio/gform-core` runtime-agnostic like `@i18nprune/core` — shared `CoreContext` + adapters, `RunEmitter` log pipe, JSON envelope at the host, Node adapters only via `@zamdevio/gform-core/runtime/node`.
+**Goal:** Make `@zamdevio/gform-core` runtime-agnostic — shared `CoreContext` + adapters, `RunEmitter` log pipe, JSON envelope at the host, Node adapters only via `@zamdevio/gform-core/runtime/node`.
 
 **Architecture:** Ports in `types/runtime`; impls under `src/runtime/node` published as a subpath; ops become `runXxx(ctx, opts, host?)` returning `{ payload, issues }`; CLI builds context, subscribes to emit, shapes `--json`.
 
 **Stack:** TypeScript, pnpm workspaces, Playwright (engine), Commander (CLI host), Vitest/knip/madge (health).
-
-**Reference peers:** `~/Tools/i18nprune` — ADR 011, `maintainer/agents/architecture.md`, `systems/exports.md`, `systems/operations/entrypoints.md`.
 
 **Maps:** [`systems/core/README.md`](../systems/core/README.md)
 
@@ -44,11 +42,11 @@ Groundwork that does **not** change engine behavior.
 
 ## Wave A — Health gates + path conventions (no behavior change)
 
-Bring i18nprune-style tooling and folder rules **before** moving logic.
+Bring tooling and folder rules **before** moving logic.
 
 1. [x] Add root `vitest.config.ts` + `packages/core` vitest; script `pnpm test` (smoke placeholder ok).
 2. [x] Add `knip.json` + `pnpm knip` (start loose; tighten later).
-3. [x] Add `scripts/madge/run.mjs` + `madge:circular|orphans|leaves` (copy from i18nprune/expgov; no `--ts-config` on TS 7).
+3. [x] Add `scripts/madge/run.mjs` + `madge:circular|orphans|leaves` (no `--ts-config` on TS 7).
 4. [x] Document gates in `maintainer/systems/health.md`.
 5. [x] Create empty skeletons (barrels only):
    - `packages/core/src/types/` (`config`, `run`, `runtime`, `context`, `json`, …)
@@ -64,7 +62,7 @@ Bring i18nprune-style tooling and folder rules **before** moving logic.
 
 1. [x] Move public interfaces/types from beside impls into `types/<domain>/index.ts`.
 2. [x] Update imports; keep runtime behavior identical.
-3. [x] Re-export types from root barrel via `types` (or `./types` subpath like i18nprune).
+3. [x] Re-export types from root barrel via `types` (or `./types` subpath).
 4. [x] Strip logic-file type re-export shims; delete `config/types.ts` (consumers → `types/*` or root).
 5. [ ] Move magic strings / default labels into `shared/constants/` (stub exists; fill as Wave C / labels touch).
 6. [x] Commit types move (`6f25462`); shim cleanup follows uncommitted for review.
@@ -152,7 +150,7 @@ Ordered by blast radius (smallest first):
 
 ## Wave H — Package exports + docs polish
 
-1. Mirror i18nprune-style `exports` map (`./types`, `./runtime/node`, optional `./shared`)
+1. Mirror a clean `exports` map (`./types`, `./runtime/node`, optional `./shared`)
 2. Root package `gform/core` re-export stays compatible or documents break
 3. User docs: architecture + SDK pages for context/adapters
 4. Shipped receipt under `maintainer/shipped/core/`

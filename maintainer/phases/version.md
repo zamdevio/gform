@@ -1,10 +1,8 @@
 # Phase: `version` command + `$GFORM_HOME/state/version.json`
 
-> **Shipped.** CLI-only. Mirror i18nprune update throttle; core only adds `stateDir` / `versionStateFile`.
+> **Shipped.** CLI-only. Throttle npm latest checks; core only adds `stateDir` / `versionStateFile`.
 
 **Goal:** `gform version` prints semver; `--check` queries npm `latest` for the published `gform` package; `--reset` clears the on-disk throttle. Persist under **`$GFORM_HOME/state/version.json`**.
-
-**Peers:** `~/Tools/i18nprune/packages/cli/src/utils/update/` + `shared/home/resolve.ts` (`state/version.json`).
 
 ---
 
@@ -32,9 +30,9 @@ $GFORM_HOME/
 
 **Env opt-out:** `GFORM_NO_UPDATE_CHECK=1` (also skips in `CI` / `GITHUB_ACTIONS`).
 
-**Post-banner soft notice** (i18nprune-style): after command header, yellow `▲` `[notice]` when cached/live latest is newer than CLI — gated by `canEmit(…, 'notice')` (off under `-q` / `-s` / `--json`). Skipped on `version`. Background refresh via `ensureUpdateCacheRefreshed` (24h).
+**Post-banner soft notice**: after command header, yellow `▲` `[notice]` when cached/live latest is newer than CLI — gated by `canEmit(…, 'notice')` (off under `-q` / `-s` / `--json`). Skipped on `version`. Background refresh via `ensureUpdateCacheRefreshed` (24h).
 
-**Smoke override:** `GFORM_UPDATE_PACKAGE=i18nprune` fetches that package’s `latest` while install hints still say `gform`.
+**Smoke override:** `GFORM_UPDATE_PACKAGE=commander` fetches that package’s `latest` while install hints still say `gform`.
 
 ---
 

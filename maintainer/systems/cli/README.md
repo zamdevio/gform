@@ -6,6 +6,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 |-----|--------|
 | [`aliases.md`](aliases.md) | Positional + flag argv map (`preprocessArgv`) |
 | [`emit.md`](emit.md) | `RunEmitter` → CLI logger |
+| [`help.md`](help.md) | Workflows / Examples / Documentation appendix |
 | [`listing.md`](listing.md) | Primary list payload + `-T`/`-F` policy |
 | [`auth.md`](auth.md) | Multi-profile Google sessions |
 | [`browsers.md`](browsers.md) | Launch targets, default, check/probe |
@@ -18,10 +19,10 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | Args | `commander` + `argv/preprocessArgv` ([`aliases.md`](aliases.md)) |
 | Colors | `chalk` + `shared/style.ts` |
 | Logger | `shared/logger/` — `[gform] [info] …` |
-| Emit | `shared/run/render-run-event.ts` → `createCliRunEmitter` |
+| Emit | `shared/run/render.ts` → `createCliRunEmitter` |
 | Listing | `shared/listing/` |
 | Run flags | `shared/run-options.ts` |
-| Help / banner | `shared/{help,banner,ansi}.ts` (+ alias injection) |
+| Help / banner | `shared/{help,banner,ansi}.ts` + `help/command.ts` ([`help.md`](help.md)) |
 | Prompts | `@inquirer/prompts` |
 | Build | `tsup` → `dist/cli.js` |
 
@@ -48,22 +49,22 @@ Full tables: [`aliases.md`](aliases.md). Help shows `ls, list` / `ver, verify` /
 
 | Token | Color | Use |
 |-------|-------|-----|
-| `accent` | cyan | flags, usage; log prefix name |
-| `ok` | green | success; `[info]` tag |
+| `accent` | cyan | flags, usage; log prefix name; Examples binary |
+| `ok` | green | success; `[info]` tag; Related terms |
 | `warn` | yellow | warnings; `[notice]`/`[warn]` |
 | `err` | red | errors |
-| `dim` | dim | descriptions, box borders, `[` `]` |
+| `dim` | dim | descriptions, box borders, `[` `]`; Examples flags |
 | `magenta` | magenta | section headers; `[debug]` |
 | `tip` | `#FF8C00` | tips |
-| `white` | white | primary values |
+| `white` | white | primary values; Examples subcommands/args |
 
 ## Banner
 
 One box per real command path (e.g. `gform run list`); skipped for help / root help / silent / json. See [`emit.md`](emit.md).
 
-## Help polish (planned)
+## Help appendix
 
-Workflows + Examples appendix — root + per-command copy-paste argv (optional follow-up).
+Shipped — [`help.md`](help.md).
 
 ## Command map
 

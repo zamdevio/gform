@@ -1,5 +1,5 @@
 /**
- * List truncation policy (expgov / i18nprune `-T` / `-F`).
+ * List truncation policy (`-T` / `-F`).
  * Host-owned presentation — easy to reuse from any list command.
  */
 

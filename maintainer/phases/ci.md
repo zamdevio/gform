@@ -2,9 +2,7 @@
 
 > **Draft — add when purity gates are stable** (typecheck/test/knip/madge already local). Runtime-agnostic means **ubuntu + macos + windows**, not “Linux only.”
 
-**Goal:** CI similar to i18nprune, simplified for gform’s smaller surface (no turbo/parity unless we grow them).
-
-**Peer:** `~/Tools/i18nprune/.github/workflows/ci.yml`
+**Goal:** CI for gform’s surface (no turbo/parity unless we grow them).
 
 ---
 
@@ -33,5 +31,5 @@
 
 ## Non-goals (v1)
 
-- Full i18nprune parity suite / artifact upload DAG unless pain shows up.
+- Extra parity suite / artifact upload DAG unless pain shows up.
 - Publishing/release workflow (separate later).

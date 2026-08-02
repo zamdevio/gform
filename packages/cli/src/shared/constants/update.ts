@@ -7,7 +7,7 @@ export const CLI_PACKAGE_NAME = "gform";
 
 /**
  * Package name used for registry `latest` lookups.
- * Override with `GFORM_UPDATE_PACKAGE=i18nprune` (etc.) to smoke-test the update notice
+ * Override with `GFORM_UPDATE_PACKAGE=commander` (etc.) to smoke-test the update notice
  * against a published package newer than this CLI.
  */
 export function updateRegistryPackageName(): string {
