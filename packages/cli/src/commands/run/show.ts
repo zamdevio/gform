@@ -45,6 +45,7 @@ export function renderRunManifest(
       finished: manifest.finishedAt,
       duration:
         manifest.durationMs != null ? `${manifest.durationMs}ms` : undefined,
+      config: manifest.config?.path,
       path: opts.path,
     },
     run,
@@ -138,6 +139,7 @@ export function renderBatchManifest(
         batch.summary?.cancelled != null
           ? String(batch.summary.cancelled)
           : undefined,
+      config: batch.config?.path,
       path: opts.path,
     },
     run,

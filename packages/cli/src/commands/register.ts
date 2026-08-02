@@ -13,6 +13,7 @@ import { registerRunCommand } from "./run/index.js";
 import { registerAuthCommand } from "./auth/index.js";
 import { registerBrowsersCommand } from "./browsers/index.js";
 import { registerDoctorCommand } from "./doctor/index.js";
+import { registerRestoreCommand } from "./restore/index.js";
 
 export function registerCommands(program: Command): void {
   registerListCommand(program);
@@ -26,6 +27,7 @@ export function registerCommands(program: Command): void {
   registerDeleteCommand(program);
   registerCleanCommand(program);
   registerRunCommand(program);
+  registerRestoreCommand(program);
   registerAuthCommand(program);
   registerBrowsersCommand(program);
   registerDoctorCommand(program);

@@ -37,6 +37,7 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-sd": "--skip-duplicates",
     "-si": "--skip-inspect",
     "-na": "--no-assist",
+    "-ko": "--keep-open",
   },
   init: {
     "-n": "--name",
@@ -48,6 +49,11 @@ export const COMMAND_FLAG_ALIASES: Readonly<
   },
   rename: {
     "-f": "--force",
+  },
+  restore: {
+    "-f": "--force",
+    "-a": "--save-as",
+    "-o": "--out",
   },
 };
 
@@ -64,6 +70,7 @@ export const VALUE_FLAG_LONGS = new Set([
   "--variant-mode",
   "--name",
   "--out",
+  "--save-as",
 ]);
 
 /** All short flags that consume a value (for argv walking). */
@@ -77,6 +84,7 @@ export const VALUE_FLAG_SHORTS = new Set([
   "-vm",
   "-n",
   "-o",
+  "-a",
 ]);
 
 export function flagLongTakesValue(longFlag: string): boolean {

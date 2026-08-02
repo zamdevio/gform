@@ -27,6 +27,7 @@ Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 | `gform run <form> --auth` (`-A`) | Load session (active → picker → first) |
 | `gform run <form> --profile <name>` (`-pr`) | One-shot profile (implies `--auth`) |
 | `gform run list\|show\|last` (`ls` / `sh`) | Artifact history (listing UI; `--json` raw) |
+| `gform restore <id>` (`rs`) | Restore form YAML from artifact `config.yaml` |
 | `gform auth create\|activate\|list\|verify` | Google session profiles |
 | `gform browsers list\|default\|setup` (`br`) | Playwright launch browsers |
 | `gform doctor` / `--auth` / `--browser` | Host health (saved / live auth / launch probe) |
@@ -129,8 +130,9 @@ Updates `$GFORM_HOME/forms/` and `./forms/` twin when present. History/artifact 
 YAML → validate → launch Chromium → open URL → run steps → classify submit → close
 ```
 
-On step failure, screenshots land under `$GFORM_HOME/artifacts/<runId>/screenshots/`.
+On step failure, screenshots land under `$GFORM_HOME/artifacts/<16-hex-id>/screenshots/`.
 `gform run show|last` prints resolved **Answers** + submit outcome, then the full manifest.
+New runs also store `config.yaml` (source form snapshot) — restore with `gform restore <id>`.
 
 ## Unattended checklist
 

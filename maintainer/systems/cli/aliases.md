@@ -21,8 +21,7 @@ One canonical name per command; positional + short-flag aliases from a single ar
 | `pol` | `policies` |
 | `ren` | `rename` |
 | `br` | `browsers` |
-
-Silent backcompat (not in help): `browser` → `browsers`.
+| `rs` | `restore` |
 
 No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 
@@ -68,9 +67,12 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `run` | `-sd` | `--skip-duplicates` |
 | `run` | `-si` | `--skip-inspect` |
 | `run` | `-na` | `--no-assist` |
+| `run` | `-ko` | `--keep-open` |
 | `init` | `-n` | `--name` |
 | `init` | `-o` | `--out` |
-| `init` / `add` / `rename` | `-f` | `--force` (scoped, not global) |
+| `init` / `add` / `rename` / `restore` | `-f` | `--force` (scoped, not global) |
+| `restore` | `-a` | `--save-as` |
+| `restore` | `-o` | `--out` |
 
 Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / doctor `--auth`/`--browser`.
 

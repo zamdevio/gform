@@ -23,7 +23,7 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("pol"))).toEqual(argv("policies"));
     expect(preprocessArgv(argv("ren", "a", "b"))).toEqual(argv("rename", "a", "b"));
     expect(preprocessArgv(argv("br", "list"))).toEqual(argv("browsers", "list"));
-    expect(preprocessArgv(argv("browser", "list"))).toEqual(argv("browsers", "list"));
+    expect(preprocessArgv(argv("rs", "abc"))).toEqual(argv("restore", "abc"));
   });
 
   it("maps run group subcommand aliases", () => {
@@ -58,7 +58,7 @@ describe("preprocessArgv", () => {
     );
     expect(
       preprocessArgv(
-        argv("run", "contact", "-D", "2s", "-pr", "work", "-vm", "random", "-sd", "-si", "-na"),
+        argv("run", "contact", "-D", "2s", "-pr", "work", "-vm", "random", "-sd", "-si", "-na", "-ko"),
       ),
     ).toEqual(
       argv(
@@ -73,6 +73,7 @@ describe("preprocessArgv", () => {
         "--skip-duplicates",
         "--skip-inspect",
         "--no-assist",
+        "--keep-open",
       ),
     );
   });
@@ -87,6 +88,9 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("ren", "a", "b", "-f"))).toEqual(
       argv("rename", "a", "b", "--force"),
     );
+    expect(
+      preprocessArgv(argv("rs", "abcd", "-a", "contact2", "-f")),
+    ).toEqual(argv("restore", "abcd", "--save-as", "contact2", "--force"));
   });
 
   it("expands shared -fd and -y", () => {

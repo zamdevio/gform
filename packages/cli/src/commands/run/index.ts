@@ -89,6 +89,7 @@ export function registerRunCommand(program: Command): void {
             e.auth === true ? "auth" : null,
             e.variantMode ? `variant=${e.variantMode}` : null,
             e.durationMs != null ? `${e.durationMs}ms` : null,
+            e.hasConfig ? "config" : null,
           ].filter(Boolean);
           const bits = [
             style.dim(e.kind),
@@ -269,6 +270,7 @@ export function registerRunCommand(program: Command): void {
         const runOpts = getCliRunOptions();
         if (runOpts.debug) setDebugEnabled(true);
 
+        const formPath = resolveFormPath(form, lookupFromOpts(opts));
         const config = loadFormConfig(form, lookupFromOpts(opts));
         let policy;
         try {
@@ -336,6 +338,7 @@ export function registerRunCommand(program: Command): void {
             pwTrace: opts.pwTrace,
             debug: runOpts.debug,
             policy: policy?.name,
+            configPath: formPath,
           },
           {
             headed: argvHas("--headed") || argvHas("--headless"),
@@ -360,7 +363,7 @@ export function registerRunCommand(program: Command): void {
           concurrency: merged.concurrency ?? 1,
         };
         printRunIntro(config, batchOverrides, {
-          formPath: resolveFormPath(form, lookupFromOpts(opts)),
+          formPath,
         });
 
         let status: "ok" | "fail" | "error" = "ok";
@@ -368,6 +371,11 @@ export function registerRunCommand(program: Command): void {
           const result = await runFormBatch(config, batchOverrides);
           if (result.cancelledBySignal || result.aborted > 0) status = "fail";
           else if (result.failed > 0) status = "fail";
+          const showId = result.batchId ?? result.artifactId ?? result.runId;
+          if (showId) {
+            logger.info(`id  ${showId}`);
+            logger.info(`→   gform run show ${showId}`);
+          }
           listing.footer("run", status, result.durationMs);
         } catch (error) {
           listing.footer("run", "error", Date.now() - started);

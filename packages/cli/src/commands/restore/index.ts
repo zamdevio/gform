@@ -1,0 +1,37 @@
+import type { Command } from "commander";
+import { restoreFormFromArtifact } from "@zamdevio/gform-core";
+import { logger } from "../../shared/logger/index.js";
+import { listing } from "../../shared/listing/index.js";
+
+export function registerRestoreCommand(program: Command): void {
+  program
+    .command("restore")
+    .description("Restore a form YAML from an artifact config snapshot")
+    .argument("<id>", "Artifact id, prefix, or id/r01")
+    .option("--save-as <name>", "Library basename (and YAML name:)")
+    .option("--out <path>", "Write here instead of $GFORM_HOME/forms/<name>.yaml")
+    .option("--force", "Overwrite existing destination", false)
+    .action(
+      (
+        id: string,
+        opts: { saveAs?: string; out?: string; force: boolean },
+      ) => {
+        const started = Date.now();
+        const result = restoreFormFromArtifact({
+          id,
+          saveAs: opts.saveAs,
+          outPath: opts.out,
+          force: opts.force,
+        });
+        if (result.existed && opts.force) {
+          logger.warn(`Overwrote existing form: ${result.path}`);
+        }
+        logger.success(`Restored ${result.name} → ${result.path}`);
+        logger.info(`from artifact ${result.artifactId}`);
+        if (result.sourcePath) {
+          logger.info(`original source: ${result.sourcePath}`);
+        }
+        listing.footer("restore", "ok", Date.now() - started);
+      },
+    );
+}
