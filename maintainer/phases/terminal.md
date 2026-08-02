@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** §1 timers + §1b confirms + OSC-8 + **`--live`** (status + hush) landed. Next: Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
+> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. Opt out: `--no-live` / `-nl`. Next: Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -11,7 +11,7 @@
 | Track | Doc | Relationship |
 |-------|-----|--------------|
 | **Aliases** | [`systems/cli/aliases.md`](../systems/cli/aliases.md) | Argv preprocess — **shipped** |
-| **Terminal** | this file | Timers, `--live`, OSC-8 links, progress protocols |
+| **Terminal** | this file | Timers, live worker panel, OSC-8 links, progress protocols |
 | **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After terminal basics; smoke `-j`/`-jp` per command |
 
 Do **not** block live progress on full JSON envelopes.
@@ -60,17 +60,17 @@ Wired: `delete`, `delete all`, `auth delete`, `clean *`. Same helper: `confirmDe
 
 ---
 
-## 2) Live progress (opt-in) — **landed**
-
-**Default stays print-and-go.** No status bar unless asked.
+## 2) Live progress — **landed** (default on TTY)
 
 | Mode | Flag | Behavior |
 |------|------|----------|
-| **Default** | (none) | Full scrolling `[gform]` lines; no status bar |
-| **Live** | `--live` | One stderr status line + **hush** `info` / `step` spam; keep `warn` / `error` / `notice` (finishes + batch summary) |
-| Alias | `--progress` | Same as `--live` (not a second mode) |
+| **Live (default)** | (none, TTY) | One stderr **row per worker** (concurrency slots) + summary; hushes `info` / `step` / per-run finish spam; keep `warn` / `error` / batch summary |
+| **Print-and-go** | `--no-live` / `-nl` | Full scrolling `[gform]` lines; no worker panel |
+| Off | `--json` / `-q` / `-s` / non-TTY | No panel |
 
-Gate: stderr TTY && flag && not `--json` / `-q` / `-s`. Clears the bar before printable logs; **`done()` before** post-batch CLI `id` / footer (those bypass the emit wrap). Core attaches `{ batch, runIndex, total, phase }` on batch lifecycle messages; success is a verbose progress-only tick. Fraction is `completed/total`.
+Worker rows (not one row per repeat): with `-r 100 -C 5` you get **5** updating slots. Metadata: run index, phase/step, submit outcome. Summary line: `completed/total` + counts + elapsed.
+
+Finish lines (print-and-go + any printed notice): slick `✓ 2/5  contact  (submit=ok)` — blue form, colored submit value.
 
 ---
 
@@ -110,7 +110,7 @@ Pretty default via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../system
 1. Aliases preprocess — **done** ([`systems/cli/aliases.md`](../systems/cli/aliases.md))
 2. Terminal: honest timers + TTY/CI deletes — **done** (this slice)
 3. Terminal: OSC-8 links on inspect/run — **done** (`shared/link`)
-4. Terminal: `--live` (status + hush; `--progress` alias) — **done** (`shared/progress`)
+4. Terminal: live worker panel (default TTY; `--no-live` / `-nl`) — **done** (`shared/progress`)
 5. JSON envelope smoke + docs
 
 ---

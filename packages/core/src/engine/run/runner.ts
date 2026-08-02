@@ -224,6 +224,10 @@ export async function runForm(
     const url = withEnglishUi(config.url);
     logger.info(
       `${labelPrefix}Opening ${config.name} (UI locale: ${config.options.locale})`,
+      {
+        runIndex: overrides.runIndex ?? null,
+        runTotal: overrides.totalRuns ?? null,
+      },
     );
     logger.debug(`goto ${url}`);
     try {
@@ -256,7 +260,10 @@ export async function runForm(
       }
       const step = config.steps[i]!;
       const label = stepLabel(step);
-      logger.step(i, config.steps.length, `${labelPrefix}${label}`);
+      logger.step(i, config.steps.length, `${labelPrefix}${label}`, {
+        runIndex: overrides.runIndex ?? null,
+        runTotal: overrides.totalRuns ?? null,
+      });
       logger.debug(`executing step ${i + 1}: ${JSON.stringify(step)}`);
 
       try {
@@ -315,7 +322,14 @@ export async function runForm(
       logger.debug(`pw-trace saved → ${pwPath}`);
     }
 
-    logger.success(`${labelPrefix}Finished ${config.name} (submit=${manifest.submit?.outcome ?? "n/a"})`);
+    const submitOutcome = manifest.submit?.outcome ?? "n/a";
+    logger.success(`Finished ${config.name} (submit=${submitOutcome})`, {
+      runFinished: true,
+      runIndex: overrides.runIndex ?? null,
+      total: overrides.totalRuns ?? null,
+      form: config.name,
+      submit: submitOutcome,
+    });
     manifest.status = "success";
     manifest.finishedAt = localIso();
     manifest.durationMs = Date.now() - startedMs;

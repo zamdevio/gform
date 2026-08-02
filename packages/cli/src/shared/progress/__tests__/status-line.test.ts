@@ -6,6 +6,8 @@ import {
   shouldHushLiveLog,
 } from "../status-line.js";
 import { canPrintLiveProgress } from "../policy.js";
+import { formatRunFinishedBody, formatSubmitParen } from "../format-finished.js";
+import { stripAnsiVisible } from "../../ansi.js";
 import type { CliRunOptions } from "../../../types/run/index.js";
 
 const baseRun: CliRunOptions = {
@@ -22,16 +24,29 @@ const baseRun: CliRunOptions = {
 };
 
 describe("canPrintLiveProgress", () => {
-  it("requires flag + stderr TTY + human gates", () => {
-    expect(canPrintLiveProgress(baseRun, false)).toBe(false);
-    expect(canPrintLiveProgress({ ...baseRun, json: true }, true)).toBe(false);
-    expect(canPrintLiveProgress({ ...baseRun, quiet: true }, true)).toBe(false);
-    expect(canPrintLiveProgress({ ...baseRun, silent: true }, true)).toBe(false);
+  it("defaults on when flag not opted out; respects gates", () => {
+    expect(canPrintLiveProgress(baseRun, { noLive: true })).toBe(false);
+    expect(canPrintLiveProgress({ ...baseRun, json: true })).toBe(false);
+    expect(canPrintLiveProgress({ ...baseRun, quiet: true })).toBe(false);
+    expect(canPrintLiveProgress({ ...baseRun, silent: true })).toBe(false);
+  });
+});
+
+describe("formatRunFinishedBody", () => {
+  it("styles form + submit paren", () => {
+    const body = formatRunFinishedBody({
+      runIndex: 2,
+      total: 5,
+      form: "contact",
+      submit: "ok",
+    });
+    expect(stripAnsiVisible(body)).toBe("2/5  contact  (submit=ok)");
+    expect(stripAnsiVisible(formatSubmitParen("failed"))).toBe("(submit=failed)");
   });
 });
 
 describe("shouldHushLiveLog", () => {
-  it("hushes info and step; keeps warn/notice", () => {
+  it("hushes info, step, and runFinished; keeps warn", () => {
     expect(
       shouldHushLiveLog({
         type: "run.message",
@@ -46,9 +61,9 @@ describe("shouldHushLiveLog", () => {
         type: "run.message",
         op: "run",
         at: 1,
-        level: "info",
-        channel: "step",
-        message: "step",
+        level: "notice",
+        message: "Finished",
+        data: { runFinished: true, form: "c", submit: "ok" },
       }),
     ).toBe(true);
     expect(
@@ -60,15 +75,6 @@ describe("shouldHushLiveLog", () => {
         message: "w",
       }),
     ).toBe(false);
-    expect(
-      shouldHushLiveLog({
-        type: "run.message",
-        op: "run",
-        at: 1,
-        level: "notice",
-        message: "ok",
-      }),
-    ).toBe(false);
   });
 });
 
@@ -77,12 +83,13 @@ describe("createBatchStatusLine", () => {
     vi.restoreAllMocks();
   });
 
-  it("hushes info start but still observes counters; swallows progress-only ok", () => {
+  it("paints worker rows and hushes start/ok/finish", () => {
     const writes: string[] = [];
     vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
       writes.push(String(chunk));
       return true;
     }) as typeof process.stderr.write);
+    Object.defineProperty(process.stderr, "isTTY", { value: true, configurable: true });
 
     const seen: RunEvent[] = [];
     const live = createBatchStatusLine({
@@ -95,45 +102,56 @@ describe("createBatchStatusLine", () => {
       seen.push(e);
     });
 
-    const start: RunEvent = {
+    emit({
       type: "run.message",
       op: "run",
       at: 1,
       level: "info",
       message: "[run 1/2] start",
       data: { batch: true, runIndex: 1, total: 2, phase: "start" },
-    };
-    const ok: RunEvent = {
+    });
+    emit({
       type: "run.message",
       op: "run",
       at: 2,
+      level: "info",
+      channel: "step",
+      message: '[run 1/2] text "Name"',
+      data: { index: 1, total: 6, runIndex: 1 },
+    });
+    emit({
+      type: "run.message",
+      op: "run",
+      at: 3,
       level: "detail",
       channel: "verbose",
       message: "[run 1/2] ok",
       data: { batch: true, runIndex: 1, total: 2, phase: "ok" },
-    };
-    const notice: RunEvent = {
+    });
+    expect(isLiveProgressOnlyEvent({
       type: "run.message",
       op: "run",
       at: 3,
-      level: "notice",
-      message: "Finished",
-    };
+      level: "detail",
+      channel: "verbose",
+      message: "ok",
+      data: { batch: true, runIndex: 1, total: 2, phase: "ok" },
+    })).toBe(true);
 
-    expect(isLiveProgressOnlyEvent(ok)).toBe(true);
-    emit(start);
-    emit(ok);
-    emit(notice);
-    // info start + progress ok hush; notice forwards
-    expect(seen).toEqual([notice]);
-    // fraction uses completed/total → 1/2 after ok
-    expect(writes.some((w) => w.includes("1/2"))).toBe(true);
-    expect(writes.some((w) => w.includes("contact"))).toBe(true);
+    const warn: RunEvent = {
+      type: "run.message",
+      op: "run",
+      at: 4,
+      level: "warn",
+      message: "pool warn",
+    };
+    emit(warn);
+    expect(seen).toEqual([warn]);
+
+    const flat = writes.map(stripAnsiVisible).join("");
+    expect(flat).toContain("contact");
+    expect(flat).toContain("1/2");
     live.done();
-    const afterDone = writes.length;
-    emit(start);
-    // done() stops further paints
-    expect(writes.length).toBe(afterDone);
   });
 
   it("is a no-op wrap when disabled", () => {

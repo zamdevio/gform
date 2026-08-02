@@ -243,11 +243,10 @@ export function registerRunCommand(program: Command): void {
       false,
     )
     .option(
-      "--live",
-      "Live status line on stderr; hush step/info spam (TTY)",
+      "--no-live",
+      "Print-and-go logs (disable live worker panel on TTY)",
       false,
     )
-    .option("--progress", "Alias for --live", false)
     .action(
       async (
         form: string | undefined,
@@ -271,8 +270,7 @@ export function registerRunCommand(program: Command): void {
           variantMode?: string;
           trace: boolean;
           pwTrace: boolean;
-          progress: boolean;
-          live: boolean;
+          noLive: boolean;
         },
       ) => {
         if (!form) {
@@ -379,10 +377,9 @@ export function registerRunCommand(program: Command): void {
           formPath,
         });
 
-        const wantLive = canPrintLiveProgress(
-          runOpts,
-          Boolean(opts.live || opts.progress),
-        );
+        const wantLive = canPrintLiveProgress(runOpts, {
+          noLive: Boolean(opts.noLive),
+        });
         const statusLine = createBatchStatusLine({
           form: config.name,
           total: batchOverrides.repeat ?? 1,

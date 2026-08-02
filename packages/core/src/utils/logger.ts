@@ -59,13 +59,18 @@ export const logger = {
     emitRunMessage(hostEmit, { op: activeOp, level: "error", message, data });
     sink("ERR", message);
   },
-  step(index: number, total: number, message: string) {
+  step(
+    index: number,
+    total: number,
+    message: string,
+    data?: Record<string, string | number | boolean | null>,
+  ) {
     emitRunMessage(hostEmit, {
       op: activeOp,
       level: "info",
       channel: "step",
       message,
-      data: { index: index + 1, total },
+      data: { index: index + 1, total, ...data },
     });
     sink("STEP", `${index + 1}/${total} ${message}`);
   },

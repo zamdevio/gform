@@ -38,6 +38,7 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-si": "--skip-inspect",
     "-na": "--no-assist",
     "-ko": "--keep-open",
+    "-nl": "--no-live",
   },
   init: {
     "-n": "--name",

@@ -1,4 +1,4 @@
-/** CLI live batch status-line types. */
+/** CLI live batch progress types. */
 export type BatchProgressPhase = "start" | "ok" | "fail" | "skip" | "abort";
 
 export type BatchStatusLineOptions = {
@@ -6,4 +6,12 @@ export type BatchStatusLineOptions = {
   total: number;
   concurrency: number;
   enabled: boolean;
+};
+
+export type WorkerSlotStatus = "idle" | "active" | "ok" | "fail" | "skip" | "abort";
+
+export type WorkerSlot = {
+  runIndex: number | null;
+  status: WorkerSlotStatus;
+  detail: string;
 };

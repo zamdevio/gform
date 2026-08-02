@@ -70,13 +70,14 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `run` | `-si` | `--skip-inspect` |
 | `run` | `-na` | `--no-assist` |
 | `run` | `-ko` | `--keep-open` |
+| `run` | `-nl` | `--no-live` |
 | `init` | `-n` | `--name` |
 | `init` | `-o` | `--out` |
 | `init` / `add` / `rename` / `restore` | `-f` | `--force` (scoped, not global) |
 | `restore` | `-a` | `--save-as` |
 | `restore` | `-o` | `--out` |
 
-Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--live` (status + hush; `--progress` alias) / doctor `--auth`/`--browser`.
+Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--no-live` / doctor `--auth`/`--browser`.
 
 ---
 
