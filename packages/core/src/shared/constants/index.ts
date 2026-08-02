@@ -11,3 +11,9 @@ export const BROWSER_OPEN_IDS = [
   "chromium",
   "playwright",
 ] as const satisfies ReadonlyArray<BrowserOpenId>;
+
+export {
+  RESERVED_FORM_NAMES,
+  isReservedFormName,
+  type ReservedFormName,
+} from "./forms.js";

@@ -9,6 +9,7 @@ import {
   getGformHome,
   safeSegment,
 } from "../../paths/home.js";
+import { assertFormNameAllowed } from "../../shared/forms/names.js";
 import { findArtifact, readBatchManifest, readManifest } from "./artifacts.js";
 import { ARTIFACT_CONFIG_FILENAME, resolveArtifactConfigPath } from "./snapshot.js";
 
@@ -77,6 +78,7 @@ export function restoreFormFromArtifact(opts: {
     "restored";
   const name = safeSegment(stem);
   if (!name) throw new ConfigError(`Invalid --save-as name: "${opts.saveAs}"`);
+  assertFormNameAllowed(name);
 
   const dest =
     opts.outPath?.trim() ||

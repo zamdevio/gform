@@ -393,7 +393,13 @@ async function runFormBatchInner(
 ): Promise<BatchResult> {
   const startedMs = Date.now();
   const repeat = Math.max(1, overrides.repeat ?? 1);
-  const concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
+  let concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
+  if (concurrency > repeat) {
+    logger.warn(
+      `concurrency=${concurrency} exceeds repeat=${repeat}; clamping to ${repeat}`,
+    );
+    concurrency = repeat;
+  }
   const delayMs = parseDelayMs(overrides.delay);
   const variantMode = overrides.variantMode ?? config.options.variantMode;
   const hasPools = configHasPools(config);
@@ -810,14 +816,38 @@ async function runFormBatchInner(
   if (cancelledBySignal) {
     logger.warn(
       `Stopping: cancelled ${aborts}/${repeat} · success=${successes} failed=${failures} skipped=${skips} · signal`,
+      {
+        batchSummary: true,
+        success: successes,
+        failed: failures,
+        skipped: skips,
+        aborted: aborts,
+        total: repeat,
+        form: config.name,
+        variantMode,
+        cancelled: true,
+      },
     );
     if (process.exitCode == null || process.exitCode === 0) {
       process.exitCode = 130;
     }
   } else {
-    logger.success(
-      `Batch done: success=${successes} failed=${failures} skipped=${skips} variantMode=${variantMode}`,
-    );
+    const durationMs = Date.now() - startedMs;
+    const summaryLabel =
+      repeat === 1
+        ? `Done: success=${successes} failed=${failures} skipped=${skips}`
+        : `Done: ${repeat}× · success=${successes} failed=${failures} skipped=${skips} variantMode=${variantMode}`;
+    logger.success(summaryLabel, {
+      batchSummary: true,
+      success: successes,
+      failed: failures,
+      skipped: skips,
+      aborted: aborts,
+      total: repeat,
+      form: config.name,
+      variantMode,
+      durationMs,
+    });
   }
 
   if (failures > 0 && !cancelledBySignal) {

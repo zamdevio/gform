@@ -222,7 +222,12 @@ export {
   hostHome,
 } from "./system/index.js";
 
-export { GFORM_CORE_API, BROWSER_OPEN_IDS } from "./shared/constants/index.js";
+export {
+  GFORM_CORE_API,
+  BROWSER_OPEN_IDS,
+  RESERVED_FORM_NAMES,
+  isReservedFormName,
+} from "./shared/constants/index.js";
 export {
   noopRunEmitter,
   emitRunEvent,

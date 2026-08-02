@@ -21,6 +21,7 @@ import {
   historyFile,
   safeSegment,
 } from "../../paths/home.js";
+import { assertFormNameAllowed } from "../../shared/forms/names.js";
 import { clearArtifacts, listArtifactEntries } from "../artifacts/artifacts.js";
 import { readHistory, rewriteHistory } from "../artifacts/history.js";
 import { clearAllAuthProfiles, listAuthProfiles } from "../browser/profiles.js";
@@ -52,6 +53,7 @@ export function renameForm(opts: {
   const fromBare = opts.from.replace(/\.(ya?ml)$/i, "");
   const toBare = safeSegment(opts.to.replace(/\.(ya?ml)$/i, ""));
   if (!toBare) throw new ConfigError(`Invalid rename target: "${opts.to}"`);
+  assertFormNameAllowed(toBare);
   if (fromBare === toBare) {
     throw new ConfigError(`Source and target names are the same: ${toBare}`);
   }
@@ -115,6 +117,7 @@ export function addFormToLibrary(opts: {
     basename(sourcePath).replace(/\.(ya?ml)$/i, "");
   const name = safeSegment(stem);
   if (!name) throw new ConfigError("Invalid --save-as name");
+  assertFormNameAllowed(name);
 
   const dest = join(formsLibraryDir(), `${name}.yaml`);
   if (existsSync(dest) && !opts.force) {

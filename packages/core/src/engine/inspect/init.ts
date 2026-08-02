@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { inspectFormUrl } from "./inspect.js";
 import type { FormInspection } from "../../types/inspect/index.js";
 import { formsLibraryDir, ensureGformLayout, safeSegment } from "../../paths/home.js";
+import { assertFormNameAllowed } from "../../shared/forms/names.js";
 import { ConfigError } from "../../utils/errors.js";
 
 function yamlQuote(value: string): string {
@@ -131,6 +132,7 @@ export async function initFormFromUrl(opts: {
   }
 
   const name = safeSegment(opts.name ?? inspection.title ?? "form") || "form";
+  assertFormNameAllowed(name);
 
   ensureGformLayout();
   const path = opts.outPath ?? join(formsLibraryDir(), `${name}.yaml`);
