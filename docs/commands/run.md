@@ -11,7 +11,7 @@ gform run <form> --policy demo
 gform run <form> --headed
 ```
 
-Default is **headless** (no window). Pass `--headed` (or `--policy demo|watch`) to watch. YAML `options.headed` does **not** open a browser on `gform run` — only the CLI flag / headed policy does. If the GUI cannot open, gform warns and falls back to headless instead of dying.
+Default is **headless** (no window). Pass `--headed` (or `--policy demo|watch`) to watch. Form YAML `options.headed` / `options.repeat` are **starters**: they apply only when CLI / named `--policy` did not set them. Run intro shows the **source** (`form.yaml` vs `--headed` vs `policy demo`). If the GUI cannot open, gform warns and falls back to headless instead of dying.
 
 `<form>` resolves by name (cwd `./forms/` then library) or as an explicit YAML path. See [portable.md](../portable.md) for lookup order.
 
@@ -120,7 +120,7 @@ gform run last
 ## gotchas
 
 - Reserved form names: `list`, `ls`, `show`, `sh`, `last` — cannot be library form names.
-- Headed needs `--headed` or `--policy demo|watch`. YAML `options.headed` is not enough for `gform run`.
+- Headed: `--headed`, headed `--policy`, or form YAML `options.headed` starter (CLI/policy win). Intro shows the source.
 - Soft-wall assist needs a real window — headless fallback disables assist.
 
 ## related

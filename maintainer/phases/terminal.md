@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. **Next inside this file:** §1c honest-timer audit (all prompts) + §2b edit `--ask` reclaim/signals (also [`policy.md`](policy.md) P0). Then Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md). Help: [`systems/cli/help.md`](../systems/cli/help.md).
+> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. **§1c prompt façade + §2b edit reclaim/signals landed** (with [`policy.md`](policy.md) P0). Then Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md). Help: [`systems/cli/help.md`](../systems/cli/help.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -36,7 +36,7 @@ Do **not** block live progress on full JSON envelopes.
 |------|--------|
 | Shared CLI helper | `attachWallTimer` + `duringPrompt` — **landed** |
 | Cover remaining cmds | **landed** — commands attach a wall timer |
-| Pause on **every** interactive prompt | **not done** — see §1c |
+| Pause on **every** interactive prompt | **landed** — see §1c |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
 
 ### Honest timers (pause while prompting)
@@ -46,32 +46,30 @@ Do **not** block live progress on full JSON envelopes.
 3. Resume after the prompt returns (including cancel/reject) — `finally` must resume.  
 4. Print `cmd · ok|fail · Nms` **once**, after the real end (including decline/abort).
 
-Destructive paths already pause via `confirmDestructive` → `duringPrompt`. Many other prompts still **leak** wall time — §1c.
+Destructive paths already pause via `confirmDestructive` → `duringPrompt`. Remaining interactive prompts go through `shared/prompt` (§1c).
 
 ---
 
-## 1c) Honest-timer audit — **planned**
+## 1c) Honest-timer audit — **landed**
 
 **Rule:** any time the process blocks on the operator answering a question, the active wall timer **must** be paused. No exceptions for “quick” selects.
 
-### Known gaps (manual scan)
+### Known gaps (manual scan) — **closed by façade**
 
-| Call site | Issue |
+| Call site | Status |
 |-----------|--------|
-| `edit/menu.ts`, `edit/steps.ts`, `edit/pools.ts` | Raw `@inquirer` — **no** `duringPrompt`; long `--ask` inflates `edit · ok · Nms` |
-| `commands/auth/pick.ts` | `select` not wrapped |
-| `commands/browsers/pick.ts` | `select` not wrapped |
-| Auth create/verify | Partially wrapped — re-scan every `input`/`select` |
-| Future form picker (`show` / `inspect`) | Must use `duringPrompt` from day one ([`policy.md`](policy.md) P1) |
-| Soft-wall `waitForHuman` (core) | Core has no wall timer; `run` success footer should stay engine `durationMs` (or pause CLI clock during assist if CLI clock is used) |
+| `edit/**` (`menu` / `steps` / `pools` / `preview`) | **landed** — imports `shared/prompt` |
+| `commands/auth/pick.ts` / `browsers/pick.ts` | **landed** |
+| Auth create/verify | **landed** — façade + `duringPrompt` for editor |
+| Future form picker (`show` / `inspect`) | Must use façade from day one ([`policy.md`](policy.md) P1) |
+| Soft-wall `waitForHuman` (core) | Core has no wall timer; `run` success footer stays engine `durationMs` |
 
-### Implementation plan
+### Implementation (shipped)
 
-1. **Prompt façade** (preferred): `packages/cli/src/shared/prompt.ts` wrapping `input` / `select` / `confirm` / `checkbox` / `number` → always `duringPrompt(() => …)`.
-2. Replace direct `@inquirer/prompts` imports in CLI with the façade (grep-gate in PR).
-3. Keep `confirmDestructive` as-is (already pauses).
-4. Tests: nested `duringPrompt` stacks; delayed prompt does not grow `elapsedMs`.
-5. Footer meaning = “active work,” not “time you spent thinking.”
+1. **Prompt façade:** `packages/cli/src/shared/prompt.ts` wraps `input` / `select` / `confirm` / `checkbox` / `number` → always `duringPrompt`.
+2. Grep-gate: only the façade (+ comments) import `@inquirer/prompts`.
+3. `confirmDestructive` kept (already pauses).
+4. Footer meaning = “active work,” not “time you spent thinking.”
 
 ### Edge cases / leaks
 
@@ -120,14 +118,16 @@ Shared primitives (also for edit reclaim — [`policy.md`](policy.md)):
 
 ---
 
-## 2b) Edit `--ask` terminal reclaim + signals — **planned**
+## 2b) Edit `--ask` terminal reclaim + signals — **landed**
 
 Product detail: [`policy.md`](policy.md) § Edit `--ask` (signals + reclaim).
 
 | Bug | Fix |
 |-----|-----|
-| Ctrl+C/Z re-asks same question silently | Cancel session once; `[warn] edit cancelled (SIGINT\|SIGTSTP)`; show cursor; footer fail |
-| Prompt chrome accumulates / ghosts | After each prompt (and on cancel), reclaim rows via **same** cursor helpers as live run |
+| Ctrl+C/Z re-asks same question silently | Cancel session once; `[warn] edit cancelled (SIGINT\|SIGTSTP)`; show cursor; footer fail — **do not** rewind into the command banner |
+| Esc treated as cancel / spam | Esc ≡ Back/Done in submenus; Main Esc stays + BEL |
+| Prompt chrome / step listings leave blank gaps | `reclaimStdoutLines` (ANSI DL) after listings / Preview; façade `clearPromptOnDone` |
+| Dirty / save unclear | Fingerprint dirty; Preview + Save only when dirty; quit receipts (`Saved` / `No changes written`) |
 
 Do **not** duplicate ANSI helpers under `edit/`.
 
@@ -140,7 +140,7 @@ Do **not** duplicate ANSI helpers under `edit/`.
 | **OSC-8 hyperlinks** | Form URLs, artifact paths — **landed** (`shared/link`) |
 | **Progress (optional)** | Live panel redraw only; never corrupt JSON |
 | **Title (optional)** | `process.title` / OSC-0 while a batch runs |
-| **BEL** | Avoid unless hard failure + TTY |
+| **BEL** | Soft nudge when Esc has nowhere to go (edit top-level); optional later for hard walls / destructive decline — never spam |
 
 Respect `NO_COLOR`, `--json`, `--silent`.
 
@@ -168,7 +168,7 @@ Pretty via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../systems/cli/al
 2. Honest timers + TTY/CI deletes — **done** (partial pause coverage)
 3. OSC-8 — **done**
 4. Live worker panel — **done**
-5. **§1c prompt façade + §2b edit cancel/reclaim** — **next** (with [`policy.md`](policy.md) P0)
+5. **§1c prompt façade + §2b edit cancel/reclaim** — **done** (with [`policy.md`](policy.md) P0)
 6. Form config P1+ ([`policy.md`](policy.md))
 7. JSON envelope smoke + docs
 

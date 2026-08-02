@@ -70,21 +70,21 @@ gform edit contact --print          # resolved path only
 
 ### `edit --ask` REPL
 
-Esc cancels the current prompt / goes back a level.
+Ctrl+C / Ctrl+Z cancel the whole session once. Esc = back a level. Prefer **Quit** in the menu for a clean ok footer.
 
 ```text
 Main
+  Preview changes / Save          (only when dirty)
   Form meta (name, url)
-  Options (headed, timeouts, variantMode, unique fields, …)
+  Options (headed, repeat starters, timeouts, variantMode, unique, …)
   Steps
     edit / insert / delete / reorder
     change action type (text|radio|checkbox|…)
     edit value / question
     pool: view · add · edit · delete · clear · replace-all
     bulk edit answers · append to pools · clear pools
-  Save & validate
   Open in $EDITOR
-  Quit
+  Quit                            (Saved · … / No changes written)
 ```
 
 Pools still drive `--repeat` via `variantMode`. Editing a value syncs `pool[0]`.

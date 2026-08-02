@@ -1,6 +1,6 @@
 # Phase: Form config (YAML schema, show, variants)
 
-> **Status:** drafted (sharpened). Not started. Ship by wave — do **not** land header + show + zip + pickers in one PR.
+> **Status:** P0 landed (header + provenance + edit cancel/reclaim + honest-timer façade). P1–P3 still open. Ship by wave — do **not** land show + zip + pickers in one PR.
 
 **Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform show` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
 
