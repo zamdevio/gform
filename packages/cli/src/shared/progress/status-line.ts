@@ -14,7 +14,6 @@ type State = {
   skip: number;
   abort: number;
   active: number;
-  current: number;
   startedAt: number;
 };
 
@@ -38,6 +37,15 @@ export function isLiveProgressOnlyEvent(event: RunEvent): boolean {
   );
 }
 
+/** Live mode hushes scrolling info/step spam (status bar tracks those). */
+export function shouldHushLiveLog(event: RunEvent): boolean {
+  if (event.type !== "run.message") return false;
+  if (isLiveProgressOnlyEvent(event)) return true;
+  if (event.channel === "step") return true;
+  if (event.level === "info") return true;
+  return false;
+}
+
 function formatElapsed(ms: number): string {
   const sec = Math.max(0, Math.floor(ms / 1000));
   if (sec < 60) return `${sec}s`;
@@ -46,9 +54,12 @@ function formatElapsed(ms: number): string {
   return `${m}m${String(s).padStart(2, "0")}s`;
 }
 
+function completedCount(state: State): number {
+  return Math.min(state.total, state.ok + state.fail + state.skip + state.abort);
+}
+
 function formatLine(state: State): string {
-  const done = state.ok + state.fail + state.skip + state.abort;
-  const idx = state.current > 0 ? state.current : Math.min(done + state.active, state.total);
+  const done = completedCount(state);
   const workers =
     state.concurrency > 1
       ? `${state.concurrency} workers`
@@ -57,7 +68,7 @@ function formatLine(state: State): string {
     style.dim("gform run"),
     style.bold(state.form),
     style.dim("·"),
-    `${idx}/${state.total}`,
+    `${done}/${state.total}`,
     style.dim("·"),
     `${style.ok(`✓${state.ok}`)} ${style.err(`✗${state.fail}`)} ${style.warn(`⊘${state.skip}`)}${
       state.abort ? ` ${style.warn(`⊗${state.abort}`)}` : ""
@@ -74,8 +85,8 @@ function formatLine(state: State): string {
 }
 
 /**
- * Single stderr status line for batch runs (`--live` / `--progress`).
- * Clears before host logs, then redraws underneath.
+ * Single stderr status line for `--live` batch runs.
+ * Hushes info/step spam; clears before printable logs, then redraws.
  */
 export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   wrap: (next: RunEmitter) => RunEmitter;
@@ -91,11 +102,11 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     skip: 0,
     abort: 0,
     active: 0,
-    current: 0,
     startedAt: Date.now(),
   };
 
   let painted = false;
+  let finished = false;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
 
   const clear = (): void => {
@@ -105,7 +116,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   };
 
   const paint = (): void => {
-    if (!opts.enabled) return;
+    if (!opts.enabled || finished) return;
     process.stderr.write(`${CLEAR}${formatLine(state)}`);
     painted = true;
   };
@@ -113,34 +124,27 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   const observe = (event: RunEvent): void => {
     if (!isBatchEvent(event)) return;
     const phase = String(event.data.phase) as BatchProgressPhase;
-    const runIndex =
-      typeof event.data.runIndex === "number" ? event.data.runIndex : state.current;
     if (typeof event.data.total === "number" && event.data.total > 0) {
       state.total = event.data.total;
     }
     switch (phase) {
       case "start":
         state.active += 1;
-        state.current = runIndex;
         break;
       case "ok":
         state.active = Math.max(0, state.active - 1);
         state.ok += 1;
-        state.current = runIndex;
         break;
       case "fail":
         state.active = Math.max(0, state.active - 1);
         state.fail += 1;
-        state.current = runIndex;
         break;
       case "skip":
         state.skip += 1;
-        state.current = runIndex;
         break;
       case "abort":
         state.active = Math.max(0, state.active - 1);
         state.abort += 1;
-        state.current = runIndex;
         break;
       default:
         break;
@@ -155,9 +159,10 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   };
 
   const startHeartbeat = (): void => {
-    if (!opts.enabled || heartbeat) return;
+    if (!opts.enabled || heartbeat || finished) return;
     heartbeat = setInterval(() => {
-      if (painted || state.active > 0 || state.ok + state.fail + state.skip + state.abort > 0) {
+      if (finished) return;
+      if (painted || state.active > 0 || completedCount(state) > 0) {
         paint();
       }
     }, HEARTBEAT_MS);
@@ -165,6 +170,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   };
 
   const done = (): void => {
+    finished = true;
     stopHeartbeat();
     clear();
   };
@@ -174,9 +180,14 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     startHeartbeat();
     paint();
     return (event) => {
+      if (finished) {
+        observe(event);
+        if (!shouldHushLiveLog(event)) next(event);
+        return;
+      }
       clear();
-      const progressOnly = isLiveProgressOnlyEvent(event);
-      if (!progressOnly) next(event);
+      const hush = shouldHushLiveLog(event);
+      if (!hush) next(event);
       observe(event);
       paint();
     };

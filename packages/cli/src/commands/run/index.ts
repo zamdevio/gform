@@ -242,8 +242,12 @@ export function registerRunCommand(program: Command): void {
       "Record Playwright trace.zip into the run artifact dir (open with playwright show-trace)",
       false,
     )
-    .option("--progress", "Redraw a live batch status line on stderr (TTY)", false)
-    .option("--live", "Alias for --progress", false)
+    .option(
+      "--live",
+      "Live status line on stderr; hush step/info spam (TTY)",
+      false,
+    )
+    .option("--progress", "Alias for --live", false)
     .action(
       async (
         form: string | undefined,
@@ -377,7 +381,7 @@ export function registerRunCommand(program: Command): void {
 
         const wantLive = canPrintLiveProgress(
           runOpts,
-          Boolean(opts.progress || opts.live),
+          Boolean(opts.live || opts.progress),
         );
         const statusLine = createBatchStatusLine({
           form: config.name,
@@ -393,6 +397,11 @@ export function registerRunCommand(program: Command): void {
         let status: "ok" | "fail" | "error" = "ok";
         try {
           const result = await runFormBatch(config, batchOverrides);
+          // Clear bar before CLI stdout logs / footer (they bypass the emit wrap).
+          statusLine.done();
+          if (wantLive) {
+            setHostEmit(baseEmit);
+          }
           if (result.cancelledBySignal || result.aborted > 0) status = "fail";
           else if (result.failed > 0) status = "fail";
           const showId = result.batchId ?? result.artifactId ?? result.runId;
@@ -402,6 +411,10 @@ export function registerRunCommand(program: Command): void {
           }
           listing.footer("run", status, result.durationMs);
         } catch (error) {
+          statusLine.done();
+          if (wantLive) {
+            setHostEmit(baseEmit);
+          }
           listing.footer("run", "error", Date.now() - started);
           throw error;
         } finally {

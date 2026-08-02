@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import type { RunEvent } from "@zamdevio/gform-core";
-import { createBatchStatusLine, isLiveProgressOnlyEvent } from "../status-line.js";
+import {
+  createBatchStatusLine,
+  isLiveProgressOnlyEvent,
+  shouldHushLiveLog,
+} from "../status-line.js";
 import { canPrintLiveProgress } from "../policy.js";
 import type { CliRunOptions } from "../../../types/run/index.js";
 
@@ -26,12 +30,54 @@ describe("canPrintLiveProgress", () => {
   });
 });
 
+describe("shouldHushLiveLog", () => {
+  it("hushes info and step; keeps warn/notice", () => {
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "info",
+        message: "x",
+      }),
+    ).toBe(true);
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "info",
+        channel: "step",
+        message: "step",
+      }),
+    ).toBe(true);
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "warn",
+        message: "w",
+      }),
+    ).toBe(false);
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "notice",
+        message: "ok",
+      }),
+    ).toBe(false);
+  });
+});
+
 describe("createBatchStatusLine", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("forwards normal events and swallows progress-only ok", () => {
+  it("hushes info start but still observes counters; swallows progress-only ok", () => {
     const writes: string[] = [];
     vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
       writes.push(String(chunk));
@@ -66,14 +112,28 @@ describe("createBatchStatusLine", () => {
       message: "[run 1/2] ok",
       data: { batch: true, runIndex: 1, total: 2, phase: "ok" },
     };
+    const notice: RunEvent = {
+      type: "run.message",
+      op: "run",
+      at: 3,
+      level: "notice",
+      message: "Finished",
+    };
 
     expect(isLiveProgressOnlyEvent(ok)).toBe(true);
     emit(start);
     emit(ok);
-    expect(seen).toHaveLength(1);
-    expect(seen[0]).toBe(start);
+    emit(notice);
+    // info start + progress ok hush; notice forwards
+    expect(seen).toEqual([notice]);
+    // fraction uses completed/total → 1/2 after ok
+    expect(writes.some((w) => w.includes("1/2"))).toBe(true);
     expect(writes.some((w) => w.includes("contact"))).toBe(true);
     live.done();
+    const afterDone = writes.length;
+    emit(start);
+    // done() stops further paints
+    expect(writes.length).toBe(afterDone);
   });
 
   it("is a no-op wrap when disabled", () => {

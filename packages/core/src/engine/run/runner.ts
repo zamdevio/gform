@@ -801,7 +801,7 @@ async function runFormBatchInner(
       process.exitCode = 130;
     }
   } else {
-    logger.info(
+    logger.success(
       `Batch done: success=${successes} failed=${failures} skipped=${skips} variantMode=${variantMode}`,
     );
   }
