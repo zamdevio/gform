@@ -20,6 +20,7 @@ const COMMAND_SUBTITLES: Record<string, string> = {
   auth: "Google session profiles",
   browsers: "discover / probe / set default launch browser",
   browser: "discover / probe / set default launch browser",
+  doctor: "host health · layout · browsers · library · auth",
   clean: "purge generated data only",
   delete: "remove library forms",
 };

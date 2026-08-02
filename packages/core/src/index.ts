@@ -39,7 +39,15 @@ export type {
   AuthProfileMeta,
   AuthActiveFile,
   AuthProfileInfo,
+  AuthVerifyStatus,
   GoogleSessionInfo,
+  GoogleSessionVerdict,
+  DoctorReport,
+  DoctorIssue,
+  DoctorIssueLevel,
+  DoctorBrowserRow,
+  DoctorAuthLiveRow,
+  DoctorLastRun,
   CleanPreview,
   HostKind,
   BrowserId,
@@ -168,6 +176,7 @@ export {
   launchChromium,
   probeBrowser,
   inspectGoogleSession,
+  classifyNavFailure,
 } from "./engine/browser/index.js";
 export {
   canAssistHuman,
@@ -191,6 +200,9 @@ export {
   getBrowserSetupPlan,
   listBrowserSetupPlans,
   CHROME_SETUP_DEB,
+  collectDoctorReport,
+  resolvePlaywrightVersion,
+  probeHomeWritable,
   hostHome,
 } from "./system/index.js";
 

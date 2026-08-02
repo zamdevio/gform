@@ -33,8 +33,18 @@ export type {
   AuthProfileMeta,
   AuthActiveFile,
   AuthProfileInfo,
+  AuthVerifyStatus,
   GoogleSessionInfo,
+  GoogleSessionVerdict,
 } from "./auth/index.js";
+export type {
+  DoctorReport,
+  DoctorIssue,
+  DoctorIssueLevel,
+  DoctorBrowserRow,
+  DoctorAuthLiveRow,
+  DoctorLastRun,
+} from "./doctor/index.js";
 export type { CleanPreview } from "./library/index.js";
 export type {
   HostKind,

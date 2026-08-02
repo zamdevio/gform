@@ -29,6 +29,7 @@ const SUBTITLES: Record<string, string> = {
   "browsers test": "headless launch smoke test",
   "browsers default": "preferred browser for auth create",
   "browsers setup": "host-aware install / guide for a browser",
+  doctor: "host health · layout · browsers · library · auth",
   clean: "purge generated data only",
   "clean artifacts": "preview + remove run artifacts",
   "clean history": "preview + clear history.jsonl",

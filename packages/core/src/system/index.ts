@@ -1,5 +1,10 @@
 export { detectHost, hostHome, wslWindowsUserHome, winPathToWsl } from "./host.js";
 export {
+  collectDoctorReport,
+  resolvePlaywrightVersion,
+  probeHomeWritable,
+} from "./doctor.js";
+export {
   listBrowserCandidates,
   listBrowserTargets,
   parseBrowserOpenId,
