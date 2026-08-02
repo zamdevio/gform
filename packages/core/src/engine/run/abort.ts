@@ -13,10 +13,6 @@ export function isRunAborted(): boolean {
   return aborted;
 }
 
-export function getAbortReason(): string | undefined {
-  return reason;
-}
-
 export function markRunAborted(why = "signal"): void {
   if (aborted) return;
   aborted = true;

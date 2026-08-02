@@ -1,4 +1,4 @@
-import type { AuthProfileInfo, AuthVerifyStatus } from "../auth/index.js";
+import type { AuthProfileInfo } from "../auth/index.js";
 import type {
   BrowserOpenId,
   BrowserProbeResult,
@@ -77,5 +77,3 @@ export type DoctorReport = {
   issues: DoctorIssue[];
   ok: boolean;
 };
-
-export type { AuthVerifyStatus };

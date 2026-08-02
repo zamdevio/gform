@@ -12,22 +12,9 @@ export {
   resolveAuthStoragePath,
   resolveAuthProfileForUse,
   activateAuthProfile,
-  writeAuthProfileMeta,
   deleteAuthProfile,
   clearAllAuthProfiles,
-  profileCount,
   findProfileByAccountEmail,
 } from "./profiles.js";
-export {
-  inspectGoogleSession,
-  classifyNavFailure,
-  urlLooksSignedOut,
-  urlLooksSignedInArea,
-} from "./session.js";
-export {
-  openSystemBrowser,
-  looksLikeGoogleRejectedSignIn,
-  launchChromium,
-  probeBrowser,
-} from "./launch.js";
-export { closeAllTrackedSessions } from "./sessions.js";
+export { inspectGoogleSession, classifyNavFailure } from "./session.js";
+export { openSystemBrowser, launchChromium, probeBrowser } from "./launch.js";

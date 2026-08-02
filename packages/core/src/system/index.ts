@@ -1,4 +1,4 @@
-export { detectHost, hostHome, wslWindowsUserHome, winPathToWsl } from "./host.js";
+export { detectHost, hostHome } from "./host.js";
 export {
   collectDoctorReport,
   resolvePlaywrightVersion,
@@ -14,7 +14,6 @@ export {
   clearDefaultBrowserId,
   findCandidateForOpenId,
   browserOpenLabel,
-  bestCandidateById,
   getHostArch,
   getBrowserSetupPlan,
   listBrowserSetupPlans,

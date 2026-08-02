@@ -21,7 +21,3 @@ export async function closeAllTrackedSessions(): Promise<void> {
     }),
   );
 }
-
-export function trackedSessionCount(): number {
-  return live.size;
-}

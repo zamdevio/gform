@@ -8,10 +8,8 @@ export {
 } from "./preference.js";
 export {
   listBrowserTargets,
-  bestCandidateById,
   findCandidateForOpenId,
   browserOpenLabel,
-  isWslWindowsExe,
 } from "./targets.js";
 export {
   getHostArch,
