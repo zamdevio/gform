@@ -5,5 +5,6 @@ export {
   listPolicies,
   getPolicy,
   mergePolicyWithCli,
+  resolveBatchOverrides,
   formatPolicyFlags,
 } from "./policies.js";

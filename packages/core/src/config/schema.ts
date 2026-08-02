@@ -17,8 +17,15 @@ const uniqueOptionsSchema = z
   .optional();
 
 export const formOptionsSchema = z.object({
-  /** Default headless; use CLI `--headed` or YAML `headed: true` to watch. */
+  /**
+   * Form starter for headed launch. Applies only when CLI `--headed` / named
+   * `--policy` did not set headed — see resolveBatchOverrides provenance.
+   */
   headed: z.boolean().default(false),
+  /**
+   * Optional form starter for `--repeat`. CLI `-r` / policy win when set.
+   */
+  repeat: z.number().int().positive().optional(),
   slowMo: z.number().int().nonnegative().default(100),
   timeoutMs: z.number().int().positive().default(30_000),
   /** Force Google Forms UI language via hl= + browser locale (default en). */

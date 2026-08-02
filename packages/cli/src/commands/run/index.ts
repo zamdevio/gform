@@ -6,7 +6,7 @@ import {
   readBatchManifest,
   readManifest,
   getPolicy,
-  mergePolicyWithCli,
+  resolveBatchOverrides,
   runFormBatch,
   resolveFormPath,
   resolveAuthProfileForUse,
@@ -336,9 +336,9 @@ export function registerRunCommand(program: Command): void {
           authProfile = resolved.profile;
         }
 
-        const merged = mergePolicyWithCli(
+        const { overrides: merged, sources } = resolveBatchOverrides({
           policy,
-          {
+          cli: {
             headed,
             keepOpen: opts.keepOpen,
             auth: wantAuth,
@@ -359,7 +359,7 @@ export function registerRunCommand(program: Command): void {
             policy: policy?.name,
             configPath: formPath,
           },
-          {
+          explicit: {
             headed: argvHas("--headed"),
             keepOpen: argvHas("--keep-open"),
             repeat: argvHas("--repeat"),
@@ -372,7 +372,11 @@ export function registerRunCommand(program: Command): void {
             assist: argvHas("--no-assist"),
             variantMode: argvHas("--variant-mode"),
           },
-        );
+          form: {
+            headed: config.options.headed,
+            repeat: config.options.repeat,
+          },
+        });
 
         logger.debug(`effective run opts=${JSON.stringify(merged)}`);
 
@@ -390,6 +394,7 @@ export function registerRunCommand(program: Command): void {
         };
         printRunIntro(config, batchOverrides, {
           formPath,
+          sources,
         });
 
         // Commander `--no-live` → opts.live === false (default live=true).

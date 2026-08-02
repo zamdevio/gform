@@ -1,4 +1,8 @@
-import type { BatchOverrides, FormConfig } from "@zamdevio/gform-core";
+import type {
+  BatchOverrides,
+  BatchProvenance,
+  FormConfig,
+} from "@zamdevio/gform-core";
 import {
   configHasPools,
   getActiveAuthProfileName,
@@ -10,11 +14,19 @@ import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
+function withSource(value: string, source: string): string {
+  return `${value}${style.dim(` · ${source}`)}`;
+}
+
 /** Primary listing block before step spam. Quiet keeps it; silent/json hide it. */
 export function printRunIntro(
   config: FormConfig,
   overrides: BatchOverrides,
-  opts: { formPath: string; batchId?: string },
+  opts: {
+    formPath: string;
+    batchId?: string;
+    sources?: BatchProvenance;
+  },
 ): void {
   const run = getCliRunOptions();
   const repeat = Math.max(1, overrides.repeat ?? 1);
@@ -22,7 +34,6 @@ export function printRunIntro(
     MAX_RUN_CONCURRENCY,
     Math.max(1, overrides.concurrency ?? 1),
   );
-  /** CLI `--headed` / headed policy only — YAML `options.headed` does not open a window. */
   const headed = overrides.headed ?? false;
   let authLine = "none";
   let authVerify: string | undefined;
@@ -54,6 +65,11 @@ export function printRunIntro(
   else if (overrides.once) dedupe = "once";
   else if (overrides.skipDuplicates) dedupe = "skip-duplicates";
 
+  const sources = opts.sources;
+  const headedValue = headed ? "yes" : "no";
+  const repeatValue = String(repeat);
+  const concurrencyValue = String(concurrency);
+
   listing.meta(
     {
       form: config.name,
@@ -63,9 +79,15 @@ export function printRunIntro(
       pools: configHasPools(config) ? "yes" : "no",
       unique: uniqueLine,
       policy: overrides.policy ?? "(none)",
-      repeat: String(repeat),
-      concurrency: String(concurrency),
-      headed: headed ? "yes" : "no",
+      repeat: sources
+        ? withSource(repeatValue, sources.repeat)
+        : repeatValue,
+      concurrency: sources
+        ? withSource(concurrencyValue, sources.concurrency)
+        : concurrencyValue,
+      headed: sources
+        ? withSource(headedValue, sources.headed)
+        : headedValue,
       auth: authLine,
       authVerify,
       assist,

@@ -21,6 +21,11 @@ export type {
   VariantMode,
   RunOverrides,
   BatchOverrides,
+  BatchProvenance,
+  RunSettingSource,
+  ResolvedBatchOverrides,
+  FormRunStarters,
+  PolicyExplicitFlags,
   RunResult,
   BatchResult,
   RunPolicy,
@@ -80,6 +85,12 @@ export {
   formOptionsSchema,
   stepSchema,
 } from "./config/schema.js";
+export {
+  formatFormYamlHeader,
+  stampFormYaml,
+  stripLeadingYamlComments,
+  hasCanonicalFormYamlHeader,
+} from "./config/header.js";
 
 // Paths / XDG
 export {
@@ -125,6 +136,7 @@ export {
   listPolicies,
   getPolicy,
   mergePolicyWithCli,
+  resolveBatchOverrides,
   formatPolicyFlags,
   resolveRunConcurrency,
 } from "./engine/run/index.js";

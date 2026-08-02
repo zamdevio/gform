@@ -1,4 +1,13 @@
-import type { BatchOverrides, RunPolicy, RunPolicyName } from "../../types/run/index.js";
+import type {
+  BatchOverrides,
+  BatchProvenance,
+  FormRunStarters,
+  PolicyExplicitFlags,
+  ResolvedBatchOverrides,
+  RunPolicy,
+  RunPolicyName,
+  RunSettingSource,
+} from "../../types/run/index.js";
 
 export const RUN_POLICIES: Record<RunPolicyName, RunPolicy> = {
   safe: {
@@ -73,19 +82,7 @@ export function getPolicy(name: string): RunPolicy {
 export function mergePolicyWithCli(
   policy: RunPolicy | undefined,
   cli: BatchOverrides,
-  explicit: {
-    headed?: boolean;
-    repeat?: boolean;
-    concurrency?: boolean;
-    delay?: boolean;
-    once?: boolean;
-    skipDuplicates?: boolean;
-    continueOnError?: boolean;
-    strict?: boolean;
-    keepOpen?: boolean;
-    variantMode?: boolean;
-    assist?: boolean;
-  },
+  explicit: PolicyExplicitFlags,
 ): BatchOverrides {
   const base = policy?.defaults ?? {};
   return {
@@ -116,6 +113,77 @@ export function mergePolicyWithCli(
     debug: cli.debug,
     policy: cli.policy ?? policy?.name,
     configPath: cli.configPath,
+  };
+}
+
+function policySource(policy: RunPolicy): RunSettingSource {
+  return `policy ${policy.name}`;
+}
+
+/**
+ * CLI → named `--policy` → form YAML starters → engine defaults.
+ * Surfaces provenance for run intro / `gform show`.
+ */
+export function resolveBatchOverrides(opts: {
+  policy?: RunPolicy;
+  cli: BatchOverrides;
+  explicit: PolicyExplicitFlags;
+  form: FormRunStarters;
+}): ResolvedBatchOverrides {
+  const merged = mergePolicyWithCli(opts.policy, opts.cli, opts.explicit);
+  const sources: BatchProvenance = {
+    headed: "default",
+    repeat: "default",
+    concurrency: "default",
+  };
+
+  let headed: boolean;
+  if (opts.explicit.headed) {
+    headed = Boolean(opts.cli.headed);
+    sources.headed = "--headed";
+  } else if (opts.policy && opts.policy.defaults.headed !== undefined) {
+    headed = Boolean(merged.headed);
+    sources.headed = policySource(opts.policy);
+  } else {
+    headed = opts.form.headed;
+    sources.headed = "form.yaml";
+  }
+
+  let repeat: number;
+  if (opts.explicit.repeat) {
+    repeat = Math.max(1, opts.cli.repeat ?? 1);
+    sources.repeat = "--repeat";
+  } else if (opts.policy && opts.policy.defaults.repeat !== undefined) {
+    repeat = Math.max(1, merged.repeat ?? 1);
+    sources.repeat = policySource(opts.policy);
+  } else if (opts.form.repeat != null) {
+    repeat = Math.max(1, opts.form.repeat);
+    sources.repeat = "form.yaml";
+  } else {
+    repeat = 1;
+    sources.repeat = "default";
+  }
+
+  let concurrency: number;
+  if (opts.explicit.concurrency) {
+    concurrency = Math.max(1, opts.cli.concurrency ?? 1);
+    sources.concurrency = "--concurrency";
+  } else if (opts.policy && opts.policy.defaults.concurrency !== undefined) {
+    concurrency = Math.max(1, merged.concurrency ?? 1);
+    sources.concurrency = policySource(opts.policy);
+  } else {
+    concurrency = 1;
+    sources.concurrency = "default";
+  }
+
+  return {
+    overrides: {
+      ...merged,
+      headed,
+      repeat,
+      concurrency,
+    },
+    sources,
   };
 }
 

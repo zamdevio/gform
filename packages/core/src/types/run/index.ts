@@ -35,6 +35,26 @@ export type BatchOverrides = RunOverrides & {
   variantMode?: VariantMode;
 };
 
+/** Where a resolved batch setting came from (CLI → policy → form → default). */
+export type RunSettingSource =
+  | "--headed"
+  | "--repeat"
+  | "--concurrency"
+  | `policy ${string}`
+  | "form.yaml"
+  | "default";
+
+export type BatchProvenance = {
+  headed: RunSettingSource;
+  repeat: RunSettingSource;
+  concurrency: RunSettingSource;
+};
+
+export type ResolvedBatchOverrides = {
+  overrides: BatchOverrides;
+  sources: BatchProvenance;
+};
+
 export type RunResult = {
   ok: boolean;
   skipped?: boolean;
@@ -83,4 +103,25 @@ export type RunPolicy = {
 export type StepRunOptions = FormOptions & {
   assist?: boolean;
   headed?: boolean;
+};
+
+/** Form starters considered when CLI / policy did not set the field. */
+export type FormRunStarters = {
+  headed: boolean;
+  repeat?: number;
+};
+
+/** Which CLI flags the user actually passed (for merge / provenance). */
+export type PolicyExplicitFlags = {
+  headed?: boolean;
+  repeat?: boolean;
+  concurrency?: boolean;
+  delay?: boolean;
+  once?: boolean;
+  skipDuplicates?: boolean;
+  continueOnError?: boolean;
+  strict?: boolean;
+  keepOpen?: boolean;
+  variantMode?: boolean;
+  assist?: boolean;
 };

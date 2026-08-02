@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseDocument } from "yaml";
+import { stampFormYaml } from "../../config/header.js";
 import { loadFormConfig } from "../../config/load.js";
 import { ConfigError } from "../../utils/errors.js";
 import {
@@ -17,7 +18,12 @@ function rewriteYamlName(filePath: string, newName: string): void {
   const raw = readFileSync(filePath, "utf8");
   const doc = parseDocument(raw);
   doc.set("name", newName);
-  writeFileSync(filePath, String(doc), "utf8");
+  writeFileSync(filePath, stampFormYaml(String(doc)), "utf8");
+}
+
+function stampYamlFile(filePath: string): void {
+  const raw = readFileSync(filePath, "utf8");
+  writeFileSync(filePath, stampFormYaml(raw), "utf8");
 }
 
 function locateConfigYaml(entryPath: string, kind: "batch" | "run"): string | null {
@@ -97,6 +103,8 @@ export function restoreFormFromArtifact(opts: {
 
   if (name !== parsed.name) {
     rewriteYamlName(dest, name);
+  } else {
+    stampYamlFile(dest);
   }
   loadFormConfig(dest);
 
