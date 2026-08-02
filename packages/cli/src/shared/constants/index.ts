@@ -11,3 +11,5 @@ export const DEFAULT_LIST_TOP = 10;
 export const CLEAN_SCOPES = ["artifacts", "history", "auth"] as const satisfies ReadonlyArray<
   Exclude<CleanScope, "all">
 >;
+
+export { commandSubtitle } from "./subtitles.js";

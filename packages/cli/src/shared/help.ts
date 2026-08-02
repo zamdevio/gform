@@ -4,29 +4,28 @@ import {
   resolveHelpTopicToken,
 } from "../argv/index.js";
 import { header } from "../shared/ansi.js";
-import { CLI_NAME, CLI_ROOT_TAGLINE } from "../shared/constants/index.js";
+import {
+  CLI_NAME,
+  CLI_ROOT_TAGLINE,
+  commandSubtitle,
+} from "../shared/constants/index.js";
 import { style } from "../shared/style.js";
 
 const SECTION_HEADER = /^(Options|Commands|Arguments|Global Options):$/;
 const HELP_ROW = /^(\s{2})(.+?)(\s{2,})(.*)$/;
 const DEFAULT_NOTE = /\(default:[^)]+\)/g;
 
-const COMMAND_SUBTITLES: Record<string, string> = {
-  list: "forms on the search path",
-  init: "scaffold YAML from a public form URL",
-  add: "install YAML into the library",
-  rename: "rename library (+ cwd twin)",
-  edit: "editor or interactive --ask",
-  verify: "zod-check form config(s)",
-  inspect: "public metadata + risk flags",
-  run: "execute steps / list artifacts",
-  policies: "named run presets",
-  auth: "Google session profiles",
-  browsers: "discover / probe / set default launch browser",
-  doctor: "host health · layout · browsers · library · auth",
-  clean: "purge generated data only",
-  delete: "remove library forms",
-};
+function helpCommandPath(cmd: Command): string {
+  const parts: string[] = [];
+  let cur: Command | null | undefined = cmd;
+  while (cur && cur.parent) {
+    parts.unshift(cur.name());
+    cur = cur.parent;
+  }
+  // Drop root program name if present.
+  if (parts[0] === CLI_NAME) parts.shift();
+  return parts.join(" ");
+}
 
 function styleCommandHelpTerm(term: string): string {
   const t = term.trim();
@@ -45,14 +44,15 @@ export function configureCliHelp(program: Command): void {
       const raw = Help.prototype.formatHelp.call(helper, cmd, helper);
       const withAliases = injectCommandAliasesIntoHelp(raw, cmd, CLI_NAME);
       const colored = colorizeHelpText(withAliases);
+      const path = helpCommandPath(cmd);
       const title =
         cmd.parent === null || cmd.name() === CLI_NAME
           ? CLI_NAME
-          : `${CLI_NAME} ${cmd.name()}`;
+          : `${CLI_NAME} ${path || cmd.name()}`;
       const subtitle =
         cmd.parent === null || cmd.name() === CLI_NAME
           ? CLI_ROOT_TAGLINE
-          : (COMMAND_SUBTITLES[cmd.name()] ?? cmd.description());
+          : commandSubtitle(path || cmd.name(), () => cmd.description());
       return `\n${header(title, { subtitle })}\n\n${colored}`;
     },
   });
