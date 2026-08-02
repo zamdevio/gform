@@ -19,6 +19,10 @@ import { isPromptCancel } from "../../edit/cancel.js";
 import { pickBrowserOpenId } from "../browsers/pick.js";
 import { pickAuthProfile } from "./pick.js";
 import { renderSessionInfo } from "./session-render.js";
+import {
+  formatVerifyDetailLine,
+  formatVerifyStatus,
+} from "./status.js";
 
 export function registerAuthCommand(program: Command): void {
   const auth = program
@@ -102,7 +106,10 @@ export function registerAuthCommand(program: Command): void {
               opts.defaultBrowser || opts.systemBrowser,
             ),
           });
-          renderSessionInfo(result.session, { profile: result.profile });
+          renderSessionInfo(result.session, {
+            profile: result.profile,
+            savedStatus: "ok",
+          });
           listing.footer("auth create", "ok");
           logger.tip(`Launched with open id=${result.openId}`);
           if (!result.activated) {
@@ -142,7 +149,26 @@ export function registerAuthCommand(program: Command): void {
         name?.trim() || (await pickAuthProfile(profiles, "Activate profile"));
       if (!profile) return;
       activateAuthProfile(profile);
+      const info = listAuthProfiles().find((p) => p.name === profile);
       logger.success(`Active auth profile → ${profile}`);
+      if (info) {
+        listing.meta({
+          name: info.name,
+          verifyStatus: info.lastVerifyStatus || "never",
+          email: info.accountEmail || "(unknown)",
+          verifiedOk: info.lastVerifiedAt || "never",
+          lastAttempt: info.lastVerifyAt || "never",
+        });
+        if (info.lastVerifyStatus === "invalid") {
+          logger.warn(
+            `Profile is marked invalid — recreate before --auth runs: gform auth create ${profile}`,
+          );
+        } else if (info.lastVerifyStatus === "inconclusive") {
+          logger.tip(`Last verify was inconclusive — retry: gform auth verify ${profile}`);
+        } else if (!info.lastVerifiedAt) {
+          logger.tip(`Never verified ok — run: gform auth verify ${profile}`);
+        }
+      }
     });
 
   auth
@@ -178,11 +204,13 @@ export function registerAuthCommand(program: Command): void {
         const email = p.accountEmail
           ? style.white(p.accountEmail)
           : style.dim("(email unknown)");
-        listing.bullet(`${style.bold(p.name)}  ${mark}  ${email}`);
+        listing.bullet(
+          `${style.bold(p.name)}  ${mark}  ${formatVerifyStatus(p.lastVerifyStatus)}  ${email}`,
+        );
         listing.detail(
           [
             p.createdAt ? `created ${p.createdAt}` : null,
-            p.lastVerifiedAt ? `verified ${p.lastVerifiedAt}` : "never verified",
+            formatVerifyDetailLine(p),
             p.storagePath,
           ]
             .filter(Boolean)
@@ -212,9 +240,15 @@ export function registerAuthCommand(program: Command): void {
         profile,
         headed: !opts.headless,
       });
+      const savedStatus = result.ok
+        ? "ok"
+        : result.inconclusive
+          ? "inconclusive"
+          : "invalid";
       renderSessionInfo(result.session, {
         profile: result.profile,
         duplicateOf: result.duplicateOf,
+        savedStatus,
       });
       if (result.ok) {
         logger.success(`${result.profile}: ${result.detail}`);
@@ -224,8 +258,18 @@ export function registerAuthCommand(program: Command): void {
           );
         }
         listing.footer("auth verify", "ok");
+      } else if (result.inconclusive) {
+        logger.warn(`${result.profile}: ${result.detail}`);
+        logger.tip(
+          `Meta → ${formatVerifyStatus("inconclusive")} (not logout). Retry when the network is stable.`,
+        );
+        listing.footer("auth verify", "fail");
+        process.exitCode = 1;
       } else {
         logger.err(`${result.profile}: ${result.detail}`);
+        logger.warn(
+          `Meta → ${formatVerifyStatus("invalid")}. Recreate: gform auth delete ${result.profile} --yes && gform auth create ${result.profile}`,
+        );
         listing.footer("auth verify", "fail");
         process.exitCode = 1;
       }
@@ -251,6 +295,7 @@ export function registerAuthCommand(program: Command): void {
         );
         return;
       }
+      listing.section("Profile");
       listing.meta({
         name: info.name,
         active: info.active ? "yes" : "no",
@@ -258,9 +303,25 @@ export function registerAuthCommand(program: Command): void {
         label: info.accountLabel || undefined,
         created: info.createdAt || "-",
         updated: info.updatedAt || "-",
-        verified: info.lastVerifiedAt || "never",
         storage: info.storagePath,
       });
+      listing.blank();
+      listing.section("Verify (saved)");
+      listing.bullet(formatVerifyStatus(info.lastVerifyStatus));
+      listing.meta({
+        verifiedOk: info.lastVerifiedAt || "never",
+        lastAttempt: info.lastVerifyAt || "never",
+        detail: info.lastVerifyDetail || undefined,
+      });
+      if (info.lastVerifyStatus === "invalid") {
+        logger.warn(
+          `Marked invalid — recreate: gform auth delete ${info.name} --yes && gform auth create ${info.name}`,
+        );
+      } else if (info.lastVerifyStatus === "inconclusive") {
+        logger.tip(`Last attempt inconclusive — retry: gform auth verify ${info.name}`);
+      } else if (!info.lastVerifiedAt) {
+        logger.tip(`Never verified ok — run: gform auth verify ${info.name}`);
+      }
       listing.footer("auth show", "ok");
     });
 

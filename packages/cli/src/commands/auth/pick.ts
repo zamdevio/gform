@@ -2,6 +2,7 @@ import { select } from "@inquirer/prompts";
 import type { AuthProfileInfo } from "@zamdevio/gform-core";
 import { GformError } from "@zamdevio/gform-core";
 import { isPromptCancel } from "../../edit/cancel.js";
+import { formatProfileChip } from "./status.js";
 
 /** TTY: interactive picker. Non-TTY: first profile. */
 export async function pickAuthProfile(
@@ -21,7 +22,7 @@ export async function pickAuthProfile(
     return await select({
       message,
       choices: profiles.map((p) => ({
-        name: `${p.name}${p.active ? " (active)" : ""}`,
+        name: formatProfileChip(p),
         value: p.name,
       })),
     });

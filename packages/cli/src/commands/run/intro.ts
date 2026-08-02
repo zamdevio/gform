@@ -1,5 +1,9 @@
 import type { BatchOverrides, FormConfig } from "@zamdevio/gform-core";
-import { configHasPools, getActiveAuthProfileName } from "@zamdevio/gform-core";
+import {
+  configHasPools,
+  getActiveAuthProfileName,
+  listAuthProfiles,
+} from "@zamdevio/gform-core";
 import { listing } from "../../shared/listing/index.js";
 import { getCliRunOptions } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
@@ -19,9 +23,23 @@ export function printRunIntro(
   const repeat = Math.max(1, overrides.repeat ?? 1);
   const concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
   const headed = overrides.headed ?? config.options.headed;
-  const authProfile = overrides.auth
-    ? overrides.authProfile?.trim() || getActiveAuthProfileName() || "(resolving…)"
-    : "none";
+  let authLine = "none";
+  let authVerify: string | undefined;
+  if (overrides.auth) {
+    const name =
+      overrides.authProfile?.trim() ||
+      getActiveAuthProfileName() ||
+      "(resolving…)";
+    authLine = name;
+    const info = listAuthProfiles().find((p) => p.name === name);
+    if (info?.lastVerifyStatus) {
+      authVerify = info.lastVerifyStatus;
+      authLine = `${name} [${info.lastVerifyStatus}]`;
+    } else if (info && !info.lastVerifiedAt) {
+      authVerify = "never";
+      authLine = `${name} [never]`;
+    }
+  }
   const assist =
     overrides.assist === false ? "off" : overrides.assist === true ? "on" : "auto";
 
@@ -36,7 +54,8 @@ export function printRunIntro(
       repeat: String(repeat),
       concurrency: String(concurrency),
       headed: headed ? "yes" : "no",
-      auth: authProfile,
+      auth: authLine,
+      authVerify,
       assist,
       strict: overrides.strict ? "yes" : "no",
       variant: overrides.variantMode ?? config.options.variantMode,
