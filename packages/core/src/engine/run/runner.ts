@@ -173,7 +173,7 @@ export async function runForm(
     uniqueSignature: uniqueSig,
     config: configRef,
     effective: {
-      headed: overrides.headed ?? config.options.headed,
+      headed: overrides.headed ?? false,
       auth: Boolean(overrides.auth),
       trace: Boolean(overrides.trace),
       pwTrace: Boolean(overrides.pwTrace),
@@ -250,7 +250,7 @@ export async function runForm(
     await probePageGates(page, {
       auth: overrides.auth,
       assist: overrides.assist,
-      headed: overrides.headed ?? config.options.headed,
+      headed: overrides.headed ?? false,
     });
 
     for (let i = 0; i < config.steps.length; i++) {
@@ -271,7 +271,7 @@ export async function runForm(
         const stepResult = await runStep(page, step, {
           ...config.options,
           assist: overrides.assist,
-          headed: overrides.headed ?? config.options.headed,
+          headed: overrides.headed ?? false,
         });
         if (step.action === "submit" && stepResult) {
           manifest.submit = stepResult;
@@ -410,6 +410,34 @@ async function runFormBatchInner(
     );
   }
 
+  const unique = config.options.unique;
+  if (unique?.fields?.length) {
+    const fields = unique.fields.join(", ");
+    logger.notice(
+      `Unique fields (${unique.scope}): ${fields} — colliding values skip that run.`,
+    );
+    if (unique.scope === "batch" && repeat === 1) {
+      logger.info(
+        "unique scope=batch only applies within a --repeat wave; a single run never collides with past history. Use scope=history (or --skip-duplicates) to block repeats across invocations.",
+      );
+    } else if (unique.scope === "history") {
+      logger.info(
+        "unique scope=history checks past successful runs for this form (plus this batch).",
+      );
+    }
+  }
+
+  if (overrides.skipDuplicates) {
+    logger.notice(
+      "--skip-duplicates on: fingerprints that already succeeded (history or this batch) are skipped.",
+    );
+  }
+  if (overrides.once) {
+    logger.notice(
+      "--once on: skip the whole run if this form's base fingerprint already succeeded.",
+    );
+  }
+
   if (overrides.once && !hasPools) {
     const baseFp = fingerprintConfig(resolveConfigForRun(config, 1, variantMode));
     if (hasSuccessfulFingerprint(baseFp)) {
@@ -531,8 +559,13 @@ async function runFormBatchInner(
       });
       if (collision) {
         skips += 1;
+        const fields = config.options.unique.fields.join(", ");
+        const where =
+          config.options.unique.scope === "batch"
+            ? "already used this --repeat wave"
+            : "already succeeded in history (or this batch)";
         logger.warn(
-          `[run ${runIndex}/${repeat}] skipped unique-field collision scope=${config.options.unique.scope}`,
+          `[run ${runIndex}/${repeat}] skipped unique-field collision scope=${config.options.unique.scope} fields=${fields} (${where})`,
           { batch: true, runIndex, total: repeat, phase: "skip" },
         );
         const { runId, runDir } = createRunDir({
@@ -587,8 +620,12 @@ async function runFormBatchInner(
       (succeededInBatch.has(fingerprint) || hasSuccessfulFingerprint(fingerprint))
     ) {
       skips += 1;
+      const why = overrides.once ? "--once" : "--skip-duplicates";
+      const where = succeededInBatch.has(fingerprint)
+        ? "already succeeded earlier in this batch"
+        : "already succeeded in history";
       logger.warn(
-        `[run ${runIndex}/${repeat}] skipped duplicate fingerprint=${fingerprint.slice(0, 12)}…`,
+        `[run ${runIndex}/${repeat}] skipped duplicate fingerprint=${fingerprint.slice(0, 12)}… (${why}; ${where})`,
         { batch: true, runIndex, total: repeat, phase: "skip" },
       );
       const { runId, runDir } = createRunDir({

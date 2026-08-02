@@ -51,7 +51,7 @@ gform run <form> --policy safe --headed        # overrides headless default
 
 - `safe` sets `--strict` — aborts on invisible captcha flag at preflight.
 - `demo` and `watch` are headed — need a display (or X forwarding) for the browser window.
-- `load` uses concurrency 5 (the CLI max) — further `-C` is capped at 5.
+- `load` uses concurrency 5 by default — `-C` can go higher (up to the worker max of 16).
 - Unknown policy name errors at parse time.
 
 ## related

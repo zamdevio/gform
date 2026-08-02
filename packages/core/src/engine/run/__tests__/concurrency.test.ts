@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { MAX_RUN_CONCURRENCY } from "../../../shared/constants/run.js";
 import { resolveRunConcurrency } from "../concurrency.js";
 
 describe("resolveRunConcurrency", () => {
-  it("warns when request exceeds hard max (even if max == repeat)", () => {
-    const r = resolveRunConcurrency({ requested: 10, repeat: 5 });
-    expect(r.concurrency).toBe(5);
+  it("warns when request exceeds hard max", () => {
+    const r = resolveRunConcurrency({
+      requested: MAX_RUN_CONCURRENCY + 4,
+      repeat: MAX_RUN_CONCURRENCY + 10,
+    });
+    expect(r.concurrency).toBe(MAX_RUN_CONCURRENCY);
     expect(r.warnings).toHaveLength(1);
-    expect(r.warnings[0]).toMatch(/capped to 5/);
-    expect(r.warnings[0]).toMatch(/worker max is 5/);
+    expect(r.warnings[0]).toMatch(new RegExp(`capped to ${MAX_RUN_CONCURRENCY}`));
+    expect(r.warnings[0]).toMatch(new RegExp(`worker max is ${MAX_RUN_CONCURRENCY}`));
     expect(r.warnings[0]).not.toMatch(/--repeat/);
   });
 
@@ -19,9 +23,12 @@ describe("resolveRunConcurrency", () => {
   });
 
   it("mentions both reasons when max and repeat both bind", () => {
-    const r = resolveRunConcurrency({ requested: 10, repeat: 3 });
+    const r = resolveRunConcurrency({
+      requested: MAX_RUN_CONCURRENCY + 4,
+      repeat: 3,
+    });
     expect(r.concurrency).toBe(3);
-    expect(r.warnings[0]).toMatch(/worker max is 5/);
+    expect(r.warnings[0]).toMatch(new RegExp(`worker max is ${MAX_RUN_CONCURRENCY}`));
     expect(r.warnings[0]).toMatch(/cannot exceed --repeat 3/);
   });
 

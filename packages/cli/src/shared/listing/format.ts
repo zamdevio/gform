@@ -34,6 +34,14 @@ export function colorMetaValue(key: string, value: string): string {
     if (v === "yes" || v === "on" || v === "ok" || v === "hit") return style.ok(value);
     if (v === "no" || v === "off" || v === "none" || v === "(none)") return style.dim(value);
   }
+  if (k === "unique") {
+    if (v === "(none)" || v === "none") return style.dim(value);
+    return style.accent(value);
+  }
+  if (k === "dedupe") {
+    if (v === "off" || v === "none") return style.dim(value);
+    return style.warn(value);
+  }
   if (k === "assist") {
     if (v === "on") return style.ok(value);
     if (v === "off") return style.warn(value);

@@ -11,6 +11,7 @@ import {
   resolveFormPath,
   resolveAuthProfileForUse,
   resolveRunConcurrency,
+  MAX_RUN_CONCURRENCY,
   GformError,
   setDebugEnabled,
   setHostEmit,
@@ -230,7 +231,7 @@ export function registerRunCommand(program: Command): void {
     .option("--keep-open", "Leave browser open when finished", false)
     .option("--repeat <n>", "Run N times")
     .option("--delay <duration>", "Delay between sequential repeats (e.g. 2s)")
-    .option("--concurrency <n>", "Parallel workers (max 5)")
+    .option("--concurrency <n>", `Parallel workers (max ${MAX_RUN_CONCURRENCY})`)
     .option("--once", "Skip if identical payload already succeeded", false)
     .option("--skip-duplicates", "Skip resolved fingerprints already succeeded", false)
     .option("--continue-on-error", "Keep repeating after failures", false)

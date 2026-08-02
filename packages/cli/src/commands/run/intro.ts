@@ -22,7 +22,8 @@ export function printRunIntro(
     MAX_RUN_CONCURRENCY,
     Math.max(1, overrides.concurrency ?? 1),
   );
-  const headed = overrides.headed ?? config.options.headed;
+  /** CLI `--headed` / headed policy only — YAML `options.headed` does not open a window. */
+  const headed = overrides.headed ?? false;
   let authLine = "none";
   let authVerify: string | undefined;
   if (overrides.auth) {
@@ -43,6 +44,16 @@ export function printRunIntro(
   const assist =
     overrides.assist === false ? "off" : overrides.assist === true ? "on" : "auto";
 
+  const unique = config.options.unique;
+  const uniqueLine = unique?.fields?.length
+    ? `${unique.scope} · ${unique.fields.join(", ")}`
+    : "(none)";
+
+  let dedupe = "off";
+  if (overrides.once && overrides.skipDuplicates) dedupe = "once+skip-duplicates";
+  else if (overrides.once) dedupe = "once";
+  else if (overrides.skipDuplicates) dedupe = "skip-duplicates";
+
   listing.meta(
     {
       form: config.name,
@@ -50,6 +61,7 @@ export function printRunIntro(
       url: linkUrl(config.url),
       steps: String(config.steps.length),
       pools: configHasPools(config) ? "yes" : "no",
+      unique: uniqueLine,
       policy: overrides.policy ?? "(none)",
       repeat: String(repeat),
       concurrency: String(concurrency),
@@ -58,6 +70,7 @@ export function printRunIntro(
       authVerify,
       assist,
       strict: overrides.strict ? "yes" : "no",
+      dedupe,
       variant: overrides.variantMode ?? config.options.variantMode,
       batch: opts.batchId ?? (repeat > 1 ? "starting…" : undefined),
     },

@@ -76,7 +76,8 @@ export function renderRunEvent(event: RunEvent, run: CliRunOptions): void {
       logger.info(styleRunLayerMessage(message), run);
       return;
     case "notice":
-      logger.success(message, run);
+      if (event.data?.softNotice === true) logger.notice(message, run);
+      else logger.success(message, run);
       return;
     case "tip":
       logger.tip(message, run);

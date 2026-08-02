@@ -11,7 +11,7 @@ gform run <form> --policy demo
 gform run <form> --headed
 ```
 
-Default is **headless** (no window). Pass `--headed` to watch. If the GUI cannot open (no display / WSLg / X11), gform warns and falls back to headless instead of dying.
+Default is **headless** (no window). Pass `--headed` (or `--policy demo|watch`) to watch. YAML `options.headed` does **not** open a browser on `gform run` — only the CLI flag / headed policy does. If the GUI cannot open, gform warns and falls back to headless instead of dying.
 
 `<form>` resolves by name (cwd `./forms/` then library) or as an explicit YAML path. See [portable.md](../portable.md) for lookup order.
 
@@ -40,14 +40,14 @@ gform run <form> -r 10 --variant-mode random
 | flag | purpose |
 |---|---|
 | `-r` / `--repeat <n>` | run N times (batch) |
-| `-C` / `--concurrency <n>` | parallel workers (max **5**) |
+| `-C` / `--concurrency <n>` | parallel workers (max **16**) |
 | `--delay <duration>` | pause between sequential repeats (`2s`, `500ms`) |
 | `--once` | skip if this exact fingerprint already succeeded |
 | `--skip-duplicates` | skip fingerprints that already succeeded in history |
 | `--continue-on-error` | keep going after a failed repeat |
 | `--variant-mode rotate\|random` | how step `pool:` values are picked |
 
-**Concurrency clamp:** if `-C` exceeds the worker max (**5**) or `-r`, gform warns and caps workers — extra slots would sit idle. Example: `-r 5 -C 10` → warn, use **5**.
+**Concurrency clamp:** if `-C` exceeds the worker max (**16**) or `-r`, gform warns and caps workers — extra slots would sit idle. Example: `-r 20 -C 20` → warn, use **16**. Live panel rows still respect global `-T` (default 10) / `-F`.
 
 **Pools matter for repeats:** without `pool:` on steps, every repeat resolves the same answers. `--skip-duplicates` then skips almost everything. Add pools in YAML (or via `gform edit --ask`) so each run gets a distinct fingerprint. See [repeat.md](../repeat.md).
 
@@ -62,6 +62,19 @@ gform run <form> -A -pr work
 `--profile` implies `--auth`. Resolution order: explicit `--profile` → active profile → TTY picker → first profile (non-TTY).
 
 Login-wall forms need `--auth` or they abort at preflight. See [auth.md](../auth.md) for creating profiles.
+
+## unique fields and skip-duplicates
+
+YAML `options.unique` and CLI `--skip-duplicates` / `--once` are different gates:
+
+| gate | what it blocks |
+|---|---|
+| `unique.scope: batch` | same field values **within this `--repeat` wave only** |
+| `unique.scope: history` | same field values across past **successful** runs + this batch |
+| `--skip-duplicates` / `-sd` | whole-payload fingerprint already succeeded (history or this batch) |
+| `--once` | base fingerprint already succeeded — skip the whole invocation |
+
+`gform run` prints a notice when any of these are active, and a warn with the reason when a run is skipped. `scope=batch` on a single `gform run` (no `-r`) never collides with yesterday's runs — use `history` or `-sd` for that.
 
 ## soft walls and assist
 
@@ -107,7 +120,7 @@ gform run last
 ## gotchas
 
 - Reserved form names: `list`, `ls`, `show`, `sh`, `last` — cannot be library form names.
-- YAML `options.headed` defaults to **false**; `--headed` overrides for this invocation.
+- Headed needs `--headed` or `--policy demo|watch`. YAML `options.headed` is not enough for `gform run`.
 - Soft-wall assist needs a real window — headless fallback disables assist.
 
 ## related

@@ -80,8 +80,10 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     related: ["inspect", "policies", "auth", "clean"],
     notes: [
       NOTE_LIVE,
-      "Default is headless; pass --headed to watch (falls back to headless if the GUI cannot open).",
-      "If -C exceeds max 5 or -r, gform warns and caps workers.",
+      "Default is headless; pass --headed or --policy demo|watch to watch (YAML headed is ignored for run).",
+      "If -C exceeds max 16 or -r, gform warns and caps workers.",
+      "Live panel worker rows respect global -T / -F (default top 10; visible when -C > 10).",
+      "unique / --skip-duplicates / --once print notices when armed and warns when they skip.",
       "Soft walls pause for human assist on a headed TTY unless --no-assist.",
     ],
     docs: "run",
