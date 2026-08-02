@@ -28,6 +28,7 @@ Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 | `gform run <form> --profile <name>` (`-pr`) | One-shot profile (implies `--auth`) |
 | `gform run list\|show\|last` (`ls` / `sh`) | Artifact history (listing UI; `--json` raw) |
 | `gform restore <id>` (`rs`) | Restore form YAML from artifact `config.yaml` |
+| `gform version` / `-V` | Print CLI version (`--check` / `--reset` for npm) |
 | `gform auth create\|activate\|list\|verify` | Google session profiles |
 | `gform browsers list\|default\|setup` (`br`) | Playwright launch browsers |
 | `gform doctor` / `--auth` / `--browser` | Host health (saved / live auth / launch probe) |

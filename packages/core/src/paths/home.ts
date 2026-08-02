@@ -58,6 +58,15 @@ export function browsersDefaultFile(home = getGformHome()): string {
   return join(browsersDir(home), "default.json");
 }
 
+/** CLI cache / throttle (version check) — not forms or run artifacts. */
+export function stateDir(home = getGformHome()): string {
+  return join(home, "state");
+}
+
+export function versionStateFile(home = getGformHome()): string {
+  return join(stateDir(home), "version.json");
+}
+
 /** Ensure critical dirs exist (self-heal). */
 export function ensureGformLayout(home = getGformHome()): void {
   for (const dir of [
@@ -67,6 +76,7 @@ export function ensureGformLayout(home = getGformHome()): void {
     formsLibraryDir(home),
     artifactsDir(home),
     browsersDir(home),
+    stateDir(home),
   ]) {
     mkdirSync(dir, { recursive: true });
   }

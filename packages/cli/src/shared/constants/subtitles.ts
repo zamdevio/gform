@@ -11,6 +11,7 @@ export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   verify: "validate form configuration",
   inspect: "form metadata and risk flags",
   restore: "restore a form from a run artifact",
+  version: "CLI version and update check",
   run: "run a form or browse artifacts",
   "run list": "past runs and batches",
   "run show": "run or batch details",

@@ -109,6 +109,15 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("validate"))).toEqual(argv("validate"));
     expect(preprocessArgv(argv("val"))).toEqual(argv("val"));
   });
+
+  it("rewrites -V to version when no command is present", () => {
+    expect(preprocessArgv(argv("-V"))).toEqual(argv("version"));
+    expect(preprocessArgv(argv("-V", "--check"))).toEqual(argv("version", "--check"));
+  });
+
+  it("does not rewrite -V when a subcommand is already present", () => {
+    expect(preprocessArgv(argv("doctor", "-V"))).toEqual(argv("doctor", "-V"));
+  });
 });
 
 describe("resolveHelpTopicToken", () => {

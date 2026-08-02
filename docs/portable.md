@@ -12,6 +12,7 @@ Default:
     profiles/<name>/meta.json
   forms/                 # global library (gform add)
   artifacts/             # <16-hex> runs/batches, index.json, config.yaml snapshots
+  state/                 # CLI cache (version check throttle)
   history.jsonl
 ```
 

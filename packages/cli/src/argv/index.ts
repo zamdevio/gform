@@ -4,6 +4,7 @@
 import {
   GROUP_COMMANDS,
   GROUP_SUBCOMMAND_ALIASES,
+  POSITIONAL_COMMAND_ALIASES,
   resolvePositionalAlias,
 } from "./commandAliases.js";
 import {
@@ -13,6 +14,31 @@ import {
 } from "./flagAliases.js";
 
 export { injectCommandAliasesIntoHelp } from "./inject-help.js";
+
+const VERSION_SHORT_FLAG = "-V";
+
+/** Top-level command tokens (+ aliases) so `doctor -V` is not rewritten. */
+const KNOWN_COMMAND_FIRST_TOKEN = new Set([
+  "list",
+  "init",
+  "add",
+  "rename",
+  "edit",
+  "verify",
+  "inspect",
+  "restore",
+  "run",
+  "version",
+  "auth",
+  "browsers",
+  "doctor",
+  "policies",
+  "clean",
+  "delete",
+  "help",
+  ...Object.keys(POSITIONAL_COMMAND_ALIASES),
+  ...Object.values(POSITIONAL_COMMAND_ALIASES),
+]);
 
 /** Options that consume the next argv token (must not be treated as a subcommand). */
 const GLOBAL_OPTION_WITH_VALUE = new Set([
@@ -127,8 +153,52 @@ export function resolveHelpTopicToken(parentGroup: string | null, token: string)
   return token;
 }
 
-/** Normalizes argv before Commander: positional aliases; short flags → long. */
+function findFirstCommandToken(args: string[]): string | null {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]!;
+    if (a.startsWith("-")) {
+      if (argvOptionTakesValue(a) || GLOBAL_OPTION_WITH_VALUE.has(a)) i += 1;
+      continue;
+    }
+    return a;
+  }
+  return null;
+}
+
+/**
+ * Rewrites global `-V` to the `version` subcommand.
+ * Leaves `doctor -V` (etc.) alone — those are not version requests.
+ */
+function rewriteVersionShortFlag(argv: string[]): string[] {
+  const args = argv.slice(2);
+  if (args.length === 0 || !args.includes(VERSION_SHORT_FLAG)) {
+    return argv;
+  }
+
+  const firstCmd = findFirstCommandToken(args);
+  if (firstCmd && KNOWN_COMMAND_FIRST_TOKEN.has(firstCmd.toLowerCase())) {
+    return argv;
+  }
+
+  const filtered = args.filter((a) => a !== VERSION_SHORT_FLAG);
+  const versionSubOpts = ["--check", "--reset"];
+  const hasVersionSubOpt = filtered.some((a) => versionSubOpts.includes(a));
+  const next = hasVersionSubOpt
+    ? (() => {
+        const globalsOnly = filtered.filter((a) => !versionSubOpts.includes(a));
+        const vopts = filtered.filter((a) => versionSubOpts.includes(a));
+        return [...globalsOnly, "version", ...vopts];
+      })()
+    : [...filtered, "version"];
+
+  const out = [...argv];
+  out.splice(2, out.length - 2, ...next);
+  return out;
+}
+
+/** Normalizes argv before Commander: positional aliases; short flags → long; `-V` → `version`. */
 export function preprocessArgv(argv: string[]): string[] {
   const aliasedPositional = rewritePositionalCommandAliases(argv);
-  return expandArgvShortFlags(aliasedPositional);
+  const expanded = expandArgvShortFlags(aliasedPositional);
+  return rewriteVersionShortFlag(expanded);
 }

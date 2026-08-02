@@ -17,3 +17,4 @@
 | 2026-08-02 | CLI aliases — `ver`/`br`/`ls`/`rm` + flag shorts ([`systems/cli/aliases.md`](../systems/cli/aliases.md)) |
 | 2026-08-02 | Honest timers + TTY/CI destructive confirms (clean/delete/auth delete) |
 | 2026-08-02 | Artifact 16-hex ids + `config.yaml` snapshot + index cache + `gform restore` |
+| 2026-08-02 | `gform version` command + `-V` (no `--version`); npm `--check` / `--reset` |

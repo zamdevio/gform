@@ -19,10 +19,10 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - **CLI aliases** — [`../systems/cli/aliases.md`](../systems/cli/aliases.md): `ls`/`rm`/`ver`/`br` + run/init shorts + `-jp`/`-ncl`/…; help dim short + Options inject; global `-d` only
 - **Terminal §1/§1b** — honest timers (`shared/timer`) + TTY/CI destructive confirms on clean/delete/auth delete
 - **Artifact ids** — 16-hex dirs, `config.yaml` snapshot, `artifacts/index.json` cache + heal, `gform restore` / `rs`
+- **`gform version`** — command + `-V` (no `--version`); `--check` / `--reset` + `$GFORM_HOME/state/version.json`
 
 ## Next (parallel OK)
 
 1. **[`terminal.md`](terminal.md)** — OSC-8, `--live`/`--progress`, then JSON smokes ← **next**
-2. [`version.md`](version.md) — `version --check/--reset`
-3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
-4. Hold publishing core until after purity waves
+2. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
+3. Hold publishing core until after purity waves

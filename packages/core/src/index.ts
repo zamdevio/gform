@@ -95,6 +95,8 @@ export {
   authProfileStoragePath,
   browsersDir,
   browsersDefaultFile,
+  stateDir,
+  versionStateFile,
   safeSegment,
 } from "./paths/home.js";
 

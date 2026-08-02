@@ -51,6 +51,8 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `-fd` | `--forms-dir` | shared |
 | `-y` | `--yes` | clean / delete / auth delete |
 
+`-V` is **not** a Commander global option — argv rewrites bare `-V` → `gform version` (see `preprocessArgv`). There is no `--version`.
+
 ---
 
 ## Per-command flags

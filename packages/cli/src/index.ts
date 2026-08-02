@@ -78,7 +78,7 @@ export async function runCli(argv = process.argv): Promise<void> {
   program
     .name("gform")
     .description(CLI_ROOT_TAGLINE)
-    .version("1.0.0")
+    // Version is `gform version` / `-V` (argv rewrite) — no Commander `--version`.
     .option("-d, --debug", "God-tier developer diagnostics on stderr + run.log", false)
     .option("-q, --quiet", "Less non-essential output", false)
     .option("-s, --silent", "Suppress info/warn (errors still print)", false)
