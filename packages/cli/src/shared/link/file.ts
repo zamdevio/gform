@@ -35,5 +35,3 @@ export function linkifyHttpUrls(text: string): string {
     return `${linkUrl(url)}${suffix}`;
   });
 }
-
-export { hyperlink, supportsOsc8 };

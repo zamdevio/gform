@@ -15,7 +15,6 @@ export const BROWSER_OPEN_IDS = [
 export {
   RESERVED_FORM_NAMES,
   isReservedFormName,
-  type ReservedFormName,
 } from "./forms.js";
 
 export { MAX_RUN_CONCURRENCY } from "./run.js";

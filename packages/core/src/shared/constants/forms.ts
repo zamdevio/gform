@@ -7,8 +7,6 @@ export const RESERVED_FORM_NAMES = [
   "last",
 ] as const;
 
-export type ReservedFormName = (typeof RESERVED_FORM_NAMES)[number];
-
 export function isReservedFormName(name: string): boolean {
   const bare = name
     .trim()
