@@ -26,9 +26,11 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Help appendix** — Workflows / Examples / Documentation ([`../systems/cli/help.md`](../systems/cli/help.md))
 - **Honest timers** — `attachWallTimer` on remaining listing/scaffold cmds; docs command pages under `docs/commands/`
 - **Headless default** — `gform run` is headless; `--headed` opt-in; concurrency cap warns correctly; GUI launch falls back to headless
+- **Worker max 16** + unique/`-sd` notices; knip barrels trimmed
 
 ## Next (parallel OK)
 
-1. **[`terminal.md`](terminal.md)** / Wave D — JSON smokes ← **next**
-2. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
-3. Hold publishing core until after purity waves
+1. **[`policy.md`](policy.md)** + **[`terminal.md`](terminal.md) §1c/§2b** — form YAML + edit cancel/reclaim + honest-timer audit ← **next**
+2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4)
+3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
+4. Hold publishing core until after purity waves

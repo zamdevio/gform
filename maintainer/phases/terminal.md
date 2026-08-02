@@ -1,6 +1,6 @@
 # Phase: Terminal UX protocols
 
-> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. Opt out: `--no-live` / `-nl` (Commander `live` boolean — no false default). Cursor hide + live redraw. Help appendix: [`systems/cli/help.md`](../systems/cli/help.md). Next: Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md).
+> **Status:** §1 timers + §1b confirms + OSC-8 + **live worker panel (default on TTY)** landed. **Next inside this file:** §1c honest-timer audit (all prompts) + §2b edit `--ask` reclaim/signals (also [`policy.md`](policy.md) P0). Then Wave D JSON smokes. Aliases: [`systems/cli/aliases.md`](../systems/cli/aliases.md). Help: [`systems/cli/help.md`](../systems/cli/help.md).
 
 **Goal:** Make the CLI feel like a modern TTY product — timers, optional live progress, clickable links, progress protocols — without abandoning print-and-go as the default.
 
@@ -11,8 +11,9 @@
 | Track | Doc | Relationship |
 |-------|-----|--------------|
 | **Aliases** | [`systems/cli/aliases.md`](../systems/cli/aliases.md) | Argv preprocess — **shipped** |
-| **Terminal** | this file | Timers, live worker panel, OSC-8 links, progress protocols |
-| **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After terminal basics; smoke `-j`/`-jp` per command |
+| **Terminal** | this file | Timers, live panel, OSC-8, prompt discipline |
+| **Form config** | [`policy.md`](policy.md) | YAML / zip / show; edit `--ask` cancel + reclaim uses **this** file’s cursor helpers |
+| **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After terminal basics; smoke `-j`/`-jp` |
 
 Do **not** block live progress on full JSON envelopes.
 
@@ -21,10 +22,11 @@ Do **not** block live progress on full JSON envelopes.
 ## Already shipped (baseline)
 
 - Listing footers: `list` / `inspect` / `auth list` / **`run`** → `cmd · ok|fail · Nms`
-- SIGINT warn-before-stop + coloured warn via host logger
+- SIGINT warn-before-stop + coloured warn via host logger (run batch)
 - Print-and-go emit → `[gform] [level] …`
-- **Honest timers** — `shared/timer` (`attachWallTimer` / `duringPrompt`); clean/delete/auth delete footer once after confirm
+- **Honest timers (partial)** — `shared/timer` (`attachWallTimer` / `duringPrompt`); clean/delete/auth delete + some auth prompts pause
 - **Destructive confirms** — TTY y/N (default N); non-TTY / `CI` / `--json` / `--silent` require `--yes` (`confirmDestructive`)
+- Live panel cursor hide + `rewindStderrForRedraw` / `forceShowCursor` on teardown
 
 ---
 
@@ -32,18 +34,54 @@ Do **not** block live progress on full JSON envelopes.
 
 | Work | Notes |
 |------|--------|
-| Shared CLI helper | `attachWallTimer` + `duringPrompt` — **landed** for clean/delete/auth delete |
-| Cover remaining cmds | **landed** — listing/init/add/verify/auth/browsers/doctor/edit/… use `attachWallTimer` |
+| Shared CLI helper | `attachWallTimer` + `duringPrompt` — **landed** |
+| Cover remaining cmds | **landed** — commands attach a wall timer |
+| Pause on **every** interactive prompt | **not done** — see §1c |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
 
-### Honest timers (pause while prompting) — **landed** for destructive paths
+### Honest timers (pause while prompting)
 
 1. Start timer at command entry (`attachWallTimer`).  
-2. **Pause** while waiting on stdin prompts (`duringPrompt` around `confirm` / pickers).  
-3. Resume after the prompt returns.  
+2. **Pause** while waiting on stdin prompts (`duringPrompt` around **all** `@inquirer` / confirm / pickers).  
+3. Resume after the prompt returns (including cancel/reject) — `finally` must resume.  
 4. Print `cmd · ok|fail · Nms` **once**, after the real end (including decline/abort).
 
-Still todo: Wave D JSON smokes. Destructive paths already pause the wall clock via `duringPrompt`.
+Destructive paths already pause via `confirmDestructive` → `duringPrompt`. Many other prompts still **leak** wall time — §1c.
+
+---
+
+## 1c) Honest-timer audit — **planned**
+
+**Rule:** any time the process blocks on the operator answering a question, the active wall timer **must** be paused. No exceptions for “quick” selects.
+
+### Known gaps (manual scan)
+
+| Call site | Issue |
+|-----------|--------|
+| `edit/menu.ts`, `edit/steps.ts`, `edit/pools.ts` | Raw `@inquirer` — **no** `duringPrompt`; long `--ask` inflates `edit · ok · Nms` |
+| `commands/auth/pick.ts` | `select` not wrapped |
+| `commands/browsers/pick.ts` | `select` not wrapped |
+| Auth create/verify | Partially wrapped — re-scan every `input`/`select` |
+| Future form picker (`show` / `inspect`) | Must use `duringPrompt` from day one ([`policy.md`](policy.md) P1) |
+| Soft-wall `waitForHuman` (core) | Core has no wall timer; `run` success footer should stay engine `durationMs` (or pause CLI clock during assist if CLI clock is used) |
+
+### Implementation plan
+
+1. **Prompt façade** (preferred): `packages/cli/src/shared/prompt.ts` wrapping `input` / `select` / `confirm` / `checkbox` / `number` → always `duringPrompt(() => …)`.
+2. Replace direct `@inquirer/prompts` imports in CLI with the façade (grep-gate in PR).
+3. Keep `confirmDestructive` as-is (already pauses).
+4. Tests: nested `duringPrompt` stacks; delayed prompt does not grow `elapsedMs`.
+5. Footer meaning = “active work,” not “time you spent thinking.”
+
+### Edge cases / leaks
+
+- Prompt throws / Ctrl+C → `finally` **resume** (verify cancel paths).
+- Nested prompts → pause depth stacks (already supported).
+- `run` success footer = `result.durationMs`; error path CLI clock — keep consistent or document.
+- Opening `$EDITOR` after `--ask` — **pause** while the external editor is open.
+- Live panel heartbeat must not touch the wall timer (keep it that way).
+
+**Done when:** `rg "@inquirer/prompts" packages/cli/src` only hits the façade (+ tests); edit/auth/browsers pickers pause; idle at a prompt does not inflate footers.
 
 ---
 
@@ -64,20 +102,34 @@ Wired: `delete`, `delete all`, `auth delete`, `clean *`. Same helper: `confirmDe
 
 | Mode | Flag | Behavior |
 |------|------|----------|
-| **Live (default)** | (none, TTY) | One stderr **row per worker** (concurrency slots) + summary; hushes `info` / `step` / per-run finish / batch summary spam; keep `warn` / `error` |
-| **Print-and-go** | `--no-live` / `-nl` | Full scrolling `[gform]` lines; no worker panel |
+| **Live (default)** | (none, TTY) | One stderr **row per worker** + summary; hushes `info` / `step` / finish spam; keep `warn` / `error` |
+| **Print-and-go** | `--no-live` / `-nl` | Full scrolling `[gform]` lines |
 | Off | `--json` / `-q` / `-s` / non-TTY | No panel |
 
 Implementation notes:
 
-- Hide cursor while the panel is up (`\x1b[?25l`); restore on `done` / SIGINT  
-- Paint: `rewindStderrForRedraw` → `\x1b[K` + width-fitted line + `\n`; heartbeat paused around clear→print→paint  
-- Clamp: if `-C` > `-r`, warn and use `min(C, r)` workers  
-- Final summary: slick `contact · 5× · ✓3 ✗1 …` (not “Batch done” for single runs)
+- Hide cursor while the panel is up; restore on `done` / SIGINT / SIGTSTP  
+- Paint: `rewindStderrForRedraw` → `\x1b[K` + width-fitted line + `\n`  
+- Worker max + `-r` clamp with warn  
+- Final summary: slick `contact · 5× · ✓3 ✗1 …`
 
-Worker rows (not one row per repeat): with `-r 100 -C 5` you get **5** updating slots. Metadata: run index, phase/step, submit outcome. Summary line: `completed/total` + counts + elapsed.
+Shared primitives (also for edit reclaim — [`policy.md`](policy.md)):
 
-Finish lines (print-and-go + any printed notice): slick `✓ 2/5  contact  (submit=ok)` — blue form, colored submit value.
+- `shared/progress/cursor.ts` — `clearStderrLines` / `rewindStderrForRedraw`
+- `shared/progress/terminal.ts` — `hideCursor` / `showCursor` / `forceShowCursor`
+
+---
+
+## 2b) Edit `--ask` terminal reclaim + signals — **planned**
+
+Product detail: [`policy.md`](policy.md) § Edit `--ask` (signals + reclaim).
+
+| Bug | Fix |
+|-----|-----|
+| Ctrl+C/Z re-asks same question silently | Cancel session once; `[warn] edit cancelled (SIGINT\|SIGTSTP)`; show cursor; footer fail |
+| Prompt chrome accumulates / ghosts | After each prompt (and on cancel), reclaim rows via **same** cursor helpers as live run |
+
+Do **not** duplicate ANSI helpers under `edit/`.
 
 ---
 
@@ -85,20 +137,18 @@ Finish lines (print-and-go + any printed notice): slick `✓ 2/5  contact  (subm
 
 | Protocol | Use |
 |----------|------|
-| **OSC-8 hyperlinks** | Form URLs, artifact paths, docs links in `inspect` / `run show` / list details — clickable in supporting terminals — **landed** (`shared/link`) |
-| **Progress (optional)** | OSC / `\r` redraw for `--live` only; never corrupt JSON mode |
-| **Title (optional)** | `process.title` / OSC-0 while a batch runs (`gform run contact 2/5`) |
-| **BEL** | Avoid unless user-facing hard failure and TTY |
+| **OSC-8 hyperlinks** | Form URLs, artifact paths — **landed** (`shared/link`) |
+| **Progress (optional)** | Live panel redraw only; never corrupt JSON |
+| **Title (optional)** | `process.title` / OSC-0 while a batch runs |
+| **BEL** | Avoid unless hard failure + TTY |
 
-Respect `NO_COLOR`, `--json`, `--silent`. Links degrade to plain URLs when OSC-8 unsupported (or always print raw URL + optional linked label).
-
-**OSC-8 helpers:** `packages/cli/src/shared/link/` — `linkUrl` / `linkPath` / `supportsOsc8`. Gate: TTY + known terminal (WT / iTerm / WezTerm / VTE≥50 / …) or `FORCE_HYPERLINK=1`; off under `NO_COLOR` / CI / non-TTY. Wired on inspect, run intro/show, list, init/add/restore/verify/delete, auth session, browsers list.
+Respect `NO_COLOR`, `--json`, `--silent`.
 
 ---
 
 ## 4) JSON envelopes (after)
 
-Wave D: stable `-j` / `-jp` shapes for `auth`, `inspect`, `run list|show`, etc. Smoke matrix:
+Wave D: stable `-j` / `-jp` for `auth`, `inspect`, `run list|show`, etc.
 
 ```bash
 gform list -j
@@ -108,22 +158,24 @@ gform auth list -j
 gform run show <id> -j
 ```
 
-Pretty default via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../systems/cli/aliases.md)).
+Pretty via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../systems/cli/aliases.md)).
 
 ---
 
 ## Ordering suggestion
 
-1. Aliases preprocess — **done** ([`systems/cli/aliases.md`](../systems/cli/aliases.md))
-2. Terminal: honest timers + TTY/CI deletes — **done** (this slice)
-3. Terminal: OSC-8 links on inspect/run — **done** (`shared/link`)
-4. Terminal: live worker panel (default TTY; `--no-live` / `-nl`) — **done** (`shared/progress`)
-5. JSON envelope smoke + docs
+1. Aliases — **done**
+2. Honest timers + TTY/CI deletes — **done** (partial pause coverage)
+3. OSC-8 — **done**
+4. Live worker panel — **done**
+5. **§1c prompt façade + §2b edit cancel/reclaim** — **next** (with [`policy.md`](policy.md) P0)
+6. Form config P1+ ([`policy.md`](policy.md))
+7. JSON envelope smoke + docs
 
 ---
 
 ## Out of scope here
 
 - Full Ink/React TUI  
-- Mutating historical artifact statuses (write-layer only going forward — `cancelled` already)  
+- Mutating historical artifact statuses  
 - Changing default log style away from `[gform] [level]`

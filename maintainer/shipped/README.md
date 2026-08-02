@@ -22,3 +22,5 @@
 | 2026-08-03 | Honest wall timers on remaining cmds; `docs/commands/*` reference pages |
 | 2026-08-03 | Headless-by-default run; concurrency clamp warn fix; GUI→headless fallback |
 | 2026-08-03 | Worker max 16 (so live `-T` can bind); unique/`-sd`/`--once` notices + skip reasons |
+| 2026-08-03 | Knip: trim unused barrel exports |
+| 2026-08-03 | Draft form-config + terminal follow-ons [`phases/policy.md`](../phases/policy.md) / [`phases/terminal.md`](../phases/terminal.md) §1c–§2b |
