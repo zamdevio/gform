@@ -8,6 +8,7 @@ import {
 } from "@zamdevio/gform-core";
 import { logger } from "../../shared/logger/index.js";
 import { confirmDestructive } from "../../shared/confirm.js";
+import { CLEAN_SCOPES } from "../../shared/constants/index.js";
 import type { CleanScope } from "../../types/clean/index.js";
 import { renderCleanPreview } from "./render.js";
 
@@ -60,7 +61,7 @@ export function registerCleanCommand(program: Command): void {
   const clean = program
     .command("clean")
     .description(
-      "Purge generated data (artifacts / history / auth). Never deletes forms — use delete.",
+      `Purge generated data (${CLEAN_SCOPES.join(" / ")}). Never deletes forms — use delete.`,
     );
 
   clean

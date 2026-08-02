@@ -236,7 +236,6 @@ export function registerRunCommand(program: Command): void {
       "Record Playwright trace.zip into the run artifact dir (open with playwright show-trace)",
       false,
     )
-    .option("--debug", "God-tier developer diagnostics", false)
     .action(
       async (
         form: string | undefined,
@@ -260,7 +259,6 @@ export function registerRunCommand(program: Command): void {
           variantMode?: string;
           trace: boolean;
           pwTrace: boolean;
-          debug: boolean;
         },
       ) => {
         if (!form) {
@@ -268,7 +266,8 @@ export function registerRunCommand(program: Command): void {
           return;
         }
         const started = Date.now();
-        if (opts.debug || argvHas("--debug")) setDebugEnabled(true);
+        const runOpts = getCliRunOptions();
+        if (runOpts.debug) setDebugEnabled(true);
 
         const config = loadFormConfig(form, lookupFromOpts(opts));
         let policy;
@@ -335,7 +334,7 @@ export function registerRunCommand(program: Command): void {
             variantMode,
             trace: opts.trace,
             pwTrace: opts.pwTrace,
-            debug: opts.debug || argvHas("--debug"),
+            debug: runOpts.debug,
             policy: policy?.name,
           },
           {

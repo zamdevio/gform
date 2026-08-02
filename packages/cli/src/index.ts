@@ -7,7 +7,8 @@ import {
   setActiveOp,
   type OperationId,
 } from "@zamdevio/gform-core";
-import { bootstrap, argvHas } from "./shared/helpers.js";
+import { preprocessArgv } from "./argv/index.js";
+import { bootstrap, argvHas, setArgvSnapshot } from "./shared/helpers.js";
 import { registerCommands } from "./commands/register.js";
 import { configureStyle } from "./shared/style.js";
 import { configureCliHelp, help } from "./shared/help.js";
@@ -65,8 +66,12 @@ function syncRunOptionsFromGlobals(program: Command): void {
 }
 
 export async function runCli(argv = process.argv): Promise<void> {
+  const args = preprocessArgv(argv);
+  setArgvSnapshot(args);
   bootstrap();
-  configureStyle(argvHas("--no-color") || Boolean(process.env.NO_COLOR));
+  configureStyle(
+    argvHas("--no-color") || Boolean(process.env.NO_COLOR),
+  );
 
   const program = new Command();
   program
@@ -83,7 +88,7 @@ export async function runCli(argv = process.argv): Promise<void> {
     .option("--no-log-prefix", "Omit [gform] prefix on human log lines", false)
     .option("-T, --top <n>", "List limit for human/list outputs", "10")
     .option("-F, --full", "Show full lists (ignore --top)", false)
-    // Multi-char shorts (-jp, -ncl, -nlc, -nlp) via aliases preprocess — phases/aliases.md
+    // Multi-char shorts (-jp, -ncl, -nlc, -nlp) + command aliases: argv/preprocessArgv
     .hook("preAction", (_thisCommand, actionCommand) => {
       syncRunOptionsFromGlobals(program);
       const name = actionCommand.name();
@@ -112,7 +117,7 @@ export async function runCli(argv = process.argv): Promise<void> {
   });
 
   try {
-    await program.parseAsync(argv);
+    await program.parseAsync(args);
   } catch (error) {
     if (error instanceof GformError) {
       logger.err(error.message);

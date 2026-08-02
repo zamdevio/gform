@@ -1,4 +1,8 @@
 import { Help, type Command } from "commander";
+import {
+  injectCommandAliasesIntoHelp,
+  resolveHelpTopicToken,
+} from "../argv/index.js";
 import { header } from "../shared/ansi.js";
 import { CLI_NAME, CLI_ROOT_TAGLINE } from "../shared/constants/index.js";
 import { style } from "../shared/style.js";
@@ -19,7 +23,6 @@ const COMMAND_SUBTITLES: Record<string, string> = {
   policies: "named run presets",
   auth: "Google session profiles",
   browsers: "discover / probe / set default launch browser",
-  browser: "discover / probe / set default launch browser",
   doctor: "host health · layout · browsers · library · auth",
   clean: "purge generated data only",
   delete: "remove library forms",
@@ -40,7 +43,8 @@ export function configureCliHelp(program: Command): void {
   program.configureHelp({
     formatHelp(cmd: Command, helper: Help) {
       const raw = Help.prototype.formatHelp.call(helper, cmd, helper);
-      const colored = colorizeHelpText(raw);
+      const withAliases = injectCommandAliasesIntoHelp(raw, cmd, CLI_NAME);
+      const colored = colorizeHelpText(withAliases);
       const title =
         cmd.parent === null || cmd.name() === CLI_NAME
           ? CLI_NAME
@@ -79,6 +83,7 @@ export function colorizeHelpText(text: string): string {
       const looksLikeFlagOrCommand =
         /^-/.test(term) ||
         term.includes("|") ||
+        term.includes(",") ||
         /^\[[^\]]+\]/.test(term.trimStart()) ||
         (section === "commands" && /^[a-z]/i.test(term.trimStart()));
       if (looksLikeFlagOrCommand) {
@@ -113,6 +118,13 @@ function styleTerm(
         return style.accent(part);
       })
       .join("");
+  }
+  if (section === "commands") {
+    const aliasComma = /^([\w-]+),\s*(.+)$/.exec(term.trim());
+    if (aliasComma) {
+      // Short dim + comma; canonical bold green (same as bare command rows).
+      return `${style.dim(aliasComma[1]!)}${style.dim(", ")}${styleCommandHelpTerm(aliasComma[2]!)}`;
+    }
   }
   if (term.includes("|")) {
     return term
@@ -155,15 +167,20 @@ export function help(program: Command, commandPath?: string): void {
     .split(/\s+/)
     .filter(Boolean);
   let cur: Command | undefined = program;
+  let parentGroup: string | null = null;
   for (const p of parts) {
     if (!cur) break;
-    const found: Command | undefined = cur.commands.find((c) => c.name() === p);
+    const resolved = resolveHelpTopicToken(parentGroup, p);
+    const found: Command | undefined = cur.commands.find(
+      (c) => c.name() === resolved || c.name() === p,
+    );
     if (!found) {
       console.error(`Unknown command: ${commandPath}`);
       program.outputHelp();
       process.exitCode = 1;
       return;
     }
+    parentGroup = found.name();
     cur = found;
   }
   if (cur && cur !== program) {

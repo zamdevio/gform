@@ -1,0 +1,206 @@
+import { describe, it, expect } from "vitest";
+import {
+  preprocessArgv,
+  resolveHelpTopicToken,
+  injectCommandAliasesIntoHelp,
+} from "../index.js";
+import {
+  injectGroupSubcommandAliases,
+  injectRootCommandAliases,
+} from "../inject-help.js";
+import { lookupFlagAlias } from "../flagAliases.js";
+
+function argv(...args: string[]): string[] {
+  return ["node", "/bin/gform", ...args];
+}
+
+describe("preprocessArgv", () => {
+  it("maps top-level positional aliases", () => {
+    expect(preprocessArgv(argv("ls"))).toEqual(argv("list"));
+    expect(preprocessArgv(argv("rm", "contact"))).toEqual(argv("delete", "contact"));
+    expect(preprocessArgv(argv("ver", "contact"))).toEqual(argv("verify", "contact"));
+    expect(preprocessArgv(argv("insp", "contact"))).toEqual(argv("inspect", "contact"));
+    expect(preprocessArgv(argv("pol"))).toEqual(argv("policies"));
+    expect(preprocessArgv(argv("ren", "a", "b"))).toEqual(argv("rename", "a", "b"));
+    expect(preprocessArgv(argv("br", "list"))).toEqual(argv("browsers", "list"));
+    expect(preprocessArgv(argv("browser", "list"))).toEqual(argv("browsers", "list"));
+  });
+
+  it("maps run group subcommand aliases", () => {
+    expect(preprocessArgv(argv("run", "ls"))).toEqual(argv("run", "list"));
+    expect(preprocessArgv(argv("run", "sh", "abc"))).toEqual(argv("run", "show", "abc"));
+    expect(preprocessArgv(argv("run", "contact"))).toEqual(argv("run", "contact"));
+  });
+
+  it("rewrites aliases after leading global flags", () => {
+    expect(preprocessArgv(argv("-j", "ls"))).toEqual(argv("--json", "list"));
+    expect(preprocessArgv(argv("-T", "5", "ls"))).toEqual(argv("--top", "5", "list"));
+  });
+
+  it("expands multi-char global short flags", () => {
+    expect(preprocessArgv(argv("list", "-ncl"))).toEqual(argv("list", "--no-color"));
+    expect(preprocessArgv(argv("list", "-nlc"))).toEqual(argv("list", "--no-log-channel"));
+    expect(preprocessArgv(argv("list", "-nlp"))).toEqual(argv("list", "--no-log-prefix"));
+    expect(preprocessArgv(argv("list", "-jp"))).toEqual(
+      argv("list", "--json-pretty", "true"),
+    );
+    expect(preprocessArgv(argv("list", "-jp", "false"))).toEqual(
+      argv("list", "--json-pretty", "false"),
+    );
+  });
+
+  it("expands run-scoped short flags", () => {
+    expect(preprocessArgv(argv("run", "contact", "-P", "demo", "-A"))).toEqual(
+      argv("run", "contact", "--policy", "demo", "--auth"),
+    );
+    expect(preprocessArgv(argv("run", "contact", "-r", "3", "-C", "2"))).toEqual(
+      argv("run", "contact", "--repeat", "3", "--concurrency", "2"),
+    );
+    expect(
+      preprocessArgv(
+        argv("run", "contact", "-D", "2s", "-pr", "work", "-vm", "random", "-sd", "-si", "-na"),
+      ),
+    ).toEqual(
+      argv(
+        "run",
+        "contact",
+        "--delay",
+        "2s",
+        "--profile",
+        "work",
+        "--variant-mode",
+        "random",
+        "--skip-duplicates",
+        "--skip-inspect",
+        "--no-assist",
+      ),
+    );
+  });
+
+  it("expands init / force shorts", () => {
+    expect(
+      preprocessArgv(argv("init", "https://example.com", "-n", "x", "-o", "/tmp/x.yaml", "-f")),
+    ).toEqual(
+      argv("init", "https://example.com", "--name", "x", "--out", "/tmp/x.yaml", "--force"),
+    );
+    expect(preprocessArgv(argv("add", "x", "-f"))).toEqual(argv("add", "x", "--force"));
+    expect(preprocessArgv(argv("ren", "a", "b", "-f"))).toEqual(
+      argv("rename", "a", "b", "--force"),
+    );
+  });
+
+  it("expands shared -fd and -y", () => {
+    expect(preprocessArgv(argv("list", "-fd", "/tmp/forms"))).toEqual(
+      argv("list", "--forms-dir", "/tmp/forms"),
+    );
+    expect(preprocessArgv(argv("rm", "contact", "-y"))).toEqual(
+      argv("delete", "contact", "--yes"),
+    );
+    expect(preprocessArgv(argv("clean", "artifacts", "-y"))).toEqual(
+      argv("clean", "artifacts", "--yes"),
+    );
+  });
+
+  it("does not invent validate as a second full name", () => {
+    expect(preprocessArgv(argv("validate"))).toEqual(argv("validate"));
+    expect(preprocessArgv(argv("val"))).toEqual(argv("val"));
+  });
+});
+
+describe("resolveHelpTopicToken", () => {
+  it("resolves top-level and group subcommand aliases", () => {
+    expect(resolveHelpTopicToken(null, "ver")).toBe("verify");
+    expect(resolveHelpTopicToken(null, "br")).toBe("browsers");
+    expect(resolveHelpTopicToken(null, "ls")).toBe("list");
+    expect(resolveHelpTopicToken("run", "ls")).toBe("list");
+    expect(resolveHelpTopicToken("run", "sh")).toBe("show");
+  });
+});
+
+describe("lookupFlagAlias", () => {
+  it("returns undefined for unknown shorts", () => {
+    expect(lookupFlagAlias("-zzz", "run")).toBeUndefined();
+  });
+
+  it("scopes -P to run --policy", () => {
+    expect(lookupFlagAlias("-P", "run")).toBe("--policy");
+    expect(lookupFlagAlias("-P", "list")).toBeUndefined();
+  });
+
+  it("scopes -f to force on init/add/rename only", () => {
+    expect(lookupFlagAlias("-f", "init")).toBe("--force");
+    expect(lookupFlagAlias("-f", "add")).toBe("--force");
+    expect(lookupFlagAlias("-f", "run")).toBeUndefined();
+  });
+});
+
+describe("injectRootCommandAliases", () => {
+  it("prefixes mnemonic aliases on root Commands rows", () => {
+    const raw = [
+      "Commands:",
+      "  list                   forms on the search path",
+      "  verify [options]       zod-check",
+      "  delete [options]       remove library forms",
+      "  browsers               launch browsers",
+      "  init [options]         scaffold",
+      "",
+      "Options:",
+      "  --json-pretty <bool>   pretty json",
+      "  --no-color             plain",
+      "  --no-log-channel       no channel",
+      "  --no-log-prefix        no prefix",
+    ].join("\n");
+    const out = injectRootCommandAliases(raw);
+    expect(out).toContain("ls, list");
+    expect(out).toContain("ver, verify");
+    expect(out).toContain("rm, delete");
+    expect(out).toContain("br, browsers");
+    expect(out).not.toContain("browser, browsers");
+    expect(out).toContain("init [options]");
+    expect(out).not.toContain("ver, init");
+    expect(out).toContain("-jp, --json-pretty");
+    expect(out).toContain("-ncl, --no-color");
+    expect(out).toContain("-nlc, --no-log-channel");
+    expect(out).toContain("-nlp, --no-log-prefix");
+  });
+});
+
+describe("injectGroupSubcommandAliases", () => {
+  it("prefixes run subcommand aliases and option shorts", () => {
+    const raw = [
+      "Commands:",
+      "  list                   past runs",
+      "  show [options]         manifest",
+      "  last                   most recent",
+      "",
+      "Options:",
+      "  --policy <name>        preset",
+      "  --forms-dir <dir>      forms root",
+      "  --delay <duration>     wait",
+      "  --profile <name>       auth",
+      "  --variant-mode <mode>  rotate|random",
+      "  --skip-duplicates      dedupe",
+    ].join("\n");
+    const out = injectGroupSubcommandAliases(raw, "run");
+    expect(out).toContain("ls, list");
+    expect(out).toContain("sh, show");
+    expect(out).toContain("last");
+    expect(out).toContain("-P, --policy");
+    expect(out).toContain("-D, --delay");
+    expect(out).toContain("-pr, --profile");
+    expect(out).toContain("-vm, --variant-mode");
+    expect(out).toContain("-sd, --skip-duplicates");
+    expect(out).toContain("-fd, --forms-dir");
+  });
+});
+
+describe("injectCommandAliasesIntoHelp", () => {
+  it("injects root aliases when cmd is root", () => {
+    const raw = ["Commands:", "  list                   forms", ""].join("\n");
+    const fakeRoot = {
+      name: () => "gform",
+      parent: null,
+    } as unknown as import("commander").Command;
+    expect(injectCommandAliasesIntoHelp(raw, fakeRoot, "gform")).toContain("ls, list");
+  });
+});

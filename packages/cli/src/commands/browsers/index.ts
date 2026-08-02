@@ -33,7 +33,6 @@ function idsHelp(): string {
 export function registerBrowsersCommand(program: Command): void {
   const browsers = program
     .command("browsers")
-    .alias("browser")
     .description("Discover, probe, and set the default Playwright launch browser")
     .allowUnknownOption(false);
 

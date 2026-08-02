@@ -49,7 +49,7 @@ function commandPath(actionCommand: Command, rootProgram: Command): string {
 }
 
 /** Parent cmds whose default action is only `outputHelp` — banner comes from formatHelp. */
-const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "browser", "clean"]);
+const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "clean"]);
 
 /**
  * One box banner per real command action.
