@@ -24,4 +24,4 @@ Extend by importing `listing.*` + `applyListPolicy` from any command. JSON paths
 ## Related
 
 - [`emit.md`](emit.md) — status emit pipe
-- [`phases/aliases.md`](../../phases/aliases.md) — more short flags
+- [`phases/aliases.md`](../../phases/aliases.md) — shipped (`ls`/`rm`/`ver`/`br`, `-jp`, …)

@@ -1,6 +1,6 @@
 # Phase: CLI logger + output policy
 
-> **Status:** core emit bridge + CLI logger/policy/flags landed with Wave C (working tree). Remaining: JSON envelopes (Wave D), alias preprocess shorts, prettier success line style tweaks.
+> **Status:** core emit bridge + CLI logger/policy/flags landed with Wave C. Alias preprocess shorts shipped ([`aliases.md`](aliases.md)). Remaining: JSON envelopes (Wave D), prettier success line style tweaks.
 
 **Goal:** Sexy, channel-aware CLI logger in `packages/cli` (not core). Core keeps emitting via `RunEmitter` (Wave C); CLI maps events → logger channels. Add global output flags.
 
@@ -32,7 +32,7 @@
 
 - **After** Wave B purity / shim cleanup.
 - **With or just before** Wave C (`RunEmitter`) — logger is the CLI sink for emit.
-- **Before or with** [`aliases.md`](aliases.md) short flags for the new globals.
+- **After** [`aliases.md`](aliases.md) short flags for the new globals (shipped).
 - JSON envelope details stay owned by refactor Wave D; this phase owns human logger + flag wiring that Wave D reuses.
 
 ---

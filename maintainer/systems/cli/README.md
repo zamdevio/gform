@@ -14,15 +14,27 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 
 | Piece | Path |
 |-------|------|
-| Args | `commander` |
+| Args | `commander` + `argv/preprocessArgv` (aliases) |
 | Colors | `chalk` + `shared/style.ts` |
 | Logger | `shared/logger/` — `[gform] [info] …` |
 | Emit | `shared/run/render-run-event.ts` → `createCliRunEmitter` |
 | Listing | `shared/listing/` |
 | Run flags | `shared/run-options.ts` |
-| Help / banner | `shared/{help,banner,ansi}.ts` |
+| Help / banner | `shared/{help,banner,ansi}.ts` (+ alias injection) |
 | Prompts | `@inquirer/prompts` |
 | Build | `tsup` → `dist/cli.js` |
+
+## Command / flag aliases
+
+Single argv map — [`phases/aliases.md`](../../phases/aliases.md). Help shows `ls, list` / `ver, verify` / `br, browsers` (never two full names). Shorts are dim; canonical bold green.
+
+| Short | Expands to |
+|-------|------------|
+| `ls` / `rm` / `ver` / `br` | `list` / `delete` / `verify` / `browsers` |
+| `run ls` / `run sh` | `run list` / `run show` |
+| `-jp` / `-ncl` / `-nlc` / `-nlp` | `--json-pretty` / `--no-color` / `--no-log-channel` / `--no-log-prefix` |
+| `run -P` / `-r` / `-C` / `-A` / `-D` / `-pr` / `-vm` / `-sd` / `-si` / `-na` | policy / repeat / concurrency / auth / delay / profile / variant-mode / skip-duplicates / skip-inspect / no-assist |
+| `init -n` / `-o` / `-f` | name / out / force (`-f` also on add/rename) |
 
 ## Global output flags
 
@@ -31,11 +43,11 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | `-q, --quiet` | Hide info/tip/notice |
 | `-s, --silent` | Hide info/warn; errors remain |
 | `-j, --json` | Machine mode (human logs off) |
-| `--json-pretty` | Default `true` (`-jp` via aliases preprocess) |
-| `--no-log-channel` | Drop `[info]` tags (`-nlc` via preprocess) |
-| `--no-log-prefix` | Drop `[gform]` (`-nlp` via preprocess) |
+| `--json-pretty` / `-jp` | Default `true` |
+| `--no-log-channel` / `-nlc` | Drop `[info]` tags |
+| `--no-log-prefix` / `-nlp` | Drop `[gform]` |
 | `-d, --debug` | Debug channel + core debug bridge |
-| `--no-color` | Plain text (`-ncl` via preprocess) |
+| `--no-color` / `-ncl` | Plain text |
 | `-T, --top <n>` | List limit (default 10) |
 | `-F, --full` | Full lists |
 
@@ -58,22 +70,22 @@ One box per real command path (e.g. `gform run list`); skipped for help / root h
 
 ## Help polish (planned)
 
-Workflows + Examples — [`phases/aliases.md`](../../phases/aliases.md): root appendix + per-command copy-paste argv.
+Workflows + Examples appendix — root + per-command copy-paste argv (optional follow-up).
 
 ## Command map
 
 | CLI | Core |
 |-----|------|
-| `list` / `init` / `add` / `rename` / `edit` / `verify` / `inspect` | library + inspect + init |
-| `run` (+ list/show/last) | `runFormBatch` / artifacts |
-| `policies` | `listPolicies` |
+| `list` (`ls`) / `init` / `add` / `rename` (`ren`) / `edit` / `verify` (`ver`) / `inspect` (`insp`) | library + inspect + init |
+| `run` (+ `list`/`ls`, `show`/`sh`, `last`) | `runFormBatch` / artifacts |
+| `policies` (`pol`) | `listPolicies` |
 | `auth` (create/activate/list/verify/…) | auth profiles + browser login |
-| `browsers` (list/check/default/setup) | targets + preferred launch id |
+| `browsers` (`br`) | targets + preferred launch id |
 | `doctor` | `collectDoctorReport` (+ optional `--auth` / `--browser`) |
-| `clean` / `delete` | clean* / delete* |
+| `clean` / `delete` (`rm`) | clean* / delete* |
 
 ## Related
 
-- [`phases/logger.md`](../../phases/logger.md) · [`phases/aliases.md`](../../phases/aliases.md)
+- [`phases/logger.md`](../../phases/logger.md) · [`phases/aliases.md`](../../phases/aliases.md) (shipped)
 - [`phases/refactor.md`](../../phases/refactor.md) Wave C/D
 - [`../core/README.md`](../core/README.md)

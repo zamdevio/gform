@@ -10,7 +10,7 @@
 
 | Track | Doc | Relationship |
 |-------|-----|--------------|
-| **Aliases** | [`aliases.md`](aliases.md) | Argv preprocess (`ls`/`rm`/`val`, `-jp`, …) — **parallel** with this phase |
+| **Aliases** | [`aliases.md`](aliases.md) | Argv preprocess (`ls`/`rm`/`ver`/`br`, `-jp`, …) — **shipped** |
 | **Terminal** | this file | Timers, `--live`/`--progress`, OSC-8 links, progress protocols |
 | **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After aliases + terminal basics; smoke `-j`/`-jp` per command |
 
@@ -110,10 +110,10 @@ Pretty default via `--json-pretty` / `-jp` (aliases phase).
 
 ## Ordering suggestion
 
-1. Finish aliases preprocess (shorts + command aliases) — parallel start OK  
-2. Terminal: shared timers + OSC-8 links on inspect/run  
-3. Terminal: `--live` / `--progress` (guarded)  
-4. JSON envelope smoke + docs  
+1. Finish aliases preprocess (shorts + command aliases) — **done**
+2. Terminal: shared timers + OSC-8 links on inspect/run
+3. Terminal: `--live` / `--progress` (guarded)
+4. JSON envelope smoke + docs
 
 ---
 

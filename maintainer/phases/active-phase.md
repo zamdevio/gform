@@ -16,11 +16,11 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - Interactive `clean` (y/N); tree layout rules; **`browsers` top-level** (list/check/default/setup) + auth `--open` / `--default-browser`
 - Auth create/verify session gate (myaccount + cookies; email + duplicate block)
 - **`gform doctor`** (+ `--auth` live verify, `--browser` launch probe); versions / library / last run / home writable; verify mutates meta (`ok` / `invalid` / `inconclusive` — network ≠ logout)
+- **CLI aliases** — [`aliases.md`](aliases.md): `ls`/`rm`/`ver`/`br` + run/init shorts + `-jp`/`-ncl`/…; help dim short + Options inject; global `-d` only
 
 ## Next (parallel OK)
 
-1. **[`aliases.md`](aliases.md)** — `ls`/`rm`/`val` + short flags via preprocess ← **next**  
-2. **[`terminal.md`](terminal.md)** — honest timers (pause on prompts), **TTY deletes + `CI=` non-interactive**, OSC-8, `--live`/`--progress`, JSON smokes  
-3. [`version.md`](version.md) — `version --check/--reset`  
-4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows  
-5. Hold publishing core until after purity waves  
+1. **[`terminal.md`](terminal.md)** — honest timers (pause on prompts), **TTY deletes + `CI=` non-interactive**, OSC-8, `--live`/`--progress`, JSON smokes ← **next**
+2. [`version.md`](version.md) — `version --check/--reset`
+3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
+4. Hold publishing core until after purity waves

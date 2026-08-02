@@ -1,6 +1,6 @@
 # CLI — `browsers`
 
-Top-level command (alias `browser`) for host launch-target discovery, preferred Playwright browser, and guided setup.
+Top-level command (short `br`; silent backcompat `browser`) for host launch-target discovery, preferred Playwright browser, and guided setup.
 
 ## Subcommands
 
