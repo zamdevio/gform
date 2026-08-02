@@ -26,6 +26,7 @@ import {
 import { createCliRunEmitter } from "../../shared/run/render.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 import { printRunIntro } from "./intro.js";
 import { renderBatchManifest, renderRunManifest } from "./show.js";
 import { pickAuthProfile } from "../auth/pick.js";
@@ -50,7 +51,8 @@ export function registerRunCommand(program: Command): void {
         status?: string;
         json: boolean;
       }) => {
-        const started = Date.now();
+        const timer = attachWallTimer();
+        try {
         const runOpts = getCliRunOptions();
         const entries = listArtifactEntries().filter((e) => {
           if (opts.form && e.form !== opts.form) return false;
@@ -65,6 +67,7 @@ export function registerRunCommand(program: Command): void {
         }
         if (!entries.length) {
           logger.warn("No artifacts yet.");
+          listing.footer("run list", "ok", timer.elapsedMs());
           return;
         }
         const slice = applyListPolicy(entries, listPolicyFromRun(runOpts));
@@ -112,7 +115,10 @@ export function registerRunCommand(program: Command): void {
           listing.detail(linkPath(e.path));
         }
         listing.moreHidden(slice);
-        listing.footer("run list", "ok", Date.now() - started);
+        listing.footer("run list", "ok", timer.elapsedMs());
+        } finally {
+          timer.dispose();
+        }
       },
     );
 

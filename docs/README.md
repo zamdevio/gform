@@ -4,6 +4,7 @@ User-facing docs for **gform** (synced into `apps/docs`).
 
 | Page | Topic |
 |------|--------|
+| [commands/](./commands/README.md) | CLI command reference (`run`, `init`, `auth`, …) |
 | [guide.md](./guide.md) | Day-to-day usage + edit `--ask` |
 | [portable.md](./portable.md) | XDG paths, form lookup, library |
 | [artifacts.md](./artifacts.md) | Runs, submit outcomes, answers |

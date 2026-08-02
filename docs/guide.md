@@ -13,26 +13,26 @@ Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 
 ## Commands
 
+Full reference: [commands/](./commands/README.md).
+
 | Command | Purpose |
 |---|---|
-| `gform list` (`ls`) | Resolvable forms (cwd `./forms` + library) |
-| `gform init <url>` | Scaffold YAML from a public form URL |
-| `gform add <source>` | Install YAML into `$GFORM_HOME/forms` |
-| `gform rename <from> <to>` (`ren`) | Rename library + cwd `./forms` twin |
-| `gform edit <form>` | `$EDITOR` / `--editor`, or `--ask` full config REPL |
-| `gform verify [target]` (`ver`) | Zod-check form config(s) |
-| `gform inspect <target>` (`insp`) | Public metadata + risk flags |
-| `gform run <form>` | Execute steps |
-| `gform run <form> --headed` / `--headless` | Visible vs unattended |
-| `gform run <form> --auth` (`-A`) | Load session (active → picker → first) |
-| `gform run <form> --profile <name>` (`-pr`) | One-shot profile (implies `--auth`) |
-| `gform run list\|show\|last` (`ls` / `sh`) | Artifact history (listing UI; `--json` raw) |
-| `gform restore <id>` (`rs`) | Restore form YAML from artifact `config.yaml` |
-| `gform version` / `-V` | Print CLI version (`--check` / `--reset` for npm) |
-| `gform auth create\|activate\|list\|verify` | Google session profiles |
-| `gform browsers list\|default\|setup` (`br`) | Playwright launch browsers |
-| `gform doctor` / `--auth` / `--browser` | Host health (saved / live auth / launch probe) |
-| `gform delete` (`rm`) | Remove library forms (`--yes` / `-y`) |
+| `gform list` (`ls`) | Resolvable forms — [commands/list.md](./commands/list.md) |
+| `gform init <url>` | Scaffold YAML — [commands/init.md](./commands/init.md) |
+| `gform add <source>` | Install into library — [commands/add.md](./commands/add.md) |
+| `gform rename <from> <to>` (`ren`) | Rename — [commands/rename.md](./commands/rename.md) |
+| `gform edit <form>` | Editor / `--ask` — [commands/edit.md](./commands/edit.md) |
+| `gform verify [target]` (`ver`) | Zod-check — [commands/verify.md](./commands/verify.md) |
+| `gform inspect <target>` (`insp`) | Risk flags — [commands/inspect.md](./commands/inspect.md) |
+| `gform run <form>` | Execute — [commands/run.md](./commands/run.md) |
+| `gform run list\|show\|last` | Artifacts — [commands/run.md](./commands/run.md#browse-past-runs) |
+| `gform restore <id>` (`rs`) | Restore YAML — [commands/restore.md](./commands/restore.md) |
+| `gform version` / `-V` | Version — [commands/version.md](./commands/version.md) |
+| `gform auth …` | Sessions — [commands/auth.md](./commands/auth.md) |
+| `gform browsers …` (`br`) | Launch browsers — [commands/browsers.md](./commands/browsers.md) |
+| `gform doctor` | Host health — [commands/doctor.md](./commands/doctor.md) |
+| `gform delete` (`rm`) | Remove forms — [commands/delete.md](./commands/delete.md) |
+| `gform clean …` | Purge data — [commands/clean.md](./commands/clean.md) |
 
 Short aliases (`ls`, `rm`, `ver`, `br`, …) and multi-char flags (`-jp`, `-ncl`, `-nlc`, `-nlp`) expand before Commander parses — same as the long forms. Debug is global only: `-d` / `--debug`.
 

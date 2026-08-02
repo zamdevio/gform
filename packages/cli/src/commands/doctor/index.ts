@@ -13,9 +13,10 @@ import {
 } from "@zamdevio/gform-core";
 import { getCliRunOptions } from "../../shared/run-options.js";
 import { logger } from "../../shared/logger/index.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 import { renderDoctorReport } from "./render.js";
 
-function printReport(report: DoctorReport, asJson: boolean): void {
+function printReport(report: DoctorReport, asJson: boolean, durationMs: number): void {
   const run = getCliRunOptions();
   if (asJson || run.json) {
     console.log(
@@ -24,7 +25,7 @@ function printReport(report: DoctorReport, asJson: boolean): void {
         : JSON.stringify(report),
     );
   } else {
-    renderDoctorReport(report);
+    renderDoctorReport(report, durationMs);
   }
   if (!report.ok) process.exitCode = 1;
 }
@@ -62,6 +63,8 @@ export function registerDoctorCommand(program: Command): void {
         headless: boolean;
         json: boolean;
       }) => {
+        const timer = attachWallTimer();
+        try {
         let report = collectDoctorReport();
 
         const wantBrowser = opts.browser === true || typeof opts.browser === "string";
@@ -162,7 +165,10 @@ export function registerDoctorCommand(program: Command): void {
           }
         }
 
-        printReport(report, opts.json);
+        printReport(report, opts.json, timer.elapsedMs());
+        } finally {
+          timer.dispose();
+        }
       },
     );
 }

@@ -16,6 +16,7 @@ import { confirmDestructive } from "../../shared/confirm.js";
 import { listing } from "../../shared/listing/index.js";
 import { logger } from "../../shared/logger/index.js";
 import { style } from "../../shared/style.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 import { pickBrowserOpenId } from "./pick.js";
 import {
   renderBrowserDefault,
@@ -41,22 +42,27 @@ export function registerBrowsersCommand(program: Command): void {
     .description("List launch targets for this host (paths, ready, default)")
     .option("--json", "JSON output", false)
     .action((opts: { json: boolean }) => {
-      const targets = listBrowserTargets();
-      if (opts.json) {
-        console.log(
-          JSON.stringify(
-            {
-              host: detectHost(),
-              default: getDefaultBrowserId(),
-              targets,
-            },
-            null,
-            2,
-          ),
-        );
-        return;
+      const timer = attachWallTimer();
+      try {
+        const targets = listBrowserTargets();
+        if (opts.json) {
+          console.log(
+            JSON.stringify(
+              {
+                host: detectHost(),
+                default: getDefaultBrowserId(),
+                targets,
+              },
+              null,
+              2,
+            ),
+          );
+          return;
+        }
+        renderBrowsersList(targets, timer.elapsedMs());
+      } finally {
+        timer.dispose();
       }
-      renderBrowsersList(targets);
     });
 
   const check = browsers

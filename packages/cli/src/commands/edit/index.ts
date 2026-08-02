@@ -1,6 +1,8 @@
 import type { Command } from "commander";
 import { editForm } from "../../edit/index.js";
 import { lookupFromOpts } from "../../shared/helpers.js";
+import { listing } from "../../shared/listing/index.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 
 export function registerEditCommand(program: Command): void {
   program
@@ -21,14 +23,22 @@ export function registerEditCommand(program: Command): void {
           print: boolean;
         },
       ) => {
-        await editForm({
-          target: form,
-          ask: opts.ask,
-          editor: opts.editor,
-          print: opts.print,
-          openAfterAsk: opts.ask && Boolean(opts.editor),
-          lookup: lookupFromOpts(opts),
-        });
+        const timer = attachWallTimer();
+        try {
+          await editForm({
+            target: form,
+            ask: opts.ask,
+            editor: opts.editor,
+            print: opts.print,
+            openAfterAsk: opts.ask && Boolean(opts.editor),
+            lookup: lookupFromOpts(opts),
+          });
+          if (!opts.print) {
+            listing.footer("edit", "ok", timer.elapsedMs());
+          }
+        } finally {
+          timer.dispose();
+        }
       },
     );
 }

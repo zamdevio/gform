@@ -1,8 +1,9 @@
 import type { Command } from "commander";
 import { restoreFormFromArtifact } from "@zamdevio/gform-core";
 import { linkPath } from "../../shared/link/index.js";
-import { logger } from "../../shared/logger/index.js";
 import { listing } from "../../shared/listing/index.js";
+import { logger } from "../../shared/logger/index.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 
 export function registerRestoreCommand(program: Command): void {
   program
@@ -17,22 +18,26 @@ export function registerRestoreCommand(program: Command): void {
         id: string,
         opts: { saveAs?: string; out?: string; force: boolean },
       ) => {
-        const started = Date.now();
-        const result = restoreFormFromArtifact({
-          id,
-          saveAs: opts.saveAs,
-          outPath: opts.out,
-          force: opts.force,
-        });
-        if (result.existed && opts.force) {
-          logger.warn(`Overwrote existing form: ${linkPath(result.path)}`);
+        const timer = attachWallTimer();
+        try {
+          const result = restoreFormFromArtifact({
+            id,
+            saveAs: opts.saveAs,
+            outPath: opts.out,
+            force: opts.force,
+          });
+          if (result.existed && opts.force) {
+            logger.warn(`Overwrote existing form: ${linkPath(result.path)}`);
+          }
+          logger.success(`Restored ${result.name} → ${linkPath(result.path)}`);
+          logger.info(`from artifact ${result.artifactId}`);
+          if (result.sourcePath) {
+            logger.info(`original source: ${linkPath(result.sourcePath)}`);
+          }
+          listing.footer("restore", "ok", timer.elapsedMs());
+        } finally {
+          timer.dispose();
         }
-        logger.success(`Restored ${result.name} → ${linkPath(result.path)}`);
-        logger.info(`from artifact ${result.artifactId}`);
-        if (result.sourcePath) {
-          logger.info(`original source: ${linkPath(result.sourcePath)}`);
-        }
-        listing.footer("restore", "ok", Date.now() - started);
       },
     );
 }

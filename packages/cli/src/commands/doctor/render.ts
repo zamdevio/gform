@@ -23,9 +23,7 @@ function markStatus(status: string): string {
   return style.dim(status);
 }
 
-export function renderDoctorReport(report: DoctorReport): void {
-  const started = Date.now();
-
+export function renderDoctorReport(report: DoctorReport, durationMs?: number): void {
   listing.meta({
     at: report.at,
     home: linkPath(report.home),
@@ -151,5 +149,5 @@ export function renderDoctorReport(report: DoctorReport): void {
     listing.summary("No issues — host looks healthy for gform");
   }
 
-  listing.footer("doctor", report.ok ? "ok" : "fail", Date.now() - started);
+  listing.footer("doctor", report.ok ? "ok" : "fail", durationMs);
 }

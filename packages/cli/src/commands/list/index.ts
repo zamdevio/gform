@@ -14,6 +14,7 @@ import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 
 export function registerListCommand(program: Command): void {
   program
@@ -23,12 +24,14 @@ export function registerListCommand(program: Command): void {
     .option("--policy", "Fetch live risk flags (slower)", false)
     .option("--json", "JSON output", false)
     .action(async (opts: { formsDir?: string; policy: boolean; json: boolean }) => {
-      const started = Date.now();
+      const timer = attachWallTimer();
+      try {
       const run = getCliRunOptions();
       const lookup = lookupFromOpts(opts);
       const forms = listResolvableForms(lookup);
       if (!forms.length) {
         logger.warn("No forms found on search path. Try: gform add ./forms/foo.yaml");
+        listing.footer("list", "fail", timer.elapsedMs());
         return;
       }
 
@@ -93,6 +96,9 @@ export function registerListCommand(program: Command): void {
         }
       }
       listing.moreHidden(slice);
-      listing.footer("list", "ok", Date.now() - started);
+      listing.footer("list", "ok", timer.elapsedMs());
+      } finally {
+        timer.dispose();
+      }
     });
 }

@@ -23,7 +23,7 @@ function flagLine(
 }
 
 /** Human inspect output — listing style (host-owned). */
-export function renderInspection(inspection: FormInspection, startedMs: number): void {
+export function renderInspection(inspection: FormInspection, durationMs: number): void {
   const run = getCliRunOptions();
   const { flags } = inspection;
 
@@ -113,5 +113,5 @@ export function renderInspection(inspection: FormInspection, startedMs: number):
     listing.moreHidden(slice);
   }
 
-  listing.footer("inspect", "ok", Date.now() - startedMs);
+  listing.footer("inspect", "ok", durationMs);
 }

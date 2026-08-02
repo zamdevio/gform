@@ -19,8 +19,7 @@ function markStatus(status: BrowserTargetInfo["status"]): string {
   return style.err("missing");
 }
 
-export function renderBrowsersList(targets: BrowserTargetInfo[]): void {
-  const started = Date.now();
+export function renderBrowsersList(targets: BrowserTargetInfo[], durationMs?: number): void {
   const host = detectHost();
   const preferred = getDefaultBrowserId();
 
@@ -58,7 +57,7 @@ export function renderBrowsersList(targets: BrowserTargetInfo[]): void {
       ? `auth create uses default ${preferred} (override with --open)`
       : "auth create uses auto discovery — set one with: gform browsers default",
   );
-  listing.footer("browsers list", "ok", Date.now() - started);
+  listing.footer("browsers list", "ok", durationMs);
 }
 
 export function renderBrowserProbe(result: BrowserProbeResult): void {
@@ -86,8 +85,8 @@ export function renderBrowserDefault(opts: {
   id: string | null;
   cleared?: boolean;
   updatedAt?: string;
+  durationMs?: number;
 }): void {
-  const started = Date.now();
   listing.meta({
     home: linkPath(getGformHome()),
     host: detectHost(),
@@ -104,7 +103,7 @@ export function renderBrowserDefault(opts: {
   } else {
     listing.summary("No default set. Use: gform browsers default <id>");
   }
-  listing.footer("browsers default", "ok", Date.now() - started);
+  listing.footer("browsers default", "ok", opts.durationMs);
 }
 
 function markAction(action: BrowserSetupPlan["action"]): string {
@@ -124,8 +123,10 @@ function markAction(action: BrowserSetupPlan["action"]): string {
 }
 
 /** Catalog of setup plans for this host. */
-export function renderBrowserSetupCatalog(plans: BrowserSetupPlan[]): void {
-  const started = Date.now();
+export function renderBrowserSetupCatalog(
+  plans: BrowserSetupPlan[],
+  durationMs?: number,
+): void {
   listing.meta({
     home: linkPath(getGformHome()),
     host: detectHost(),
@@ -142,7 +143,7 @@ export function renderBrowserSetupCatalog(plans: BrowserSetupPlan[]): void {
   }
   listing.blank();
   listing.summary("Run a plan: gform browsers setup <id>   (chrome | playwright | …)");
-  listing.footer("browsers setup", "ok", Date.now() - started);
+  listing.footer("browsers setup", "ok", durationMs);
 }
 
 /** Detail view for one setup plan. */

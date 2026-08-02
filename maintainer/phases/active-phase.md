@@ -24,9 +24,10 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **OSC-8 hyperlinks** — `shared/link` on inspect / run / list / path success lines (TTY + known terminal; `FORCE_HYPERLINK`)
 - **Live worker panel** — default on TTY (`shared/progress`); `--no-live` / `-nl` for print-and-go; slick finish lines
 - **Help appendix** — Workflows / Examples / Documentation ([`../systems/cli/help.md`](../systems/cli/help.md))
+- **Honest timers** — `attachWallTimer` on remaining listing/scaffold cmds; docs command pages under `docs/commands/`
 
 ## Next (parallel OK)
 
-1. **[`terminal.md`](terminal.md)** — Wave D JSON smokes ← **next**
+1. **[`terminal.md`](terminal.md)** / Wave D — JSON smokes ← **next**
 2. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
 3. Hold publishing core until after purity waves

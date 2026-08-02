@@ -56,14 +56,21 @@ export function registerAuthCommand(program: Command): void {
           defaultBrowser?: boolean;
         },
       ) => {
+        const timer = attachWallTimer();
+        try {
         let profile = name?.trim();
         if (!profile) {
           try {
             profile = (
-              await input({ message: "Profile name", default: "default" })
+              await duringPrompt(() =>
+                input({ message: "Profile name", default: "default" }),
+              )
             ).trim();
           } catch (error) {
-            if (isPromptCancel(error)) return;
+            if (isPromptCancel(error)) {
+              listing.footer("auth create", "fail", timer.elapsedMs());
+              return;
+            }
             throw error;
           }
         }
@@ -82,7 +89,9 @@ export function registerAuthCommand(program: Command): void {
               );
             }
             logger.warn(`Browser "${openId}" not found — pick another.`);
-            openId = await pickBrowserOpenId("Select an available browser");
+            openId = await duringPrompt(() =>
+              pickBrowserOpenId("Select an available browser"),
+            );
           } else if (target?.status === "found") {
             logger.warn(
               `Browser "${openId}" is only path-found (often fails on WSL→Windows). Prefer: gform browsers check ${openId}`,
@@ -105,7 +114,7 @@ export function registerAuthCommand(program: Command): void {
             profile: result.profile,
             savedStatus: "ok",
           });
-          listing.footer("auth create", "ok");
+          listing.footer("auth create", "ok", timer.elapsedMs());
           logger.tip(`Launched with open id=${result.openId}`);
           if (!result.activated) {
             logger.tip(`Activate with: gform auth activate ${result.profile}`);
@@ -123,13 +132,16 @@ export function registerAuthCommand(program: Command): void {
           ) {
             logger.err(error.message);
             logger.warn("Pick another launch target…");
-            const retryId = await pickBrowserOpenId(
-              "Select a browser that can launch",
+            const retryId = await duringPrompt(() =>
+              pickBrowserOpenId("Select a browser that can launch"),
             );
             await finishCreate(retryId, true);
             return;
           }
           throw error;
+        }
+        } finally {
+          timer.dispose();
         }
       },
     );
@@ -171,7 +183,8 @@ export function registerAuthCommand(program: Command): void {
     .description("List auth profiles")
     .option("--json", "JSON output", false)
     .action((opts: { json: boolean }) => {
-      const started = Date.now();
+      const timer = attachWallTimer();
+      try {
       const run = getCliRunOptions();
       const profiles = listAuthProfiles();
       if (opts.json || run.json) {
@@ -184,6 +197,7 @@ export function registerAuthCommand(program: Command): void {
       }
       if (!profiles.length) {
         logger.warn("No auth profiles. Run: gform auth create <name>");
+        listing.footer("auth list", "fail", timer.elapsedMs());
         return;
       }
       const slice = applyListPolicy(profiles, listPolicyFromRun(run));
@@ -213,7 +227,10 @@ export function registerAuthCommand(program: Command): void {
         );
       }
       listing.moreHidden(slice);
-      listing.footer("auth list", "ok", Date.now() - started);
+      listing.footer("auth list", "ok", timer.elapsedMs());
+      } finally {
+        timer.dispose();
+      }
     });
 
   auth
@@ -222,14 +239,21 @@ export function registerAuthCommand(program: Command): void {
     .argument("[name]", "Profile name (default: active)")
     .option("--headless", "Run check without a browser window", false)
     .action(async (name: string | undefined, opts: { headless: boolean }) => {
+      const timer = attachWallTimer();
+      try {
       let profile = name?.trim();
       if (!profile) {
         profile = getActiveAuthProfileName() ?? undefined;
         if (!profile) {
-          profile = await pickAuthProfile(listAuthProfiles(), "Verify profile");
+          profile = await duringPrompt(() =>
+            pickAuthProfile(listAuthProfiles(), "Verify profile"),
+          );
         }
       }
-      if (!profile) return;
+      if (!profile) {
+        listing.footer("auth verify", "fail", timer.elapsedMs());
+        return;
+      }
       logger.info(`Verifying auth profile "${profile}"…`);
       const result = await verifyAuthProfile({
         profile,
@@ -252,21 +276,24 @@ export function registerAuthCommand(program: Command): void {
             `Duplicate account also in profile "${result.duplicateOf}" — consider deleting one.`,
           );
         }
-        listing.footer("auth verify", "ok");
+        listing.footer("auth verify", "ok", timer.elapsedMs());
       } else if (result.inconclusive) {
         logger.warn(`${result.profile}: ${result.detail}`);
         logger.tip(
           `Meta → ${formatVerifyStatus("inconclusive")} (not logout). Retry when the network is stable.`,
         );
-        listing.footer("auth verify", "fail");
+        listing.footer("auth verify", "fail", timer.elapsedMs());
         process.exitCode = 1;
       } else {
         logger.err(`${result.profile}: ${result.detail}`);
         logger.warn(
           `Meta → ${formatVerifyStatus("invalid")}. Recreate: gform auth delete ${result.profile} --yes && gform auth create ${result.profile}`,
         );
-        listing.footer("auth verify", "fail");
+        listing.footer("auth verify", "fail", timer.elapsedMs());
         process.exitCode = 1;
+      }
+      } finally {
+        timer.dispose();
       }
     });
 

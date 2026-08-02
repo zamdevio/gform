@@ -33,7 +33,7 @@ Do **not** block live progress on full JSON envelopes.
 | Work | Notes |
 |------|--------|
 | Shared CLI helper | `attachWallTimer` + `duringPrompt` — **landed** for clean/delete/auth delete |
-| Cover remaining cmds | `init`, `add`, `verify`, `auth create/verify`, `browsers`, `doctor`, … still ad-hoc `Date.now()` |
+| Cover remaining cmds | **landed** — listing/init/add/verify/auth/browsers/doctor/edit/… use `attachWallTimer` |
 | Core duration | BatchResult already returns `durationMs`; keep host-owned footer |
 
 ### Honest timers (pause while prompting) — **landed** for destructive paths
@@ -43,7 +43,7 @@ Do **not** block live progress on full JSON envelopes.
 3. Resume after the prompt returns.  
 4. Print `cmd · ok|fail · Nms` **once**, after the real end (including decline/abort).
 
-Still todo: roll the same helper across remaining listing cmds; do **not** print mid-command footers before prompts.
+Still todo: Wave D JSON smokes. Destructive paths already pause the wall clock via `duringPrompt`.
 
 ---
 

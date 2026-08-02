@@ -2,7 +2,9 @@ import type { Command } from "commander";
 import { join } from "node:path";
 import { formsLibraryDir, initFormFromUrl } from "@zamdevio/gform-core";
 import { linkPath } from "../../shared/link/index.js";
+import { listing } from "../../shared/listing/index.js";
 import { logger } from "../../shared/logger/index.js";
+import { attachWallTimer } from "../../shared/timer/index.js";
 
 export function registerInitCommand(program: Command): void {
   program
@@ -18,29 +20,35 @@ export function registerInitCommand(program: Command): void {
         url: string,
         opts: { name?: string; out?: string; cwd: boolean; force: boolean },
       ) => {
-        const result = await initFormFromUrl({
-          url,
-          name: opts.name,
-          outPath: opts.out,
-          force: opts.force,
-        });
-        logger.success(`Wrote ${linkPath(result.path)}`);
-        logger.info(
-          `${result.inspection.questionCount} question(s) · review placeholders before run`,
-        );
-
-        if (opts.cwd) {
-          const local = await initFormFromUrl({
+        const timer = attachWallTimer();
+        try {
+          const result = await initFormFromUrl({
             url,
-            name: result.name,
-            outPath: join(process.cwd(), "forms", `${result.name}.yaml`),
+            name: opts.name,
+            outPath: opts.out,
             force: opts.force,
           });
-          logger.success(`Also wrote ${linkPath(local.path)}`);
-        }
+          logger.success(`Wrote ${linkPath(result.path)}`);
+          logger.info(
+            `${result.inspection.questionCount} question(s) · review placeholders before run`,
+          );
 
-        if (!opts.out && !opts.cwd) {
-          logger.info(`Library: ${linkPath(formsLibraryDir())}`);
+          if (opts.cwd) {
+            const local = await initFormFromUrl({
+              url,
+              name: result.name,
+              outPath: join(process.cwd(), "forms", `${result.name}.yaml`),
+              force: opts.force,
+            });
+            logger.success(`Also wrote ${linkPath(local.path)}`);
+          }
+
+          if (!opts.out && !opts.cwd) {
+            logger.info(`Library: ${linkPath(formsLibraryDir())}`);
+          }
+          listing.footer("init", "ok", timer.elapsedMs());
+        } finally {
+          timer.dispose();
         }
       },
     );
