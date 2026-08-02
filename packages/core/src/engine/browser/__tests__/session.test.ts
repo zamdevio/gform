@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { urlLooksSignedInArea, urlLooksSignedOut } from "../session.js";
+import {
+  classifyNavFailure,
+  urlLooksSignedInArea,
+  urlLooksSignedOut,
+} from "../session.js";
 
 describe("google session url heuristics", () => {
   it("rejects marketing about page", () => {
@@ -27,5 +31,11 @@ describe("google session url heuristics", () => {
     expect(urlLooksSignedInArea("https://www.google.com/account/about/?hl=en")).toBe(
       false,
     );
+  });
+
+  it("classifies nav failures", () => {
+    expect(classifyNavFailure("Timeout 45000ms exceeded")).toBe("timeout");
+    expect(classifyNavFailure("net::ERR_INTERNET_DISCONNECTED")).toBe("network");
+    expect(classifyNavFailure("something else")).toBe("navigation");
   });
 });

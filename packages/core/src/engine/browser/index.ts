@@ -20,6 +20,7 @@ export {
 } from "./profiles.js";
 export {
   inspectGoogleSession,
+  classifyNavFailure,
   urlLooksSignedOut,
   urlLooksSignedInArea,
 } from "./session.js";

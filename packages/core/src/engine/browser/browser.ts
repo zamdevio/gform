@@ -242,10 +242,12 @@ export async function createAuthProfile(options: {
 
     logger.info("Checking that the session is really signed in…");
     const session = await inspectGoogleSession(page, context, { navigate: true });
-    if (!session.signedIn) {
+    if (session.verdict !== "signed_in") {
       await abortCreate(browser, context);
       throw new ConfigError(
-        `Not saving profile "${name}": ${session.detail}`,
+        session.verdict === "inconclusive"
+          ? `Not saving profile "${name}" (could not confirm session): ${session.detail}`
+          : `Not saving profile "${name}": ${session.detail}`,
       );
     }
 
@@ -275,6 +277,9 @@ export async function createAuthProfile(options: {
       createdAt: now,
       updatedAt: now,
       lastVerifiedAt: now,
+      lastVerifyAt: now,
+      lastVerifyStatus: "ok",
+      lastVerifyDetail: session.detail,
       accountEmail: session.email ?? null,
       accountLabel: session.label ?? null,
     });
@@ -297,6 +302,8 @@ export async function createAuthProfile(options: {
 
 /**
  * Load profile storageState and check Google account page still looks signed-in.
+ * Mutates profile meta: ok → refresh email/verified; signed_out → mark invalid;
+ * inconclusive (network/timeout) → record attempt only (never treat as logout).
  */
 export async function verifyAuthProfile(options: {
   profile?: string;
@@ -304,6 +311,8 @@ export async function verifyAuthProfile(options: {
 }): Promise<{
   profile: string;
   ok: boolean;
+  /** True when network/timeout prevented a decisive check. */
+  inconclusive: boolean;
   detail: string;
   session: GoogleSessionInfo;
   duplicateOf?: string;
@@ -312,12 +321,39 @@ export async function verifyAuthProfile(options: {
   const { profile, storagePath } = resolveAuthStoragePath(options.profile);
   const headed = options.headed ?? true;
   const preferId = getDefaultBrowserId() ?? undefined;
+  const now = localIso();
 
-  const { browser } = await launchChromium({
-    headed,
-    preferSystemBrowser: true,
-    preferId,
-  });
+  let browser: Awaited<ReturnType<typeof launchChromium>>["browser"] | undefined;
+  try {
+    const launched = await launchChromium({
+      headed,
+      preferSystemBrowser: true,
+      preferId,
+    });
+    browser = launched.browser;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const session: GoogleSessionInfo = {
+      verdict: "inconclusive",
+      signedIn: false,
+      url: "(browser launch failed)",
+      detail: `Could not launch browser for verify — not treating as logged out. ${message}`,
+      kind: "unknown",
+    };
+    writeAuthProfileMeta(profile, {
+      lastVerifyAt: now,
+      lastVerifyStatus: "inconclusive",
+      lastVerifyDetail: session.detail,
+    });
+    return {
+      profile,
+      ok: false,
+      inconclusive: true,
+      detail: session.detail,
+      session,
+    };
+  }
+
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     locale: "en-US",
@@ -327,10 +363,33 @@ export async function verifyAuthProfile(options: {
 
   try {
     const session = await inspectGoogleSession(page, context, { navigate: true });
-    if (!session.signedIn) {
+
+    if (session.verdict === "inconclusive") {
+      writeAuthProfileMeta(profile, {
+        lastVerifyAt: now,
+        lastVerifyStatus: "inconclusive",
+        lastVerifyDetail: session.detail,
+      });
       return {
         profile,
         ok: false,
+        inconclusive: true,
+        detail: session.detail,
+        session,
+      };
+    }
+
+    if (session.verdict === "signed_out") {
+      writeAuthProfileMeta(profile, {
+        lastVerifyAt: now,
+        lastVerifyStatus: "invalid",
+        lastVerifyDetail: session.detail,
+        // Keep lastVerifiedAt / email for history; mark invalid for doctor/list.
+      });
+      return {
+        profile,
+        ok: false,
+        inconclusive: false,
         detail: session.detail,
         session,
       };
@@ -343,7 +402,10 @@ export async function verifyAuthProfile(options: {
     }
 
     writeAuthProfileMeta(profile, {
-      lastVerifiedAt: localIso(),
+      lastVerifiedAt: now,
+      lastVerifyAt: now,
+      lastVerifyStatus: "ok",
+      lastVerifyDetail: session.detail,
       accountEmail: session.email ?? null,
       accountLabel: session.label ?? null,
     });
@@ -351,6 +413,7 @@ export async function verifyAuthProfile(options: {
     return {
       profile,
       ok: true,
+      inconclusive: false,
       detail: session.detail,
       session,
       duplicateOf,
