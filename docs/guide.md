@@ -15,21 +15,24 @@ Data lives under `~/.local/share/gform/` (see [portable.md](./portable.md)).
 
 | Command | Purpose |
 |---|---|
-| `gform list` | Resolvable forms (cwd `./forms` + library) |
+| `gform list` (`ls`) | Resolvable forms (cwd `./forms` + library) |
 | `gform init <url>` | Scaffold YAML from a public form URL |
 | `gform add <source>` | Install YAML into `$GFORM_HOME/forms` |
-| `gform rename <from> <to>` | Rename library + cwd `./forms` twin |
+| `gform rename <from> <to>` (`ren`) | Rename library + cwd `./forms` twin |
 | `gform edit <form>` | `$EDITOR` / `--editor`, or `--ask` full config REPL |
-| `gform verify [target]` | Zod-check form config(s) |
-| `gform inspect <target>` | Public metadata + risk flags |
+| `gform verify [target]` (`ver`) | Zod-check form config(s) |
+| `gform inspect <target>` (`insp`) | Public metadata + risk flags |
 | `gform run <form>` | Execute steps |
 | `gform run <form> --headed` / `--headless` | Visible vs unattended |
-| `gform run <form> --auth` | Load session (active → picker → first) |
-| `gform run <form> --profile <name>` | One-shot profile (implies `--auth`) |
-| `gform run list\|show\|last` | Artifact history (listing UI; `--json` raw) |
+| `gform run <form> --auth` (`-A`) | Load session (active → picker → first) |
+| `gform run <form> --profile <name>` (`-pr`) | One-shot profile (implies `--auth`) |
+| `gform run list\|show\|last` (`ls` / `sh`) | Artifact history (listing UI; `--json` raw) |
 | `gform auth create\|activate\|list\|verify` | Google session profiles |
-| `gform browsers list\|default\|setup` | Playwright launch browsers |
+| `gform browsers list\|default\|setup` (`br`) | Playwright launch browsers |
 | `gform doctor` / `--auth` / `--browser` | Host health (saved / live auth / launch probe) |
+| `gform delete` (`rm`) | Remove library forms (`--yes` / `-y`) |
+
+Short aliases (`ls`, `rm`, `ver`, `br`, …) and multi-char flags (`-jp`, `-ncl`, `-nlc`, `-nlp`) expand before Commander parses — same as the long forms. Debug is global only: `-d` / `--debug`.
 
 `<form>` can be a name (`contact`) or a path (`forms/foo.yaml`).
 
