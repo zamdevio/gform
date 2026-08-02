@@ -17,7 +17,8 @@ const uniqueOptionsSchema = z
   .optional();
 
 export const formOptionsSchema = z.object({
-  headed: z.boolean().default(true),
+  /** Default headless; use CLI `--headed` or YAML `headed: true` to watch. */
+  headed: z.boolean().default(false),
   slowMo: z.number().int().nonnegative().default(100),
   timeoutMs: z.number().int().positive().default(30_000),
   /** Force Google Forms UI language via hl= + browser locale (default en). */
@@ -94,7 +95,7 @@ export const formConfigSchema = z.object({
   name: z.string().min(1),
   url: z.url(),
   options: formOptionsSchema.default({
-    headed: true,
+    headed: false,
     slowMo: 100,
     timeoutMs: 30_000,
     locale: "en-US",

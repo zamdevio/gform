@@ -25,6 +25,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Live worker panel** — default on TTY (`shared/progress`); `--no-live` / `-nl` for print-and-go; slick finish lines
 - **Help appendix** — Workflows / Examples / Documentation ([`../systems/cli/help.md`](../systems/cli/help.md))
 - **Honest timers** — `attachWallTimer` on remaining listing/scaffold cmds; docs command pages under `docs/commands/`
+- **Headless default** — `gform run` is headless; `--headed` opt-in; concurrency cap warns correctly; GUI launch falls back to headless
 
 ## Next (parallel OK)
 

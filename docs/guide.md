@@ -139,5 +139,5 @@ New runs also store `config.yaml` (source form snapshot) — restore with `gform
 
 - [ ] All pages answered in YAML
 - [ ] Last step is `submit` (not `pause`)
-- [ ] `gform run … --headless` (or `--policy load`)
+- [ ] `gform run …` (headless default) or `--policy load`
 - [ ] Only if needed: `gform auth create` → `activate` → `--auth`

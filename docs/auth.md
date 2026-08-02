@@ -16,8 +16,8 @@ gform auth create work          # sign in (prefers system Chrome)
 gform auth activate work        # set active (first profile auto-activates)
 gform auth list
 gform auth verify
-gform run my-form --headless --auth
-gform run my-form --headless --profile work
+gform run my-form --auth
+gform run my-form --profile work
 ```
 
 ### Resolving a profile on `run --auth`

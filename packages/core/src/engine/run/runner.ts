@@ -19,6 +19,7 @@ import {
   sleep,
 } from "../artifacts/history.js";
 import { configHasPools, resolveConfigForRun } from "./variants.js";
+import { resolveRunConcurrency } from "./concurrency.js";
 import {
   extractResolvedAnswers,
   hasUniqueFieldCollision,
@@ -393,13 +394,12 @@ async function runFormBatchInner(
 ): Promise<BatchResult> {
   const startedMs = Date.now();
   const repeat = Math.max(1, overrides.repeat ?? 1);
-  let concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
-  if (concurrency > repeat) {
-    logger.warn(
-      `concurrency=${concurrency} exceeds repeat=${repeat}; clamping to ${repeat}`,
-    );
-    concurrency = repeat;
-  }
+  const resolvedConcurrency = resolveRunConcurrency({
+    requested: overrides.concurrency ?? 1,
+    repeat,
+  });
+  for (const w of resolvedConcurrency.warnings) logger.warn(w);
+  const concurrency = resolvedConcurrency.concurrency;
   const delayMs = parseDelayMs(overrides.delay);
   const variantMode = overrides.variantMode ?? config.options.variantMode;
   const hasPools = configHasPools(config);

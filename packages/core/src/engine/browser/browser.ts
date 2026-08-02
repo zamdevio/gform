@@ -180,6 +180,8 @@ export async function createAuthProfile(options: {
       preferSystemBrowser: true,
       preferId,
       requirePreferId: Boolean(options.requireOpenId && options.openId),
+      // Sign-in needs a real window — do not silently drop to headless.
+      allowHeadlessFallback: false,
     });
     browser = launched.browser;
     const { channel, host, label, openId } = launched;

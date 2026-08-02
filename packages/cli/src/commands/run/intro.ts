@@ -3,6 +3,7 @@ import {
   configHasPools,
   getActiveAuthProfileName,
   listAuthProfiles,
+  MAX_RUN_CONCURRENCY,
 } from "@zamdevio/gform-core";
 import { listing } from "../../shared/listing/index.js";
 import { linkPath, linkUrl } from "../../shared/link/index.js";
@@ -17,7 +18,10 @@ export function printRunIntro(
 ): void {
   const run = getCliRunOptions();
   const repeat = Math.max(1, overrides.repeat ?? 1);
-  const concurrency = Math.min(5, Math.max(1, overrides.concurrency ?? 1));
+  const concurrency = Math.min(
+    MAX_RUN_CONCURRENCY,
+    Math.max(1, overrides.concurrency ?? 1),
+  );
   const headed = overrides.headed ?? config.options.headed;
   let authLine = "none";
   let authVerify: string | undefined;

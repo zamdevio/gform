@@ -12,7 +12,7 @@ describe("formatCommandHelpExtras", () => {
     const raw = formatCommandHelpExtras(run);
     expect(raw).toContain("Workflows:");
     expect(raw).toContain("Examples:");
-    expect(raw).toContain("gform run contact");
+    expect(raw).toContain("gform run <form>");
     expect(raw).toContain("Documentation:");
     expect(raw).toContain(`${DOCS_SITE_ORIGIN}/commands/run`);
   });

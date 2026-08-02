@@ -20,3 +20,4 @@
 | 2026-08-02 | `gform version` command + `-V` (no `--version`); npm `--check` / `--reset` |
 | 2026-08-03 | Help Workflows / Examples / Documentation appendix ([`systems/cli/help.md`](../systems/cli/help.md)); live panel + `--no-live`; reserved form names |
 | 2026-08-03 | Honest wall timers on remaining cmds; `docs/commands/*` reference pages |
+| 2026-08-03 | Headless-by-default run; concurrency clamp warn fix; GUI→headless fallback |

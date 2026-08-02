@@ -24,10 +24,10 @@ Shows each preset with description, default repeat, and concurrency.
 | `watch` | 1× headed + `--keep-open` |
 
 ```bash
-gform run contact --policy safe
-gform run contact --policy demo
-gform run contact --policy load
-gform run contact --policy watch
+gform run <form> --policy safe
+gform run <form> --policy demo
+gform run <form> --policy load
+gform run <form> --policy watch
 ```
 
 ## CLI overrides policy
@@ -35,8 +35,8 @@ gform run contact --policy watch
 Flags you pass on the command line always win:
 
 ```bash
-gform run contact --policy load --repeat 3 --concurrency 2
-gform run contact --policy safe --headed        # overrides headless default
+gform run <form> --policy load --repeat 3 --concurrency 2
+gform run <form> --policy safe --headed        # overrides headless default
 ```
 
 ## load policy needs pools

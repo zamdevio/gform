@@ -55,6 +55,13 @@ function summarizeLaunchError(message: string): string {
   return first;
 }
 
+/** Display / GUI missing — safe to retry headless for ordinary runs. */
+export function looksLikeDisplayFailure(message: string): boolean {
+  return /cannot open display|no display|missing x server|\bDISPLAY\b|ozoneplatform|failed to connect to the (?:display|wayland)|wayland|Unable to open X|Gtk:|GDK_|headless.?shell|GPU process isn't usable|Failed to create GPU/i.test(
+    message,
+  );
+}
+
 async function tryLaunchCandidate(
   candidate: BrowserCandidate,
   opts: { headless: boolean; slowMo: number },
@@ -124,11 +131,7 @@ export type LaunchResult = {
   openId: BrowserOpenId;
 };
 
-/**
- * Launch a Playwright-controlled Chromium-family browser.
- * `preferId` tries that target first; `requirePreferId` fails hard if it cannot launch.
- */
-export async function launchChromium(opts: {
+type LaunchChromiumOpts = {
   headed: boolean;
   slowMo?: number;
   /** Prefer real Chrome/Brave/Edge for Google sign-in (auto chain). */
@@ -137,7 +140,14 @@ export async function launchChromium(opts: {
   preferId?: BrowserOpenId;
   /** When preferId is set, throw instead of falling back. */
   requirePreferId?: boolean;
-}): Promise<LaunchResult> {
+  /**
+   * When headed launch fails because the host has no usable GUI/display,
+   * retry headless instead of aborting. Auth create should set false.
+   */
+  allowHeadlessFallback?: boolean;
+};
+
+async function launchChromiumOnce(opts: LaunchChromiumOpts): Promise<LaunchResult> {
   const slowMo = opts.slowMo ?? 0;
   const headless = !opts.headed;
   const host = detectHost();
@@ -247,6 +257,35 @@ export async function launchChromium(opts: {
   };
 }
 
+/**
+ * Launch a Playwright-controlled Chromium-family browser.
+ * `preferId` tries that target first; `requirePreferId` fails hard if it cannot launch.
+ * Headed failures that look like a missing GUI fall back to headless unless
+ * `allowHeadlessFallback: false` (auth create).
+ */
+export async function launchChromium(opts: LaunchChromiumOpts): Promise<LaunchResult> {
+  const allowFallback = opts.allowHeadlessFallback !== false;
+  try {
+    return await launchChromiumOnce(opts);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (opts.headed && allowFallback && looksLikeDisplayFailure(message)) {
+      logger.warn(
+        "Headed browser failed to open a GUI window — falling back to headless. Pass a working display, or omit --headed.",
+      );
+      logger.debug(summarizeLaunchError(message));
+      return launchChromiumOnce({ ...opts, headed: false });
+    }
+    if (opts.headed && !allowFallback && looksLikeDisplayFailure(message)) {
+      throw new ConfigError(
+        `Headed browser could not open a GUI window on this host.\n${summarizeLaunchError(message)}\n` +
+          "Fix your display (WSL: WSLg / Windows browser; Linux: DISPLAY/Wayland), or run without a window when the command allows it.",
+      );
+    }
+    throw error;
+  }
+}
+
 /** Headless launch+close smoke test for a target id. */
 export async function probeBrowser(id: BrowserOpenId): Promise<BrowserProbeResult> {
   const started = Date.now();
@@ -259,6 +298,7 @@ export async function probeBrowser(id: BrowserOpenId): Promise<BrowserProbeResul
       preferId: id,
       requirePreferId: true,
       preferSystemBrowser: true,
+      allowHeadlessFallback: false,
     });
     await launched.browser.close().catch(() => undefined);
     return {

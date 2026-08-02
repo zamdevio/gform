@@ -126,8 +126,10 @@ export {
   getPolicy,
   mergePolicyWithCli,
   formatPolicyFlags,
+  resolveRunConcurrency,
 } from "./engine/run/index.js";
 export { configHasPools, resolveConfigForRun } from "./engine/run/index.js";
+export { MAX_RUN_CONCURRENCY } from "./shared/constants/index.js";
 export {
   inspectFormUrl,
   formatInspection,

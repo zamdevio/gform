@@ -24,7 +24,7 @@ Does **not** invent “limit to 1 response” from opaque ints.
 ## Repeat
 
 ```bash
-gform run form --headless --repeat 5 --delay 2s
+gform run form --repeat 5 --delay 2s
 ```
 
 ## Dedupe (local ledger)
@@ -32,8 +32,8 @@ gform run form --headless --repeat 5 --delay 2s
 Successful payloads append to `$GFORM_HOME/history.jsonl` with a fingerprint of name+url+steps.
 
 ```bash
-gform run form --headless --once                 # skip if fingerprint already succeeded
-gform run form --headless --repeat 5 --skip-duplicates
+gform run form --once                 # skip if fingerprint already succeeded
+gform run form --repeat 5 --skip-duplicates
 ```
 
 ## Variants (pools) — the missing piece for useful repeats
@@ -57,8 +57,8 @@ Add `pool:` on steps so each run resolves different answers:
 ```
 
 ```bash
-gform run form --headless --repeat 10 --concurrency 3 --skip-duplicates
-gform run form --headless --repeat 10 --variant-mode random --skip-duplicates
+gform run form --repeat 10 --concurrency 3 --skip-duplicates
+gform run form --repeat 10 --variant-mode random --skip-duplicates
 ```
 
 `rotate` (default) picks `pool[(runIndex-1) % len]`. `{{i}}` / `{{run}}` expand to the run number.

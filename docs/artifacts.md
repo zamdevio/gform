@@ -114,7 +114,7 @@ id  a3f9c1e2b4d60718
 `--debug` is the god-tier developer log: effective policy merge, fingerprints, resolved pool picks, inspect flags, submit outcome, paths written. Printed to stderr and mirrored into `run.log`.
 
 ```bash
-gform run police-slm-survey --headless --debug --trace
+gform run police-slm-survey --debug --trace
 gform run police-slm-survey --policy load --pw-trace --debug
 ```
 

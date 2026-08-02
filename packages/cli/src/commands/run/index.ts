@@ -10,6 +10,7 @@ import {
   runFormBatch,
   resolveFormPath,
   resolveAuthProfileForUse,
+  resolveRunConcurrency,
   GformError,
   setDebugEnabled,
   setHostEmit,
@@ -223,8 +224,7 @@ export function registerRunCommand(program: Command): void {
     .argument("[form]", "Form name or YAML path")
     .option("--policy <name>", "Named preset: safe | demo | load | watch")
     .option("--forms-dir <dir>", "Override forms library root for name lookup")
-    .option("--headed", "Show browser (watch only)", false)
-    .option("--headless", "No browser window", false)
+    .option("--headed", "Show browser window (default is headless)", false)
     .option("--auth", "Load Google session (active, picker, or first)", false)
     .option("--profile <name>", "Auth profile for this run (implies --auth)")
     .option("--keep-open", "Leave browser open when finished", false)
@@ -262,7 +262,6 @@ export function registerRunCommand(program: Command): void {
           policy?: string;
           formsDir?: string;
           headed: boolean;
-          headless: boolean;
           auth: boolean;
           profile?: string;
           keepOpen: boolean;
@@ -301,9 +300,7 @@ export function registerRunCommand(program: Command): void {
         }
         if (policy) logger.info(`Using policy: ${policy.name} — ${policy.description}`);
 
-        let headed: boolean | undefined;
-        if (argvHas("--headed")) headed = true;
-        if (argvHas("--headless")) headed = false;
+        const headed = argvHas("--headed") ? true : undefined;
 
         const repeat = opts.repeat ? Number.parseInt(opts.repeat, 10) : undefined;
         const concurrency = opts.concurrency
@@ -362,7 +359,7 @@ export function registerRunCommand(program: Command): void {
             configPath: formPath,
           },
           {
-            headed: argvHas("--headed") || argvHas("--headless"),
+            headed: argvHas("--headed"),
             keepOpen: argvHas("--keep-open"),
             repeat: argvHas("--repeat"),
             delay: argvHas("--delay"),
@@ -379,18 +376,16 @@ export function registerRunCommand(program: Command): void {
         logger.debug(`effective run opts=${JSON.stringify(merged)}`);
 
         const effectiveRepeat = Math.max(1, merged.repeat ?? 1);
-        let effectiveConcurrency = Math.min(5, Math.max(1, merged.concurrency ?? 1));
-        if (effectiveConcurrency > effectiveRepeat) {
-          logger.warn(
-            `--concurrency ${effectiveConcurrency} exceeds --repeat ${effectiveRepeat}; using ${effectiveRepeat} worker${effectiveRepeat === 1 ? "" : "s"} (extra slots would sit idle).`,
-          );
-          effectiveConcurrency = effectiveRepeat;
-        }
+        const resolvedConcurrency = resolveRunConcurrency({
+          requested: merged.concurrency ?? 1,
+          repeat: effectiveRepeat,
+        });
+        for (const w of resolvedConcurrency.warnings) logger.warn(w);
 
         const batchOverrides = {
           ...merged,
           repeat: effectiveRepeat,
-          concurrency: effectiveConcurrency,
+          concurrency: resolvedConcurrency.concurrency,
         };
         printRunIntro(config, batchOverrides, {
           formPath,
@@ -403,7 +398,7 @@ export function registerRunCommand(program: Command): void {
         const statusLine = createBatchStatusLine({
           form: config.name,
           total: effectiveRepeat,
-          concurrency: effectiveConcurrency,
+          concurrency: resolvedConcurrency.concurrency,
           enabled: wantLive,
           top: runOpts.top,
           full: runOpts.full,

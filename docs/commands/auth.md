@@ -78,9 +78,9 @@ Removes profile storage. Does not delete forms or run artifacts — use [clean.m
 ## use on run
 
 ```bash
-gform run contact --auth
-gform run contact --profile work
-gform run contact -A -pr work
+gform run <form> --auth
+gform run <form> --profile work
+gform run <form> -A -pr work
 ```
 
 Resolution: `--profile` → active → TTY picker → first profile (non-TTY).
