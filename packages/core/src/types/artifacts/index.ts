@@ -5,6 +5,15 @@ export type RunStatus =
   | "running"
   | "cancelled";
 
+/** Pointer to the frozen source YAML copied into the artifact dir. */
+export type ArtifactConfigRef = {
+  /** Relative filename inside the artifact dir (always `config.yaml`). */
+  path: string;
+  /** Absolute path of the YAML that was snapshotted at run start. */
+  sourcePath?: string;
+  sha256?: string;
+};
+
 export type RunManifest = {
   runId: string;
   batchId?: string;
@@ -36,6 +45,8 @@ export type RunManifest = {
   /** Signature of options.unique.fields values (for history collision checks). */
   uniqueSignature?: string;
   effective?: Record<string, unknown>;
+  /** Frozen source form YAML snapshot (when available). */
+  config?: ArtifactConfigRef;
   paths?: {
     dir: string;
     log: string;
@@ -61,6 +72,8 @@ export type BatchManifest = {
     skipped: number;
     cancelled?: number;
   };
+  /** Frozen source form YAML snapshot (when available). */
+  config?: ArtifactConfigRef;
 };
 
 export type ArtifactEntry = {
@@ -72,6 +85,7 @@ export type ArtifactEntry = {
   status?: string;
   submit?: string;
   startedAt?: string;
+  finishedAt?: string;
   durationMs?: number;
   headed?: boolean;
   auth?: boolean;
@@ -80,7 +94,39 @@ export type ArtifactEntry = {
   concurrency?: number;
   runIndex?: number;
   totalRuns?: number;
+  hasConfig?: boolean;
+  /** Dir mtime — used for clean --older-than and index verify. */
   mtimeMs: number;
+  /** Manifest/batch.json mtime for index freshness checks. */
+  manifestMtimeMs?: number;
+};
+
+/** Cached row in `$GFORM_HOME/artifacts/index.json` (not source of truth). */
+export type ArtifactIndexEntry = {
+  kind: "batch" | "run";
+  form?: string;
+  policy?: string;
+  status?: string;
+  submit?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  durationMs?: number;
+  headed?: boolean;
+  auth?: boolean;
+  variantMode?: string;
+  repeat?: number;
+  concurrency?: number;
+  runIndex?: number;
+  totalRuns?: number;
+  hasConfig?: boolean;
+  dirMtimeMs: number;
+  manifestMtimeMs: number;
+};
+
+export type ArtifactIndexFile = {
+  version: 1;
+  updatedAt: string;
+  entries: Record<string, ArtifactIndexEntry>;
 };
 
 export type HistoryRecord = {

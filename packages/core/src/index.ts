@@ -13,6 +13,9 @@ export type {
   RunManifest,
   BatchManifest,
   ArtifactEntry,
+  ArtifactConfigRef,
+  ArtifactIndexEntry,
+  ArtifactIndexFile,
   HistoryRecord,
   ResolvedAnswer,
   VariantMode,
@@ -92,7 +95,6 @@ export {
   authProfileStoragePath,
   browsersDir,
   browsersDefaultFile,
-  stampId,
   safeSegment,
 } from "./paths/home.js";
 
@@ -113,7 +115,7 @@ export {
   setActiveOp,
   getActiveOp,
 } from "./utils/logger.js";
-export { localIso, localStamp } from "./utils/time.js";
+export { localIso } from "./utils/time.js";
 
 // Engine
 export { runForm, runFormBatch } from "./engine/run/index.js";
@@ -131,6 +133,7 @@ export {
   fingerprintConfig,
   initFormFromUrl,
   renderFormYaml,
+  networkErrorMessage,
 } from "./engine/inspect/index.js";
 export {
   addFormToLibrary,
@@ -156,6 +159,17 @@ export {
   readBatchManifest,
   readHistory,
   appendHistory,
+  newArtifactId,
+  parseArtifactRef,
+  isHexArtifactId,
+  snapshotConfigYaml,
+  configRefFromDir,
+  resolveArtifactConfigPath,
+  loadArtifactIndex,
+  rebuildArtifactIndex,
+  restoreFormFromArtifact,
+  artifactHasConfigSnapshot,
+  ARTIFACT_CONFIG_FILENAME,
 } from "./engine/artifacts/index.js";
 export {
   createAuthProfile,

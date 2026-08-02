@@ -18,6 +18,7 @@ Runtime-agnostic core (i18nprune-style context + adapters + emit): **[`refactor.
 - **`gform doctor`** (+ `--auth` live verify, `--browser` launch probe); versions / library / last run / home writable; verify mutates meta (`ok` / `invalid` / `inconclusive` — network ≠ logout)
 - **CLI aliases** — [`../systems/cli/aliases.md`](../systems/cli/aliases.md): `ls`/`rm`/`ver`/`br` + run/init shorts + `-jp`/`-ncl`/…; help dim short + Options inject; global `-d` only
 - **Terminal §1/§1b** — honest timers (`shared/timer`) + TTY/CI destructive confirms on clean/delete/auth delete
+- **Artifact ids** — 16-hex dirs, `config.yaml` snapshot, `artifacts/index.json` cache + heal, `gform restore` / `rs`
 
 ## Next (parallel OK)
 

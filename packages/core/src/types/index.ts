@@ -10,6 +10,9 @@ export type {
   RunManifest,
   BatchManifest,
   ArtifactEntry,
+  ArtifactConfigRef,
+  ArtifactIndexEntry,
+  ArtifactIndexFile,
   HistoryRecord,
   ResolvedAnswer,
 } from "./artifacts/index.js";

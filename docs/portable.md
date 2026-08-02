@@ -11,7 +11,7 @@ Default:
     profiles/<name>/storage.json
     profiles/<name>/meta.json
   forms/                 # global library (gform add)
-  artifacts/             # batches + runs
+  artifacts/             # <16-hex> runs/batches, index.json, config.yaml snapshots
   history.jsonl
 ```
 

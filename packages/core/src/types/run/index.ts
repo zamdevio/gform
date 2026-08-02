@@ -21,6 +21,8 @@ export type RunOverrides = {
   policy?: string;
   batchDir?: string;
   batchId?: string;
+  /** Absolute path to the form YAML — snapshotted into the artifact as `config.yaml`. */
+  configPath?: string;
 };
 
 export type BatchOverrides = RunOverrides & {
@@ -54,6 +56,10 @@ export type BatchResult = {
   cancelledBySignal: boolean;
   durationMs: number;
   batchId?: string;
+  /** Top-level artifact id (batch id, or the solo run id). */
+  artifactId?: string;
+  /** Last solo/child run id (hex for solo; `rNN` under a batch). */
+  runId?: string;
 };
 
 export type RunPolicyName = "safe" | "demo" | "load" | "watch";

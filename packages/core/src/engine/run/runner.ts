@@ -30,6 +30,7 @@ import {
   writeBatchManifest,
   writeManifest,
 } from "../artifacts/artifacts.js";
+import { configRefFromDir } from "../artifacts/snapshot.js";
 import { localIso } from "../../utils/time.js";
 import { canAssistHuman, waitForHuman } from "../submit/human.js";
 import { softWallAssistMessage } from "../submit/walls.js";
@@ -77,6 +78,38 @@ async function probePageGates(
     );
   }
 
+  const botCheck =
+    /google\.com\/sorry|\/sorry\/index/i.test(url) ||
+    bodyText.includes("unusual traffic from your computer network") ||
+    bodyText.includes("unusual traffic") ||
+    bodyText.includes("i'm not a robot") ||
+    bodyText.includes("im not a robot") ||
+    (bodyText.includes("about this page") && bodyText.includes("recaptcha"));
+
+  if (botCheck) {
+    if (canAssistHuman(opts.assist) && opts.headed !== false) {
+      await waitForHuman(softWallAssistMessage("captcha"));
+      const afterUrl = page.url();
+      const afterBody = (
+        (await page.locator("body").innerText().catch(() => "")) || ""
+      ).toLowerCase();
+      const stillBot =
+        /google\.com\/sorry|\/sorry\/index/i.test(afterUrl) ||
+        afterBody.includes("unusual traffic") ||
+        afterBody.includes("i'm not a robot") ||
+        afterBody.includes("im not a robot");
+      if (stillBot) {
+        throw new GformError(
+          "Bot-check still present after assist. Solve the CAPTCHA fully, then press Enter — or retry with a quieter network / lower concurrency.",
+        );
+      }
+      return;
+    }
+    throw new GformError(
+      "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges.",
+    );
+  }
+
   const loginWall =
     url.includes("accounts.google.com") ||
     (bodyText.includes("you need permission") && !bodyText.includes("what is your age"));
@@ -115,12 +148,14 @@ export async function runForm(
     policy: overrides.policy,
     batchDir: overrides.batchDir,
     runIndex: overrides.runIndex,
+    configPath: overrides.batchDir ? undefined : overrides.configPath,
   });
 
   setLogSink((line) => appendRunLog(logPath, line));
 
   const answers = extractResolvedAnswers(config);
   const uniqueSig = uniqueFieldSignature(config, answers) ?? undefined;
+  const configRef = configRefFromDir(runDir, overrides.configPath);
 
   const manifest: RunManifest = {
     runId,
@@ -134,6 +169,7 @@ export async function runForm(
     startedAt,
     answers,
     uniqueSignature: uniqueSig,
+    config: configRef,
     effective: {
       headed: overrides.headed ?? config.options.headed,
       auth: Boolean(overrides.auth),
@@ -189,10 +225,22 @@ export async function runForm(
       `${labelPrefix}Opening ${config.name} (UI locale: ${config.options.locale})`,
     );
     logger.debug(`goto ${url}`);
-    await page.goto(url, {
-      waitUntil: "domcontentloaded",
-      timeout: config.options.timeoutMs,
-    });
+    try {
+      await page.goto(url, {
+        waitUntil: "domcontentloaded",
+        timeout: config.options.timeoutMs,
+      });
+    } catch (error) {
+      if (error instanceof GformError) throw error;
+      const msg = error instanceof Error ? error.message : String(error);
+      if (/net::|NS_ERROR_|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|Timeout/i.test(msg)) {
+        throw new GformError(
+          `Navigation failed: ${msg}. Check DNS/VPN/internet, then retry.`,
+          { cause: error },
+        );
+      }
+      throw error;
+    }
     await probePageGates(page, {
       auth: overrides.auth,
       assist: overrides.assist,
@@ -350,6 +398,7 @@ async function runFormBatchInner(
       const { runId, runDir } = createRunDir({
         form: config.name,
         policy: overrides.policy,
+        configPath: overrides.configPath,
       });
       writeManifest(runDir, {
         runId,
@@ -360,6 +409,7 @@ async function runFormBatchInner(
         startedAt: localIso(),
         finishedAt: localIso(),
         reason: "once",
+        config: configRefFromDir(runDir, overrides.configPath),
         paths: { dir: runDir, log: join(runDir, "run.log"), screenshots: join(runDir, "screenshots") },
       });
       appendHistory({
@@ -379,6 +429,8 @@ async function runFormBatchInner(
         aborted: 0,
         cancelledBySignal: false,
         durationMs: Date.now() - startedMs,
+        artifactId: runId,
+        runId,
       };
     }
   }
@@ -403,7 +455,11 @@ async function runFormBatchInner(
 
   const useBatch = repeat > 1;
   const batch = useBatch
-    ? createBatchDir({ form: config.name, policy: overrides.policy })
+    ? createBatchDir({
+        form: config.name,
+        policy: overrides.policy,
+        configPath: overrides.configPath,
+      })
     : undefined;
 
   const batchManifest: BatchManifest | undefined = batch
@@ -411,18 +467,25 @@ async function runFormBatchInner(
         batchId: batch.batchId,
         form: config.name,
         policy: overrides.policy,
+        status: "running",
         startedAt: localIso(),
         repeat,
         concurrency,
         children: [],
+        config: configRefFromDir(batch.batchDir, overrides.configPath),
       }
     : undefined;
+
+  if (batch && batchManifest) {
+    writeBatchManifest(batch.batchDir, batchManifest);
+  }
 
   const indices = Array.from({ length: repeat }, (_, i) => i + 1);
   let failures = 0;
   let skips = 0;
   let successes = 0;
   let aborts = 0;
+  let lastRunId: string | undefined;
   const succeededInBatch = new Set<string>();
   const uniqueSeenInBatch = new Set<string>();
   const abortLogged = new Set<string>();
@@ -455,7 +518,9 @@ async function runFormBatchInner(
           policy: overrides.policy,
           batchDir: batch?.batchDir,
           runIndex,
+          configPath: batch ? undefined : overrides.configPath,
         });
+        lastRunId = runId;
         writeManifest(runDir, {
           runId,
           batchId: batch?.batchId,
@@ -470,6 +535,7 @@ async function runFormBatchInner(
           reason: "unique-field",
           answers,
           uniqueSignature: uniqueSig,
+          config: configRefFromDir(runDir, overrides.configPath),
           paths: {
             dir: runDir,
             log: join(runDir, "run.log"),
@@ -507,7 +573,9 @@ async function runFormBatchInner(
         policy: overrides.policy,
         batchDir: batch?.batchDir,
         runIndex,
+        configPath: batch ? undefined : overrides.configPath,
       });
+      lastRunId = runId;
       writeManifest(runDir, {
         runId,
         batchId: batch?.batchId,
@@ -520,6 +588,7 @@ async function runFormBatchInner(
         startedAt: localIso(),
         finishedAt: localIso(),
         reason: overrides.once ? "once" : "skip-duplicates",
+        config: configRefFromDir(runDir, overrides.configPath),
         paths: {
           dir: runDir,
           log: join(runDir, "run.log"),
@@ -567,6 +636,7 @@ async function runFormBatchInner(
     });
 
     if (result.runDir && result.runId) {
+      lastRunId = result.runId;
       const childStatus = result.ok
         ? "success"
         : result.aborted || isBrowserClosedError(result.error) || isRunAborted()
@@ -733,6 +803,8 @@ async function runFormBatchInner(
     cancelledBySignal,
     durationMs: Date.now() - startedMs,
     batchId: batch?.batchId,
+    artifactId: batch?.batchId ?? lastRunId,
+    runId: lastRunId,
   };
 
   if (hardFail) {

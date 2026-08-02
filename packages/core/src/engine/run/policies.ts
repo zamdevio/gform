@@ -115,6 +115,7 @@ export function mergePolicyWithCli(
     pwTrace: cli.pwTrace,
     debug: cli.debug,
     policy: cli.policy ?? policy?.name,
+    configPath: cli.configPath,
   };
 }
 

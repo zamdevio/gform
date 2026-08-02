@@ -1,38 +1,60 @@
 import {
   existsSync,
   mkdirSync,
-  readdirSync,
-  readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
   appendFileSync,
+  readFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import {
   artifactsDir,
   ensureGformLayout,
   getGformHome,
-  safeSegment,
-  stampId,
 } from "../../paths/home.js";
+import { GformError } from "../../utils/errors.js";
 import type {
   ArtifactEntry,
   BatchManifest,
   RunManifest,
 } from "../../types/artifacts/index.js";
+import { newArtifactId, parseArtifactRef } from "./ids.js";
+import {
+  entriesFromIndex,
+  loadArtifactIndex,
+  removeArtifactIndexEntries,
+  scanArtifactDir,
+  sortArtifactEntries,
+  upsertArtifactIndexEntry,
+} from "./cache.js";
+import { snapshotConfigYaml } from "./snapshot.js";
+
+/** Top-level artifact id for a run/batch dir (batch children map to parent id). */
+function topLevelArtifactId(dir: string, home: string): string | null {
+  const root = resolve(artifactsDir(home));
+  const resolved = resolve(dir);
+  const prefix = root.endsWith(sep) ? root : root + sep;
+  if (resolved !== root && !resolved.startsWith(prefix)) return null;
+  const rel = resolved.slice(prefix.length);
+  const top = rel.split(/[/\\]/)[0];
+  return top || null;
+}
 
 export function createBatchDir(opts: {
   form: string;
   policy?: string;
+  /** Absolute path to the form YAML to snapshot into the batch dir. */
+  configPath?: string;
   home?: string;
 }): { batchId: string; batchDir: string } {
   const home = opts.home ?? getGformHome();
   ensureGformLayout(home);
-  const policyPart = opts.policy ? safeSegment(opts.policy) : "run";
-  const batchId = stampId(`batch_${policyPart}_${safeSegment(opts.form)}`);
+  const batchId = newArtifactId(home);
   const batchDir = join(artifactsDir(home), batchId);
   mkdirSync(batchDir, { recursive: true });
+  if (opts.configPath) {
+    snapshotConfigYaml({ artifactDir: batchDir, sourcePath: opts.configPath });
+  }
   return { batchId, batchDir };
 }
 
@@ -41,6 +63,8 @@ export function createRunDir(opts: {
   policy?: string;
   batchDir?: string;
   runIndex?: number;
+  /** Absolute path to the form YAML (solo runs only — batch parent holds the snapshot). */
+  configPath?: string;
   home?: string;
 }): { runId: string; runDir: string; screenshotsDir: string; logPath: string } {
   const home = opts.home ?? getGformHome();
@@ -54,9 +78,12 @@ export function createRunDir(opts: {
     runId = `r${idx}`;
     runDir = join(opts.batchDir, runId);
   } else {
-    const policyPart = opts.policy ? safeSegment(opts.policy) : "run";
-    runId = stampId(`${policyPart}_${safeSegment(opts.form)}`);
+    runId = newArtifactId(home);
     runDir = join(artifactsDir(home), runId);
+    mkdirSync(runDir, { recursive: true });
+    if (opts.configPath) {
+      snapshotConfigYaml({ artifactDir: runDir, sourcePath: opts.configPath });
+    }
   }
 
   const screenshotsDir = join(runDir, "screenshots");
@@ -67,12 +94,21 @@ export function createRunDir(opts: {
   return { runId, runDir, screenshotsDir, logPath };
 }
 
+function refreshIndexForDir(dir: string, home: string): void {
+  const id = topLevelArtifactId(dir, home);
+  if (!id) return;
+  const scanned = scanArtifactDir(join(artifactsDir(home), id), id);
+  if (scanned) upsertArtifactIndexEntry(scanned, home);
+}
+
 export function writeManifest(runDir: string, manifest: RunManifest): void {
   writeFileSync(join(runDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  refreshIndexForDir(runDir, getGformHome());
 }
 
 export function writeBatchManifest(batchDir: string, manifest: BatchManifest): void {
   writeFileSync(join(batchDir, "batch.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  refreshIndexForDir(batchDir, getGformHome());
 }
 
 export function appendRunLog(logPath: string, line: string): void {
@@ -99,72 +135,68 @@ export function readBatchManifest(batchDir: string): BatchManifest | null {
   }
 }
 
+/** List top-level artifacts via index cache (verifies / auto-heals). Sorted by startedAt desc. */
 export function listArtifactEntries(home = getGformHome()): ArtifactEntry[] {
-  ensureGformLayout(home);
-  const root = artifactsDir(home);
-  if (!existsSync(root)) return [];
-
-  const out: ArtifactEntry[] = [];
-  for (const name of readdirSync(root)) {
-    const path = join(root, name);
-    if (!statSync(path).isDirectory()) continue;
-    const batch = readBatchManifest(path);
-    if (batch) {
-      const status =
-        batch.status ??
-        (batch.finishedAt
-          ? (batch.summary?.cancelled ?? 0) > 0
-            ? "cancelled"
-            : "finished"
-          : "running");
-      out.push({
-        id: name,
-        kind: "batch",
-        path,
-        form: batch.form,
-        policy: batch.policy,
-        status,
-        startedAt: batch.startedAt,
-        repeat: batch.repeat,
-        concurrency: batch.concurrency,
-        mtimeMs: statSync(path).mtimeMs,
-      });
-      continue;
-    }
-    const manifest = readManifest(path);
-    const eff = manifest?.effective ?? {};
-    out.push({
-      id: name,
-      kind: "run",
-      path,
-      form: manifest?.form,
-      policy: manifest?.policy,
-      status: manifest?.status,
-      submit: manifest?.submit?.outcome,
-      startedAt: manifest?.startedAt,
-      durationMs: manifest?.durationMs,
-      headed: typeof eff.headed === "boolean" ? eff.headed : undefined,
-      auth: typeof eff.auth === "boolean" ? eff.auth : undefined,
-      variantMode:
-        typeof eff.variantMode === "string" ? eff.variantMode : undefined,
-      runIndex: manifest?.runIndex,
-      totalRuns: manifest?.totalRuns,
-      mtimeMs: statSync(path).mtimeMs,
-    });
-  }
-
-  return out.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  const file = loadArtifactIndex(home);
+  return sortArtifactEntries(entriesFromIndex(file, home));
 }
 
+/**
+ * Resolve an artifact by id, unique prefix, or `id/r01` / `id:r01` child path.
+ * Throws when the prefix matches multiple top-level ids.
+ */
 export function findArtifact(
   idOrPrefix: string,
   home = getGformHome(),
 ): ArtifactEntry | null {
+  const { id: topRaw, child } = parseArtifactRef(idOrPrefix);
   const entries = listArtifactEntries(home);
-  const exact = entries.find((e) => e.id === idOrPrefix);
-  if (exact) return exact;
-  const matches = entries.filter((e) => e.id.startsWith(idOrPrefix));
-  return matches.length === 1 ? matches[0]! : matches[0] ?? null;
+
+  const exact = entries.find((e) => e.id === topRaw);
+  let top = exact;
+  if (!top) {
+    const matches = entries.filter((e) => e.id.startsWith(topRaw));
+    if (matches.length > 1) {
+      throw new GformError(
+        `Ambiguous artifact id "${topRaw}": ${matches.map((m) => m.id).join(", ")}`,
+      );
+    }
+    top = matches[0] ?? null;
+  }
+  if (!top) return null;
+
+  if (!child) return top;
+
+  if (top.kind !== "batch") {
+    throw new GformError(
+      `Artifact ${top.id} is not a batch — cannot resolve child ${child}`,
+    );
+  }
+  const childDir = join(top.path, child);
+  if (!existsSync(childDir)) {
+    throw new GformError(`Batch child not found: ${top.id}/${child}`);
+  }
+  const manifest = readManifest(childDir);
+  const eff = manifest?.effective ?? {};
+  return {
+    id: `${top.id}/${child}`,
+    kind: "run",
+    path: childDir,
+    form: manifest?.form ?? top.form,
+    policy: manifest?.policy ?? top.policy,
+    status: manifest?.status,
+    submit: manifest?.submit?.outcome,
+    startedAt: manifest?.startedAt,
+    finishedAt: manifest?.finishedAt,
+    durationMs: manifest?.durationMs,
+    headed: typeof eff.headed === "boolean" ? eff.headed : undefined,
+    auth: typeof eff.auth === "boolean" ? eff.auth : undefined,
+    variantMode: typeof eff.variantMode === "string" ? eff.variantMode : undefined,
+    runIndex: manifest?.runIndex,
+    totalRuns: manifest?.totalRuns,
+    hasConfig: Boolean(manifest?.config) || top.hasConfig,
+    mtimeMs: top.mtimeMs,
+  };
 }
 
 export function clearArtifacts(opts: {
@@ -189,6 +221,9 @@ export function clearArtifacts(opts: {
     if (!opts.dryRun) {
       rmSync(entry.path, { recursive: true, force: true });
     }
+  }
+  if (!opts.dryRun && removed.length) {
+    removeArtifactIndexEntries(removed, home);
   }
   return { removed, kept };
 }

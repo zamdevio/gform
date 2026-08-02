@@ -11,10 +11,12 @@ $GFORM_HOME/          (default: $XDG_DATA_HOME/gform or ~/.local/share/gform)
     profiles/<name>/{storage.json,meta.json}
   forms/
   artifacts/
+    index.json        # list/show cache (auto-heals)
+    <16-hex>/         # run or batch (+ config.yaml snapshot)
   history.jsonl
 ```
 
-`ensureGformLayout`, `authProfilesDir`, `formsLibraryDir`, `artifactsDir`, `stampId`, `safeSegment`.
+`ensureGformLayout`, `authProfilesDir`, `formsLibraryDir`, `artifactsDir`, `newArtifactId` (via engine/artifacts), `safeSegment`.
 
 ## Impurity today
 

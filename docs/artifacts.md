@@ -4,17 +4,44 @@
 
 ```text
 $GFORM_HOME/artifacts/
-  2026-…_batch_load_police-…/
-    batch.json
-    r01/manifest.json  run.log  screenshots/  [pw-trace.zip]
-    r02/…
-  2026-…_safe_police-…/          # single run (no batch parent)
+  index.json                 # cache for run list/show (auto-heals)
+  a3f9c1e2b4d60718/          # 16-hex id (no time stamp in the name)
     manifest.json
+    config.yaml              # frozen source YAML for this run
     run.log
     screenshots/
+  b7e14d90c2a81f33/          # batch parent
+    batch.json
+    config.yaml
+    r01/ … rNN/
 ```
 
+Ids are **16 lowercase hex** chars. Sort order for `run list` comes from manifest `startedAt`, not the directory name.
+
+`index.json` is a **cache**, not source of truth. Create/finish write through it; `run list` / `run show` verify dir-set + manifest mtimes and rebuild when stale.
+
 Skipped duplicates / unique-field collisions still get a tiny `manifest.json` (`status: skipped`).
+
+## Config snapshot + restore
+
+Every new run/batch copies the form YAML into `config.yaml` (raw bytes) and records a `config` pointer on the manifest:
+
+```json
+"config": {
+  "path": "config.yaml",
+  "sourcePath": "/home/…/forms/contact.yaml",
+  "sha256": "…"
+}
+```
+
+```bash
+gform restore <id>                 # → $GFORM_HOME/forms/<name>.yaml
+gform restore <id> --save-as other # new name (rewrites YAML name:)
+gform restore <id> --force         # overwrite existing
+gform rs <id> -a other             # alias
+```
+
+If the form already exists, restore refuses unless `--force` or `--save-as`. Older artifacts without `config.yaml` cannot be restored this way.
 
 ## Resolved answers (frozen facts)
 
@@ -67,6 +94,13 @@ gform run list
 gform run show <id>   # full submit block in JSON
 ```
 
+End of a run prints:
+
+```text
+id  a3f9c1e2b4d60718
+→   gform run show a3f9c1e2b4d60718
+```
+
 ## Screenshots vs traces
 
 | Mode | Behavior |
@@ -91,5 +125,7 @@ gform run list
 gform run list --form police-slm-survey --policy load
 gform run list --status success
 gform run show <id-or-prefix>
+gform run show <batch-id>/r01
 gform run last
+gform restore <id>
 ```

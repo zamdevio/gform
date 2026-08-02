@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { localStamp } from "../utils/time.js";
 
 const DEFAULT_SHARE = join(homedir(), ".local", "share", "gform");
 
@@ -74,12 +73,6 @@ export function ensureGformLayout(home = getGformHome()): void {
   if (!existsSync(historyFile(home))) {
     writeFileSync(historyFile(home), "", "utf8");
   }
-}
-
-export function stampId(prefix = ""): string {
-  const ts = localStamp();
-  const rand = Math.random().toString(36).slice(2, 6);
-  return prefix ? `${ts}_${prefix}_${rand}` : `${ts}_${rand}`;
 }
 
 export function safeSegment(value: string): string {

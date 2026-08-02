@@ -16,7 +16,3 @@ export function localIso(d = new Date()): string {
   );
 }
 
-/** Filesystem-safe local stamp for run/batch ids. */
-export function localStamp(d = new Date()): string {
-  return localIso(d).replace(/[:.]/g, "-");
-}
