@@ -174,7 +174,7 @@ export async function runAskRepl(filePath: string): Promise<FormConfig> {
       if (choice === "save") {
         const parsed = formConfigSchema.safeParse(draft);
         if (!parsed.success) {
-          logger.error(
+          logger.err(
             parsed.error.issues
               .map((i) => `${i.path.join(".")}: ${i.message}`)
               .join("\n"),

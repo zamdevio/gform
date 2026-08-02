@@ -29,7 +29,7 @@ $GFORM_HOME/browsers/default.json
 2. else saved `browsers default` — logged as `Using browsers default → …`  
 3. else auto chain Chrome → Brave → Edge → Chromium → Playwright  
 
-`--default-browser` opens the login URL in the **OS** default browser as a reference only (cookies do not transfer). Deprecated alias: `--system-browser`.
+`--default-browser` opens the login URL in the **OS** default browser as a reference only (cookies do not transfer).
 
 ## Setup plans (core)
 

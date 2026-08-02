@@ -55,11 +55,6 @@ export const logger = {
     console.error(line("error", msg, logFormat(r)));
   },
 
-  /** @deprecated use err — kept for drop-in from core logger API */
-  error(msg: string, run?: CliRunOptions): void {
-    logger.err(msg, run);
-  },
-
   tip(msg: string, run?: CliRunOptions, mask?: LoggerMask): void {
     const r = effective(run, mask);
     if (!canEmit(r, "tip")) return;

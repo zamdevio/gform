@@ -14,6 +14,8 @@ export type FormRiskFlags = {
   looksClosed: boolean;
   looksLoginWall: boolean;
   looksAlreadyResponded: boolean;
+  /** Google /sorry or "unusual traffic" / reCAPTCHA interstitial. */
+  looksBotCheck: boolean;
   fillable: boolean;
 };
 

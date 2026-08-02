@@ -5,6 +5,7 @@ import {
   setDebugEnabled,
   setHostEmit,
   setActiveOp,
+  networkErrorMessage,
   type OperationId,
 } from "@zamdevio/gform-core";
 import { preprocessArgv } from "./argv/index.js";
@@ -125,6 +126,11 @@ export async function runCli(argv = process.argv): Promise<void> {
       process.exitCode = 1;
       return;
     }
-    throw error;
+    const msg = networkErrorMessage(error);
+    logger.err(msg);
+    if (getCliRunOptions().debug && error instanceof Error && error.stack) {
+      logger.err(error.stack);
+    }
+    process.exitCode = 1;
   }
 }

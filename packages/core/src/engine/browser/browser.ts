@@ -124,8 +124,6 @@ export async function createAuthProfile(options: {
   requireOpenId?: boolean;
   /** Opt-in: also open the login URL in the OS default browser (cookies do not transfer). */
   openDefaultBrowser?: boolean;
-  /** @deprecated use openDefaultBrowser */
-  openSystemBrowser?: boolean;
 }): Promise<{
   profile: string;
   storagePath: string;
@@ -194,7 +192,7 @@ export async function createAuthProfile(options: {
       logger.info(`Using ${label} (host=${host}, id=${openId})`);
     }
 
-    const openRef = Boolean(options.openDefaultBrowser ?? options.openSystemBrowser);
+    const openRef = Boolean(options.openDefaultBrowser);
     if (openRef) {
       logger.info(
         "Opening login URL in OS default browser (reference only; cookies do not transfer)…",

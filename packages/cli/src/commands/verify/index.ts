@@ -20,7 +20,7 @@ export function registerVerifyCommand(program: Command): void {
         if (row.ok) logger.success(`${row.name} → ${row.path}`);
         else {
           failed += 1;
-          logger.error(`${row.name}: ${row.error}`);
+          logger.err(`${row.name}: ${row.error}`);
         }
       }
       if (failed) process.exitCode = 1;

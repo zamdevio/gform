@@ -25,7 +25,7 @@ export function wallKindForSubmit(outcome: SubmitOutcomeKind): WallKind {
 export function softWallAssistMessage(outcome: SubmitOutcomeKind): string {
   switch (outcome) {
     case "captcha":
-      return "CAPTCHA / bot check — solve it in the browser window (we do not bypass challenges).";
+      return "CAPTCHA / bot check — solve it in the browser window, then press Enter (we do not bypass challenges). Tip: --keep-open / -ko leaves the window open.";
     case "login":
       return "Google login / permission wall — sign in in the browser (or re-run with --auth after `gform auth create` / `activate`).";
     case "validation":

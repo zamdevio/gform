@@ -46,11 +46,6 @@ export function registerAuthCommand(program: Command): void {
       "Also open the login URL in the OS default browser (reference only; cookies do not transfer)",
       false,
     )
-    .option(
-      "--system-browser",
-      "Deprecated alias for --default-browser",
-      false,
-    )
     .action(
       async (
         name: string | undefined,
@@ -58,7 +53,6 @@ export function registerAuthCommand(program: Command): void {
           url?: string;
           open?: string;
           defaultBrowser?: boolean;
-          systemBrowser?: boolean;
         },
       ) => {
         let profile = name?.trim();
@@ -104,9 +98,7 @@ export function registerAuthCommand(program: Command): void {
             startUrl: opts.url,
             openId: open,
             requireOpenId: require,
-            openDefaultBrowser: Boolean(
-              opts.defaultBrowser || opts.systemBrowser,
-            ),
+            openDefaultBrowser: Boolean(opts.defaultBrowser),
           });
           renderSessionInfo(result.session, {
             profile: result.profile,

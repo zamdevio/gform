@@ -40,8 +40,50 @@ function parseFbPublicLoadData(html: string): unknown[] | null {
   }
 }
 
-function detectFlags(html: string): FormRiskFlags {
+/** DNS / offline / TLS failures from `fetch` → clear GformError (never raw TypeError). */
+export function networkErrorMessage(error: unknown, hostHint?: string): string {
+  const err = error instanceof Error ? error : new Error(String(error));
+  const cause =
+    err.cause instanceof Error
+      ? err.cause
+      : err.cause != null
+        ? new Error(String(err.cause))
+        : null;
+  const code =
+    (cause && "code" in cause && typeof (cause as { code?: unknown }).code === "string"
+      ? (cause as { code: string }).code
+      : null) ??
+    ("code" in err && typeof (err as { code?: unknown }).code === "string"
+      ? (err as { code: string }).code
+      : null);
+  const host =
+    hostHint ??
+    (cause && "hostname" in cause && typeof (cause as { hostname?: unknown }).hostname === "string"
+      ? (cause as { hostname: string }).hostname
+      : undefined);
+
+  if (
+    code === "EAI_AGAIN" ||
+    code === "ENOTFOUND" ||
+    code === "ECONNREFUSED" ||
+    code === "ETIMEDOUT" ||
+    code === "ENETUNREACH" ||
+    /getaddrinfo|fetch failed|network/i.test(err.message) ||
+    (cause && /getaddrinfo|fetch failed|network/i.test(cause.message))
+  ) {
+    const where = host ? ` (${host})` : "";
+    return (
+      `Network error${where}: cannot reach Google Forms` +
+      (code ? ` [${code}]` : "") +
+      ". Check DNS/VPN/internet, then retry."
+    );
+  }
+  return cause ? `${err.message}: ${cause.message}` : err.message;
+}
+
+function detectFlags(html: string, finalUrl?: string): FormRiskFlags {
   const lower = html.toLowerCase();
+  const urlLower = (finalUrl ?? "").toLowerCase();
   const captchaAttr = html.match(
     /data-should-execute-invisible-captcha-on-form-submit="(true|false)"/i,
   );
@@ -63,19 +105,29 @@ function detectFlags(html: string): FormRiskFlags {
     lower.includes("you have already filled out this form") ||
     lower.includes("you've already responded");
 
+  const looksBotCheck =
+    urlLower.includes("google.com/sorry") ||
+    urlLower.includes("/sorry/index") ||
+    lower.includes("unusual traffic from your computer network") ||
+    lower.includes("unusual traffic") ||
+    lower.includes("i'm not a robot") ||
+    lower.includes("im not a robot") ||
+    (lower.includes("about this page") && lower.includes("recaptcha"));
+
   const fillable =
     html.includes("formResponse") &&
     (html.includes('id="mG61Hd"') || html.includes("FB_PUBLIC_LOAD_DATA_"));
 
   return {
-    hasFileUpload: false, // filled after parsing questions
+    hasFileUpload: false,
     invisibleCaptchaOnSubmit: captchaAttr
       ? captchaAttr[1]!.toLowerCase() === "true"
       : null,
     looksClosed,
     looksLoginWall,
     looksAlreadyResponded,
-    fillable: fillable && !looksClosed && !looksLoginWall,
+    looksBotCheck,
+    fillable: fillable && !looksClosed && !looksLoginWall && !looksBotCheck,
   };
 }
 
@@ -124,17 +176,29 @@ export async function inspectFormUrl(url: string): Promise<FormInspection> {
   const target = new URL(url);
   target.searchParams.set("hl", "en");
 
-  const response = await fetch(target.toString(), {
-    headers: {
-      "Accept-Language": "en-US,en;q=0.9",
-      "User-Agent":
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-    },
-    redirect: "follow",
-  });
-  const html = await response.text();
+  let response: Response;
+  try {
+    response = await fetch(target.toString(), {
+      headers: {
+        "Accept-Language": "en-US,en;q=0.9",
+        "User-Agent":
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+      },
+      redirect: "follow",
+    });
+  } catch (error) {
+    throw new GformError(networkErrorMessage(error, target.hostname), { cause: error });
+  }
+
+  let html: string;
+  try {
+    html = await response.text();
+  } catch (error) {
+    throw new GformError(networkErrorMessage(error, target.hostname), { cause: error });
+  }
+
   const data = parseFbPublicLoadData(html);
-  const flags = detectFlags(html);
+  const flags = detectFlags(html, response.url);
   const notes: string[] = [];
 
   let formId: string | null = null;
@@ -160,6 +224,11 @@ export async function inspectFormUrl(url: string): Promise<FormInspection> {
   }
   if (flags.invisibleCaptchaOnSubmit === true) {
     notes.push("Invisible captcha flag is on — submit may be challenged.");
+  }
+  if (flags.looksBotCheck) {
+    notes.push(
+      "Google bot-check / unusual-traffic page detected — solve CAPTCHA headed with assist (no bypass).",
+    );
   }
   if (flags.looksClosed) notes.push("Form appears closed / not accepting responses.");
   if (flags.looksLoginWall) notes.push("Login/permission wall detected.");
@@ -196,8 +265,12 @@ export function assertInspectAllowsRun(
       "Hard wall: form is closed / not accepting responses. Nothing to assist.",
     );
   }
+  if (flags.looksBotCheck) {
+    logger.warn(
+      "Google bot-check / unusual traffic — use --headed --assist (or --keep-open) and solve the CAPTCHA in the browser. We do not bypass challenges.",
+    );
+  }
   if (flags.looksLoginWall && !opts.auth) {
-    // Soft wall — allow run when assist can sign in headed, or --auth session.
     logger.warn(
       "Form looks like a login wall. Use --auth after `gform auth create` / `activate`, or --headed (assist) to sign in during the run.",
     );
@@ -217,7 +290,7 @@ export function assertInspectAllowsRun(
       "Form has file-upload questions — automation cannot pick OS files. Add a `pause` step (optional message) and complete uploads by hand.",
     );
   }
-  if (!flags.fillable && !opts.auth) {
+  if (!flags.fillable && !opts.auth && !flags.looksBotCheck) {
     logger.warn(
       "Form does not look fillable anonymously — try --auth or --headed --assist.",
     );
@@ -270,6 +343,7 @@ export function formatInspection(inspection: FormInspection): string {
   lines.push(`  closed: ${inspection.flags.looksClosed}`);
   lines.push(`  loginWall: ${inspection.flags.looksLoginWall}`);
   lines.push(`  alreadyResponded: ${inspection.flags.looksAlreadyResponded}`);
+  lines.push(`  botCheck: ${inspection.flags.looksBotCheck}`);
   lines.push(`  fileUpload: ${inspection.flags.hasFileUpload}`);
   lines.push(
     `  invisibleCaptchaOnSubmit: ${inspection.flags.invisibleCaptchaOnSubmit}`,
