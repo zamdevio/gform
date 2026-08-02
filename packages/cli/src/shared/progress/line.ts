@@ -1,7 +1,10 @@
+import { truncateToDisplayWidth } from "../ansi.js";
 import type { RunEmitter, RunEvent } from "@zamdevio/gform-core";
+import { formatMoreHiddenMessage } from "../listing/format.js";
 import { style } from "../style.js";
-import { clearStderrLines, rewindStderrForRedraw } from "./cursor.js";
-import { formatSubmitParen } from "./format-finished.js";
+import { rewindStderrForRedraw } from "./cursor.js";
+import { formatSubmitParen } from "./format.js";
+import { forceShowCursor, hideCursor, showCursor } from "./terminal.js";
 import type {
   BatchProgressPhase,
   BatchStatusLineOptions,
@@ -51,11 +54,20 @@ function isRunFinishedEvent(event: RunEvent): boolean {
   );
 }
 
+function isBatchSummaryEvent(event: RunEvent): boolean {
+  return (
+    event.type === "run.message" &&
+    event.data != null &&
+    event.data.batchSummary === true
+  );
+}
+
 /** Live mode hushes scrolling spam; worker rows + summary carry the signal. */
 export function shouldHushLiveLog(event: RunEvent): boolean {
   if (event.type !== "run.message") return false;
   if (isLiveProgressOnlyEvent(event)) return true;
   if (isRunFinishedEvent(event)) return true;
+  if (isBatchSummaryEvent(event)) return true;
   if (event.channel === "step") return true;
   if (event.level === "info") return true;
   return false;
@@ -94,7 +106,6 @@ function claimSlot(slots: WorkerSlot[], runIndex: number): WorkerSlot {
     reuse.detail = "starting";
     return reuse;
   }
-  // All busy — attach to first (shouldn't happen if concurrency matches pool).
   const first = slots[0]!;
   first.runIndex = runIndex;
   first.status = "active";
@@ -160,9 +171,21 @@ function detailFromStep(event: RunEvent): string {
   return msg || "…";
 }
 
+function fitLineToTerminal(line: string): string {
+  const cols = process.stderr.columns;
+  if (!Number.isFinite(cols) || !cols || cols <= 2) return line;
+  return truncateToDisplayWidth(line, cols - 1);
+}
+
+function slotLimit(opts: BatchStatusLineOptions, concurrency: number): number {
+  if (opts.full) return concurrency;
+  const top = opts.top ?? 10;
+  return Math.max(1, Math.min(concurrency, top));
+}
+
 /**
- * Live worker panel: one stderr row per concurrency slot + summary line.
- * Hushes info/step/finish spam; warn/error/batch-done still print.
+ * Live worker panel: one stderr row per concurrency slot (+ listing cap) + summary.
+ * Hushes info/step/finish spam; warn/error still print (panel clears around them).
  */
 export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   wrap: (next: RunEmitter) => RunEmitter;
@@ -185,25 +208,62 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
 
   let paintedLineCount = 0;
   let finished = false;
+  let cursorHidden = false;
+  let suspendPaint = false;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
+  let exitHooked = false;
 
-  const clear = (): void => {
-    if (!opts.enabled || paintedLineCount <= 0) return;
-    clearStderrLines(paintedLineCount);
+  const ensureCursorHidden = (): void => {
+    if (cursorHidden || !process.stderr.isTTY) return;
+    process.stderr.write(hideCursor());
+    cursorHidden = true;
+  };
+
+  const restoreCursor = (): void => {
+    if (!cursorHidden) return;
+    process.stderr.write(showCursor());
+    cursorHidden = false;
+  };
+
+  const reclaimBlock = (): void => {
+    if (paintedLineCount <= 0) return;
+    rewindStderrForRedraw(paintedLineCount);
     paintedLineCount = 0;
   };
 
+  const emergencyTeardown = (): void => {
+    stopHeartbeat();
+    reclaimBlock();
+    forceShowCursor();
+    cursorHidden = false;
+  };
+
+  const onSuspend = (): void => {
+    // Ctrl+Z — clear panel + show cursor so the shell prompt isn't haunted.
+    emergencyTeardown();
+  };
+
+  const clear = (): void => {
+    if (!opts.enabled) return;
+    reclaimBlock();
+  };
+
   const paint = (): void => {
-    if (!opts.enabled || finished) return;
+    if (!opts.enabled || finished || suspendPaint) return;
+    ensureCursorHidden();
+    const limit = slotLimit(opts, state.slots.length);
+    const shown = state.slots.slice(0, limit);
+    const hidden = Math.max(0, state.slots.length - shown.length);
     const lines = [
-      ...state.slots.map((s) => formatSlotLine(s, state.total)),
+      ...shown.map((s) => formatSlotLine(s, state.total)),
+      ...(hidden > 0
+        ? [style.dim(formatMoreHiddenMessage(hidden, state.slots.length))]
+        : []),
       formatSummary(state),
     ];
-    if (paintedLineCount > 0) {
-      rewindStderrForRedraw(paintedLineCount);
-    }
+    reclaimBlock();
     for (const line of lines) {
-      process.stderr.write(`\r\x1b[2K${line}\n`);
+      process.stderr.write(`\x1b[K${fitLineToTerminal(line)}\n`);
     }
     paintedLineCount = lines.length;
   };
@@ -211,7 +271,6 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   const observe = (event: RunEvent): void => {
     if (event.type !== "run.message") return;
 
-    // Step / opening detail on the matching worker row
     const stepRun = runIndexFromData(event.data ?? undefined);
     if (event.channel === "step" && stepRun != null) {
       const slot = findSlot(state.slots, stepRun) ?? claimSlot(state.slots, stepRun);
@@ -309,20 +368,44 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   const startHeartbeat = (): void => {
     if (!opts.enabled || heartbeat || finished) return;
     heartbeat = setInterval(() => {
-      if (finished) return;
+      if (finished || suspendPaint) return;
       paint();
     }, HEARTBEAT_MS);
     heartbeat.unref?.();
   };
 
+  const detachSignals = (): void => {
+    process.off("SIGINT", emergencyTeardown);
+    process.off("SIGTERM", emergencyTeardown);
+    process.off("SIGTSTP", onSuspend);
+    if (exitHooked) {
+      process.off("exit", emergencyTeardown);
+      exitHooked = false;
+    }
+  };
+
   const done = (): void => {
+    if (finished) {
+      reclaimBlock();
+      restoreCursor();
+      return;
+    }
     finished = true;
     stopHeartbeat();
-    clear();
+    detachSignals();
+    reclaimBlock();
+    restoreCursor();
   };
 
   const wrap = (next: RunEmitter): RunEmitter => {
     if (!opts.enabled) return next;
+    process.on("SIGINT", emergencyTeardown);
+    process.on("SIGTERM", emergencyTeardown);
+    process.on("SIGTSTP", onSuspend);
+    if (!exitHooked) {
+      process.on("exit", emergencyTeardown);
+      exitHooked = true;
+    }
     startHeartbeat();
     paint();
     return (event) => {
@@ -337,9 +420,11 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
         paint();
         return;
       }
+      suspendPaint = true;
       clear();
       next(event);
       observe(event);
+      suspendPaint = false;
       paint();
     };
   };

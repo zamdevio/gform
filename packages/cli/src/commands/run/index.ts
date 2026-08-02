@@ -18,8 +18,12 @@ import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath } from "../../shared/link/index.js";
-import { canPrintLiveProgress, createBatchStatusLine } from "../../shared/progress/index.js";
-import { createCliRunEmitter } from "../../shared/run/render-run-event.js";
+import {
+  canPrintLiveProgress,
+  createBatchStatusLine,
+  formatRunSummaryBody,
+} from "../../shared/progress/index.js";
+import { createCliRunEmitter } from "../../shared/run/render.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 import { printRunIntro } from "./intro.js";
@@ -228,7 +232,6 @@ export function registerRunCommand(program: Command): void {
     .option(
       "--no-assist",
       "Never pause for human on soft walls (captcha/login/validation)",
-      false,
     )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
     .option("--variant-mode <mode>", "rotate|random")
@@ -245,7 +248,6 @@ export function registerRunCommand(program: Command): void {
     .option(
       "--no-live",
       "Print-and-go logs (disable live worker panel on TTY)",
-      false,
     )
     .action(
       async (
@@ -265,12 +267,14 @@ export function registerRunCommand(program: Command): void {
           skipDuplicates: boolean;
           continueOnError: boolean;
           strict: boolean;
-          noAssist: boolean;
+          /** Commander `--no-assist` → `assist` (default true). */
+          assist: boolean;
           skipInspect: boolean;
           variantMode?: string;
           trace: boolean;
           pwTrace: boolean;
-          noLive: boolean;
+          /** Commander `--no-live` → `live` (default true). */
+          live: boolean;
         },
       ) => {
         if (!form) {
@@ -342,7 +346,7 @@ export function registerRunCommand(program: Command): void {
             skipDuplicates: opts.skipDuplicates,
             continueOnError: opts.continueOnError,
             strict: opts.strict,
-            assist: opts.noAssist ? false : undefined,
+            assist: opts.assist === false ? false : undefined,
             skipInspect: opts.skipInspect,
             variantMode,
             trace: opts.trace,
@@ -368,23 +372,35 @@ export function registerRunCommand(program: Command): void {
 
         logger.debug(`effective run opts=${JSON.stringify(merged)}`);
 
+        const effectiveRepeat = Math.max(1, merged.repeat ?? 1);
+        let effectiveConcurrency = Math.min(5, Math.max(1, merged.concurrency ?? 1));
+        if (effectiveConcurrency > effectiveRepeat) {
+          logger.warn(
+            `--concurrency ${effectiveConcurrency} exceeds --repeat ${effectiveRepeat}; using ${effectiveRepeat} worker${effectiveRepeat === 1 ? "" : "s"} (extra slots would sit idle).`,
+          );
+          effectiveConcurrency = effectiveRepeat;
+        }
+
         const batchOverrides = {
           ...merged,
-          repeat: merged.repeat ?? 1,
-          concurrency: merged.concurrency ?? 1,
+          repeat: effectiveRepeat,
+          concurrency: effectiveConcurrency,
         };
         printRunIntro(config, batchOverrides, {
           formPath,
         });
 
+        // Commander `--no-live` → opts.live === false (default live=true).
         const wantLive = canPrintLiveProgress(runOpts, {
-          noLive: Boolean(opts.noLive),
+          noLive: opts.live === false,
         });
         const statusLine = createBatchStatusLine({
           form: config.name,
-          total: batchOverrides.repeat ?? 1,
-          concurrency: batchOverrides.concurrency ?? 1,
+          total: effectiveRepeat,
+          concurrency: effectiveConcurrency,
           enabled: wantLive,
+          top: runOpts.top,
+          full: runOpts.full,
         });
         const baseEmit = runOpts.json ? undefined : createCliRunEmitter(runOpts);
         if (wantLive && baseEmit) {
@@ -398,6 +414,19 @@ export function registerRunCommand(program: Command): void {
           statusLine.done();
           if (wantLive) {
             setHostEmit(baseEmit);
+            // Core summary is hushes in live — print the slick line here.
+            const summary = formatRunSummaryBody({
+              form: config.name,
+              total: effectiveRepeat,
+              success: result.success,
+              failed: result.failed,
+              skipped: result.skipped,
+              aborted: result.aborted,
+              variantMode: batchOverrides.variantMode,
+              durationMs: result.durationMs,
+            });
+            if (result.cancelledBySignal) logger.warn(summary);
+            else logger.success(summary);
           }
           if (result.cancelledBySignal || result.aborted > 0) status = "fail";
           else if (result.failed > 0) status = "fail";

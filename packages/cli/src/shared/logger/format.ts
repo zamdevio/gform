@@ -2,7 +2,7 @@ import { CLI_NAME } from "../constants/index.js";
 import { style } from "../style.js";
 import type { LogFormatOptions, LogLevel } from "../../types/logger/index.js";
 
-/** Channel colors — i18nprune base + gform tip/verbose/debug. */
+/** Channel colors — base levels + tip/verbose/debug. */
 const levelColor: Record<LogLevel, (s: string) => string> = {
   info: style.ok,
   notice: style.warn,
@@ -17,7 +17,7 @@ function joinLogParts(parts: string[]): string {
   return parts.filter((p) => p.length > 0).join(" ");
 }
 
-/** `[label]` — dim brackets, colored inner (i18nprune). */
+/** `[label]` — dim brackets, colored inner. */
 export function bracketTag(label: string, color: (s: string) => string): string {
   return `${style.dim("[")}${color(label)}${style.dim("]")}`;
 }
@@ -66,12 +66,39 @@ export function stepLine(
   total: number,
   message: string,
   format: LogFormatOptions = {},
+  layer?: { runIndex?: number | null; runTotal?: number | null },
 ): string {
-  const mark = `${style.dim("[")}${style.dim(`${index}/${total}`)}${style.dim("]")}`;
   const parts: string[] = [];
   if (!format.noLogPrefix) parts.push(appPrefix());
-  if (!format.noLogChannel) parts.push(mark);
-  else parts.push(mark);
-  parts.push(message);
+
+  const runIndex = layer?.runIndex;
+  const runTotal = layer?.runTotal;
+  if (
+    typeof runIndex === "number" &&
+    runIndex > 0 &&
+    typeof runTotal === "number" &&
+    runTotal > 1
+  ) {
+    parts.push(
+      `${style.dim("[")}${style.accent("run")}${style.dim(" ")}${style.white(`${runIndex}/${runTotal}`)}${style.dim("]")}`,
+    );
+  }
+
+  parts.push(
+    `${style.dim("[")}${style.blue("step")}${style.dim(" ")}${style.white(`${index}/${total}`)}${style.dim("]")}`,
+  );
+
+  // Core may still prefix `[run i/n]` — drop it once layered tags are present.
+  const body = message.replace(/^\[run \d+\/\d+\]\s*/, "").trim();
+  parts.push(body);
   return joinLogParts(parts);
+}
+
+/** Color `[run i/n]` prefixes on plain info lines (print-and-go). */
+export function styleRunLayerMessage(message: string): string {
+  return message.replace(
+    /^\[run (\d+)\/(\d+)\]\s*/,
+    (_m, a: string, b: string) =>
+      `${style.dim("[")}${style.accent("run")}${style.dim(" ")}${style.white(`${a}/${b}`)}${style.dim("]")} `,
+  );
 }

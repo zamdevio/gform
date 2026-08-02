@@ -4,9 +4,13 @@ import {
   createBatchStatusLine,
   isLiveProgressOnlyEvent,
   shouldHushLiveLog,
-} from "../status-line.js";
+} from "../line.js";
 import { canPrintLiveProgress } from "../policy.js";
-import { formatRunFinishedBody, formatSubmitParen } from "../format-finished.js";
+import {
+  formatRunFinishedBody,
+  formatRunSummaryBody,
+  formatSubmitParen,
+} from "../format.js";
 import { stripAnsiVisible } from "../../ansi.js";
 import type { CliRunOptions } from "../../../types/run/index.js";
 
@@ -45,8 +49,38 @@ describe("formatRunFinishedBody", () => {
   });
 });
 
+describe("formatRunSummaryBody", () => {
+  it("formats single and multi summaries", () => {
+    expect(
+      stripAnsiVisible(
+        formatRunSummaryBody({
+          form: "contact",
+          total: 1,
+          success: 1,
+          failed: 0,
+          skipped: 0,
+          durationMs: 3200,
+        }),
+      ),
+    ).toBe("contact · ✓1 ✗0 ⊘0 · 3.2s");
+    expect(
+      stripAnsiVisible(
+        formatRunSummaryBody({
+          form: "contact",
+          total: 5,
+          success: 3,
+          failed: 1,
+          skipped: 1,
+          variantMode: "rotate",
+          durationMs: 13100,
+        }),
+      ),
+    ).toBe("contact · 5× · ✓3 ✗1 ⊘1 · rotate · 13.1s");
+  });
+});
+
 describe("shouldHushLiveLog", () => {
-  it("hushes info, step, and runFinished; keeps warn", () => {
+  it("hushes info, step, runFinished, and batchSummary; keeps warn", () => {
     expect(
       shouldHushLiveLog({
         type: "run.message",
@@ -64,6 +98,16 @@ describe("shouldHushLiveLog", () => {
         level: "notice",
         message: "Finished",
         data: { runFinished: true, form: "c", submit: "ok" },
+      }),
+    ).toBe(true);
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "notice",
+        message: "Done",
+        data: { batchSummary: true, success: 1, failed: 0, skipped: 0, total: 1 },
       }),
     ).toBe(true);
     expect(
@@ -152,6 +196,32 @@ describe("createBatchStatusLine", () => {
     expect(flat).toContain("contact");
     expect(flat).toContain("1/2");
     live.done();
+  });
+
+  it("respects -T listing cap for worker rows", () => {
+    const writes: string[] = [];
+    vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
+      writes.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write);
+    Object.defineProperty(process.stderr, "isTTY", { value: true, configurable: true });
+
+    const live = createBatchStatusLine({
+      form: "contact",
+      total: 5,
+      concurrency: 5,
+      enabled: true,
+      top: 2,
+    });
+    live.wrap(() => {});
+    const flat = writes.map(stripAnsiVisible).join("");
+    expect(flat).toContain("…and 3 more");
+    expect(flat).toContain("showing 2 of 5");
+    live.done();
+    const after = writes.map(stripAnsiVisible).join("");
+    // done() reclaim should not leave the more-line as the only lasting content expectation —
+    // just ensure teardown does not throw.
+    expect(after.length).toBeGreaterThan(0);
   });
 
   it("is a no-op wrap when disabled", () => {

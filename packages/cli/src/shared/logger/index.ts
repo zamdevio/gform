@@ -80,9 +80,16 @@ export const logger = {
     console.error(line("debug", msg, logFormat(r)));
   },
 
-  step(index: number, total: number, msg: string, run?: CliRunOptions, mask?: LoggerMask): void {
+  step(
+    index: number,
+    total: number,
+    msg: string,
+    run?: CliRunOptions,
+    mask?: LoggerMask,
+    layer?: { runIndex?: number | null; runTotal?: number | null },
+  ): void {
     const r = effective(run, mask);
     if (!canEmit(r, "info")) return;
-    console.log(stepLine(index, total, msg, logFormat(r)));
+    console.log(stepLine(index, total, msg, logFormat(r), layer));
   },
 };

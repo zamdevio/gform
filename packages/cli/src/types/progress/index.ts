@@ -6,6 +6,10 @@ export type BatchStatusLineOptions = {
   total: number;
   concurrency: number;
   enabled: boolean;
+  /** Max worker rows to paint (from `-T` / `--top`). */
+  top?: number;
+  /** Show every worker row (from `-F` / `--full`). */
+  full?: boolean;
 };
 
 export type WorkerSlotStatus = "idle" | "active" | "ok" | "fail" | "skip" | "abort";

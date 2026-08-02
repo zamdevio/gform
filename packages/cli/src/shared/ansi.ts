@@ -37,6 +37,53 @@ export function visibleWidth(s: string): number {
   return width;
 }
 
+/**
+ * Fit one painted line to the terminal width (avoid wrap → empty-gap redraw bugs).
+ * Keeps ANSI where possible; truncates by visible columns.
+ */
+export function truncateToDisplayWidth(s: string, maxCols: number): string {
+  if (maxCols <= 0) return "";
+  if (visibleWidth(s) <= maxCols) return s;
+  const ellipsis = "…";
+  const budget = Math.max(1, maxCols - visibleWidth(ellipsis));
+  let out = "";
+  let width = 0;
+  // Walk code points; drop ANSI sequences intact when possible
+  let i = 0;
+  while (i < s.length) {
+    if (s[i] === "\u001b") {
+      // OSC-8 hyperlink or SGR — copy through terminator
+      if (s.startsWith("\u001b]8;", i)) {
+        const bel = s.indexOf("\u0007", i);
+        const st = s.indexOf("\u001b\\", i);
+        let end = -1;
+        if (bel !== -1 && (st === -1 || bel < st)) end = bel + 1;
+        else if (st !== -1) end = st + 2;
+        if (end === -1) break;
+        out += s.slice(i, end);
+        i = end;
+        continue;
+      }
+      if (s[i + 1] === "[") {
+        let j = i + 2;
+        while (j < s.length && !/[a-zA-Z]/.test(s[j]!)) j += 1;
+        if (j < s.length) j += 1;
+        out += s.slice(i, j);
+        i = j;
+        continue;
+      }
+    }
+    const cp = s.codePointAt(i)!;
+    const ch = String.fromCodePoint(cp);
+    const w = charWidth(cp);
+    if (width + w > budget) break;
+    out += ch;
+    width += w;
+    i += cp > 0xffff ? 2 : 1;
+  }
+  return `${out}${ellipsis}`;
+}
+
 export function header(
   title: string,
   options?: { subtitle?: string; mark?: string; minWidth?: number },

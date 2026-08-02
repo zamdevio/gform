@@ -17,7 +17,7 @@ function statusStyle(status: string): string {
 
 function yn(v: boolean | undefined): string | undefined {
   if (v == null) return undefined;
-  return v ? "yes" : "no";
+  return v ? style.ok("yes") : style.dim("no");
 }
 
 export function renderRunManifest(
@@ -28,20 +28,22 @@ export function renderRunManifest(
   const eff = manifest.effective ?? {};
   listing.meta(
     {
-      runId: manifest.runId,
-      batch: manifest.batchId,
-      form: manifest.form,
+      runId: style.bold(manifest.runId),
+      batch: manifest.batchId ? style.bold(manifest.batchId) : undefined,
+      form: style.bold(style.white(manifest.form)),
       url: manifest.url ? linkUrl(manifest.url) : undefined,
-      policy: manifest.policy,
-      status: manifest.status,
-      submit: manifest.submit?.outcome,
+      policy: manifest.policy ? style.accent(manifest.policy) : undefined,
+      status: statusStyle(manifest.status),
+      submit: manifest.submit?.outcome
+        ? statusStyle(manifest.submit.outcome)
+        : undefined,
       index:
         manifest.runIndex != null && manifest.totalRuns != null
-          ? `${manifest.runIndex}/${manifest.totalRuns}`
+          ? style.white(`${manifest.runIndex}/${manifest.totalRuns}`)
           : undefined,
       headed: yn(typeof eff.headed === "boolean" ? eff.headed : undefined),
       auth: yn(typeof eff.auth === "boolean" ? eff.auth : undefined),
-      variant: typeof eff.variantMode === "string" ? eff.variantMode : undefined,
+      variant: typeof eff.variantMode === "string" ? style.accent(eff.variantMode) : undefined,
       started: manifest.startedAt,
       finished: manifest.finishedAt,
       duration:
@@ -127,16 +129,20 @@ export function renderBatchManifest(
   const run = getCliRunOptions();
   listing.meta(
     {
-      batchId: batch.batchId,
-      form: batch.form,
-      policy: batch.policy,
-      status: batch.status ?? (batch.finishedAt ? "finished" : "running"),
+      batchId: style.bold(batch.batchId),
+      form: style.bold(style.white(batch.form)),
+      policy: batch.policy ? style.accent(batch.policy) : undefined,
+      status: statusStyle(batch.status ?? (batch.finishedAt ? "finished" : "running")),
       repeat: String(batch.repeat),
       concurrency: String(batch.concurrency),
       started: batch.startedAt,
       finished: batch.finishedAt,
-      success: batch.summary ? String(batch.summary.success) : undefined,
-      failed: batch.summary ? String(batch.summary.failed) : undefined,
+      success: batch.summary ? style.ok(String(batch.summary.success)) : undefined,
+      failed: batch.summary
+        ? batch.summary.failed > 0
+          ? style.err(String(batch.summary.failed))
+          : style.white(String(batch.summary.failed))
+        : undefined,
       skipped: batch.summary ? String(batch.summary.skipped) : undefined,
       cancelled:
         batch.summary?.cancelled != null

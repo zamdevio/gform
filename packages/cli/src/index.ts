@@ -17,7 +17,7 @@ import { maybePrintCommandBanner } from "./shared/banner.js";
 import { CLI_ROOT_TAGLINE } from "./shared/constants/index.js";
 import { logger } from "./shared/logger/index.js";
 import { canPrintCommandBanner } from "./shared/logger/policy.js";
-import { createCliRunEmitter } from "./shared/run/render-run-event.js";
+import { createCliRunEmitter } from "./shared/run/render.js";
 import { getCliRunOptions, setCliRunOptions } from "./shared/run-options.js";
 import { ensureUpdateCacheRefreshed } from "./shared/update/index.js";
 
