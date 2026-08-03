@@ -11,6 +11,7 @@ Contributor-only planning and systems maps. **`docs/`** is user-facing; **`maint
 | **What to build next** | [`phases/active-phase.md`](phases/active-phase.md) |
 | **Form parse / fill** | [`shipped/core/parse.md`](shipped/core/parse.md) | **Shipped** (F0–F3); follow-ons for checkbox-grid / duration fixtures |
 | **Form config / show / zip** | [`phases/policy.md`](phases/policy.md) | P0 landed; **P1+ next** (`gform show`, pickers, zip) |
+| **Export (library → disk)** | [`phases/export.md`](phases/export.md) | **Draft** — after P1; `add` = import (no `import` cmd) |
 | **Core refactor (waves)** | [`phases/refactor.md`](phases/refactor.md) |
 | **Terminal protocols / live / timers** | [`phases/terminal.md`](phases/terminal.md) |
 | **version + state cache** | [`phases/version.md`](phases/version.md) |

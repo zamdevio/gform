@@ -29,10 +29,15 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Worker max 16** + unique/`-sd` notices; knip barrels trimmed
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
 - **[`parse.md`](../shipped/core/parse.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata (**shipped**)
+- Docs **agents** + **schema** pages; stamped YAML header → schema/agents; edit `--editor` agent handoff; form constants URL helpers in core
 
 ## Next (ordered)
 
-1. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — **unblocked** after form F3
+1. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — **next product wave** (unblocked after form F3)
 2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
 4. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
+
+## Drafted (not next)
+
+- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after P1, or parallel only if P1 is idle and export stays library-scoped.
