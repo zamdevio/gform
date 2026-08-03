@@ -23,4 +23,4 @@ export {
   FORM_QUESTION_TYPES,
   FORM_NON_ANSWERABLE_TYPES,
   COLLECT_EMAIL_MODE,
-} from "./form-types.js";
+} from "./form.js";
