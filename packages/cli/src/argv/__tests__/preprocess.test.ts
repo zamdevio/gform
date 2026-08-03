@@ -24,6 +24,7 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("ren", "a", "b"))).toEqual(argv("rename", "a", "b"));
     expect(preprocessArgv(argv("br", "list"))).toEqual(argv("browsers", "list"));
     expect(preprocessArgv(argv("rs", "abc"))).toEqual(argv("restore", "abc"));
+    expect(preprocessArgv(argv("sh", "abc"))).toEqual(argv("show", "abc"));
   });
 
   it("maps run group subcommand aliases", () => {
@@ -126,6 +127,7 @@ describe("resolveHelpTopicToken", () => {
     expect(resolveHelpTopicToken(null, "ver")).toBe("verify");
     expect(resolveHelpTopicToken(null, "br")).toBe("browsers");
     expect(resolveHelpTopicToken(null, "ls")).toBe("list");
+    expect(resolveHelpTopicToken(null, "sh")).toBe("show");
     expect(resolveHelpTopicToken("run", "ls")).toBe("list");
     expect(resolveHelpTopicToken("run", "sh")).toBe("show");
   });

@@ -30,7 +30,7 @@ import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js
 import { style } from "../../shared/style.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
 import { printRunIntro } from "./intro.js";
-import { renderBatchManifest, renderRunManifest } from "./show.js";
+import { renderBatchManifest, renderRunManifest, executeShowArtifact } from "./show.js";
 import { pickAuthProfile } from "../auth/pick.js";
 
 export function registerRunCommand(program: Command): void {
@@ -135,41 +135,11 @@ export function registerRunCommand(program: Command): void {
       false,
     )
     .action((id: string, opts: { json: boolean; verbose: boolean }) => {
-      const started = Date.now();
-      const runOpts = getCliRunOptions();
-      const entry = findArtifact(id);
-      if (!entry) {
-        throw new GformError(`Artifact not found: ${id}`);
-      }
-      if (entry.kind === "batch") {
-        const batch = readBatchManifest(entry.path);
-        if (!batch) throw new GformError(`Batch manifest missing: ${entry.path}`);
-        if (opts.json || runOpts.json) {
-          console.log(
-            runOpts.jsonPretty !== false
-              ? JSON.stringify(batch, null, 2)
-              : JSON.stringify(batch),
-          );
-          return;
-        }
-        renderBatchManifest(batch, {
-          path: entry.path,
-          startedMs: started,
-          verbose: opts.verbose,
-        });
-        return;
-      }
-      const manifest = readManifest(entry.path);
-      if (!manifest) throw new GformError(`Run manifest missing: ${entry.path}`);
-      if (opts.json || runOpts.json) {
-        console.log(
-          runOpts.jsonPretty !== false
-            ? JSON.stringify(manifest, null, 2)
-            : JSON.stringify(manifest),
-        );
-        return;
-      }
-      renderRunManifest(manifest, { path: entry.path, startedMs: started });
+      executeShowArtifact(id, {
+        json: opts.json,
+        verbose: opts.verbose,
+        footerOp: "run show",
+      });
     });
 
   run

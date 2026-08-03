@@ -1,6 +1,7 @@
 /** Positional subcommand shorthand → canonical name (top-level only). */
 export const POSITIONAL_COMMAND_ALIASES: Readonly<Record<string, string>> = {
   ls: "list",
+  sh: "show",
   rm: "delete",
   ver: "verify",
   insp: "inspect",

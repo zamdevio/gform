@@ -57,6 +57,7 @@ Multi-char shorts (`-jp`, `-nlc`, `-nlp`) and command aliases (`ls`, `rm`, `ver`
 | alias | command |
 |---|---|
 | `ls` | `list` |
+| `sh` | `show` (also `run sh` → `run show`) |
 | `rm` | `delete` |
 | `ver` | `verify` |
 | `insp` | `inspect` |

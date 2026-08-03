@@ -4,6 +4,7 @@
  */
 export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   list: "forms on the search path",
+  show: "run or batch details",
   init: "scaffold a form from a public URL",
   add: "install a form into the library",
   rename: "rename a library form",

@@ -17,6 +17,16 @@ describe("formatCommandHelpExtras", () => {
     expect(raw).toContain(`${DOCS_SITE_ORIGIN}/commands/run`);
   });
 
+  it("appends root appendix for empty path", () => {
+    const program = new Command().name("gform").description("root");
+    const raw = formatCommandHelpExtras(program);
+    expect(raw).toContain("Workflows:");
+    expect(raw).toContain("Examples:");
+    expect(raw).toContain("gform show <id>");
+    expect(raw).toContain("Documentation:");
+    expect(raw).toContain(`${DOCS_SITE_ORIGIN}/guide`);
+  });
+
   it("returns empty for unknown paths", () => {
     const program = new Command().name("gform");
     const ghost = program.command("ghost");

@@ -1,7 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BatchManifest, RunManifest } from "@zamdevio/gform-core";
-import { formatAnswersBlock, readManifest } from "@zamdevio/gform-core";
+import {
+  findArtifact,
+  formatAnswersBlock,
+  GformError,
+  readBatchManifest,
+  readManifest,
+} from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
@@ -22,7 +28,13 @@ function yn(v: boolean | undefined): string | undefined {
 
 export function renderRunManifest(
   manifest: RunManifest,
-  opts: { path: string; startedMs: number; logTail?: boolean; nested?: boolean },
+  opts: {
+    path: string;
+    startedMs: number;
+    logTail?: boolean;
+    nested?: boolean;
+    footerOp?: string;
+  },
 ): void {
   const run = getCliRunOptions();
   const eff = manifest.effective ?? {};
@@ -118,13 +130,13 @@ export function renderRunManifest(
   }
 
   if (!opts.nested) {
-    listing.footer("run show", "ok", Date.now() - opts.startedMs, run);
+    listing.footer(opts.footerOp ?? "run show", "ok", Date.now() - opts.startedMs, run);
   }
 }
 
 export function renderBatchManifest(
   batch: BatchManifest,
-  opts: { path: string; startedMs: number; verbose?: boolean },
+  opts: { path: string; startedMs: number; verbose?: boolean; footerOp?: string },
 ): void {
   const run = getCliRunOptions();
   listing.meta(
@@ -181,5 +193,53 @@ export function renderBatchManifest(
     listing.moreHidden(slice, run);
   }
 
-  listing.footer("run show", "ok", Date.now() - opts.startedMs, run);
+  listing.footer(opts.footerOp ?? "run show", "ok", Date.now() - opts.startedMs, run);
+}
+
+/** Shared by top-level `show` / `sh` and `run show`. */
+export function executeShowArtifact(
+  id: string,
+  opts: { json?: boolean; verbose?: boolean; footerOp?: string } = {},
+): void {
+  const started = Date.now();
+  const runOpts = getCliRunOptions();
+  const footerOp = opts.footerOp ?? "show";
+  const entry = findArtifact(id);
+  if (!entry) {
+    throw new GformError(`Artifact not found: ${id}`);
+  }
+  if (entry.kind === "batch") {
+    const batch = readBatchManifest(entry.path);
+    if (!batch) throw new GformError(`Batch manifest missing: ${entry.path}`);
+    if (opts.json || runOpts.json) {
+      console.log(
+        runOpts.jsonPretty !== false
+          ? JSON.stringify(batch, null, 2)
+          : JSON.stringify(batch),
+      );
+      return;
+    }
+    renderBatchManifest(batch, {
+      path: entry.path,
+      startedMs: started,
+      verbose: Boolean(opts.verbose),
+      footerOp,
+    });
+    return;
+  }
+  const manifest = readManifest(entry.path);
+  if (!manifest) throw new GformError(`Run manifest missing: ${entry.path}`);
+  if (opts.json || runOpts.json) {
+    console.log(
+      runOpts.jsonPretty !== false
+        ? JSON.stringify(manifest, null, 2)
+        : JSON.stringify(manifest),
+    );
+    return;
+  }
+  renderRunManifest(manifest, {
+    path: entry.path,
+    startedMs: started,
+    footerOp,
+  });
 }

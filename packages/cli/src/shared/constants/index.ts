@@ -12,16 +12,12 @@ export const CLEAN_SCOPES = ["artifacts", "history", "auth"] as const satisfies 
   Exclude<CleanScope, "all">
 >;
 
-/** Docs / GitHub URL helpers — owned by core; no CLI shim files. */
+/** Docs / GitHub URL helpers used by CLI — owned by core. */
 export {
   DOCS_SITE_ORIGIN,
   docsCommandUrl,
   docsPageUrl,
-  FORM_CONFIG_SCHEMA_REPO_PATH,
-  GITHUB_DEFAULT_BRANCH,
-  GITHUB_REPO_ORIGIN,
   formConfigSchemaBlobUrl,
-  githubBlobUrl,
 } from "@zamdevio/gform-core";
 
 export { commandSubtitle } from "./subtitles.js";

@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import { CLI_NAME, docsCommandUrl } from "../constants/index.js";
+import { CLI_NAME, docsCommandUrl, docsPageUrl } from "../constants/index.js";
 import type { CommandHelpExtra } from "../../types/help/index.js";
 
 const NOTE_LIVE =
@@ -12,6 +12,30 @@ const NOTE_JSON = "Use global -j / --json when this command supports machine-rea
  * `docs` is a command slug under the docs site (`DOCS_SITE_ORIGIN/commands/<slug>`).
  */
 const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
+  /** Root `gform` / `gform -h` / `gform help` (empty path). */
+  "": {
+    workflows: [
+      "List forms              list",
+      "Show a past run         show <id>",
+      "Scaffold + fill         init <url> -n <name> → edit → verify → run",
+      "Browse artifacts        run list · show <id>",
+    ],
+    examples: [
+      `${CLI_NAME} list`,
+      `${CLI_NAME} show <id>`,
+      `${CLI_NAME} init https://docs.google.com/forms/d/e/…/viewform -n contact`,
+      `${CLI_NAME} run <form>`,
+      `${CLI_NAME} run list`,
+      `${CLI_NAME} help run`,
+    ],
+    related: ["list", "show", "run", "init", "doctor"],
+    notes: [
+      NOTE_LIST,
+      NOTE_JSON,
+      "Form names list, show, last (and aliases ls, sh) are reserved — they collide with artifact browse cmds.",
+    ],
+    docsPage: "guide",
+  },
   list: {
     workflows: [
       "Browse library          list",
@@ -22,6 +46,25 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     related: ["inspect", "run", "verify"],
     notes: [NOTE_LIST, NOTE_JSON],
     docs: "list",
+  },
+  show: {
+    workflows: [
+      "Inspect a run           show <id>",
+      "Verbose batch           show <batch-id> -v",
+      "Same under run          run show <id>",
+    ],
+    examples: [
+      `${CLI_NAME} show <id>`,
+      `${CLI_NAME} sh <id>`,
+      `${CLI_NAME} show <id> -v`,
+      `${CLI_NAME} run show <id>`,
+    ],
+    related: ["run list", "run last", "restore", "list"],
+    notes: [
+      NOTE_LIST,
+      "Top-level show / sh is the same payload as run show / run sh.",
+    ],
+    docs: "run",
   },
   init: {
     workflows: [
@@ -243,7 +286,9 @@ export function formatCommandHelpExtras(cmd: Command): string {
     extra.related?.length ? [extra.related.join("  ·  ")] : [],
   );
   appendSection(lines, "Notes:", extra.notes ?? []);
-  if (extra.docs) {
+  if (extra.docsPage) {
+    lines.push("", `Documentation: ${docsPageUrl(extra.docsPage)}`);
+  } else if (extra.docs) {
     lines.push("", `Documentation: ${docsCommandUrl(extra.docs)}`);
   }
   return lines.length ? lines.join("\n") : "";

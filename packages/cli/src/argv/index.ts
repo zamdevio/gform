@@ -20,6 +20,7 @@ const VERSION_SHORT_FLAG = "-V";
 /** Top-level command tokens (+ aliases) so `doctor -V` is not rewritten. */
 const KNOWN_COMMAND_FIRST_TOKEN = new Set([
   "list",
+  "show",
   "init",
   "add",
   "rename",

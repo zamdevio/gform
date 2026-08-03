@@ -6,7 +6,7 @@
  * block (including a previous stamp) before writing the canonical lines.
  */
 
-import { docsPageUrl } from "../shared/constants/docs.js";
+import { docsPageUrl } from "../shared/constants/index.js";
 
 export const FORM_YAML_HEADER_MARKER = "# gform form —";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docsPageUrl } from "../../shared/constants/docs.js";
+import { docsPageUrl } from "../../shared/constants/index.js";
 import {
   formatFormYamlHeader,
   hasCanonicalFormYamlHeader,
