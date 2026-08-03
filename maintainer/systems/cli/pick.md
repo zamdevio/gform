@@ -1,14 +1,16 @@
 # Shared TTY pickers
 
-> **Status:** P1 pickers + show enrich shipped. Deferred: edit/delete/rename form pick; restore artifact pick; zip persona rows (P2).
+> **Status:** Form + artifact pick fan-out complete (incl. edit/delete/rename/restore). Zip persona rows remain P2.
 
 ## Goal
 
-One CLI primitive for “missing required target → pick from a list,” used by forms, artifacts, auth, and browsers. No silent first-item for forms/artifacts in non-TTY (scripts must pass the arg).
+One CLI primitive for “missing required target → pick from a list,” used by forms, artifacts, auth, and browsers. No silent first-item for forms/artifacts when non-interactive (scripts / CI must pass the arg).
 
 ## Approach
 
 Thin `pickOne` + domain wrappers (`pickFormName`, `pickArtifactId`; auth/browsers call the same core).
+
+Interactive gate: same as destructive confirms — TTY **and** not `CI` / `GITHUB_ACTIONS` / `--json` / `--silent`.
 
 ## Layout
 
@@ -19,12 +21,13 @@ packages/cli/src/shared/pick/
   form.ts       # pickFormName + form chip
   artifact.ts   # pickArtifactId + artifact chip
   style.ts      # shared chip colors / duration / when
+  pageSize.ts   # Top 3…15 viewport
   __tests__/
 ```
 
 Auth/browsers keep `commands/*/pick.ts` call-site paths; they delegate to `pickOne`.
 
-## Non-TTY
+## Non-interactive
 
 | Domain | Policy |
 |--------|--------|
@@ -37,7 +40,11 @@ Auth/browsers keep `commands/*/pick.ts` call-site paths; they delegate to `pickO
 |---------|----------|
 | `gform show [form]` | `pickFormName` |
 | `gform inspect [target]` | `pickFormName` (URL still typed when given) |
+| `gform edit [form]` | `pickFormName` |
+| `gform delete [target]` | `pickFormName` (`all` stays typed) |
+| `gform rename [from] [to]` | pick `<from>`; one arg = new name |
 | `gform run show [id]` | `pickArtifactId` |
+| `gform restore [id]` | `pickArtifactId` |
 | `gform auth activate/delete/show/verify` | `pickAuthProfile` (show/verify highlight active) |
 | `gform browsers check` | `pickBrowserOpenId` |
 | `gform browsers default --pick` / set without id | `pickBrowserOpenId` |
@@ -50,15 +57,6 @@ Auth/browsers keep `commands/*/pick.ts` call-site paths; they delegate to `pickO
 | `gform browsers default` (no id, no `--pick`) | **show** current default |
 | `gform browsers setup` | setup **catalog** |
 | `gform verify` | whole library |
-
-## Deferred (next form-pick fan-out)
-
-| Command | Planned |
-|---------|---------|
-| `gform edit [form]` | `pickFormName` |
-| `gform delete [target]` | form pick (not for `all`) |
-| `gform rename [from] [to]` | pick `<from>` only |
-| `gform restore [id]` | artifact pick |
 
 **Locked:** `gform run` no-arg stays help — never a form picker.
 

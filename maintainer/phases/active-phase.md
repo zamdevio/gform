@@ -34,7 +34,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 
 ## Next (ordered)
 
-1. **[`policy.md`](policy.md)** P2 (`variantMode: zip` + agent/schema/header refresh) — **next product wave**. Leftover form picks (edit/delete/rename) optional before or after. See [`../systems/cli/pick.md`](../systems/cli/pick.md).
+1. **[`policy.md`](policy.md)** P2 (`variantMode: zip` + agent/schema/header refresh) — **next product wave**. See [`../systems/cli/pick.md`](../systems/cli/pick.md) (form/artifact picks complete).
 2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
 4. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)

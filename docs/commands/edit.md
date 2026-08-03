@@ -7,6 +7,7 @@ For the **YAML contract** (options, steps, pools, unique, variants), read [schem
 ## open in editor (default)
 
 ```bash
+gform edit                         # TTY: pick a form
 gform edit contact
 gform edit contact --editor cursor
 gform edit contact --editor code

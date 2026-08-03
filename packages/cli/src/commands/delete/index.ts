@@ -6,9 +6,11 @@ import {
   previewLibraryForms,
 } from "@zamdevio/gform-core";
 import { confirmDestructive } from "../../shared/confirm.js";
+import { lookupFromOpts } from "../../shared/helpers.js";
 import { listing } from "../../shared/listing/index.js";
 import { linkPath } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
+import { pickFormName } from "../../shared/pick/index.js";
 import { style } from "../../shared/style.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
 
@@ -16,12 +18,22 @@ export function registerDeleteCommand(program: Command): void {
   program
     .command("delete")
     .description("Delete form YAML(s) from the global library only")
-    .argument("<target>", "Form name or 'all'")
+    .argument(
+      "[target]",
+      "Form name, 'all', or omit for TTY form picker",
+    )
     .option("--yes", "Skip confirm (required non-TTY / CI)", false)
-    .action(async (target: string, opts: { yes: boolean }) => {
+    .action(async (target: string | undefined, opts: { yes: boolean }) => {
       const timer = attachWallTimer();
       try {
-        if (target === "all") {
+        const resolved =
+          target?.trim() ||
+          (await pickFormName(lookupFromOpts({}), {
+            usage:
+              "Pass a form name or 'all' (non-interactive). Example: gform delete <form>",
+          }));
+
+        if (resolved === "all") {
           const preview = previewLibraryForms();
           listing.meta({
             library: linkPath(`${getGformHome()}/forms`),
@@ -59,11 +71,11 @@ export function registerDeleteCommand(program: Command): void {
         }
 
         const preview = previewLibraryForms().find(
-          (f) => f.name === target.replace(/\.(ya?ml)$/i, ""),
+          (f) => f.name === resolved.replace(/\.(ya?ml)$/i, ""),
         );
         listing.meta({
           library: linkPath(`${getGformHome()}/forms`),
-          target: preview?.name ?? target,
+          target: preview?.name ?? resolved,
         });
         listing.blank();
         if (preview) {
@@ -72,11 +84,11 @@ export function registerDeleteCommand(program: Command): void {
           );
           listing.detail(linkPath(preview.path));
         } else {
-          listing.summary(`Would delete library form named: ${target}`);
+          listing.summary(`Would delete library form named: ${resolved}`);
         }
 
         const ok = await confirmDestructive({
-          message: `Delete library form "${preview?.name ?? target}"?`,
+          message: `Delete library form "${preview?.name ?? resolved}"?`,
           yes: opts.yes,
         });
         if (!ok) {
@@ -85,7 +97,7 @@ export function registerDeleteCommand(program: Command): void {
           listing.footer("delete", "fail", timer.elapsedMs());
           return;
         }
-        const path = deleteLibraryForm(target);
+        const path = deleteLibraryForm(resolved);
         logger.success(`Deleted ${linkPath(path)}`);
         listing.footer("delete", "ok", timer.elapsedMs());
       } finally {

@@ -7,6 +7,7 @@ For generated data, use [clean.md](./clean.md).
 ## delete one form
 
 ```bash
+gform delete                       # TTY: pick a form
 gform delete contact
 gform rm contact                      # alias
 gform delete contact --yes            # skip confirm

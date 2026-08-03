@@ -1,5 +1,6 @@
 import { GformError } from "@zamdevio/gform-core";
 import { isPromptCancel } from "../../edit/cancel.js";
+import { isInteractiveHost } from "../confirm.js";
 import { argvHas } from "../helpers.js";
 import { logger } from "../logger/index.js";
 import { select } from "../prompt.js";
@@ -22,7 +23,7 @@ type PickOneOptions<T> = {
   /** Thrown when the user cancels the TTY select (Esc). */
   cancelError?: string;
   /**
-   * Multi-choice, non-TTY:
+   * Multi-choice, non-interactive:
    * - `"error"` — throw `nonTtyError` (forms / artifacts)
    * - `"first"` — first choice (auth default)
    * - function — custom resolve (browsers preferred/ready)
@@ -33,10 +34,6 @@ type PickOneOptions<T> = {
   /** Highlight this value initially (when present in choices). */
   default?: T;
 };
-
-function isTty(): boolean {
-  return Boolean(process.stdin.isTTY && process.stdout.isTTY);
-}
 
 function pickKeysHelpTip(keys: [key: string, action: string][]): string {
   const withJump: [string, string][] = [
@@ -55,12 +52,11 @@ function explicitTopRequest(): number | undefined {
 }
 
 /**
- * Shared TTY/non-TTY pick: empty → error; one → auto; else select or nonTty policy.
+ * Shared pick: empty → error; one → auto; else interactive select or non-interactive policy.
  * Select goes through `shared/prompt` → `duringPrompt` (wall timer pauses while waiting).
  *
- * Viewport: default 10, `-T` clamped to 3…15, never taller than the choice list.
- * Long lists use inquirer’s paginated window (`loop: false`) — pointer stays in the
- * window while rows scroll (library default for lists taller than `pageSize`).
+ * Interactive only when {@link isInteractiveHost} (TTY + not CI / json / silent).
+ * Viewport: default 10, Top (`-T`/`--top`) clamped to 3…15, never taller than the list.
  */
 export async function pickOne<T>(opts: PickOneOptions<T>): Promise<T> {
   const { choices } = opts;
@@ -71,7 +67,7 @@ export async function pickOne<T>(opts: PickOneOptions<T>): Promise<T> {
     return choices[0]!.value;
   }
 
-  if (!isTty()) {
+  if (!isInteractiveHost()) {
     if (opts.nonTty === "error") {
       throw new GformError(
         opts.nonTtyError ??

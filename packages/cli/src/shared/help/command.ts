@@ -91,10 +91,16 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     docs: "add",
   },
   edit: {
-    workflows: ["Interactive edit       edit <form>", "Open pools / unique    edit <form>"],
-    examples: [`${CLI_NAME} edit contact`],
+    workflows: [
+      "Interactive edit       edit [form]",
+      "Open pools / unique    edit <form> --ask",
+    ],
+    examples: [`${CLI_NAME} edit`, `${CLI_NAME} edit contact`],
     related: ["verify", "run", "inspect"],
-    notes: ["Use step pools when you plan --repeat so each wave gets distinct answers."],
+    notes: [
+      "Omit the form on a TTY to pick from the library.",
+      "Use step pools when you plan --repeat so each wave gets distinct answers.",
+    ],
     docs: "edit",
   },
   verify: {
@@ -230,17 +236,28 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   },
   restore: {
     examples: [
+      `${CLI_NAME} restore`,
       `${CLI_NAME} restore <id>`,
       `${CLI_NAME} rs <id> --save-as contact2`,
     ],
     related: ["run show", "add"],
-    notes: ["--save-as cannot use reserved run names (list, show, last, ls, sh)."],
+    notes: [
+      "Omit the id on a TTY to pick from artifacts.",
+      "--save-as cannot use reserved run names (list, show, last, ls, sh).",
+    ],
     docs: "restore",
   },
   rename: {
-    examples: [`${CLI_NAME} rename contact contact2`, `${CLI_NAME} ren old new -f`],
+    examples: [
+      `${CLI_NAME} rename <to>`,
+      `${CLI_NAME} rename contact contact2`,
+      `${CLI_NAME} ren old new -f`,
+    ],
     related: ["list", "add"],
-    notes: ["Target name cannot be a reserved run subcommand (list, show, last, ls, sh)."],
+    notes: [
+      "One arg = new name (pick current). Two args = from → to.",
+      "Target name cannot be a reserved run subcommand (list, show, last, ls, sh).",
+    ],
     docs: "rename",
   },
   version: {
@@ -253,9 +270,16 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     docs: "version",
   },
   delete: {
-    examples: [`${CLI_NAME} delete contact`, `${CLI_NAME} rm contact -y`],
+    examples: [
+      `${CLI_NAME} delete`,
+      `${CLI_NAME} delete contact`,
+      `${CLI_NAME} rm contact -y`,
+    ],
     related: ["list", "clean"],
-    notes: ["Destructive — TTY confirms; CI / non-TTY need -y."],
+    notes: [
+      "Omit the target on a TTY to pick a form (`all` stays typed).",
+      "Destructive — TTY confirms; CI / non-TTY need -y.",
+    ],
     docs: "delete",
   },
   help: {

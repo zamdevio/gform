@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GformError } from "@zamdevio/gform-core";
 import { pickOne } from "../one.js";
 
@@ -13,6 +13,13 @@ const selectMock = vi.mocked(select);
 describe("pickOne", () => {
   const prevIn = process.stdin.isTTY;
   const prevOut = process.stdout.isTTY;
+  const prevCi = process.env.CI;
+  const prevGa = process.env.GITHUB_ACTIONS;
+
+  beforeEach(() => {
+    delete process.env.CI;
+    delete process.env.GITHUB_ACTIONS;
+  });
 
   afterEach(() => {
     Object.defineProperty(process.stdin, "isTTY", {
@@ -23,6 +30,10 @@ describe("pickOne", () => {
       value: prevOut,
       configurable: true,
     });
+    if (prevCi === undefined) delete process.env.CI;
+    else process.env.CI = prevCi;
+    if (prevGa === undefined) delete process.env.GITHUB_ACTIONS;
+    else process.env.GITHUB_ACTIONS = prevGa;
     selectMock.mockReset();
   });
 
@@ -81,6 +92,31 @@ describe("pickOne", () => {
         nonTtyError: "pass an id",
       }),
     ).rejects.toThrow(/pass an id/);
+  });
+
+  it("CI=1 forces non-interactive even on TTY", async () => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: true,
+      configurable: true,
+    });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      configurable: true,
+    });
+    process.env.CI = "1";
+    await expect(
+      pickOne({
+        message: "x",
+        choices: [
+          { name: "a", value: "1" },
+          { name: "b", value: "2" },
+        ],
+        emptyError: "empty",
+        nonTty: "error",
+        nonTtyError: "pass an id",
+      }),
+    ).rejects.toThrow(/pass an id/);
+    expect(selectMock).not.toHaveBeenCalled();
   });
 
   it("non-TTY multi with first policy returns first", async () => {

@@ -5,6 +5,7 @@ Recover a form YAML from a run artifact's frozen `config.yaml` snapshot. Every r
 ## basic usage
 
 ```bash
+gform restore                      # TTY: pick an artifact
 gform restore a3f9c1e2b4d60718
 gform rs a3f9c1e2                  # prefix match works
 gform restore a3f9c1e2/r01          # child run inside a batch

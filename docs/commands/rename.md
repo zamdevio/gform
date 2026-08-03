@@ -5,6 +5,7 @@ Rename a form in the global library and its cwd `./forms/` twin if one exists.
 ## basic usage
 
 ```bash
+gform rename contact-v2            # TTY: pick current name → rename to contact-v2
 gform rename contact contact-v2
 gform ren old-name new-name           # alias
 gform rename contact contact-v2 --force
