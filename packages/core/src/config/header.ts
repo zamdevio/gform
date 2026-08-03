@@ -6,14 +6,17 @@
  * block (including a previous stamp) before writing the canonical lines.
  */
 
+import { docsPageUrl } from "../shared/constants/docs.js";
+
 export const FORM_YAML_HEADER_MARKER = "# gform form —";
 
+/** ≤ ~8 lines — keep in sync with docs/schema + edit agent handoff (policy P2 reviews). */
 export const FORM_YAML_HEADER_LINES = [
-  `${FORM_YAML_HEADER_MARKER} https://thegform.pages.dev/commands/edit`,
-  "# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random|zip",
-  "# zip = equal-length pools → persona row i on --repeat",
-  "# steps: radio|checkbox|text|select|next|back|submit|pause|wait (+ pool/pools, note)",
-  "# gform show <form>  ·  gform edit <form> --ask  ·  gform inspect <form>",
+  `${FORM_YAML_HEADER_MARKER} ${docsPageUrl("schema")}`,
+  `# agents — ${docsPageUrl("agents")}`,
+  "# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random",
+  "# steps: text|radio|checkbox|select|next|back|submit|pause|wait (+ pool/pools, note)",
+  "# gform verify <form>  ·  edit <form> --ask  ·  inspect <form>  ·  run <form>",
 ] as const;
 
 /** Header block ending with a blank line (before `name:`). */

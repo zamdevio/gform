@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { docsPageUrl } from "../../shared/constants/docs.js";
 import {
   formatFormYamlHeader,
   hasCanonicalFormYamlHeader,
@@ -22,6 +23,14 @@ describe("formatFormYamlHeader", () => {
     expect(h.split("\n").filter((l) => l.startsWith("#")).length).toBeLessThanOrEqual(
       8,
     );
+  });
+
+  it("links schema + agents docs (no unshipped show/zip as live)", () => {
+    const h = formatFormYamlHeader();
+    expect(h).toContain(docsPageUrl("schema"));
+    expect(h).toContain(docsPageUrl("agents"));
+    expect(h).not.toContain("gform show");
+    expect(h).not.toMatch(/variantMode rotate\|random\|zip/);
   });
 });
 
@@ -58,7 +67,7 @@ describe("stampFormYaml", () => {
       SAMPLE_BODY,
     ].join("\n");
     const stamped = stampFormYaml(stale);
-    expect(stamped).toContain("https://thegform.pages.dev/commands/edit");
+    expect(stamped).toContain(docsPageUrl("schema"));
     expect(stamped).not.toContain("outdated line");
     expect(stamped).not.toContain("old.example");
     expect(stampFormYaml(stamped)).toBe(stamped);
