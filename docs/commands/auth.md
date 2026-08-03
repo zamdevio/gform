@@ -42,7 +42,7 @@ Shows name, active marker, verify status, email, storage path.
 ## verify
 
 ```bash
-gform auth verify
+gform auth verify                     # TTY picker (active highlighted)
 gform auth verify work
 gform auth verify work --headless
 ```
@@ -60,6 +60,7 @@ Exit code 1 on invalid or inconclusive.
 ## show metadata
 
 ```bash
+gform auth show                       # TTY picker (active highlighted)
 gform auth show work
 gform auth show -j
 ```

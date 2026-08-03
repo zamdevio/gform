@@ -11,7 +11,11 @@ gform inspect 'https://docs.google.com/forms/d/e/…/viewform'
 gform insp contact                   # alias
 ```
 
-Pass a **URL** directly, or a form name/path (gform loads the YAML and inspects its `url:` field).
+Pass a **URL** directly, or a form name/path (gform loads the YAML and inspects its `url:` field). On a TTY, omit the target to pick a form from the library.
+
+```bash
+gform inspect              # TTY: pick a form, then inspect its url
+```
 
 ## risk flags
 

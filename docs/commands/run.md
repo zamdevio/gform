@@ -104,6 +104,7 @@ gform run <form> --policy demo --headed   # demo already headed; explicit is fin
 ```bash
 gform run list
 gform run list --form <form>
+gform run show             # TTY: pick an artifact
 gform run show <id>
 gform run last
 ```

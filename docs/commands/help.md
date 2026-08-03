@@ -67,6 +67,8 @@ Multi-char shorts (`-jp`, `-nlc`, `-nlp`) and command aliases (`ls`, `rm`, `ver`
 | `rs` | `restore` |
 | `run ls` | `run list` |
 | `run sh` | `run show` |
+| `browsers ls` / `br ls` | `browsers list` |
+| `auth ls` | `auth list` |
 
 ## online docs
 

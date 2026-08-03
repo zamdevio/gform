@@ -23,7 +23,8 @@ Full reference: [commands/](./commands/README.md).
 | `gform rename <from> <to>` (`ren`) | Rename — [commands/rename.md](./commands/rename.md) |
 | `gform edit <form>` | Editor / `--ask` — [commands/edit.md](./commands/edit.md) |
 | `gform verify [target]` (`ver`) | Zod-check — [commands/verify.md](./commands/verify.md) |
-| `gform inspect <target>` (`insp`) | Risk flags — [commands/inspect.md](./commands/inspect.md) |
+| `gform inspect [target]` (`insp`) | Risk flags — [commands/inspect.md](./commands/inspect.md) |
+| `gform show [form]` (`sh`) | Resolved form config — [commands/show.md](./commands/show.md) |
 | `gform run <form>` | Execute — [commands/run.md](./commands/run.md) |
 | `gform run list\|show\|last` | Artifacts — [commands/run.md](./commands/run.md#browse-past-runs) |
 | `gform restore <id>` (`rs`) | Restore YAML — [commands/restore.md](./commands/restore.md) |

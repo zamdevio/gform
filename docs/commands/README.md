@@ -12,6 +12,7 @@ For narrative guides (paths, auth sessions, artifacts), see the [docs index](../
 | `edit` | [edit.md](./edit.md) | editor or `--ask` REPL |
 | `verify` | [verify.md](./verify.md) | Zod schema check |
 | `inspect` | [inspect.md](./inspect.md) | public metadata + risk flags |
+| `show` | [show.md](./show.md) | resolved form config (options, pools, steps) |
 | `list` | [list.md](./list.md) | resolvable forms on the search path |
 | `auth` | [auth.md](./auth.md) | Google session profiles (CLI) |
 | `browsers` | [browsers.md](./browsers.md) | discover, check, default, setup |

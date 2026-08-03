@@ -8,7 +8,9 @@ For host-specific setup notes (WSL, Linux `.deb`, status meanings), see [browser
 
 ```bash
 gform browsers list
-gform br list                         # alias
+gform browsers ls                     # alias
+gform br list
+gform br ls
 gform browsers list --json
 ```
 
@@ -27,7 +29,6 @@ Ids: `chrome` · `brave` · `msedge` · `chromium` · `playwright` (bundled).
 ```bash
 gform browsers check
 gform browsers check chrome
-gform br test msedge                  # alias: test
 ```
 
 Headless launch + close. Confirms Playwright can control the browser. Exit code 1 on failure.
@@ -37,11 +38,13 @@ Run this after setup or when auth create fails to launch.
 ## default browser
 
 ```bash
-gform browsers default                # show current
+gform browsers default                # show current (no picker — intentional)
 gform browsers default chrome         # set
-gform browsers default --pick         # TTY picker
+gform browsers default --pick         # TTY picker to set
 gform browsers default --clear        # back to auto-discovery
 ```
+
+No-arg `default` **shows** the saved default (or tips how to set). Picker is opt-in via `--pick` or by omitting the id when setting (same as `--pick`).
 
 Saved to `$GFORM_HOME/browsers/default.json`. `gform auth create` uses this automatically (override per-create with `--open <id>`).
 

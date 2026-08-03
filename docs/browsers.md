@@ -8,7 +8,7 @@ gform drives a Chromium-family browser through **Playwright**. Cookies for `auth
 gform browsers                 # help (short: br)
 gform br list                  # same as browsers list
 gform browsers list            # paths, ready/found/missing, ★ default
-gform browsers check chrome    # headless launch smoke test (alias: test)
+gform browsers check chrome    # headless launch smoke test
 gform browsers default chrome  # auth create prefers this
 gform browsers default --pick
 gform browsers default --clear

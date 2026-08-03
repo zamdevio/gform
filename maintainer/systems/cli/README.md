@@ -11,6 +11,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | [`auth.md`](auth.md) | Multi-profile Google sessions |
 | [`browsers.md`](browsers.md) | Launch targets, default, check/probe |
 | [`doctor.md`](doctor.md) | Host health (`doctor` / `--auth` / `--browser`) |
+| [`pick.md`](pick.md) | Shared TTY `pickOne` + form/artifact helpers |
 
 ## Stack
 
@@ -23,7 +24,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | Listing | `shared/listing/` |
 | Run flags | `shared/run-options.ts` |
 | Help / banner | `shared/{help,banner,ansi}.ts` + `help/command.ts` ([`help.md`](help.md)) |
-| Prompts | `@inquirer/prompts` |
+| Prompts | `@inquirer/prompts` via `shared/prompt` + `shared/pick` |
 | Build | `tsup` → `dist/cli.js` |
 
 ## Aliases (summary)

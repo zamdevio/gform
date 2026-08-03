@@ -158,7 +158,7 @@ Shows: provenance-ready options, unique, variantMode, pool lengths / zip row cou
 | `gform show` | pick form |
 | `gform inspect` | pick form |
 | `gform run` (parent) | **help** (no picker) |
-| `gform run show` | stays **artifact** id flow — never a form picker |
+| `gform run show` | **artifact** id or TTY artifact pick — never a form picker |
 
 Shared `pickFormName()` + `duringPrompt`. Empty library → tip `init` / `add`.
 
@@ -212,10 +212,13 @@ IDE open (`edit` without `--ask`, or after ask) and init scaffold still get the 
 ### P1 — `gform show` + form pickers
 
 1. `commands/show/` + docs/sidebar/help.
-2. Pickers on `show` / `inspect` (all pickers use `duringPrompt`).
-3. Show prints pools / zip row preview.
+2. Shared `shared/pick` (`pickOne`) + form pickers on `show` / `inspect`; artifact picker on `run show` (optional `[id]`). Auth/browsers pickers delegate to the same core.
+3. Show prints pools / zip row preview (**partial** — enrich still open; zip rows land with P2).
 
-**Done:** no-arg show/inspect pick on TTY; `run` still help.
+**Done (picker wave):** no-arg show/inspect pick on TTY; `run show` artifact pick on TTY; `run` still help; non-TTY forms/artifacts require an explicit arg.  
+**Still open in P1:** richer show (provenance polish / zip row preview once zip exists).
+
+See [`systems/cli/pick.md`](../systems/cli/pick.md).
 
 ### P2 — Zip + schema flex
 
