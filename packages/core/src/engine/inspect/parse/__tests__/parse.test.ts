@@ -35,6 +35,7 @@ describe("parseFormModel", () => {
     expect(view.questionCount).toBe(
       view.questions.filter((q) => q.answerable).length,
     );
+    expect(view.questions.every((q) => Array.isArray(q.rows))).toBe(true);
   });
 
   it("maps title (6) and collect-email on register fixture", () => {

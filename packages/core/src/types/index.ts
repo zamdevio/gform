@@ -33,6 +33,7 @@ export type {
 } from "./run/index.js";
 export type {
   InspectQuestion,
+  InspectFieldRow,
   CollectEmailMode,
   FormRiskFlags,
   FormModel,

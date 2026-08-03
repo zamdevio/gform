@@ -6,6 +6,7 @@ import {
 import type {
   CollectEmailMode,
   FormRiskFlags,
+  InspectFieldRow,
   InspectQuestion,
 } from "../../../types/inspect/index.js";
 import { htmlDataAttr, stripHtml } from "./html.js";
@@ -21,6 +22,32 @@ function questionTypeName(typeCode: number): string {
 function itemAnswerable(type: string): boolean {
   if (FORM_NON_ANSWERABLE_TYPES.has(type)) return false;
   return true;
+}
+
+function parseFieldRow(field: unknown[]): InspectFieldRow {
+  let entryId: number | null = null;
+  let required: boolean | null = null;
+  let label: string | null = null;
+  const options: string[] = [];
+
+  if (typeof field[0] === "number") entryId = field[0];
+  if (typeof field[2] === "number") required = field[2] === 1;
+  if (Array.isArray(field[1])) {
+    for (const opt of field[1] as unknown[]) {
+      if (Array.isArray(opt) && typeof opt[0] === "string" && opt[0].trim()) {
+        options.push(opt[0]);
+      }
+    }
+  }
+  // Grid row label often lives at field[3] as string[] or string
+  if (Array.isArray(field[3]) && field[3].every((x) => typeof x === "string")) {
+    const parts = (field[3] as string[]).map((s) => s.trim()).filter(Boolean);
+    if (parts.length) label = parts.join(" — ");
+  } else if (typeof field[3] === "string" && field[3].trim()) {
+    label = field[3].trim();
+  }
+
+  return { entryId, label, required, options };
 }
 
 export function readCollectEmailMode(data: unknown[] | null): CollectEmailMode | null {
@@ -118,33 +145,27 @@ export function parseFormItems(data: unknown[]): {
     const type = questionTypeName(typeCode);
     if (type.startsWith("unknown_")) unknown.add(typeCode);
 
-    let entryId: number | null = null;
-    let required: boolean | null = null;
-    const options: string[] = [];
-
+    const rows: InspectFieldRow[] = [];
     const fields = item[4];
-    if (Array.isArray(fields) && Array.isArray(fields[0])) {
-      const field = fields[0] as unknown[];
-      if (typeof field[0] === "number") entryId = field[0];
-      if (typeof field[2] === "number") required = field[2] === 1;
-      if (Array.isArray(field[1])) {
-        for (const opt of field[1] as unknown[]) {
-          if (Array.isArray(opt) && typeof opt[0] === "string" && opt[0].trim()) {
-            options.push(opt[0]);
-          }
-        }
+    if (Array.isArray(fields)) {
+      for (const raw of fields) {
+        if (!Array.isArray(raw)) continue;
+        rows.push(parseFieldRow(raw as unknown[]));
       }
     }
 
+    const primary = rows[0];
     items.push({
       id,
       title,
       type,
       typeCode,
-      entryId,
-      required,
-      options,
+      entryId: primary?.entryId ?? null,
+      required: primary?.required ?? null,
+      options: primary?.options ?? [],
       answerable: itemAnswerable(type),
+      // Multi-row only when more than one entry (grids). Singles keep rows=[].
+      rows: rows.length > 1 ? rows : [],
     });
   }
 

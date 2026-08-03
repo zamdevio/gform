@@ -32,6 +32,7 @@ export type {
   RunPolicyName,
   StepRunOptions,
   InspectQuestion,
+  InspectFieldRow,
   CollectEmailMode,
   FormRiskFlags,
   FormModel,

@@ -164,13 +164,13 @@ Runtime / product:
 
 **Done:** `gform inspect` on those two URLs shows `rating` / `[title]`, collect-email yes/no; no `unknown_6` / `unknown_18` for those cases; gate green.
 
-### F1 — Init mapping honesty
+### F1 — Init mapping honesty — **landed**
 
-1. `stepsFromModel`: rating + linear → `radio` + pool; dropdown → `select`; title/media skip; file → skip + pause comment.
-2. Grid: one scaffolded step per row (MC → radio; checkbox grid → checkbox) once rows parse.
-3. Date/time: best-effort scaffold (dedicated action if already planned; else text + clear note).
+1. `stepsFromInspection`: rating + linear → `radio` + pool; **dropdown → `select`**; title skip; file → skip + pause tip.
+2. Grid: parse **all** `item[4][i]` into `rows`; scaffold one radio step per row (`Title — row label`).
+3. Date/time: text scaffold + format notes (dedicated actions remain F2/F3).
 
-**Done:** `gform init` YAML for feedback form has radio pools `1…5` for ratings; registration titles are comments only.
+**Done:** init YAML uses `select` for dropdowns; ratings keep radio pools; titles are comments; gate green.
 
 ### F2 — Fill handlers (standard answerable set)
 

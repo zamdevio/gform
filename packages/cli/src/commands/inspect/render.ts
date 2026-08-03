@@ -120,6 +120,19 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
       if (q.options.length) {
         listing.detail(q.options.join(` ${style.dim("·")} `));
       }
+      if (q.rows.length > 1) {
+        listing.detail(
+          style.dim(
+            `${q.rows.length} rows` +
+              (q.rows[0]?.label
+                ? ` · ${q.rows
+                    .slice(0, 3)
+                    .map((r) => r.label ?? "?")
+                    .join(", ")}${q.rows.length > 3 ? "…" : ""}`
+                : ""),
+          ),
+        );
+      }
     }
     listing.moreHidden(slice);
   }

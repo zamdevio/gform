@@ -1,3 +1,11 @@
+export type InspectFieldRow = {
+  entryId: number | null;
+  /** Grid row label when FB provides one. */
+  label: string | null;
+  required: boolean | null;
+  options: string[];
+};
+
 export type InspectQuestion = {
   id: number | null;
   title: string;
@@ -8,6 +16,11 @@ export type InspectQuestion = {
   options: string[];
   /** False for title / section / media chrome. */
   answerable: boolean;
+  /**
+   * Multi-entry widgets (MC grid, etc.). Empty/omitted for single-field questions.
+   * Init/fill expand one step per row when present.
+   */
+  rows: InspectFieldRow[];
 };
 
 /**

@@ -29,7 +29,57 @@ function defaultTextValue(question: string): string {
   return `TODO: answer for ${question}`;
 }
 
-function stepsFromInspection(inspection: FormInspection): string[] {
+function defaultDateValue(): string {
+  return "2026-01-15";
+}
+
+function defaultTimeValue(): string {
+  return "09:30";
+}
+
+function emitRadioLike(
+  lines: string[],
+  question: string,
+  options: string[],
+): void {
+  const value = options[0] ?? "TODO";
+  lines.push("  - action: radio");
+  lines.push(`    question: ${yamlQuote(question)}`);
+  lines.push(`    value: ${yamlQuote(value)}`);
+  if (options.length > 1) {
+    lines.push(`    pool: [${options.map(yamlQuote).join(", ")}]`);
+  }
+}
+
+function emitSelect(lines: string[], question: string, options: string[]): void {
+  const value = options[0] ?? "TODO";
+  lines.push("  - action: select");
+  lines.push(`    question: ${yamlQuote(question)}`);
+  lines.push(`    value: ${yamlQuote(value)}`);
+  if (options.length > 1) {
+    lines.push(`    pool: [${options.map(yamlQuote).join(", ")}]`);
+  }
+}
+
+function emitCheckbox(
+  lines: string[],
+  question: string,
+  options: string[],
+): void {
+  const values = options.slice(0, 1);
+  lines.push("  - action: checkbox");
+  lines.push(`    question: ${yamlQuote(question)}`);
+  lines.push(`    values: [${values.map(yamlQuote).join(", ")}]`);
+}
+
+function emitText(lines: string[], question: string, value: string): void {
+  lines.push("  - action: text");
+  lines.push(`    question: ${yamlQuote(question)}`);
+  lines.push(`    value: ${yamlQuote(value)}`);
+}
+
+/** Scaffold steps from shared inspection / FormModel view. */
+export function stepsFromInspection(inspection: FormInspection): string[] {
   const lines: string[] = ["steps:"];
   let pendingSection = false;
 
@@ -53,43 +103,66 @@ function stepsFromInspection(inspection: FormInspection): string[] {
     }
 
     if (q.type === "file_upload") {
-      lines.push(`  # SKIP unsupported file upload: ${yamlQuote(q.title)}`);
+      lines.push(`  # SKIP file upload: ${yamlQuote(q.title)}`);
+      lines.push(
+        `  # tip: add action: pause (optional message) before/after the upload; complete by hand`,
+      );
+      continue;
+    }
+
+    if (q.type === "grid" && q.rows.length > 0) {
+      lines.push(`  # grid: ${yamlQuote(q.title)} (${q.rows.length} rows)`);
+      for (const [i, row] of q.rows.entries()) {
+        const label = row.label?.trim() || `Row ${i + 1}`;
+        const question = `${q.title} — ${label}`;
+        emitRadioLike(lines, question, row.options);
+      }
+      continue;
+    }
+
+    if (q.type === "dropdown") {
+      emitSelect(lines, q.title, q.options);
       continue;
     }
 
     if (
       q.type === "multiple_choice" ||
-      q.type === "dropdown" ||
       q.type === "linear_scale" ||
       q.type === "rating"
     ) {
-      const value = q.options[0] ?? "TODO";
-      lines.push("  - action: radio");
-      lines.push(`    question: ${yamlQuote(q.title)}`);
-      lines.push(`    value: ${yamlQuote(value)}`);
-      if (q.options.length > 1) {
-        lines.push(`    pool: [${q.options.map(yamlQuote).join(", ")}]`);
-      }
+      emitRadioLike(lines, q.title, q.options);
       continue;
     }
 
     if (q.type === "checkboxes") {
-      const values = q.options.slice(0, 1);
-      lines.push("  - action: checkbox");
-      lines.push(`    question: ${yamlQuote(q.title)}`);
-      lines.push(`    values: [${values.map(yamlQuote).join(", ")}]`);
+      emitCheckbox(lines, q.title, q.options);
       continue;
     }
 
-    // short_text / paragraph / date / time / unknown → text
-    lines.push("  - action: text");
-    lines.push(`    question: ${yamlQuote(q.title)}`);
-    lines.push(`    value: ${yamlQuote(defaultTextValue(q.title))}`);
+    if (q.type === "date") {
+      lines.push(`  # date — confirm locale/format on the live form`);
+      emitText(lines, q.title, defaultDateValue());
+      continue;
+    }
+
+    if (q.type === "time") {
+      lines.push(`  # time — confirm 24h vs am/pm; duration subtype is F3`);
+      emitText(lines, q.title, defaultTimeValue());
+      continue;
+    }
+
+    if (q.type.startsWith("unknown_")) {
+      lines.push(
+        `  # unknown type ${q.typeCode} — review / map in form parse catalog`,
+      );
+      emitText(lines, q.title, defaultTextValue(q.title));
+      continue;
+    }
+
+    // short_text / paragraph / leftover
+    emitText(lines, q.title, defaultTextValue(q.title));
   }
 
-  if (pendingSection) {
-    // last page still needs submit; next already emitted between sections
-  }
   lines.push("  - action: submit");
   return lines;
 }
