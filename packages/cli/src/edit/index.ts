@@ -5,6 +5,7 @@ import {
 } from "@zamdevio/gform-core";
 import { runAskRepl } from "./menu.js";
 import { openInEditor } from "./editor.js";
+import { formatEditorAgentPrompt } from "./agent.js";
 import { duringPrompt } from "../shared/timer/index.js";
 import { listing } from "../shared/listing/index.js";
 import { logger } from "../shared/logger/index.js";
@@ -14,6 +15,13 @@ import type { EditAskResult } from "../types/edit/index.js";
 
 function resolveEditPath(target: string, lookup: LookupOptions = {}): string {
   return resolveFormPath(target, lookup);
+}
+
+function printEditorAgentHandoff(formPath: string): void {
+  logger.tip("Agent handoff — paste into your coding agent after the editor closes:");
+  console.log("");
+  console.log(formatEditorAgentPrompt(formPath));
+  console.log("");
 }
 
 export async function editForm(opts: {
@@ -38,6 +46,7 @@ export async function editForm(opts: {
         openInEditor(path, opts.editor);
       });
       logger.info(`Opened editor after ask · ${linkPath(path)}`);
+      printEditorAgentHandoff(path);
     }
     return { path, ask };
   }
@@ -58,5 +67,6 @@ export async function editForm(opts: {
   await duringPrompt(async () => {
     openInEditor(path, opts.editor);
   });
+  printEditorAgentHandoff(path);
   return { path };
 }

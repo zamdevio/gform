@@ -25,10 +25,11 @@ Default output: `$GFORM_HOME/forms/<name>.yaml` (the global library). The form t
 | file_upload | skip + `pause` tip |
 | section | `# ---` + `next` between pages |
 
-You still need real answers (or pools) for a successful submit.
+You still need real answers (or pools) for a successful submit. After a successful init, the CLI tips you toward edit:
 
 ```bash
-gform edit contact --ask       # fill answers interactively
+gform edit contact --ask                          # fill answers interactively
+gform edit contact --editor vim|nano|cursor       # open YAML, then agent handoff prompt
 gform verify contact
 gform run contact --policy demo
 ```

@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { join } from "node:path";
 import { formsLibraryDir, initFormFromUrl } from "@zamdevio/gform-core";
+import { docsCommandUrl } from "../../shared/constants/index.js";
 import { linkPath } from "../../shared/link/index.js";
 import { listing } from "../../shared/listing/index.js";
 import { logger } from "../../shared/logger/index.js";
@@ -46,6 +47,12 @@ export function registerInitCommand(program: Command): void {
           if (!opts.out && !opts.cwd) {
             logger.info(`Library: ${linkPath(formsLibraryDir())}`);
           }
+
+          logger.tip(
+            `Fill answers: gform edit ${result.name} --ask  ·  or  gform edit ${result.name} --editor vim|nano|cursor`,
+          );
+          logger.info(`Edit docs · ${docsCommandUrl("edit")}`);
+
           listing.footer("init", "ok", timer.elapsedMs());
         } finally {
           timer.dispose();
