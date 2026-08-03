@@ -23,7 +23,8 @@ alwaysApply: true
 - Op entries (as refactor lands): `packages/core/src/<op>/run.ts`
 - Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`
 - **Never** re-export adapter factories from the root core barrel
-- Phases (active/draft only): `active-phase.md`, `form.md`, `policy.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
+- Phases (active/draft only): `active-phase.md`, `policy.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
+- Shipped form parse receipt: `maintainer/shipped/core/parse.md`
 
 ## Core purity (target — do not add new violations)
 - No `console.*` in `packages/core/src/**` (except until Wave C removes today's logger).

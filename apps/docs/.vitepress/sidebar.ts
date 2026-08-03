@@ -11,6 +11,8 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       items: [
         { text: 'Home', link: '/' },
         { text: 'Guide', link: '/guide' },
+        { text: 'Agents', link: '/agents' },
+        { text: 'Schema', link: '/schema' },
         { text: 'Portable paths', link: '/portable' },
         { text: 'Install & auth', link: '/auth' },
         { text: 'Browsers', link: '/browsers' },

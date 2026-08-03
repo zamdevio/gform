@@ -1,12 +1,12 @@
-# Phase: Form parse / inspect / init / fill coverage
+# Form parse / inspect / init / fill (shipped)
 
-> **Status:** **COMPLETE** (F0–F3). Follow-ons: checkbox-grid / duration fixtures. [`policy.md`](policy.md) P1 unblocked.
+> **Receipt:** F0–F3 shipped — shared `FormModel`, inspect/init honesty, fill harden, branching metadata. Follow-ons: checkbox-grid / duration fixtures. Product next: [`../../phases/policy.md`](../../phases/policy.md) P1 (`gform show`).
 
 **Goal:** One shared core pipeline parses Google Forms the way the public UI exposes them — every standard field named, unknown codes handled without mid-run crashes, collect-email / risk flags truthful — so `inspect`, `init`, run preflight, and later `show` all drink from the same model. CLI is host only.
 
 **Why before `gform show`:** Show (and pickers) should describe what the engine already understands. Shipping show on top of `unknown_18` / missing collect-email flags would bake lies into the product surface.
 
-**Not this phase:** `variantMode: zip`, form pickers, YAML schema sugar (`description` / `tags`) — those stay [`policy.md`](policy.md) P1+. Named run presets stay [`systems/core/policies.md`](../systems/core/policies.md). CAPTCHA bypass never.
+**Not this receipt:** `variantMode: zip`, form pickers, YAML schema sugar (`description` / `tags`) — those stay [`../../phases/policy.md`](../../phases/policy.md) P1+. Named run presets stay [`systems/core/policies.md`](../../systems/core/policies.md). CAPTCHA bypass never.
 
 ---
 
@@ -31,7 +31,7 @@ Operator (or agent) hits a live form URL → shared parser builds a **`FormModel
 | Title blocks (type **6**) | Non-answerable `title` (Title & description). Not checkbox grid. Skip in init; do not count as fillable questions. |
 | Rating (type **18**) | `rating` — options already parse; init like linear (`radio` + pool); fill clicks labels/stars. |
 | Grids | Parse **all** `item[4][i]` rows (today only `[0]`). MC grid vs checkbox grid named distinctly once fixtures confirm. |
-| Soft/hard walls | Unchanged — [`systems/core/walls.md`](../systems/core/walls.md). File upload stays soft-wall / pause. |
+| Soft/hard walls | Unchanged — [`systems/core/walls.md`](../../systems/core/walls.md). File upload stays soft-wall / pause. |
 | Dropdown init | Scaffold **`select`**, not `radio`. |
 
 ---
@@ -188,7 +188,7 @@ Runtime / product:
 2. `time.subtype` hook for duration (conservative detection; live duration fixture still owed).
 3. Docs: inspect / init / limitations / repeat updated for FormModel types + collect-email.
 4. Checkbox-grid / image-video chrome: still `unknown_N` until a live fixture lands — graceful, not crashing.
-5. Un-hold [`policy.md`](policy.md) P1.
+5. Un-hold [`policy.md`](../../phases/policy.md) P1.
 
 **Done:** form parse phase complete for current catalog; policy P1 unblocked.
 
@@ -211,10 +211,10 @@ Unchanged. No schema or parser knob bypasses challenges. Collect-email nudges `-
 | Doc | Role |
 |-----|------|
 | This file | Active parse / fill coverage checklist |
-| [`active-phase.md`](active-phase.md) | Points here as current product wave |
-| [`policy.md`](policy.md) | **On hold** — P1+ after F3 |
-| [`terminal.md`](terminal.md) | Prompt façade for future pickers |
-| [`systems/core/walls.md`](../systems/core/walls.md) | Soft/hard walls |
+| [`active-phase.md`](../../phases/active-phase.md) | Points here as current product wave |
+| [`policy.md`](../../phases/policy.md) | **On hold** — P1+ after F3 |
+| [`terminal.md`](../../phases/terminal.md) | Prompt façade for future pickers |
+| [`systems/core/walls.md`](../../systems/core/walls.md) | Soft/hard walls |
 | [`systems/core/engine.md`](../systems/core/engine.md) | Engine map — update when parse subdir lands |
 | `docs/commands/inspect.md` / `init.md` | User docs with F0–F3 |
 
@@ -222,7 +222,7 @@ Unchanged. No schema or parser knob bypasses challenges. Collect-email nudges `-
 
 ## Out of scope / later
 
-- `gform show` + form pickers ([`policy.md`](policy.md) P1)
+- `gform show` + form pickers ([`policy.md`](../../phases/policy.md) P1)
 - `variantMode: zip` (policy P2)
 - JSON Schema export for IDEs
 - CAPTCHA / login bypass

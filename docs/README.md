@@ -6,6 +6,8 @@ User-facing docs for **gform** (synced into `apps/docs`).
 |------|--------|
 | [commands/](./commands/README.md) | CLI command reference (`run`, `init`, `auth`, …) |
 | [guide.md](./guide.md) | Day-to-day usage + edit `--ask` |
+| [agents.md](./agents.md) | Coding-agent mastery (flags, auth, artifacts, JSON) |
+| [schema.md](./schema.md) | Form YAML contract (options, steps, pools) |
 | [portable.md](./portable.md) | XDG paths, form lookup, library |
 | [artifacts.md](./artifacts.md) | Runs, submit outcomes, answers |
 | [policies.md](./policies.md) | Named run presets |

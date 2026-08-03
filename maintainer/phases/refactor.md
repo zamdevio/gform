@@ -184,7 +184,7 @@ Fits **after** Waves E–H: adapters exist, `exports` map is real, core/CLI are 
 
 **Done when:** `expgov validate` green in CI; first tagged release can ship without accidental public surface; empty GH repo is no longer empty.
 
-**Not this wave:** Rewriting barrels automatically (expgov is governance, not a generator). Form parse / fill ([`form.md`](form.md)) stays on its own track.
+**Not this wave:** Rewriting barrels automatically (expgov is governance, not a generator). Form parse / fill ([`parse.md`](../shipped/core/parse.md)) is shipped.
 
 ---
 
@@ -195,7 +195,7 @@ Fits **after** Waves E–H: adapters exist, `exports` map is real, core/CLI are 
 - Publishing `@zamdevio/gform-core` to npm **before** Wave I (hold until exports + expgov gate)
 - `profiles/` runtime feature
 - Terminal protocol extras from peers
-- Installing `@expgov/cli` during active [`form.md`](form.md) / product waves (defer to Wave I)
+- Installing `@expgov/cli` during active product waves (defer to Wave I); form parse is already shipped
 
 ---
 

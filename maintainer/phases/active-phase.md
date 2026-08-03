@@ -28,7 +28,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Headless default** — `gform run` is headless; `--headed` opt-in; concurrency cap warns correctly; GUI launch falls back to headless
 - **Worker max 16** + unique/`-sd` notices; knip barrels trimmed
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
-- **[`form.md`](form.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata
+- **[`parse.md`](../shipped/core/parse.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata (**shipped**)
 
 ## Next (ordered)
 

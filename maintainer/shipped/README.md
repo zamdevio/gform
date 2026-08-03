@@ -24,5 +24,6 @@
 | 2026-08-03 | Worker max 16 (so live `-T` can bind); unique/`-sd`/`--once` notices + skip reasons |
 | 2026-08-03 | Knip: trim unused barrel exports |
 | 2026-08-03 | Draft form-config + terminal follow-ons [`phases/policy.md`](../phases/policy.md) / [`phases/terminal.md`](../phases/terminal.md) §1c–§2b |
-| 2026-08-03 | Activate [`phases/form.md`](../phases/form.md) (shared FormModel / field coverage); hold policy P1 until form F3 |
+| 2026-08-03 | Activate form parse phase (shared FormModel / field coverage); hold policy P1 until form F3 |
+| 2026-08-03 | Ship form parse F0–F3 → [`core/parse.md`](core/parse.md); unhold policy P1 |
 | 2026-08-03 | Form parse F0–F3 complete; policy P1 unblocked; expgov deferred to [`phases/refactor.md`](../phases/refactor.md) Wave I |

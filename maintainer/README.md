@@ -9,7 +9,7 @@ Contributor-only planning and systems maps. **`docs/`** is user-facing; **`maint
 | Need | Where |
 |------|--------|
 | **What to build next** | [`phases/active-phase.md`](phases/active-phase.md) |
-| **Form parse / fill** | [`phases/form.md`](phases/form.md) | **Complete** (F0–F3); follow-ons for checkbox-grid / duration fixtures |
+| **Form parse / fill** | [`shipped/core/parse.md`](shipped/core/parse.md) | **Shipped** (F0–F3); follow-ons for checkbox-grid / duration fixtures |
 | **Form config / show / zip** | [`phases/policy.md`](phases/policy.md) | P0 landed; **P1+ next** (`gform show`, pickers, zip) |
 | **Core refactor (waves)** | [`phases/refactor.md`](phases/refactor.md) |
 | **Terminal protocols / live / timers** | [`phases/terminal.md`](phases/terminal.md) |
