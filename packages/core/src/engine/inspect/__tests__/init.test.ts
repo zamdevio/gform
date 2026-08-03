@@ -78,7 +78,8 @@ describe("stepsFromInspection (F1)", () => {
       ),
     ).join("\n");
     expect(yaml).toContain("action: radio");
-    expect(yaml).toContain("pool: [1, 2, 3, 4, 5]");
+    expect(yaml).toContain('pool: ["1", "2", "3", "4", "5"]');
+    expect(yaml).toContain('value: "1"');
   });
 
   it("skips title chrome as comments only", () => {
@@ -152,7 +153,7 @@ describe("stepsFromInspection (F1)", () => {
     ).join("\n");
     expect(yaml).toContain("# date");
     expect(yaml).toContain("# time");
-    expect(yaml).toContain("value: 2026-01-15");
+    expect(yaml).toContain('value: "2026-01-15"');
     expect(yaml).toContain('value: "09:30"');
   });
 });

@@ -16,6 +16,20 @@ const uniqueOptionsSchema = z
   })
   .optional();
 
+/**
+ * YAML may load rating / linear-scale options as numbers (or Yes/No as bools).
+ * Form answers are always strings in the engine.
+ */
+function asFormString(value: unknown): unknown {
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return value;
+}
+
+const formString = z.preprocess(asFormString, z.string());
+const formStringMin1 = z.preprocess(asFormString, z.string().min(1));
+
 export const formOptionsSchema = z.object({
   /**
    * Form starter for headed launch. Applies only when CLI `--headed` / named
@@ -51,31 +65,31 @@ const baseStep = z.object({
   note: z.string().optional(),
 });
 
-const poolSchema = z.array(z.string().min(1)).min(1).optional();
+const poolSchema = z.array(formStringMin1).min(1).optional();
 
 export const stepSchema = z.discriminatedUnion("action", [
   baseStep.extend({
     action: z.literal("radio"),
     question: z.string().min(1),
-    value: z.string().min(1),
+    value: formStringMin1,
     pool: poolSchema,
   }),
   baseStep.extend({
     action: z.literal("checkbox"),
     question: z.string().min(1),
-    values: z.array(z.string().min(1)).min(1),
-    pools: z.array(z.array(z.string().min(1)).min(1)).min(1).optional(),
+    values: z.array(formStringMin1).min(1),
+    pools: z.array(z.array(formStringMin1).min(1)).min(1).optional(),
   }),
   baseStep.extend({
     action: z.literal("text"),
     question: z.string().min(1),
-    value: z.string(),
+    value: formString,
     pool: poolSchema,
   }),
   baseStep.extend({
     action: z.literal("select"),
     question: z.string().min(1),
-    value: z.string().min(1),
+    value: formStringMin1,
     pool: poolSchema,
   }),
   baseStep.extend({

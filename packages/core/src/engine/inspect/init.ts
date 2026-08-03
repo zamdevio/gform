@@ -8,11 +8,16 @@ import { assertFormNameAllowed } from "../../shared/forms/names.js";
 import { ConfigError } from "../../utils/errors.js";
 
 function yamlQuote(value: string): string {
+  // Quote scalars YAML would load as non-strings (ratings → numbers, Yes/No → bools in 1.1).
   if (
     /[:#{}[\],&*?|<>=!%@`+]/.test(value) ||
     value.includes("\n") ||
     value.includes('"') ||
-    /^\s|\s$/.test(value)
+    /^\s|\s$/.test(value) ||
+    value === "" ||
+    /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value) ||
+    /^(?:true|false|null|yes|no|on|off|~)$/i.test(value) ||
+    /^\d{4}-\d{2}-\d{2}/.test(value)
   ) {
     return JSON.stringify(value);
   }
