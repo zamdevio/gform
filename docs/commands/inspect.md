@@ -24,11 +24,12 @@ The output includes a **Flags** section:
 | `loginWall` | sign-in required to view |
 | `alreadyResponded` | limit-to-1 signal for current session context |
 | `fileUpload` | has file-upload questions |
+| `collectEmail` | owner collects respondent email (`data-email-from-recipient-required` + FB mode) |
 | `invisibleCaptcha` | invisible captcha attribute on submit |
 
-Also shows question count, types breakdown, and a question list (respects global `-T` / `-F` list limits).
+Also shows question count (**answerable** only — excludes section / title chrome), types breakdown (includes `rating`, `title`, …), and a question list (respects global `-T` / `-F` list limits). Title blocks render as `[title]`.
 
-`gform run` inspects first (unless `--skip-inspect`), then probes the live page after open. Hard walls abort; soft walls may assist. See [limitations.md](../limitations.md).
+`gform run` inspects first (unless `--skip-inspect`), then probes the live page after open. Hard walls abort; soft walls may assist. Collect-email without `--auth` warns; `--strict` hard-fails. See [limitations.md](../limitations.md).
 
 ## JSON output
 
@@ -51,7 +52,7 @@ Machine-readable inspection object — useful for scripting preflight checks.
 
 ## gotchas
 
-- Inspect does **not** invent "limit to 1 response" from opaque signals — only reports what public HTML shows.
+- Collect-email is a real flag (`collectEmail` / mode). Limit-to-1 / org-restrict still often show up only as login wall or already-responded when signed in.
 - `--policy` on `gform list` fetches the same live flags per form (slower). `inspect` is the single-form deep dive.
 - Closed / login-wall forms can still be scaffolded with `gform init` — inspect tells you what run will hit.
 

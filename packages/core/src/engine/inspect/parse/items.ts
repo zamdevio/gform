@@ -1,0 +1,155 @@
+import {
+  COLLECT_EMAIL_MODE,
+  FORM_QUESTION_TYPES,
+  FORM_NON_ANSWERABLE_TYPES,
+} from "../../../shared/constants/index.js";
+import type {
+  CollectEmailMode,
+  FormRiskFlags,
+  InspectQuestion,
+} from "../../../types/inspect/index.js";
+import { htmlDataAttr, stripHtml } from "./html.js";
+
+function questionTypeName(typeCode: number): string {
+  return (
+    (FORM_QUESTION_TYPES as Record<number, string>)[typeCode] ??
+    `unknown_${typeCode}`
+  );
+}
+
+/** Unknown codes stay answerable so init/fill can degrade instead of mid-run crash. */
+function itemAnswerable(type: string): boolean {
+  if (FORM_NON_ANSWERABLE_TYPES.has(type)) return false;
+  return true;
+}
+
+export function readCollectEmailMode(data: unknown[] | null): CollectEmailMode | null {
+  if (!data || !Array.isArray(data[1])) return null;
+  const form = data[1] as unknown[];
+  const slot = form[10];
+  if (!Array.isArray(slot)) return null;
+  const mode = slot[6];
+  if (mode === COLLECT_EMAIL_MODE.none) return 1;
+  if (mode === COLLECT_EMAIL_MODE.verified) return 2;
+  if (mode === COLLECT_EMAIL_MODE.responderInput) return 3;
+  return null;
+}
+
+export function detectFlags(
+  html: string,
+  data: unknown[] | null,
+  finalUrl?: string,
+): FormRiskFlags {
+  const lower = html.toLowerCase();
+  const urlLower = (finalUrl ?? "").toLowerCase();
+  const captchaAttr = html.match(
+    /data-should-execute-invisible-captcha-on-form-submit="(true|false)"/i,
+  );
+
+  const looksClosed =
+    lower.includes("no longer accepting responses") ||
+    lower.includes("not accepting responses") ||
+    lower.includes("form is no longer accepting");
+
+  const looksLoginWall =
+    (lower.includes("accounts.google.com/servicelogin") &&
+      !lower.includes('action="https://docs.google.com/forms')) ||
+    lower.includes("you need permission") ||
+    lower.includes("sign in to continue") ||
+    (lower.includes("sign in required") &&
+      !lower.includes("sign in to google to save"));
+
+  const looksAlreadyResponded =
+    lower.includes("already responded") ||
+    lower.includes("you have already filled out this form") ||
+    lower.includes("you've already responded");
+
+  const looksBotCheck =
+    urlLower.includes("google.com/sorry") ||
+    urlLower.includes("/sorry/index") ||
+    lower.includes("unusual traffic from your computer network") ||
+    lower.includes("unusual traffic") ||
+    lower.includes("i'm not a robot") ||
+    lower.includes("im not a robot") ||
+    (lower.includes("about this page") && lower.includes("recaptcha"));
+
+  const fillable =
+    html.includes("formResponse") &&
+    (html.includes('id="mG61Hd"') || html.includes("FB_PUBLIC_LOAD_DATA_"));
+
+  const collectEmailMode = readCollectEmailMode(data);
+  const emailAttr = htmlDataAttr(html, "data-email-from-recipient-required");
+  const collectEmail =
+    emailAttr === "true" ||
+    (collectEmailMode != null && collectEmailMode > COLLECT_EMAIL_MODE.none);
+
+  return {
+    hasFileUpload: false,
+    invisibleCaptchaOnSubmit: captchaAttr
+      ? captchaAttr[1]!.toLowerCase() === "true"
+      : null,
+    looksClosed,
+    looksLoginWall,
+    looksAlreadyResponded,
+    looksBotCheck,
+    fillable: fillable && !looksClosed && !looksLoginWall && !looksBotCheck,
+    collectEmail,
+    collectEmailMode,
+  };
+}
+
+export function parseFormItems(data: unknown[]): {
+  items: InspectQuestion[];
+  unknownTypeCodes: number[];
+} {
+  const form = data[1];
+  if (!Array.isArray(form) || !Array.isArray(form[1])) {
+    return { items: [], unknownTypeCodes: [] };
+  }
+
+  const items: InspectQuestion[] = [];
+  const unknown = new Set<number>();
+
+  for (const item of form[1] as unknown[]) {
+    if (!Array.isArray(item) || item.length < 4) continue;
+    const id = typeof item[0] === "number" ? item[0] : null;
+    const title = typeof item[1] === "string" ? stripHtml(item[1]) : "";
+    const typeCode = typeof item[3] === "number" ? item[3] : -1;
+    const type = questionTypeName(typeCode);
+    if (type.startsWith("unknown_")) unknown.add(typeCode);
+
+    let entryId: number | null = null;
+    let required: boolean | null = null;
+    const options: string[] = [];
+
+    const fields = item[4];
+    if (Array.isArray(fields) && Array.isArray(fields[0])) {
+      const field = fields[0] as unknown[];
+      if (typeof field[0] === "number") entryId = field[0];
+      if (typeof field[2] === "number") required = field[2] === 1;
+      if (Array.isArray(field[1])) {
+        for (const opt of field[1] as unknown[]) {
+          if (Array.isArray(opt) && typeof opt[0] === "string" && opt[0].trim()) {
+            options.push(opt[0]);
+          }
+        }
+      }
+    }
+
+    items.push({
+      id,
+      title,
+      type,
+      typeCode,
+      entryId,
+      required,
+      options,
+      answerable: itemAnswerable(type),
+    });
+  }
+
+  return {
+    items,
+    unknownTypeCodes: [...unknown].sort((a, b) => a - b),
+  };
+}

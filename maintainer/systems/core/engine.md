@@ -8,7 +8,7 @@
 |--------|---------|------|
 | `run/` | `runner`, `actions`, `variants`, `policies` | Batch/run loop, steps, pools, named presets |
 | `submit/` | `submit`, `walls`, `human` | Submit classify + soft/hard walls + TTY assist |
-| `inspect/` | `inspect`, `init` | Public metadata + YAML scaffold from URL |
+| `inspect/` | `inspect`, `init`, `parse/` | Shared `FormModel` pipe + public metadata + YAML scaffold |
 | `library/` | `library`, `answers` | add/rename/verify/delete/clean + resolved answers |
 | `artifacts/` | `artifacts`, `history` | Run/batch dirs, manifests, history.jsonl |
 | `browser/` | `browser`, `locale` | Playwright session, auth storage, button labels |

@@ -6,7 +6,15 @@ export type InspectQuestion = {
   entryId: number | null;
   required: boolean | null;
   options: string[];
+  /** False for title / section / media chrome. */
+  answerable: boolean;
 };
+
+/**
+ * Collect-email mode from `FB form[10][6]`:
+ * 1 = none · 2 = verified Google email · 3 = responder-typed email
+ */
+export type CollectEmailMode = 1 | 2 | 3;
 
 export type FormRiskFlags = {
   hasFileUpload: boolean;
@@ -17,6 +25,22 @@ export type FormRiskFlags = {
   /** Google /sorry or "unusual traffic" / reCAPTCHA interstitial. */
   looksBotCheck: boolean;
   fillable: boolean;
+  /** Owner collects respondent email (attr + FB mode > 1). */
+  collectEmail: boolean;
+  collectEmailMode: CollectEmailMode | null;
+};
+
+/** Shared parse result — inspect / init / preflight / later show consume this. */
+export type FormModel = {
+  url: string;
+  formId: string | null;
+  title: string | null;
+  description: string | null;
+  items: InspectQuestion[];
+  flags: FormRiskFlags;
+  notes: string[];
+  /** Type codes with no stable name (fixtures owed). */
+  unknownTypeCodes: number[];
 };
 
 export type FormInspection = {
@@ -24,9 +48,11 @@ export type FormInspection = {
   formId: string | null;
   title: string | null;
   description: string | null;
+  /** Answerable questions only (excludes section + title chrome). */
   questionCount: number;
   questions: InspectQuestion[];
   typeCounts: Record<string, number>;
   flags: FormRiskFlags;
   notes: string[];
+  unknownTypeCodes: number[];
 };

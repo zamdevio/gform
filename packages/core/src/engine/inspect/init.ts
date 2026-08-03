@@ -45,6 +45,13 @@ function stepsFromInspection(inspection: FormInspection): string[] {
       continue;
     }
 
+    if (q.type === "title" || q.answerable === false) {
+      if (q.type === "title") {
+        lines.push(`  # [title] ${q.title || "(untitled)"}`);
+      }
+      continue;
+    }
+
     if (q.type === "file_upload") {
       lines.push(`  # SKIP unsupported file upload: ${yamlQuote(q.title)}`);
       continue;
@@ -53,7 +60,8 @@ function stepsFromInspection(inspection: FormInspection): string[] {
     if (
       q.type === "multiple_choice" ||
       q.type === "dropdown" ||
-      q.type === "linear_scale"
+      q.type === "linear_scale" ||
+      q.type === "rating"
     ) {
       const value = q.options[0] ?? "TODO";
       lines.push("  - action: radio");

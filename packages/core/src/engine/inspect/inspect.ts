@@ -2,43 +2,11 @@ import { createHash } from "node:crypto";
 import type { FormConfig, Step } from "../../types/config/index.js";
 import { GformError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
-import type {
-  FormInspection,
-  FormRiskFlags,
-  InspectQuestion,
-} from "../../types/inspect/index.js";
-
-const QUESTION_TYPES: Record<number, string> = {
-  0: "short_text",
-  1: "paragraph",
-  2: "multiple_choice",
-  3: "dropdown",
-  4: "checkboxes",
-  5: "linear_scale",
-  7: "grid",
-  8: "section",
-  9: "date",
-  10: "time",
-  13: "file_upload",
-};
-
-function stripHtml(value: string): string {
-  return value
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function parseFbPublicLoadData(html: string): unknown[] | null {
-  const match = html.match(/FB_PUBLIC_LOAD_DATA_\s*=\s*(\[.*?\]);\s*<\/script>/s);
-  if (!match?.[1]) return null;
-  try {
-    return JSON.parse(match[1]) as unknown[];
-  } catch {
-    return null;
-  }
-}
+import type { FormInspection } from "../../types/inspect/index.js";
+import {
+  inspectionFromModel,
+  parseFormModel,
+} from "./parse/index.js";
 
 /** DNS / offline / TLS failures from `fetch` → clear GformError (never raw TypeError). */
 export function networkErrorMessage(error: unknown, hostHint?: string): string {
@@ -81,97 +49,6 @@ export function networkErrorMessage(error: unknown, hostHint?: string): string {
   return cause ? `${err.message}: ${cause.message}` : err.message;
 }
 
-function detectFlags(html: string, finalUrl?: string): FormRiskFlags {
-  const lower = html.toLowerCase();
-  const urlLower = (finalUrl ?? "").toLowerCase();
-  const captchaAttr = html.match(
-    /data-should-execute-invisible-captcha-on-form-submit="(true|false)"/i,
-  );
-
-  const looksClosed =
-    lower.includes("no longer accepting responses") ||
-    lower.includes("not accepting responses") ||
-    lower.includes("form is no longer accepting");
-
-  const looksLoginWall =
-    (lower.includes("accounts.google.com/servicelogin") &&
-      !lower.includes('action="https://docs.google.com/forms')) ||
-    lower.includes("you need permission") ||
-    lower.includes("sign in to continue") ||
-    (lower.includes("sign in required") && !lower.includes("sign in to google to save"));
-
-  const looksAlreadyResponded =
-    lower.includes("already responded") ||
-    lower.includes("you have already filled out this form") ||
-    lower.includes("you've already responded");
-
-  const looksBotCheck =
-    urlLower.includes("google.com/sorry") ||
-    urlLower.includes("/sorry/index") ||
-    lower.includes("unusual traffic from your computer network") ||
-    lower.includes("unusual traffic") ||
-    lower.includes("i'm not a robot") ||
-    lower.includes("im not a robot") ||
-    (lower.includes("about this page") && lower.includes("recaptcha"));
-
-  const fillable =
-    html.includes("formResponse") &&
-    (html.includes('id="mG61Hd"') || html.includes("FB_PUBLIC_LOAD_DATA_"));
-
-  return {
-    hasFileUpload: false,
-    invisibleCaptchaOnSubmit: captchaAttr
-      ? captchaAttr[1]!.toLowerCase() === "true"
-      : null,
-    looksClosed,
-    looksLoginWall,
-    looksAlreadyResponded,
-    looksBotCheck,
-    fillable: fillable && !looksClosed && !looksLoginWall && !looksBotCheck,
-  };
-}
-
-function parseQuestions(data: unknown[]): InspectQuestion[] {
-  const form = data[1];
-  if (!Array.isArray(form) || !Array.isArray(form[1])) return [];
-
-  const out: InspectQuestion[] = [];
-  for (const item of form[1] as unknown[]) {
-    if (!Array.isArray(item) || item.length < 4) continue;
-    const id = typeof item[0] === "number" ? item[0] : null;
-    const title = typeof item[1] === "string" ? stripHtml(item[1]) : "";
-    const typeCode = typeof item[3] === "number" ? item[3] : -1;
-    let entryId: number | null = null;
-    let required: boolean | null = null;
-    const options: string[] = [];
-
-    const fields = item[4];
-    if (Array.isArray(fields) && Array.isArray(fields[0])) {
-      const field = fields[0] as unknown[];
-      if (typeof field[0] === "number") entryId = field[0];
-      if (typeof field[2] === "number") required = field[2] === 1;
-      if (Array.isArray(field[1])) {
-        for (const opt of field[1] as unknown[]) {
-          if (Array.isArray(opt) && typeof opt[0] === "string" && opt[0].trim()) {
-            options.push(opt[0]);
-          }
-        }
-      }
-    }
-
-    out.push({
-      id,
-      title,
-      type: QUESTION_TYPES[typeCode] ?? `unknown_${typeCode}`,
-      typeCode,
-      entryId,
-      required,
-      options,
-    });
-  }
-  return out;
-}
-
 export async function inspectFormUrl(url: string): Promise<FormInspection> {
   const target = new URL(url);
   target.searchParams.set("hl", "en");
@@ -197,62 +74,12 @@ export async function inspectFormUrl(url: string): Promise<FormInspection> {
     throw new GformError(networkErrorMessage(error, target.hostname), { cause: error });
   }
 
-  const data = parseFbPublicLoadData(html);
-  const flags = detectFlags(html, response.url);
-  const notes: string[] = [];
-
-  let formId: string | null = null;
-  let title: string | null = null;
-  let description: string | null = null;
-  let questions: InspectQuestion[] = [];
-
-  if (data) {
-    formId = typeof data[14] === "string" ? data[14] : null;
-    title = typeof data[3] === "string" ? data[3] : null;
-    if (Array.isArray(data[1])) {
-      if (typeof data[1][0] === "string") description = stripHtml(data[1][0]);
-      if (typeof data[1][8] === "string") title = data[1][8];
-    }
-    questions = parseQuestions(data);
-  } else {
-    notes.push("FB_PUBLIC_LOAD_DATA_ not found — form may require login or be unavailable.");
-  }
-
-  flags.hasFileUpload = questions.some((q) => q.type === "file_upload");
-  if (flags.hasFileUpload) {
-    notes.push("File upload question detected — Google requires sign-in; uploads unsupported.");
-  }
-  if (flags.invisibleCaptchaOnSubmit === true) {
-    notes.push("Invisible captcha flag is on — submit may be challenged.");
-  }
-  if (flags.looksBotCheck) {
-    notes.push(
-      "Google bot-check / unusual-traffic page detected — solve CAPTCHA headed with assist (no bypass).",
-    );
-  }
-  if (flags.looksClosed) notes.push("Form appears closed / not accepting responses.");
-  if (flags.looksLoginWall) notes.push("Login/permission wall detected.");
-  if (flags.looksAlreadyResponded) notes.push("Already-responded page detected.");
-  notes.push(
-    "Limit-to-1 / collect-email / org-restrict are NOT exposed as public named flags; detect via login wall or signed-in already-responded.",
-  );
-
-  const typeCounts: Record<string, number> = {};
-  for (const q of questions) {
-    typeCounts[q.type] = (typeCounts[q.type] ?? 0) + 1;
-  }
-
-  return {
+  const model = parseFormModel({
+    html,
     url: target.toString(),
-    formId,
-    title,
-    description,
-    questionCount: questions.filter((q) => q.type !== "section").length,
-    questions,
-    typeCounts,
-    flags,
-    notes,
-  };
+    finalUrl: response.url,
+  });
+  return inspectionFromModel(model);
 }
 
 export function assertInspectAllowsRun(
@@ -288,6 +115,16 @@ export function assertInspectAllowsRun(
     }
     logger.warn(
       "Form has file-upload questions — automation cannot pick OS files. Add a `pause` step (optional message) and complete uploads by hand.",
+    );
+  }
+  if (flags.collectEmail && !opts.auth) {
+    if (opts.strict) {
+      throw new GformError(
+        "Strict mode: form collects respondent email — pass --auth (signed-in profile), or drop --strict.",
+      );
+    }
+    logger.warn(
+      "Form collects respondent email — use --auth after `gform auth create` / `activate` (or --strict to hard-fail).",
     );
   }
   if (!flags.fillable && !opts.auth && !flags.looksBotCheck) {
@@ -336,7 +173,7 @@ export function formatInspection(inspection: FormInspection): string {
   lines.push(`URL: ${inspection.url}`);
   lines.push(`Form ID: ${inspection.formId ?? "(unknown)"}`);
   lines.push(`Title: ${inspection.title ?? "(unknown)"}`);
-  lines.push(`Questions (excl. sections): ${inspection.questionCount}`);
+  lines.push(`Questions (answerable): ${inspection.questionCount}`);
   lines.push(`Types: ${JSON.stringify(inspection.typeCounts)}`);
   lines.push("Flags:");
   lines.push(`  fillable: ${inspection.flags.fillable}`);
@@ -345,6 +182,10 @@ export function formatInspection(inspection: FormInspection): string {
   lines.push(`  alreadyResponded: ${inspection.flags.looksAlreadyResponded}`);
   lines.push(`  botCheck: ${inspection.flags.looksBotCheck}`);
   lines.push(`  fileUpload: ${inspection.flags.hasFileUpload}`);
+  lines.push(`  collectEmail: ${inspection.flags.collectEmail}`);
+  lines.push(
+    `  collectEmailMode: ${inspection.flags.collectEmailMode ?? "(unknown)"}`,
+  );
   lines.push(
     `  invisibleCaptchaOnSubmit: ${inspection.flags.invisibleCaptchaOnSubmit}`,
   );
@@ -356,6 +197,10 @@ export function formatInspection(inspection: FormInspection): string {
   for (const q of inspection.questions) {
     if (q.type === "section") {
       lines.push(`  [section] ${q.title}`);
+      continue;
+    }
+    if (q.type === "title") {
+      lines.push(`  [title] ${q.title}`);
       continue;
     }
     const req = q.required ? "required" : "optional";

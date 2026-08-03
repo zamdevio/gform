@@ -153,13 +153,14 @@ Runtime / product:
 
 ## Waves
 
-### F0 — Shared `FormModel` pipe + type map + email flags
+### F0 — Shared `FormModel` pipe + type map + email flags — **landed**
 
-1. Extract parse into `engine/inspect/parse/` (or `engine/forms/parse/`); `inspectFormUrl` / init / assert call it.
+1. Extract parse into `engine/inspect/parse/`; `inspectFormUrl` / init / assert call it.
 2. Map `6 → title`, `18 → rating`; keep unknown fallback.
 3. Flags: `collectEmail`, `collectEmailMode`; stop claiming collect-email is undetectable.
 4. Fixtures from feedback + registration forms; unit tests for parse + flags.
 5. Inspect CLI renders new types/flags (host only).
+6. Bridge: init skips `title`; scaffolds `rating` like linear (full init honesty remains F1).
 
 **Done:** `gform inspect` on those two URLs shows `rating` / `[title]`, collect-email yes/no; no `unknown_6` / `unknown_18` for those cases; gate green.
 

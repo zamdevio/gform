@@ -32,7 +32,9 @@ export type {
   RunPolicyName,
   StepRunOptions,
   InspectQuestion,
+  CollectEmailMode,
   FormRiskFlags,
+  FormModel,
   FormInspection,
   BrowserSession,
   LaunchOverrides,
@@ -150,7 +152,15 @@ export {
   initFormFromUrl,
   renderFormYaml,
   networkErrorMessage,
+  parseFormModel,
+  inspectionFromModel,
+  parseFbPublicLoadData,
 } from "./engine/inspect/index.js";
+export {
+  FORM_QUESTION_TYPES,
+  FORM_NON_ANSWERABLE_TYPES,
+  COLLECT_EMAIL_MODE,
+} from "./shared/constants/index.js";
 export {
   addFormToLibrary,
   renameForm,

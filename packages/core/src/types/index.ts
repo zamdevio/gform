@@ -33,7 +33,9 @@ export type {
 } from "./run/index.js";
 export type {
   InspectQuestion,
+  CollectEmailMode,
   FormRiskFlags,
+  FormModel,
   FormInspection,
 } from "./inspect/index.js";
 export type { BrowserSession, LaunchOverrides } from "./browser/index.js";

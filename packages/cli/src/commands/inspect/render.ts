@@ -65,6 +65,13 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
   );
   listing.bullet(
     flagLine(
+      "collectEmail",
+      flags.collectEmail,
+      flags.collectEmail ? "warn" : "ok",
+    ),
+  );
+  listing.bullet(
+    flagLine(
       "invisibleCaptcha",
       flags.invisibleCaptchaOnSubmit,
       flags.invisibleCaptchaOnSubmit === true
@@ -100,6 +107,10 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     for (const q of slice.shown) {
       if (q.type === "section") {
         listing.bullet(`${style.magenta("[section]")} ${style.bold(q.title)}`);
+        continue;
+      }
+      if (q.type === "title") {
+        listing.bullet(`${style.dim("[title]")} ${style.bold(q.title)}`);
         continue;
       }
       const req = q.required ? style.warn("required") : style.dim("optional");
