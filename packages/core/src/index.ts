@@ -252,6 +252,14 @@ export {
   BROWSER_OPEN_IDS,
   RESERVED_FORM_NAMES,
   isReservedFormName,
+  DOCS_SITE_ORIGIN,
+  docsCommandUrl,
+  docsPageUrl,
+  FORM_CONFIG_SCHEMA_REPO_PATH,
+  GITHUB_DEFAULT_BRANCH,
+  GITHUB_REPO_ORIGIN,
+  formConfigSchemaBlobUrl,
+  githubBlobUrl,
 } from "./shared/constants/index.js";
 export {
   noopRunEmitter,

@@ -25,7 +25,7 @@
     "build": "pnpm core:build && pnpm cli:build",
     "postbuild": "chmod +x dist/cli.js",
     "prepare": "pnpm build",
-    "typecheck": "pnpm core:typecheck && pnpm cli:typecheck",
+    "typecheck": "pnpm core:build && pnpm cli:typecheck",
     "core:build": "pnpm --filter @zamdevio/gform-core build",
     "core:typecheck": "pnpm --filter @zamdevio/gform-core typecheck",
     "cli:build": "tsup",

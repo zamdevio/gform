@@ -1,6 +1,5 @@
 import type { HeadConfig } from 'vitepress'
-
-const DOCS_URL = 'https://thegform.pages.dev'
+import { DOCS_SITE_ORIGIN } from '@zamdevio/gform-core'
 
 type DocsPageData = {
   title?: string
@@ -8,13 +7,14 @@ type DocsPageData = {
   relativePath: string
 }
 
-function docsPageUrl(relativePath: string): string {
+function absoluteDocsUrl(relativePath: string): string {
   const slug = relativePath
     .replace(/(^|\/)index\.md$/, '$1')
     .replace(/\.md$/, '')
     .replace(/\/+$/, '')
   const path = slug.length > 0 ? `/${slug}/` : '/'
-  return `${DOCS_URL}${path === '//' ? '/' : path}`
+  const origin = DOCS_SITE_ORIGIN.replace(/\/$/, '')
+  return `${origin}${path === '//' ? '/' : path}`
 }
 
 /** Per-page Open Graph tags for VitePress. */
@@ -24,7 +24,7 @@ export function transformDocsHead(ctx: { pageData: DocsPageData }): HeadConfig[]
   const description =
     pageData.description ??
     'Portable Google Forms automation CLI — YAML configs, Playwright, soft-wall human assist.'
-  const url = docsPageUrl(pageData.relativePath)
+  const url = absoluteDocsUrl(pageData.relativePath)
 
   return [
     ['link', { rel: 'canonical', href: url }],

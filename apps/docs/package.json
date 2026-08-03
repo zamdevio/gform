@@ -15,6 +15,7 @@
     "deploy": "pnpm run build && wrangler pages deploy .vitepress/dist --project-name=thegform"
   },
   "dependencies": {
+    "@zamdevio/gform-core": "workspace:*",
     "vitepress": "2.0.0-alpha.17"
   },
   "devDependencies": {

@@ -10,7 +10,7 @@ Every meaningful command’s `--help` / `gform help <cmd>` appends:
 | **Examples:** | Full `gform …` lines — cyan binary, **white** subcommand/args, dim flags |
 | **Related:** | Sibling commands (green · separators) |
 | **Notes:** | Short caveats |
-| **Documentation:** | `{DOCS_SITE_ORIGIN}/commands/<slug>` (`shared/constants/docs.ts`) |
+| **Documentation:** | `{DOCS_SITE_ORIGIN}/commands/<slug>` (`@zamdevio/gform-core` → `shared/constants/docs.ts`; CLI re-exports) |
 
 Keys are Commander invocation paths (`run`, `run list`, `auth create`). Missing key → no appendix.
 
