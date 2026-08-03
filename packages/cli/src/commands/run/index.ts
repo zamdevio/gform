@@ -28,13 +28,17 @@ import {
 } from "../../shared/progress/index.js";
 import { createCliRunEmitter } from "../../shared/run/render.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
+import { artifactKindLabel } from "../../shared/constants/index.js";
+import {
+  formatBatchSummaryBits,
+  formatReasonBits,
+} from "../../shared/reason.js";
 import { style } from "../../shared/style.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
 import { printRunIntro } from "./intro.js";
 import { registerRunDeleteCommand } from "./delete.js";
 import { renderBatchManifest, renderRunManifest, executeShowArtifact } from "./show.js";
 import { pickAuthProfile } from "../auth/pick.js";
-import { artifactKindLabel } from "../../shared/constants/index.js";
 
 export function registerRunCommand(program: Command): void {
   const run = program.command("run").description("Execute a form, or inspect past runs");
@@ -112,7 +116,11 @@ export function registerRunCommand(program: Command): void {
             `form=${style.white(e.form ?? "?")}`,
             e.policy ? `policy=${style.accent(e.policy)}` : null,
             `status=${statusColor(e.status ?? "?")}`,
+            e.kind === "batch" && e.summary
+              ? formatBatchSummaryBits(e.summary)
+              : null,
             e.submit ? `submit=${style.white(e.submit)}` : null,
+            formatReasonBits(e.reason, e.message),
             ...modeBits.map((b) => style.dim(String(b))),
           ].filter(Boolean);
           listing.bullet(`${style.bold(e.id)}`);

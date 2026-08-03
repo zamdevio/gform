@@ -25,7 +25,7 @@ function parseOlderThan(raw?: string): number | undefined {
 
 async function runCleanScope(
   scope: Exclude<CleanScope, "all">,
-  opts: { yes: boolean; olderThan?: string },
+  opts: { yes: boolean; olderThan?: string; force?: boolean },
 ): Promise<void> {
   const timer = attachWallTimer();
   const cmd = `clean ${scope}`;
@@ -48,10 +48,19 @@ async function runCleanScope(
     }
 
     if (scope === "artifacts") {
-      const result = cleanArtifacts({ yes: true, olderThanDays });
+      const result = cleanArtifacts({
+        yes: true,
+        olderThanDays,
+        force: opts.force,
+      });
       logger.success(
         `Removed ${result.removed.length} artifact(s); kept ${result.kept.length}`,
       );
+      if (result.skippedLive.length) {
+        logger.warn(
+          `Skipped ${result.skippedLive.length} live/stale-running artifact(s) — wait for them to finish, or pass --force: ${result.skippedLive.join(", ")}`,
+        );
+      }
     } else if (scope === "history") {
       const n = cleanHistory({ yes: true });
       logger.success(n ? `Cleared ${n} history line(s)` : "History already empty");
@@ -79,7 +88,12 @@ export function registerCleanCommand(program: Command): void {
     .description("Remove run artifacts (preview, then confirm)")
     .option("--yes", yesOpt, false)
     .option("--older-than <days>", "Only artifacts older than N days")
-    .action(async (opts: { yes: boolean; olderThan?: string }) => {
+    .option(
+      "--force",
+      "Also remove live/stale-running artifacts (default: skip them)",
+      false,
+    )
+    .action(async (opts: { yes: boolean; olderThan?: string; force: boolean }) => {
       await runCleanScope("artifacts", opts);
     });
 
@@ -106,7 +120,12 @@ export function registerCleanCommand(program: Command): void {
     )
     .option("--yes", yesOpt, false)
     .option("--older-than <days>", "Only artifacts older than N days")
-    .action(async (opts: { yes: boolean; olderThan?: string }) => {
+    .option(
+      "--force",
+      "Also remove live/stale-running artifacts (default: skip them)",
+      false,
+    )
+    .action(async (opts: { yes: boolean; olderThan?: string; force: boolean }) => {
       const timer = attachWallTimer();
       try {
         const olderThanDays = parseOlderThan(opts.olderThan);
@@ -126,12 +145,21 @@ export function registerCleanCommand(program: Command): void {
           return;
         }
 
-        const arts = cleanArtifacts({ yes: true, olderThanDays });
+        const arts = cleanArtifacts({
+          yes: true,
+          olderThanDays,
+          force: opts.force,
+        });
         const hist = cleanHistory({ yes: true });
         const auth = cleanAuth({ yes: true });
         logger.success(
           `Cleaned all: artifacts=${arts.removed.length} history=${hist} auth=${auth}`,
         );
+        if (arts.skippedLive.length) {
+          logger.warn(
+            `Skipped ${arts.skippedLive.length} live/stale-running artifact(s) — wait, or pass --force: ${arts.skippedLive.join(", ")}`,
+          );
+        }
         listing.footer("clean all", "ok", timer.elapsedMs());
       } finally {
         timer.dispose();

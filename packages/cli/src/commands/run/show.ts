@@ -5,11 +5,17 @@ import {
   findArtifact,
   formatAnswersBlock,
   GformError,
+  homogeneousChildReason,
   readBatchManifest,
   readManifest,
 } from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath, linkUrl } from "../../shared/link/index.js";
+import {
+  formatBatchSummaryBits,
+  formatReasonBits,
+  styleReason,
+} from "../../shared/reason.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
@@ -46,6 +52,7 @@ export function renderRunManifest(
       url: manifest.url ? linkUrl(manifest.url) : undefined,
       policy: manifest.policy ? style.accent(manifest.policy) : undefined,
       status: statusStyle(manifest.status),
+      reason: manifest.reason ? styleReason(manifest.reason) : undefined,
       submit: manifest.submit?.outcome
         ? statusStyle(manifest.submit.outcome)
         : undefined,
@@ -55,7 +62,10 @@ export function renderRunManifest(
           : undefined,
       headed: yn(typeof eff.headed === "boolean" ? eff.headed : undefined),
       auth: yn(typeof eff.auth === "boolean" ? eff.auth : undefined),
-      variant: typeof eff.variantMode === "string" ? style.accent(eff.variantMode) : undefined,
+      variant:
+        typeof eff.variantMode === "string"
+          ? style.accent(eff.variantMode)
+          : undefined,
       started: manifest.startedAt,
       finished: manifest.finishedAt,
       duration:
@@ -71,10 +81,14 @@ export function renderRunManifest(
     listing.section("Error", run);
     listing.bullet(style.err(manifest.error), run);
   }
-  if (manifest.reason) {
+  if (manifest.reason || manifest.message) {
     listing.blank(run);
     listing.section("Reason", run);
-    listing.bullet(manifest.reason, run);
+    listing.bullet(
+      formatReasonBits(manifest.reason, manifest.message) ??
+        style.dim("(none)"),
+      run,
+    );
   }
 
   if (manifest.answers?.length) {
@@ -105,9 +119,7 @@ export function renderRunManifest(
       [
         `outcome=${statusStyle(manifest.submit.outcome)}`,
         manifest.submit.evidence ? `evidence=${manifest.submit.evidence}` : null,
-        manifest.submit.url
-          ? `url=${linkUrl(manifest.submit.url)}`
-          : null,
+        manifest.submit.url ? `url=${linkUrl(manifest.submit.url)}` : null,
       ]
         .filter(Boolean)
         .join(` ${style.dim("·")} `),
@@ -139,12 +151,17 @@ export function renderBatchManifest(
   opts: { path: string; startedMs: number; verbose?: boolean; footerOp?: string },
 ): void {
   const run = getCliRunOptions();
+  const homo = homogeneousChildReason(batch);
   listing.meta(
     {
       batchId: style.bold(batch.batchId),
       form: style.bold(style.white(batch.form)),
       policy: batch.policy ? style.accent(batch.policy) : undefined,
-      status: statusStyle(batch.status ?? (batch.finishedAt ? "finished" : "running")),
+      status: statusStyle(
+        batch.status ?? (batch.finishedAt ? "finished" : "running"),
+      ),
+      rollup: batch.summary ? formatBatchSummaryBits(batch.summary) : undefined,
+      reason: homo.reason ? styleReason(homo.reason) : undefined,
       repeat: String(batch.repeat),
       concurrency: String(batch.concurrency),
       started: batch.startedAt,
@@ -166,13 +183,28 @@ export function renderBatchManifest(
     run,
   );
 
+  if (homo.message) {
+    listing.blank(run);
+    listing.section("Reason", run);
+    listing.bullet(
+      formatReasonBits(homo.reason, homo.message) ?? style.dim(homo.message),
+      run,
+    );
+  }
+
   if (batch.children.length) {
     listing.blank(run);
     listing.section(opts.verbose ? "Runs (verbose)" : "Children", run);
     const slice = applyListPolicy(batch.children, listPolicyFromRun(run));
     for (const child of slice.shown) {
       listing.bullet(
-        `${style.bold(child.runId)}  ${statusStyle(child.status)}`,
+        [
+          style.bold(child.runId),
+          statusStyle(child.status),
+          formatReasonBits(child.reason, child.message),
+        ]
+          .filter(Boolean)
+          .join("  "),
         run,
       );
       listing.detail(linkPath(child.dir), run);
