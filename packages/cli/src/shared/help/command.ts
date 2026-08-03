@@ -202,7 +202,11 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     docs: "auth",
   },
   "auth create": {
-    examples: [`${CLI_NAME} auth create`, `${CLI_NAME} auth create --name work`],
+    examples: [
+      `${CLI_NAME} auth create`,
+      `${CLI_NAME} auth cre work`,
+      `${CLI_NAME} auth cre work -o chrome`,
+    ],
     related: ["auth verify", "auth activate", "run"],
     docs: "auth",
   },
@@ -220,8 +224,9 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     ],
     examples: [
       `${CLI_NAME} browsers list`,
-      `${CLI_NAME} br check`,
-      `${CLI_NAME} browsers default chrome`,
+      `${CLI_NAME} br ls`,
+      `${CLI_NAME} br chk chrome`,
+      `${CLI_NAME} browsers def chrome`,
     ],
     related: ["doctor", "auth", "run"],
     docs: "browsers",
@@ -241,8 +246,8 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       "Everything             clean all",
     ],
     examples: [
-      `${CLI_NAME} clean artifacts`,
-      `${CLI_NAME} clean history`,
+      `${CLI_NAME} clean art`,
+      `${CLI_NAME} clean hist -y`,
       `${CLI_NAME} clean all -y`,
     ],
     related: ["run list", "run delete", "auth"],

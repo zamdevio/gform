@@ -1,4 +1,4 @@
-import { CLI_VERSION, npmRegistryLatestUrl, UPDATE_STATE_SCHEMA_VERSION } from "../constants/update.js";
+import { CLI_VERSION, npmRegistryLatestUrl, UPDATE_STATE_SCHEMA_VERSION } from "../constants/index.js";
 import { canEmit } from "../logger/policy.js";
 import { logger } from "../logger/index.js";
 import { style } from "../style.js";

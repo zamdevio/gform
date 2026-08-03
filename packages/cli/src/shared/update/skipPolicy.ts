@@ -1,4 +1,4 @@
-import { ENV_GFORM_NO_UPDATE_CHECK } from "../constants/update.js";
+import { ENV_GFORM_NO_UPDATE_CHECK } from "../constants/index.js";
 
 function truthyEnv(v: string | undefined): boolean {
   if (v === undefined) return false;

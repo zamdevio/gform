@@ -1,4 +1,4 @@
-import { npmRegistryLatestUrl } from "../constants/update.js";
+import { npmRegistryLatestUrl } from "../constants/index.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 

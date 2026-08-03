@@ -48,6 +48,7 @@ export function globalLongToHelpShort(): Readonly<Record<string, string>> {
     "--no-color": "-ncl",
     "--no-log-channel": "-nlc",
     "--no-log-prefix": "-nlp",
+    "--no-banner": "-nb",
     "--forms-dir": "-fd",
     "--yes": "-y",
   };

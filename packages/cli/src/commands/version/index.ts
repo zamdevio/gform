@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import { CLI_VERSION } from "../../shared/constants/update.js";
+import { CLI_VERSION } from "../../shared/constants/index.js";
 import { listing } from "../../shared/listing/index.js";
 import { getCliRunOptions } from "../../shared/run-options.js";
 import { attachWallTimer } from "../../shared/timer/index.js";

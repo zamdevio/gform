@@ -39,3 +39,12 @@ export {
 } from "./argv.js";
 
 export { artifactKindLabel } from "./artifacts.js";
+
+export {
+  CLI_PACKAGE_NAME,
+  CLI_VERSION,
+  UPDATE_STATE_SCHEMA_VERSION,
+  UPDATE_CHECK_INTERVAL_MS,
+  ENV_GFORM_NO_UPDATE_CHECK,
+  npmRegistryLatestUrl,
+} from "./update.js";

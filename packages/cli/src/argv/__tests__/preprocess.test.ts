@@ -33,7 +33,37 @@ describe("preprocessArgv", () => {
       argv("browsers", "list"),
     );
     expect(preprocessArgv(argv("br", "ls"))).toEqual(argv("browsers", "list"));
+    expect(preprocessArgv(argv("br", "chk", "chrome"))).toEqual(
+      argv("browsers", "check", "chrome"),
+    );
+    expect(preprocessArgv(argv("browsers", "def"))).toEqual(
+      argv("browsers", "default"),
+    );
+    expect(preprocessArgv(argv("browsers", "set", "chrome"))).toEqual(
+      argv("browsers", "setup", "chrome"),
+    );
     expect(preprocessArgv(argv("auth", "ls"))).toEqual(argv("auth", "list"));
+    expect(preprocessArgv(argv("auth", "cre", "work"))).toEqual(
+      argv("auth", "create", "work"),
+    );
+    expect(preprocessArgv(argv("auth", "act", "work"))).toEqual(
+      argv("auth", "activate", "work"),
+    );
+    expect(preprocessArgv(argv("auth", "ver", "work"))).toEqual(
+      argv("auth", "verify", "work"),
+    );
+    expect(preprocessArgv(argv("auth", "sh", "work"))).toEqual(
+      argv("auth", "show", "work"),
+    );
+    expect(preprocessArgv(argv("auth", "rm", "work", "-y"))).toEqual(
+      argv("auth", "delete", "work", "--yes"),
+    );
+    expect(preprocessArgv(argv("clean", "art", "-y"))).toEqual(
+      argv("clean", "artifacts", "--yes"),
+    );
+    expect(preprocessArgv(argv("clean", "hist", "-y"))).toEqual(
+      argv("clean", "history", "--yes"),
+    );
     expect(preprocessArgv(argv("run", "sh", "abc"))).toEqual(argv("run", "show", "abc"));
     expect(preprocessArgv(argv("run", "rm", "abc"))).toEqual(argv("run", "delete", "abc"));
     expect(preprocessArgv(argv("run", "contact"))).toEqual(argv("run", "contact"));
@@ -48,6 +78,7 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("list", "-ncl"))).toEqual(argv("list", "--no-color"));
     expect(preprocessArgv(argv("list", "-nlc"))).toEqual(argv("list", "--no-log-channel"));
     expect(preprocessArgv(argv("list", "-nlp"))).toEqual(argv("list", "--no-log-prefix"));
+    expect(preprocessArgv(argv("list", "-nb"))).toEqual(argv("list", "--no-banner"));
     expect(preprocessArgv(argv("list", "-jp"))).toEqual(
       argv("list", "--json-pretty", "true"),
     );
@@ -99,6 +130,21 @@ describe("preprocessArgv", () => {
     expect(
       preprocessArgv(argv("rs", "abcd", "-a", "contact2", "-f")),
     ).toEqual(argv("restore", "abcd", "--save-as", "contact2", "--force"));
+    expect(preprocessArgv(argv("run", "rm", "abcd", "-f", "-y"))).toEqual(
+      argv("run", "delete", "abcd", "--force", "--yes"),
+    );
+    expect(preprocessArgv(argv("clean", "art", "-f", "-y"))).toEqual(
+      argv("clean", "artifacts", "--force", "--yes"),
+    );
+    expect(preprocessArgv(argv("edit", "contact", "-ak", "-e", "vim", "-p"))).toEqual(
+      argv("edit", "contact", "--ask", "--editor", "vim", "--print"),
+    );
+    expect(preprocessArgv(argv("auth", "cre", "work", "-o", "chrome", "-u", "https://x"))).toEqual(
+      argv("auth", "create", "work", "--open", "chrome", "--url", "https://x"),
+    );
+    expect(preprocessArgv(argv("doctor", "-A", "-B"))).toEqual(
+      argv("doctor", "--auth", "--browser"),
+    );
   });
 
   it("expands shared -fd and -y", () => {
@@ -137,7 +183,11 @@ describe("resolveHelpTopicToken", () => {
     expect(resolveHelpTopicToken("run", "ls")).toBe("list");
     expect(resolveHelpTopicToken("run", "sh")).toBe("show");
     expect(resolveHelpTopicToken("browsers", "ls")).toBe("list");
+    expect(resolveHelpTopicToken("browsers", "chk")).toBe("check");
     expect(resolveHelpTopicToken("auth", "ls")).toBe("list");
+    expect(resolveHelpTopicToken("auth", "cre")).toBe("create");
+    expect(resolveHelpTopicToken("auth", "act")).toBe("activate");
+    expect(resolveHelpTopicToken("clean", "art")).toBe("artifacts");
   });
 });
 
@@ -155,6 +205,8 @@ describe("lookupFlagAlias", () => {
     expect(lookupFlagAlias("-f", "init")).toBe("--force");
     expect(lookupFlagAlias("-f", "add")).toBe("--force");
     expect(lookupFlagAlias("-f", "run")).toBeUndefined();
+    expect(lookupFlagAlias("-f", "run delete")).toBe("--force");
+    expect(lookupFlagAlias("-f", "clean artifacts")).toBe("--force");
   });
 });
 
@@ -173,6 +225,7 @@ describe("injectRootCommandAliases", () => {
       "  --no-color             plain",
       "  --no-log-channel       no channel",
       "  --no-log-prefix        no prefix",
+      "  --no-banner            no box",
     ].join("\n");
     const out = injectRootCommandAliases(raw);
     expect(out).toContain("ls, list");
@@ -186,6 +239,7 @@ describe("injectRootCommandAliases", () => {
     expect(out).toContain("-ncl, --no-color");
     expect(out).toContain("-nlc, --no-log-channel");
     expect(out).toContain("-nlp, --no-log-prefix");
+    expect(out).toContain("-nb, --no-banner");
   });
 });
 

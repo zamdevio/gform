@@ -3,7 +3,7 @@ import {
   npmRegistryLatestUrl,
   UPDATE_CHECK_INTERVAL_MS,
   UPDATE_STATE_SCHEMA_VERSION,
-} from "../constants/update.js";
+} from "../constants/index.js";
 import {
   msSinceLastAttempt,
   readUpdateState,

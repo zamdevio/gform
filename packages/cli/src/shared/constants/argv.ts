@@ -22,9 +22,21 @@ export const GROUP_SUBCOMMAND_ALIASES: Readonly<
   },
   browsers: {
     ls: "list",
+    chk: "check",
+    def: "default",
+    set: "setup",
   },
   auth: {
     ls: "list",
+    sh: "show",
+    rm: "delete",
+    ver: "verify",
+    cre: "create",
+    act: "activate",
+  },
+  clean: {
+    art: "artifacts",
+    hist: "history",
   },
 };
 
@@ -41,6 +53,7 @@ export const GLOBAL_BOOL_FLAG_ALIASES: Readonly<Record<string, string>> = {
   "-ncl": "--no-color",
   "-nlc": "--no-log-channel",
   "-nlp": "--no-log-prefix",
+  "-nb": "--no-banner",
 };
 
 /** Global value short → long flag (root program). */
@@ -72,6 +85,9 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-ko": "--keep-open",
     "-nl": "--no-live",
   },
+  "run delete": {
+    "-f": "--force",
+  },
   init: {
     "-n": "--name",
     "-o": "--out",
@@ -87,6 +103,28 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-f": "--force",
     "-a": "--save-as",
     "-o": "--out",
+  },
+  edit: {
+    "-ak": "--ask",
+    "-e": "--editor",
+    "-p": "--print",
+  },
+  "auth create": {
+    "-u": "--url",
+    "-o": "--open",
+  },
+  "browsers setup": {
+    "-f": "--force",
+  },
+  "clean artifacts": {
+    "-f": "--force",
+  },
+  "clean all": {
+    "-f": "--force",
+  },
+  doctor: {
+    "-A": "--auth",
+    "-B": "--browser",
   },
 };
 
@@ -104,6 +142,9 @@ export const VALUE_FLAG_LONGS = new Set([
   "--name",
   "--out",
   "--save-as",
+  "--url",
+  "--open",
+  "--editor",
 ]);
 
 /** All short flags that consume a value (for argv walking). */
@@ -118,4 +159,6 @@ export const VALUE_FLAG_SHORTS = new Set([
   "-n",
   "-o",
   "-a",
+  "-u",
+  "-e",
 ]);

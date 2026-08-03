@@ -1,4 +1,4 @@
-import { UPDATE_STATE_SCHEMA_VERSION } from "../../shared/constants/update.js";
+import { UPDATE_STATE_SCHEMA_VERSION } from "../../shared/constants/index.js";
 
 export type UpdateStateFile = {
   schemaVersion: typeof UPDATE_STATE_SCHEMA_VERSION;

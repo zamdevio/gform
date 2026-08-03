@@ -7,7 +7,7 @@ import {
 import {
   npmRegistryLatestUrl,
   UPDATE_STATE_SCHEMA_VERSION,
-} from "../constants/update.js";
+} from "../constants/index.js";
 import type { UpdateStateFile } from "../../types/update/index.js";
 
 export function getUpdateStateFilePath(home = getGformHome()): string {

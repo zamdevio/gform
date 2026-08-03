@@ -1,4 +1,4 @@
-import { CLI_PACKAGE_NAME } from "../constants/update.js";
+import { CLI_PACKAGE_NAME } from "../constants/index.js";
 import { logger } from "../logger/index.js";
 import { style } from "../style.js";
 import type { CliRunOptions } from "../../types/run/index.js";

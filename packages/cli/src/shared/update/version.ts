@@ -3,7 +3,7 @@ import {
   ENV_GFORM_NO_UPDATE_CHECK,
   npmRegistryLatestUrl,
   UPDATE_STATE_SCHEMA_VERSION,
-} from "../constants/update.js";
+} from "../constants/index.js";
 import { logger } from "../logger/index.js";
 import { style } from "../style.js";
 import { getCliRunOptions } from "../run-options.js";
