@@ -15,5 +15,4 @@ export {
   getHostArch,
   getBrowserSetupPlan,
   listBrowserSetupPlans,
-  CHROME_SETUP_DEB,
 } from "./setup.js";

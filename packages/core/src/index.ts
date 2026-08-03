@@ -8,6 +8,8 @@ export type {
   SubmitOutcomeKind,
   SubmitResult,
   SubmitClassifyOptions,
+  AssistPauseOpts,
+  AssistClearResult,
   WallKind,
   RunStatus,
   RunManifest,
@@ -18,6 +20,7 @@ export type {
   ArtifactIndexFile,
   HistoryRecord,
   ResolvedAnswer,
+  DeleteArtifactResult,
   VariantMode,
   RunOverrides,
   BatchOverrides,
@@ -31,14 +34,18 @@ export type {
   RunPolicy,
   RunPolicyName,
   StepRunOptions,
+  PooledStepLength,
   InspectQuestion,
   InspectFieldRow,
   CollectEmailMode,
   FormRiskFlags,
   FormModel,
   FormInspection,
+  ParseFormModelInput,
   BrowserSession,
   LaunchOverrides,
+  LaunchResult,
+  LaunchChromiumOpts,
   RuntimeKind,
   CoreContextPlaceholder,
   CliJsonEnvelopePlaceholder,
@@ -143,7 +150,7 @@ export {
   formatPolicyFlags,
   resolveRunConcurrency,
 } from "./engine/run/index.js";
-export { configHasPools, resolveConfigForRun } from "./engine/run/index.js";
+export { configHasPools, resolveConfigForRun, assertZipPoolLengths, listPooledStepLengths } from "./engine/run/index.js";
 export { MAX_RUN_CONCURRENCY } from "./shared/constants/index.js";
 export {
   inspectFormUrl,
@@ -196,8 +203,9 @@ export {
   rebuildArtifactIndex,
   restoreFormFromArtifact,
   artifactHasConfigSnapshot,
-  ARTIFACT_CONFIG_FILENAME,
+  deleteArtifact,
 } from "./engine/artifacts/index.js";
+export { ARTIFACT_CONFIG_FILENAME } from "./shared/constants/index.js";
 export {
   createAuthProfile,
   verifyAuthProfile,
@@ -240,7 +248,6 @@ export {
   getHostArch,
   getBrowserSetupPlan,
   listBrowserSetupPlans,
-  CHROME_SETUP_DEB,
   collectDoctorReport,
   resolvePlaywrightVersion,
   probeHomeWritable,
@@ -250,6 +257,7 @@ export {
 export {
   GFORM_CORE_API,
   BROWSER_OPEN_IDS,
+  CHROME_SETUP_DEB,
   RESERVED_FORM_NAMES,
   isReservedFormName,
   DOCS_SITE_ORIGIN,

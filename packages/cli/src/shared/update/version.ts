@@ -13,7 +13,7 @@ import { printGlobalInstallHints } from "./installHint.js";
 import { fetchLatestPublishedVersion, isPublishedVersionNewer } from "./registry.js";
 
 /** Stay visible under global `-q` / `-s`. */
-export const VERSION_OUTPUT_UNGATED: LoggerMask = { quiet: false, silent: false };
+const VERSION_OUTPUT_UNGATED: LoggerMask = { quiet: false, silent: false };
 
 const VERSION_UNKNOWN = "—";
 

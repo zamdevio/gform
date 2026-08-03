@@ -78,3 +78,10 @@ export type FormInspection = {
   notes: string[];
   unknownTypeCodes: number[];
 };
+
+export type ParseFormModelInput = {
+  html: string;
+  /** Canonical URL recorded on the model (usually request URL with hl=). */
+  url: string;
+  finalUrl?: string;
+};

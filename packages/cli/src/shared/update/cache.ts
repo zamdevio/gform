@@ -8,16 +8,7 @@ import {
   npmRegistryLatestUrl,
   UPDATE_STATE_SCHEMA_VERSION,
 } from "../constants/update.js";
-
-export type UpdateStateFile = {
-  schemaVersion: typeof UPDATE_STATE_SCHEMA_VERSION;
-  lastAttemptMs: number;
-  lastSuccessMs: number | null;
-  latestRegistryVersion: string | null;
-  lastError: string | null;
-  registryEndpoint: string;
-  cliVersionWhenRecorded: string | null;
-};
+import type { UpdateStateFile } from "../../types/update/index.js";
 
 export function getUpdateStateFilePath(home = getGformHome()): string {
   return versionStateFile(home);

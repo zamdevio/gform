@@ -1,92 +1,10 @@
-/** Global boolean short → long flag (root program). */
-export const GLOBAL_BOOL_FLAG_ALIASES: Readonly<Record<string, string>> = {
-  "-j": "--json",
-  "-q": "--quiet",
-  "-s": "--silent",
-  "-d": "--debug",
-  "-F": "--full",
-  "-y": "--yes",
-  "-ncl": "--no-color",
-  "-nlc": "--no-log-channel",
-  "-nlp": "--no-log-prefix",
-};
-
-/** Global value short → long flag (root program). */
-export const GLOBAL_VALUE_FLAG_ALIASES: Readonly<Record<string, string>> = {
-  "-T": "--top",
-  "-jp": "--json-pretty",
-  "-fd": "--forms-dir",
-};
-
-/**
- * Per-command short → long flags (first path segment or full nested path).
- * Path-aware so `-P` means `--policy` on `run`, not list's boolean `--policy`.
- * `-f` for `--force` is command-scoped (init / add / rename), not global.
- */
-export const COMMAND_FLAG_ALIASES: Readonly<
-  Record<string, Readonly<Record<string, string>>>
-> = {
-  run: {
-    "-P": "--policy",
-    "-r": "--repeat",
-    "-C": "--concurrency",
-    "-A": "--auth",
-    "-D": "--delay",
-    "-pr": "--profile",
-    "-vm": "--variant-mode",
-    "-sd": "--skip-duplicates",
-    "-si": "--skip-inspect",
-    "-na": "--no-assist",
-    "-ko": "--keep-open",
-    "-nl": "--no-live",
-  },
-  init: {
-    "-n": "--name",
-    "-o": "--out",
-    "-f": "--force",
-  },
-  add: {
-    "-f": "--force",
-  },
-  rename: {
-    "-f": "--force",
-  },
-  restore: {
-    "-f": "--force",
-    "-a": "--save-as",
-    "-o": "--out",
-  },
-};
-
-/** Flags that consume the next argv token when expanded from a short form. */
-export const VALUE_FLAG_LONGS = new Set([
-  "--top",
-  "--json-pretty",
-  "--forms-dir",
-  "--policy",
-  "--repeat",
-  "--concurrency",
-  "--profile",
-  "--delay",
-  "--variant-mode",
-  "--name",
-  "--out",
-  "--save-as",
-]);
-
-/** All short flags that consume a value (for argv walking). */
-export const VALUE_FLAG_SHORTS = new Set([
-  ...Object.keys(GLOBAL_VALUE_FLAG_ALIASES),
-  "-P",
-  "-r",
-  "-C",
-  "-D",
-  "-pr",
-  "-vm",
-  "-n",
-  "-o",
-  "-a",
-]);
+import {
+  COMMAND_FLAG_ALIASES,
+  GLOBAL_BOOL_FLAG_ALIASES,
+  GLOBAL_VALUE_FLAG_ALIASES,
+  VALUE_FLAG_LONGS,
+  VALUE_FLAG_SHORTS,
+} from "../shared/constants/index.js";
 
 export function flagLongTakesValue(longFlag: string): boolean {
   return VALUE_FLAG_LONGS.has(longFlag);

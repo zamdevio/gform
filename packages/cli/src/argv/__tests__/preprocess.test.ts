@@ -35,6 +35,7 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("br", "ls"))).toEqual(argv("browsers", "list"));
     expect(preprocessArgv(argv("auth", "ls"))).toEqual(argv("auth", "list"));
     expect(preprocessArgv(argv("run", "sh", "abc"))).toEqual(argv("run", "show", "abc"));
+    expect(preprocessArgv(argv("run", "rm", "abc"))).toEqual(argv("run", "delete", "abc"));
     expect(preprocessArgv(argv("run", "contact"))).toEqual(argv("run", "contact"));
   });
 
@@ -201,7 +202,7 @@ describe("injectGroupSubcommandAliases", () => {
       "  --forms-dir <dir>      forms root",
       "  --delay <duration>     wait",
       "  --profile <name>       auth",
-      "  --variant-mode <mode>  rotate|random",
+      "  --variant-mode <mode>  rotate|random|zip",
       "  --skip-duplicates      dedupe",
     ].join("\n");
     const out = injectGroupSubcommandAliases(raw, "run");

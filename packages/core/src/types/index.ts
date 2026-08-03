@@ -3,6 +3,8 @@ export type {
   SubmitOutcomeKind,
   SubmitResult,
   SubmitClassifyOptions,
+  AssistPauseOpts,
+  AssistClearResult,
 } from "./submit/index.js";
 export type { WallKind } from "./walls/index.js";
 export type {
@@ -15,6 +17,7 @@ export type {
   ArtifactIndexFile,
   HistoryRecord,
   ResolvedAnswer,
+  DeleteArtifactResult,
 } from "./artifacts/index.js";
 export type {
   VariantMode,
@@ -30,6 +33,7 @@ export type {
   RunPolicy,
   RunPolicyName,
   StepRunOptions,
+  PooledStepLength,
 } from "./run/index.js";
 export type {
   InspectQuestion,
@@ -38,8 +42,14 @@ export type {
   FormRiskFlags,
   FormModel,
   FormInspection,
+  ParseFormModelInput,
 } from "./inspect/index.js";
-export type { BrowserSession, LaunchOverrides } from "./browser/index.js";
+export type {
+  BrowserSession,
+  LaunchOverrides,
+  LaunchResult,
+  LaunchChromiumOpts,
+} from "./browser/index.js";
 export type {
   AuthProfileMeta,
   AuthActiveFile,

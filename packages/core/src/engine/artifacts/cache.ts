@@ -16,10 +16,11 @@ import type {
   BatchManifest,
   RunManifest,
 } from "../../types/artifacts/index.js";
-import { ARTIFACT_CONFIG_FILENAME } from "./snapshot.js";
-
-export const ARTIFACT_INDEX_FILENAME = "index.json";
-export const ARTIFACT_INDEX_VERSION = 1 as const;
+import {
+  ARTIFACT_CONFIG_FILENAME,
+  ARTIFACT_INDEX_FILENAME,
+  ARTIFACT_INDEX_VERSION,
+} from "../../shared/constants/index.js";
 
 export function artifactIndexPath(home = getGformHome()): string {
   return join(artifactsDir(home), ARTIFACT_INDEX_FILENAME);

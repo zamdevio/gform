@@ -1,4 +1,5 @@
-import { createWallTimer, type WallTimer } from "./wall.js";
+import type { WallTimer } from "../../types/timer/index.js";
+import { createWallTimer } from "./wall.js";
 
 /** Process-wide interactive wall timer — only non-null while a CLI command installs one. */
 let active: WallTimer | null = null;

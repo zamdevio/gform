@@ -8,8 +8,8 @@ import {
   msSinceLastAttempt,
   readUpdateState,
   writeUpdateState,
-  type UpdateStateFile,
 } from "./cache.js";
+import type { UpdateStateFile } from "../../types/update/index.js";
 import { fetchLatestPublishedVersion } from "./registry.js";
 import { shouldSkipUpdateCheck } from "./skipPolicy.js";
 

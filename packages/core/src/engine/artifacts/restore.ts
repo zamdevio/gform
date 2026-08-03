@@ -12,7 +12,8 @@ import {
 } from "../../paths/home.js";
 import { assertFormNameAllowed } from "../../shared/forms/names.js";
 import { findArtifact, readBatchManifest, readManifest } from "./artifacts.js";
-import { ARTIFACT_CONFIG_FILENAME, resolveArtifactConfigPath } from "./snapshot.js";
+import { ARTIFACT_CONFIG_FILENAME } from "../../shared/constants/index.js";
+import { resolveArtifactConfigPath } from "./snapshot.js";
 
 function rewriteYamlName(filePath: string, newName: string): void {
   const raw = readFileSync(filePath, "utf8");

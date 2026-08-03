@@ -2,7 +2,7 @@
  * Host-aware setup plans for `gform browsers setup`.
  * Plans are pure data — CLI may print and/or execute commands.
  */
-import { BROWSER_OPEN_IDS } from "../../shared/constants/index.js";
+import { BROWSER_OPEN_IDS, CHROME_DEB_PATH, CHROME_DEB_URL } from "../../shared/constants/index.js";
 import type {
   BrowserOpenId,
   BrowserSetupPlan,
@@ -10,10 +10,6 @@ import type {
 } from "../../types/system/index.js";
 import { detectHost } from "../host.js";
 import { browserOpenLabel, listBrowserTargets } from "./targets.js";
-
-const CHROME_DEB_URL =
-  "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb";
-const CHROME_DEB_PATH = "/tmp/google-chrome-stable_current_amd64.deb";
 
 export function getHostArch(): string {
   return process.arch;
@@ -241,8 +237,3 @@ export function listBrowserSetupPlans(
 ): BrowserSetupPlan[] {
   return BROWSER_OPEN_IDS.map((id) => getBrowserSetupPlan(id, host, arch, opts));
 }
-
-export const CHROME_SETUP_DEB = {
-  url: CHROME_DEB_URL,
-  path: CHROME_DEB_PATH,
-} as const;

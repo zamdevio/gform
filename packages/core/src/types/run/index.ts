@@ -1,7 +1,7 @@
 import type { FormOptions } from "../config/index.js";
 import type { RunManifest } from "../artifacts/index.js";
 
-export type VariantMode = "rotate" | "random";
+export type VariantMode = "rotate" | "random" | "zip";
 
 export type RunOverrides = {
   headed?: boolean;
@@ -125,3 +125,6 @@ export type PolicyExplicitFlags = {
   variantMode?: boolean;
   assist?: boolean;
 };
+
+/** Length of one pooled answerable step (zip checks / show). */
+export type PooledStepLength = { label: string; length: number };

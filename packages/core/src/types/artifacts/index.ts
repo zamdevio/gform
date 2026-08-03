@@ -145,3 +145,12 @@ export type HistoryRecord = {
 };
 
 export type ResolvedAnswer = NonNullable<RunManifest["answers"]>[number];
+
+/** Result of deleting one top-level artifact (+ history prune). */
+export type DeleteArtifactResult = {
+  id: string;
+  kind: "batch" | "run";
+  path: string;
+  /** History rows dropped because they pointed at this artifact (or its batch children). */
+  historyRemoved: number;
+};

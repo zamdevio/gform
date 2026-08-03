@@ -3,17 +3,11 @@ import { canEmit } from "../logger/policy.js";
 import { logger } from "../logger/index.js";
 import { style } from "../style.js";
 import type { CliRunOptions } from "../../types/run/index.js";
+import type { UpdateNoticeResolution } from "../../types/update/index.js";
 import { readUpdateState, writeUpdateState } from "./cache.js";
 import { printGlobalInstallHints } from "./installHint.js";
 import { fetchLatestPublishedVersion, isPublishedVersionNewer } from "./registry.js";
 import { shouldSkipUpdateCheck } from "./skipPolicy.js";
-
-export type UpdateNoticeResolution = {
-  show: boolean;
-  /** Live registry read succeeded for this resolution. */
-  registryVerified: boolean;
-  latest: string | null;
-};
 
 function normalizeSemverLabel(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null;

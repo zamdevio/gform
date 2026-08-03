@@ -16,9 +16,9 @@ import type {
   BrowserCandidate,
   BrowserOpenId,
   BrowserProbeResult,
-  HostKind,
   LaunchChannel,
 } from "../../types/system/index.js";
+import type { LaunchChromiumOpts, LaunchResult } from "../../types/browser/index.js";
 import { ConfigError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
 
@@ -121,31 +121,6 @@ async function launchPlaywrightBundled(opts: {
     args: AUTH_LAUNCH_ARGS,
   });
 }
-
-export type LaunchResult = {
-  browser: Browser;
-  channel: LaunchChannel;
-  host: HostKind;
-  label: string;
-  executablePath?: string;
-  openId: BrowserOpenId;
-};
-
-type LaunchChromiumOpts = {
-  headed: boolean;
-  slowMo?: number;
-  /** Prefer real Chrome/Brave/Edge for Google sign-in (auto chain). */
-  preferSystemBrowser?: boolean;
-  /** Preferred open id (`--open` or `browsers default`). */
-  preferId?: BrowserOpenId;
-  /** When preferId is set, throw instead of falling back. */
-  requirePreferId?: boolean;
-  /**
-   * When headed launch fails because the host has no usable GUI/display,
-   * retry headless instead of aborting. Auth create should set false.
-   */
-  allowHeadlessFallback?: boolean;
-};
 
 async function launchChromiumOnce(opts: LaunchChromiumOpts): Promise<LaunchResult> {
   const slowMo = opts.slowMo ?? 0;

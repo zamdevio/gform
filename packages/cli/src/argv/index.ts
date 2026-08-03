@@ -5,8 +5,8 @@ import {
   GROUP_COMMANDS,
   GROUP_SUBCOMMAND_ALIASES,
   POSITIONAL_COMMAND_ALIASES,
-  resolvePositionalAlias,
-} from "./commandAliases.js";
+} from "../shared/constants/index.js";
+import { resolvePositionalAlias } from "./commandAliases.js";
 import {
   flagLongTakesValue,
   lookupFlagAlias,

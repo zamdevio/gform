@@ -1,13 +1,6 @@
-import type { FormModel } from "../../../types/inspect/index.js";
+import type { FormModel, ParseFormModelInput } from "../../../types/inspect/index.js";
 import { parseFbPublicLoadData, stripHtml } from "./html.js";
 import { detectFlags, parseFormItems } from "./items.js";
-
-export type ParseFormModelInput = {
-  html: string;
-  /** Canonical URL recorded on the model (usually request URL with hl=). */
-  url: string;
-  finalUrl?: string;
-};
 
 /**
  * Shared Google Forms parse pipe — HTML + FB_PUBLIC_LOAD_DATA_ → FormModel.

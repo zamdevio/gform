@@ -2,7 +2,7 @@ import type { Command } from "commander";
 import {
   GROUP_SUBCOMMAND_ALIASES,
   POSITIONAL_COMMAND_ALIASES,
-} from "./commandAliases.js";
+} from "../shared/constants/index.js";
 import {
   commandLongToHelpShort,
   globalLongToHelpShort,

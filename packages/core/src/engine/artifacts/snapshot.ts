@@ -2,8 +2,7 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { ArtifactConfigRef } from "../../types/artifacts/index.js";
-
-export const ARTIFACT_CONFIG_FILENAME = "config.yaml";
+import { ARTIFACT_CONFIG_FILENAME } from "../../shared/constants/index.js";
 
 function sha256File(path: string): string {
   return createHash("sha256").update(readFileSync(path)).digest("hex");

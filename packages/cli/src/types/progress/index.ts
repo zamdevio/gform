@@ -12,7 +12,14 @@ export type BatchStatusLineOptions = {
   full?: boolean;
 };
 
-export type WorkerSlotStatus = "idle" | "active" | "ok" | "fail" | "skip" | "abort";
+export type WorkerSlotStatus =
+  | "idle"
+  | "active"
+  | "paused"
+  | "ok"
+  | "fail"
+  | "skip"
+  | "abort";
 
 export type WorkerSlot = {
   runIndex: number | null;

@@ -125,6 +125,8 @@ function formatSlotLine(slot: WorkerSlot, total: number): string {
   switch (slot.status) {
     case "active":
       return `${style.accent("▸")}  ${idx}  ${slot.detail || style.dim("…")}`;
+    case "paused":
+      return `${style.warn("⏸")}  ${idx}  ${slot.detail || style.warn("paused · waiting for Enter")}`;
     case "ok":
       return `${style.ok("✓")}  ${idx}  ${slot.detail || formatSubmitParen("ok")}`;
     case "fail":
@@ -272,9 +274,28 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     if (event.type !== "run.message") return;
 
     const stepRun = runIndexFromData(event.data ?? undefined);
+    if (event.data?.assistPause === true && stepRun != null) {
+      const slot = findSlot(state.slots, stepRun) ?? claimSlot(state.slots, stepRun);
+      slot.status = "paused";
+      const why =
+        typeof event.data.assistReason === "string" ? event.data.assistReason : "assist";
+      slot.detail = style.warn(`paused · ${why} · press Enter`);
+      return;
+    }
+    if (event.data?.assistResume === true && stepRun != null) {
+      const slot = findSlot(state.slots, stepRun);
+      if (slot) {
+        slot.status = "active";
+        slot.detail = style.dim("resumed");
+      }
+      return;
+    }
     if (event.channel === "step" && stepRun != null) {
       const slot = findSlot(state.slots, stepRun) ?? claimSlot(state.slots, stepRun);
-      if (slot.status === "active") slot.detail = detailFromStep(event);
+      if (slot.status === "active" || slot.status === "paused") {
+        slot.status = "active";
+        slot.detail = detailFromStep(event);
+      }
       return;
     }
     if (
