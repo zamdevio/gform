@@ -24,3 +24,4 @@
 | 2026-08-03 | Worker max 16 (so live `-T` can bind); unique/`-sd`/`--once` notices + skip reasons |
 | 2026-08-03 | Knip: trim unused barrel exports |
 | 2026-08-03 | Draft form-config + terminal follow-ons [`phases/policy.md`](../phases/policy.md) / [`phases/terminal.md`](../phases/terminal.md) §1c–§2b |
+| 2026-08-03 | Activate [`phases/form.md`](../phases/form.md) (shared FormModel / field coverage); hold policy P1 until form F3 |

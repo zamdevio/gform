@@ -29,9 +29,10 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Worker max 16** + unique/`-sd` notices; knip barrels trimmed
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
 
-## Next (parallel OK)
+## Next (ordered)
 
-1. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — after P0 landed (header + provenance + edit cancel/reclaim + honest-timer façade)
-2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4)
-3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows
-4. Hold publishing core until after purity waves
+1. **[`form.md`](form.md)** — **ACTIVE** — shared `FormModel` parser, full standard field coverage, collect-email flags, init/fill honesty (F0→F3). Blocks show until parser is trustworthy.
+2. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — **on hold** until [`form.md`](form.md) F3; then resume (P0 already landed).
+3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
+4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
+5. Hold publishing core until after purity waves

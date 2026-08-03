@@ -12,7 +12,8 @@
 |-------|-----|--------------|
 | **Aliases** | [`systems/cli/aliases.md`](../systems/cli/aliases.md) | Argv preprocess — **shipped** |
 | **Terminal** | this file | Timers, live panel, OSC-8, prompt discipline |
-| **Form config** | [`policy.md`](policy.md) | YAML / zip / show; edit `--ask` cancel + reclaim uses **this** file’s cursor helpers |
+| **Form parse / fill** | [`form.md`](form.md) | **Active** — shared FormModel; inspect/init/fill coverage |
+| **Form config** | [`policy.md`](policy.md) | YAML / zip / show — **on hold** until form F3; edit `--ask` reclaim uses **this** file’s cursor helpers |
 | **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After terminal basics; smoke `-j`/`-jp` |
 
 Do **not** block live progress on full JSON envelopes.
@@ -169,8 +170,9 @@ Pretty via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../systems/cli/al
 3. OSC-8 — **done**
 4. Live worker panel — **done**
 5. **§1c prompt façade + §2b edit cancel/reclaim** — **done** (with [`policy.md`](policy.md) P0)
-6. Form config P1+ ([`policy.md`](policy.md))
-7. JSON envelope smoke + docs
+6. Form parse / fill ([`form.md`](form.md)) — **active**
+7. Form config P1+ ([`policy.md`](policy.md)) — after form F3
+8. JSON envelope smoke + docs
 
 ---
 
