@@ -1,6 +1,10 @@
 import type { FormConfig, Step } from "../../types/config/index.js";
 import type { ResolvedAnswer, RunManifest } from "../../types/artifacts/index.js";
-import { listArtifactEntries, readManifest } from "../artifacts/artifacts.js";
+import {
+  listArtifactEntries,
+  readBatchManifest,
+  readManifest,
+} from "../artifacts/artifacts.js";
 import { getGformHome } from "../../paths/home.js";
 
 /** Snapshot answerable steps after pool resolution. */
@@ -84,6 +88,7 @@ export function uniqueFieldSignature(
 /**
  * True if a successful prior run already used the same unique field values.
  * scope=batch → only check signatures already seen this batch.
+ * scope=history → this batch + successful solo runs + successful children inside batches.
  */
 export function hasUniqueFieldCollision(opts: {
   form: string;
@@ -100,16 +105,28 @@ export function hasUniqueFieldCollision(opts: {
 
   const home = opts.home ?? getGformHome();
   for (const entry of listArtifactEntries(home)) {
-    if (entry.kind !== "run") continue;
     if (entry.form !== opts.form) continue;
-    if (entry.status !== "success") continue;
-    const manifest = readManifest(entry.path);
-    if (!manifest?.answers?.length) continue;
-    // Rebuild signature from stored answers using same field list encoded in signature keys
-    // Compare raw answer fingerprints stored when we also stash uniqueSignature on manifest
-    if (manifest.uniqueSignature === opts.signature) return true;
+
+    if (entry.kind === "run") {
+      if (entry.status !== "success") continue;
+      if (manifestHasUniqueSignature(entry.path, opts.signature)) return true;
+      continue;
+    }
+
+    // Batches are top-level list entries; child runs live under the batch dir.
+    const batch = readBatchManifest(entry.path);
+    for (const child of batch?.children ?? []) {
+      if (child.status !== "success") continue;
+      if (manifestHasUniqueSignature(child.dir, opts.signature)) return true;
+    }
   }
   return false;
+}
+
+function manifestHasUniqueSignature(dir: string, signature: string): boolean {
+  const manifest = readManifest(dir);
+  if (!manifest?.answers?.length) return false;
+  return manifest.uniqueSignature === signature;
 }
 
 export function stepSummary(step: Step, index: number): string {
