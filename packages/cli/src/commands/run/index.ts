@@ -31,8 +31,10 @@ import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js
 import { style } from "../../shared/style.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
 import { printRunIntro } from "./intro.js";
+import { registerRunDeleteCommand } from "./delete.js";
 import { renderBatchManifest, renderRunManifest, executeShowArtifact } from "./show.js";
 import { pickAuthProfile } from "../auth/pick.js";
+import { artifactKindLabel } from "../../shared/constants/index.js";
 
 export function registerRunCommand(program: Command): void {
   const run = program.command("run").description("Execute a form, or inspect past runs");
@@ -106,7 +108,7 @@ export function registerRunCommand(program: Command): void {
             e.hasConfig ? "config" : null,
           ].filter(Boolean);
           const bits = [
-            style.dim(e.kind),
+            style.dim(artifactKindLabel(e.kind)),
             `form=${style.white(e.form ?? "?")}`,
             e.policy ? `policy=${style.accent(e.policy)}` : null,
             `status=${statusColor(e.status ?? "?")}`,
@@ -155,6 +157,8 @@ export function registerRunCommand(program: Command): void {
         }
       },
     );
+
+  registerRunDeleteCommand(run);
 
   run
     .command("last")
@@ -225,7 +229,7 @@ export function registerRunCommand(program: Command): void {
       "Never pause for human on soft walls (captcha/login/validation)",
     )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
-    .option("--variant-mode <mode>", "rotate|random")
+    .option("--variant-mode <mode>", "rotate|random|zip")
     .option(
       "--trace",
       "Save a screenshot for EVERY step (default: only failed steps)",
@@ -301,9 +305,13 @@ export function registerRunCommand(program: Command): void {
           throw new GformError(`Invalid --concurrency: ${opts.concurrency}`);
         }
 
-        let variantMode: "rotate" | "random" | undefined;
+        let variantMode: "rotate" | "random" | "zip" | undefined;
         if (opts.variantMode) {
-          if (opts.variantMode !== "rotate" && opts.variantMode !== "random") {
+          if (
+            opts.variantMode !== "rotate" &&
+            opts.variantMode !== "random" &&
+            opts.variantMode !== "zip"
+          ) {
             throw new GformError(`Invalid --variant-mode: ${opts.variantMode}`);
           }
           variantMode = opts.variantMode;

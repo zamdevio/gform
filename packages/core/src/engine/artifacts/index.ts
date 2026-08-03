@@ -7,6 +7,7 @@ export {
   createBatchDir,
   writeManifest,
   writeBatchManifest,
+  deleteArtifact,
 } from "./artifacts.js";
 export { readHistory, appendHistory } from "./history.js";
 export { newArtifactId, parseArtifactRef, isHexArtifactId } from "./ids.js";
@@ -14,7 +15,6 @@ export {
   snapshotConfigYaml,
   configRefFromDir,
   resolveArtifactConfigPath,
-  ARTIFACT_CONFIG_FILENAME,
 } from "./snapshot.js";
 export {
   loadArtifactIndex,

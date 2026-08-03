@@ -17,6 +17,7 @@ export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   "run list": "past runs and batches",
   "run show": "run or batch details",
   "run last": "most recent run or batch",
+  "run delete": "remove one run or batch artifact",
   policies: "named run presets",
   auth: "Google session profiles",
   "auth create": "create a signed-in profile",

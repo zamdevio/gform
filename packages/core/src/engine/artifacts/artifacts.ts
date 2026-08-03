@@ -16,6 +16,7 @@ import { GformError } from "../../utils/errors.js";
 import type {
   ArtifactEntry,
   BatchManifest,
+  DeleteArtifactResult,
   RunManifest,
 } from "../../types/artifacts/index.js";
 import { newArtifactId, parseArtifactRef } from "./ids.js";
@@ -27,6 +28,7 @@ import {
   sortArtifactEntries,
   upsertArtifactIndexEntry,
 } from "./cache.js";
+import { readHistory, rewriteHistory } from "./history.js";
 import { snapshotConfigYaml } from "./snapshot.js";
 
 /** Top-level artifact id for a run/batch dir (batch children map to parent id). */
@@ -226,4 +228,66 @@ export function clearArtifacts(opts: {
     removeArtifactIndexEntries(removed, home);
   }
   return { removed, kept };
+}
+
+/**
+ * Remove one top-level run/batch artifact dir, prune `artifacts/index.json`,
+ * and drop matching `history.jsonl` rows (unique / `--once` / `-sd` forget this run).
+ * Child refs (`id/r01`) are rejected — delete the parent batch instead.
+ */
+export function deleteArtifact(
+  idOrPrefix: string,
+  home = getGformHome(),
+): DeleteArtifactResult {
+  const { child } = parseArtifactRef(idOrPrefix);
+  if (child) {
+    throw new GformError(
+      `Cannot delete batch child "${idOrPrefix}" — delete the parent batch id instead (removes all children).`,
+    );
+  }
+
+  const entry = findArtifact(idOrPrefix, home);
+  if (!entry) {
+    throw new GformError(`Artifact not found: ${idOrPrefix}`);
+  }
+  if (entry.id.includes("/")) {
+    throw new GformError(
+      `Cannot delete batch child "${entry.id}" — delete the parent batch id instead.`,
+    );
+  }
+
+  const childRunIds = new Set<string>();
+  if (entry.kind === "batch") {
+    const batch = readBatchManifest(entry.path);
+    for (const c of batch?.children ?? []) {
+      if (c.runId) childRunIds.add(c.runId);
+    }
+  }
+
+  const before = readHistory(home);
+  const kept = before.filter((row) => {
+    if (row.batchId === entry.id) return false;
+    if (row.runId === entry.id) return false;
+    if (childRunIds.has(row.runId ?? "")) return false;
+    if (row.artifactDir) {
+      const dir = resolve(row.artifactDir);
+      const root = resolve(entry.path);
+      if (dir === root || dir.startsWith(root + sep)) return false;
+    }
+    return true;
+  });
+  const historyRemoved = before.length - kept.length;
+
+  rmSync(entry.path, { recursive: true, force: true });
+  removeArtifactIndexEntries([entry.id], home);
+  if (historyRemoved > 0) {
+    rewriteHistory(kept, home);
+  }
+
+  return {
+    id: entry.id,
+    kind: entry.kind,
+    path: entry.path,
+    historyRemoved,
+  };
 }

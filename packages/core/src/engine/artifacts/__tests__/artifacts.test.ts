@@ -22,8 +22,11 @@ import {
   newArtifactId,
   parseArtifactRef,
   isHexArtifactId,
+  appendHistory,
+  deleteArtifact,
+  readHistory,
 } from "../index.js";
-import { ARTIFACT_CONFIG_FILENAME } from "../snapshot.js";
+import { ARTIFACT_CONFIG_FILENAME } from "../../../shared/constants/index.js";
 
 const SAMPLE_YAML = `name: contact
 url: https://docs.google.com/forms/d/e/1FAIpQLSf65vWD3mlr8j_re-4bCWc25HsDzSJyyQScw7O3d5z9OPlt0w/viewform
@@ -248,5 +251,42 @@ describe("artifact ids + index + restore", () => {
     });
     const file = rebuildArtifactIndex(home);
     expect(file.entries[runId]?.form).toBe("contact");
+  });
+
+  it("deleteArtifact removes dir, index row, and history", () => {
+    const { runId, runDir } = createRunDir({ form: "contact", home });
+    writeManifest(runDir, {
+      runId,
+      form: "contact",
+      status: "success",
+      fingerprint: "abc",
+      startedAt: "2026-08-02T07:00:00.000Z",
+      paths: {
+        dir: runDir,
+        log: join(runDir, "run.log"),
+        screenshots: join(runDir, "screenshots"),
+      },
+    });
+    appendHistory(
+      {
+        ts: "2026-08-02T07:00:01.000Z",
+        form: "contact",
+        fingerprint: "abc",
+        status: "success",
+        runId,
+        artifactDir: runDir,
+      },
+      home,
+    );
+    expect(listArtifactEntries(home).some((e) => e.id === runId)).toBe(true);
+    expect(readHistory(home)).toHaveLength(1);
+
+    const result = deleteArtifact(runId, home);
+    expect(result.id).toBe(runId);
+    expect(result.historyRemoved).toBe(1);
+    expect(existsSync(runDir)).toBe(false);
+    expect(listArtifactEntries(home).some((e) => e.id === runId)).toBe(false);
+    expect(readHistory(home)).toHaveLength(0);
+    expect(() => deleteArtifact(`${runId}/r01`, home)).toThrow(/batch child/i);
   });
 });

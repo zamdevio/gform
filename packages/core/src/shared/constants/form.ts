@@ -40,6 +40,8 @@ export const RESERVED_FORM_NAMES = [
   "show",
   "sh",
   "last",
+  "delete",
+  "rm",
 ] as const;
 
 export function isReservedFormName(name: string): boolean {
