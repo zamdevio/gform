@@ -8,18 +8,20 @@ gform inspect 'https://docs.google.com/forms/d/e/.../viewform'
 gform inspect police-slm-survey --json
 ```
 
-Reads public HTML / `FB_PUBLIC_LOAD_DATA_` only:
+Reads public HTML / `FB_PUBLIC_LOAD_DATA_` only (shared `FormModel` pipe):
 
-- title, questions, types, options, required
+- title, questions, types (`rating`, `title`, …), options, required
+- multi-row grids (`rows`) and go-to-section **branches** (metadata; fill still follows YAML `next`)
 - file-upload presence
+- **collectEmail** / mode (verified Google email vs typed)
 - closed / login-wall / already-responded signals
 - invisible captcha attribute when present
 
-Does **not** invent “limit to 1 response” from opaque ints.
+Does **not** invent “limit to 1 response” from opaque ints. Org-restrict still shows up mainly via login wall.
 
 ## Runtime gates
 
-`gform run` inspects first (unless `--skip-inspect`), then probes the live page after open. Aborts on closed, login wall (without `--auth`), already-responded, file upload, or `--strict` + captcha flag.
+`gform run` inspects first (unless `--skip-inspect`), then probes the live page after open. Aborts on closed, already-responded, or `--strict` + captcha / collect-email-without-`--auth`. File upload and fill misses soft-wall with headed assist.
 
 ## Repeat
 

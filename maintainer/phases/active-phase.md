@@ -28,11 +28,11 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Headless default** — `gform run` is headless; `--headed` opt-in; concurrency cap warns correctly; GUI launch falls back to headless
 - **Worker max 16** + unique/`-sd` notices; knip barrels trimmed
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
+- **[`form.md`](form.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata
 
 ## Next (ordered)
 
-1. **[`form.md`](form.md)** — **ACTIVE** — F0–F2 landed. Next: F3 chrome/docs → un-hold policy P1.
-2. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — **on hold** until [`form.md`](form.md) F3; then resume (P0 already landed).
-3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
-4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
-5. Hold publishing core / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli` export governance + release checklist)
+1. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — **unblocked** after form F3
+2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
+3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
+4. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)

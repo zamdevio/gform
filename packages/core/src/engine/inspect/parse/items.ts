@@ -24,22 +24,37 @@ function itemAnswerable(type: string): boolean {
   return true;
 }
 
+function parseOptions(field: unknown[]): {
+  options: string[];
+  branches: Record<string, number>;
+} {
+  const options: string[] = [];
+  const branches: Record<string, number> = {};
+  if (!Array.isArray(field[1])) return { options, branches };
+
+  for (const opt of field[1] as unknown[]) {
+    if (!Array.isArray(opt) || typeof opt[0] !== "string" || !opt[0].trim()) {
+      continue;
+    }
+    const label = opt[0];
+    options.push(label);
+    // Go-to-section-based-on-answer: option[2] is next page/section id
+    if (typeof opt[2] === "number" && opt[2] > 0) {
+      branches[label] = opt[2];
+    }
+  }
+  return { options, branches };
+}
+
 function parseFieldRow(field: unknown[]): InspectFieldRow {
   let entryId: number | null = null;
   let required: boolean | null = null;
   let label: string | null = null;
-  const options: string[] = [];
 
   if (typeof field[0] === "number") entryId = field[0];
   if (typeof field[2] === "number") required = field[2] === 1;
-  if (Array.isArray(field[1])) {
-    for (const opt of field[1] as unknown[]) {
-      if (Array.isArray(opt) && typeof opt[0] === "string" && opt[0].trim()) {
-        options.push(opt[0]);
-      }
-    }
-  }
-  // Grid row label often lives at field[3] as string[] or string
+  const { options, branches } = parseOptions(field);
+
   if (Array.isArray(field[3]) && field[3].every((x) => typeof x === "string")) {
     const parts = (field[3] as string[]).map((s) => s.trim()).filter(Boolean);
     if (parts.length) label = parts.join(" — ");
@@ -47,7 +62,32 @@ function parseFieldRow(field: unknown[]): InspectFieldRow {
     label = field[3].trim();
   }
 
-  return { entryId, label, required, options };
+  return { entryId, label, required, options, branches };
+}
+
+/**
+ * Duration pickers often carry a flag in the time field's trailing metadata.
+ * Conservative: only mark duration when an explicit sentinel appears.
+ */
+function detectTimeSubtype(
+  type: string,
+  item: unknown[],
+  primary: InspectFieldRow | undefined,
+): "duration" | null {
+  if (type !== "time") return null;
+  // Common pattern in community parsers: field slot includes duration marker
+  const fields = item[4];
+  if (Array.isArray(fields) && Array.isArray(fields[0])) {
+    const field = fields[0] as unknown[];
+    for (const slot of field) {
+      if (Array.isArray(slot) && slot.includes("duration")) return "duration";
+      if (slot === "duration") return "duration";
+    }
+  }
+  // Title heuristic as last resort (no false positives on "What time…")
+  const title = typeof item[1] === "string" ? item[1].toLowerCase() : "";
+  if (/\bduration\b/.test(title) && primary) return "duration";
+  return null;
 }
 
 export function readCollectEmailMode(data: unknown[] | null): CollectEmailMode | null {
@@ -155,6 +195,9 @@ export function parseFormItems(data: unknown[]): {
     }
 
     const primary = rows[0];
+    const branches = { ...(primary?.branches ?? {}) };
+    const subtype = detectTimeSubtype(type, item, primary);
+
     items.push({
       id,
       title,
@@ -164,8 +207,9 @@ export function parseFormItems(data: unknown[]): {
       required: primary?.required ?? null,
       options: primary?.options ?? [],
       answerable: itemAnswerable(type),
-      // Multi-row only when more than one entry (grids). Singles keep rows=[].
       rows: rows.length > 1 ? rows : [],
+      branches,
+      subtype,
     });
   }
 

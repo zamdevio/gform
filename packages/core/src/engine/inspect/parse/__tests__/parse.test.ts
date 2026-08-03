@@ -6,6 +6,7 @@ import {
   inspectionFromModel,
   parseFormModel,
   parseFbPublicLoadData,
+  parseFormItems,
   readCollectEmailMode,
 } from "../index.js";
 
@@ -62,5 +63,38 @@ describe("parseFormModel", () => {
     const register = parseFbPublicLoadData(loadFixture("register"));
     expect(readCollectEmailMode(feedback)).toBe(1);
     expect(readCollectEmailMode(register)).toBe(2);
+  });
+
+  it("records go-to-section branches on options", () => {
+    // Minimal FB_PUBLIC shape: one MC question with option→page branching
+    const data = [
+      null,
+      [
+        null,
+        [
+          [
+            1,
+            "Pick a path",
+            null,
+            2,
+            [
+              [
+                99,
+                [
+                  ["Alpha", null, 111],
+                  ["Beta", null, 222],
+                  ["Stay", null, null],
+                ],
+                1,
+              ],
+            ],
+          ],
+        ],
+      ],
+    ];
+    const { items } = parseFormItems(data as unknown[]);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.branches).toEqual({ Alpha: 111, Beta: 222 });
+    expect(items[0]!.options).toEqual(["Alpha", "Beta", "Stay"]);
   });
 });

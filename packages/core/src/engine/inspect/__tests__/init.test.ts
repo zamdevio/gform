@@ -42,6 +42,8 @@ function baseQ(
     options: [],
     answerable: true,
     rows: [],
+    branches: {},
+    subtype: null,
     ...partial,
   };
 }
@@ -109,12 +111,14 @@ describe("stepsFromInspection (F1)", () => {
               label: "Python",
               required: true,
               options: ["Yes", "No"],
+              branches: {},
             },
             {
               entryId: 2,
               label: "Rust",
               required: false,
               options: ["Yes", "No"],
+              branches: {},
             },
           ],
         }),

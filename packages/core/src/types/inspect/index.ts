@@ -4,6 +4,8 @@ export type InspectFieldRow = {
   label: string | null;
   required: boolean | null;
   options: string[];
+  /** Option label → next section/page id when the owner set Go-to-section branching. */
+  branches: Record<string, number>;
 };
 
 export type InspectQuestion = {
@@ -17,10 +19,17 @@ export type InspectQuestion = {
   /** False for title / section / media chrome. */
   answerable: boolean;
   /**
-   * Multi-entry widgets (MC grid, etc.). Empty/omitted for single-field questions.
+   * Multi-entry widgets (MC grid, etc.). Empty for single-field questions.
    * Init/fill expand one step per row when present.
    */
   rows: InspectFieldRow[];
+  /** Merged option→page branches from the primary field (fill still linear today). */
+  branches: Record<string, number>;
+  /**
+   * For `time` questions: `duration` when FB marks a duration picker; otherwise null.
+   * Dedicated duration fill remains a follow-on once we have a live fixture.
+   */
+  subtype: "duration" | null;
 };
 
 /**

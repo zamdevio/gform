@@ -1,6 +1,6 @@
 # Phase: Form config (YAML schema, show, variants)
 
-> **Status:** P0 landed. **P1–P3 on hold** — blocked on active [`form.md`](form.md) (shared parse / type coverage / collect-email). Resume P1 (`gform show`, pickers) after form F3. Ship by wave — do **not** land show + zip + pickers in one PR.
+> **Status:** P0 landed. **P1–P3 open** — form parse ([`form.md`](form.md) F0–F3) complete; resume P1 (`gform show`, pickers). Ship by wave — do **not** land show + zip + pickers in one PR.
 
 **Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform show` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
 
@@ -244,8 +244,8 @@ Unchanged. No schema knob that bypasses challenges. `file` / assist stay human-o
 |-----|------|
 | This file | Wave checklist |
 | [`terminal.md`](terminal.md) §1c / §2b | Prompt façade + edit reclaim (shared cursor helpers) |
-| [`active-phase.md`](active-phase.md) | Sequencing — currently points at [`form.md`](form.md); this file resumes after form F3 |
-| [`form.md`](form.md) | **Active** — shared FormModel parser; must land before `gform show` |
+| [`active-phase.md`](active-phase.md) | Sequencing — next product wave is this file’s P1 |
+| [`form.md`](form.md) | **Complete** — shared FormModel parser (F0–F3) |
 | [`systems/core/policies.md`](../systems/core/policies.md) | Run presets only; links here for form YAML |
 | `docs/commands/show.md` | With P1 |
 

@@ -1,6 +1,6 @@
 # Phase: Form parse / inspect / init / fill coverage
 
-> **Status:** **ACTIVE** — draft locked; implement by wave. Blocks [`policy.md`](policy.md) P1 (`gform show` / pickers) until the shared parser + type coverage are honest. Ship by wave — do **not** land parser extract + all fill actions + docs in one PR.
+> **Status:** **COMPLETE** (F0–F3). Follow-ons: checkbox-grid / duration fixtures. [`policy.md`](policy.md) P1 unblocked.
 
 **Goal:** One shared core pipeline parses Google Forms the way the public UI exposes them — every standard field named, unknown codes handled without mid-run crashes, collect-email / risk flags truthful — so `inspect`, `init`, run preflight, and later `show` all drink from the same model. CLI is host only.
 
@@ -182,15 +182,21 @@ Runtime / product:
 
 **Done:** fill path hardened; `--strict` without `--auth` fails collect-email; assist soft-degrades failed fills.
 
-### F3 — Deeper parse + remaining chrome
+### F3 — Deeper parse + remaining chrome — **landed** (with follow-ons)
 
-1. Checkbox-grid ID/structure confirmed with fixture; image/video named skips.
-2. Duration subtype; validation hints on short_text.
-3. Branching metadata on model (fill may still be linear).
-4. Docs: `inspect.md`, `init.md`, `limitations.md`, `repeat.md` — flags table + type list.
-5. Mark this phase complete; un-hold [`policy.md`](policy.md) P1.
+1. Go-to-section **branches** recorded on `InspectQuestion` / rows (fill still linear YAML).
+2. `time.subtype` hook for duration (conservative detection; live duration fixture still owed).
+3. Docs: inspect / init / limitations / repeat updated for FormModel types + collect-email.
+4. Checkbox-grid / image-video chrome: still `unknown_N` until a live fixture lands — graceful, not crashing.
+5. Un-hold [`policy.md`](policy.md) P1.
 
-**Done:** unknown only for truly novel codes; policy P1 unblocked.
+**Done:** form parse phase complete for current catalog; policy P1 unblocked.
+
+### Follow-ons (not blocking P1)
+
+- Live checkbox-grid + duration fixtures → name + init/fill
+- Branch-aware `next` automation (optional)
+- Dedicated `date` / `time` YAML actions if text remains fragile
 
 ---
 

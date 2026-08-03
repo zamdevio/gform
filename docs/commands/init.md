@@ -12,7 +12,20 @@ gform init 'https://…/viewform' -n my-survey
 
 Default output: `$GFORM_HOME/forms/<name>.yaml` (the global library). The form title becomes the name unless you pass `--name`.
 
-**Always review placeholders before run.** Init guesses step types and fills dummy values — you still need real answers (or pools) for a successful submit.
+**Always review placeholders before run.** Init maps public types into YAML steps:
+
+| inspect type | scaffold |
+|---|---|
+| multiple_choice / linear_scale / rating | `radio` (+ `pool` when options exist) |
+| dropdown | `select` (+ `pool`) |
+| checkboxes | `checkbox` |
+| grid (multi-row) | one `radio` per row (`Title — row`) |
+| short_text / paragraph / date / time | `text` (date/time notes in comments) |
+| title | comment only |
+| file_upload | skip + `pause` tip |
+| section | `# ---` + `next` between pages |
+
+You still need real answers (or pools) for a successful submit.
 
 ```bash
 gform edit contact --ask       # fill answers interactively

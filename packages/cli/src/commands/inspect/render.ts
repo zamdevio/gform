@@ -120,6 +120,18 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
       if (q.options.length) {
         listing.detail(q.options.join(` ${style.dim("·")} `));
       }
+      if (Object.keys(q.branches).length) {
+        const bits = Object.entries(q.branches)
+          .slice(0, 4)
+          .map(([label, page]) => `${label}→§${page}`);
+        listing.detail(
+          style.dim(
+            `branches ${bits.join(` ${style.dim("·")} `)}${
+              Object.keys(q.branches).length > 4 ? "…" : ""
+            }`,
+          ),
+        );
+      }
       if (q.rows.length > 1) {
         listing.detail(
           style.dim(

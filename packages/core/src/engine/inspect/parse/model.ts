@@ -77,6 +77,13 @@ export function parseFormModel(input: ParseFormModelInput): FormModel {
     );
   }
 
+  const branched = items.filter((q) => Object.keys(q.branches).length > 0);
+  if (branched.length) {
+    notes.push(
+      `Go-to-section branching on ${branched.length} question(s) — recorded on the model; fill still follows YAML next/submit order.`,
+    );
+  }
+
   notes.push(
     "Limit-to-1 / org-restrict are not always public named flags; detect via login wall or signed-in already-responded.",
   );
