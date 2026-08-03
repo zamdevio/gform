@@ -25,13 +25,13 @@ export function wallKindForSubmit(outcome: SubmitOutcomeKind): WallKind {
 export function softWallAssistMessage(outcome: SubmitOutcomeKind): string {
   switch (outcome) {
     case "captcha":
-      return "CAPTCHA / bot check — solve it in the browser window, then press Enter (we do not bypass challenges). Tip: --keep-open / -ko leaves the window open.";
+      return "CAPTCHA / bot check — solve it in the browser (worker is paused), then press Enter. We do not bypass challenges. Tip: --keep-open / -ko leaves the window open.";
     case "login":
-      return "Google login / permission wall — sign in in the browser (or re-run with --auth after `gform auth create` / `activate`).";
+      return "Sign in to continue — complete Google sign-in in the browser (worker is paused / not filling). Prefer --auth after `gform auth create` / `activate`. Press Enter when the form is fillable.";
     case "validation":
-      return "Form validation errors on the page — fix answers in the browser, then continue. With --auth, signed-in Forms can differ (email collection / already-responded); try --headed or re-check answers.";
+      return "Form validation errors — fix answers in the browser (worker paused), then press Enter. With --auth, signed-in Forms can differ (email collection / already-responded).";
     default:
-      return `Soft wall (${outcome}) — finish the hard part in the browser, then continue.`;
+      return `Soft wall (${outcome}) — finish the hard part in the browser (worker paused), then press Enter.`;
   }
 }
 

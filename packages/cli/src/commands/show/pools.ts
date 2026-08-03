@@ -1,9 +1,5 @@
 import type { FormConfig, Step } from "@zamdevio/gform-core";
-
-export type PoolRow = {
-  label: string;
-  length: number;
-};
+import type { PoolRow } from "../../types/show/index.js";
 
 function stepPoolLength(step: Step): number | undefined {
   if ("pool" in step && step.pool?.length) return step.pool.length;

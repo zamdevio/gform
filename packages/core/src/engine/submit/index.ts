@@ -3,4 +3,4 @@ export {
   softWallAssistMessage,
   hardWallReason,
 } from "./walls.js";
-export { canAssistHuman, waitForHuman } from "./human.js";
+export { canAssistHuman, waitForHuman, assistUntilClear } from "./human.js";

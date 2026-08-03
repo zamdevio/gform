@@ -1,9 +1,11 @@
 import type { FormConfig, Step } from "../../types/config/index.js";
-import type { VariantMode } from "../../types/run/index.js";
+import type { PooledStepLength, VariantMode } from "../../types/run/index.js";
+import { ConfigError } from "../../utils/errors.js";
 
 function pickIndex(length: number, runIndex: number, mode: VariantMode): number {
   if (length <= 0) return 0;
   if (mode === "random") return Math.floor(Math.random() * length);
+  // rotate + zip: shared deterministic index (zip requires equal lengths first)
   return (Math.max(1, runIndex) - 1) % length;
 }
 
@@ -11,6 +13,62 @@ function applyTemplate(value: string, runIndex: number): string {
   return value
     .replaceAll("{{i}}", String(runIndex))
     .replaceAll("{{run}}", String(runIndex));
+}
+
+function stepPoolLength(step: Step): number | undefined {
+  if (step.action === "radio" || step.action === "text" || step.action === "select") {
+    return step.pool?.length ? step.pool.length : undefined;
+  }
+  if (step.action === "checkbox") {
+    return step.pools?.length ? step.pools.length : undefined;
+  }
+  return undefined;
+}
+
+function stepPoolLabel(step: Step, index: number): string {
+  if ("question" in step && typeof step.question === "string" && step.question.trim()) {
+    return step.question.trim();
+  }
+  return `${step.action}#${index + 1}`;
+}
+
+/** Length of each pooled answerable step (for zip checks / show). */
+export function listPooledStepLengths(config: FormConfig): PooledStepLength[] {
+  const rows: PooledStepLength[] = [];
+  for (let i = 0; i < config.steps.length; i += 1) {
+    const step = config.steps[i]!;
+    const length = stepPoolLength(step);
+    if (length == null) continue;
+    rows.push({ label: stepPoolLabel(step, i), length });
+  }
+  return rows;
+}
+
+/**
+ * `variantMode: zip` requires ≥1 pool and equal lengths across pooled steps.
+ * No-op for rotate/random.
+ */
+export function assertZipPoolLengths(
+  config: FormConfig,
+  mode?: VariantMode,
+): void {
+  const variantMode = mode ?? config.options.variantMode;
+  if (variantMode !== "zip") return;
+
+  const rows = listPooledStepLengths(config);
+  if (!rows.length) {
+    throw new ConfigError(
+      "variantMode zip needs at least one step with pool/pools (persona slots).",
+    );
+  }
+  const expected = rows[0]!.length;
+  const mismatched = rows.filter((r) => r.length !== expected);
+  if (mismatched.length) {
+    const detail = rows.map((r) => `${r.label}=${r.length}`).join(", ");
+    throw new ConfigError(
+      `variantMode zip requires equal pool lengths across pooled steps (got ${detail}).`,
+    );
+  }
 }
 
 function resolveStep(step: Step, runIndex: number, mode: VariantMode): Step {
@@ -56,6 +114,7 @@ export function resolveConfigForRun(
   mode?: VariantMode,
 ): FormConfig {
   const variantMode = mode ?? config.options.variantMode;
+  assertZipPoolLengths(config, variantMode);
   return {
     ...config,
     steps: config.steps.map((step) => resolveStep(step, runIndex, variantMode)),
@@ -63,13 +122,5 @@ export function resolveConfigForRun(
 }
 
 export function configHasPools(config: FormConfig): boolean {
-  return config.steps.some((step) => {
-    if (step.action === "radio" || step.action === "text" || step.action === "select") {
-      return Boolean(step.pool?.length);
-    }
-    if (step.action === "checkbox") {
-      return Boolean(step.pools?.length);
-    }
-    return false;
-  });
+  return listPooledStepLengths(config).length > 0;
 }

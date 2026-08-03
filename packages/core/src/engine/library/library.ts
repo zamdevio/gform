@@ -14,6 +14,7 @@ import { parseDocument } from "yaml";
 import { loadFormConfig, resolveFormPath } from "../../config/load.js";
 import type { LookupOptions } from "../../types/config/index.js";
 import { ConfigError } from "../../utils/errors.js";
+import { assertZipPoolLengths } from "../run/variants.js";
 import {
   ensureGformLayout,
   formsLibraryDir,
@@ -143,6 +144,7 @@ export function verifyForm(
     try {
       const path = resolveFormPath(target, lookup);
       const config = loadFormConfig(path, lookup);
+      assertZipPoolLengths(config);
       results.push({ name: config.name, path, ok: true });
     } catch (error) {
       results.push({
@@ -162,6 +164,7 @@ export function verifyForm(
     const path = join(lib, file);
     try {
       const config = loadFormConfig(path);
+      assertZipPoolLengths(config);
       results.push({ name: config.name, path, ok: true });
     } catch (error) {
       results.push({

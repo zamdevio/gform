@@ -8,15 +8,15 @@
 
 import { docsPageUrl } from "../shared/constants/index.js";
 
-export const FORM_YAML_HEADER_MARKER = "# gform form —";
+const FORM_YAML_HEADER_MARKER = "# gform form —";
 
 /** ≤ ~8 lines — keep in sync with docs/schema + edit agent handoff (policy P2 reviews). */
-export const FORM_YAML_HEADER_LINES = [
+const FORM_YAML_HEADER_LINES = [
   `${FORM_YAML_HEADER_MARKER} ${docsPageUrl("schema")}`,
   `# agents — ${docsPageUrl("agents")}`,
-  "# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random",
+  "# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random|zip",
   "# steps: text|radio|checkbox|select|next|back|submit|pause|wait (+ pool/pools, note)",
-  "# gform verify <form>  ·  edit <form> --ask  ·  inspect <form>  ·  run <form>",
+  "# gform verify <form>  ·  show <form>  ·  edit <form> --ask  ·  run <form>",
 ] as const;
 
 /** Header block ending with a blank line (before `name:`). */

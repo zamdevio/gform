@@ -25,12 +25,12 @@ describe("formatFormYamlHeader", () => {
     );
   });
 
-  it("links schema + agents docs (no unshipped show/zip as live)", () => {
+  it("links schema + agents docs and documents shipped zip", () => {
     const h = formatFormYamlHeader();
     expect(h).toContain(docsPageUrl("schema"));
     expect(h).toContain(docsPageUrl("agents"));
-    expect(h).not.toContain("gform show");
-    expect(h).not.toMatch(/variantMode rotate\|random\|zip/);
+    expect(h).toMatch(/variantMode rotate\|random\|zip/);
+    expect(h).toContain("show <form>");
   });
 });
 

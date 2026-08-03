@@ -8,9 +8,9 @@ import type {
   SubmitOutcomeKind,
   SubmitResult,
 } from "../../types/submit/index.js";
-import { GFORM_BUTTON_JSNAME } from "../browser/locale.js";
+import { GFORM_BUTTON_JSNAME } from "../../shared/constants/index.js";
 import { localIso } from "../../utils/time.js";
-import { canAssistHuman, waitForHuman } from "./human.js";
+import { canAssistHuman, waitForHuman, assistUntilClear } from "./index.js";
 import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
 import { logger } from "../../utils/logger.js";
 
@@ -36,6 +36,7 @@ async function clickSubmit(page: Page, names: string[]): Promise<void> {
   ];
   try {
     const button = await firstVisible(locators);
+    await button.scrollIntoViewIfNeeded().catch(() => undefined);
     await button.click();
   } catch {
     throw new ActionError(
@@ -218,20 +219,33 @@ export async function submitAndClassify(
       );
       throw new SubmitError(result);
     }
-    await waitForHuman(softWallAssistMessage(result.outcome));
-    result = await waitForOutcome(page, options.timeoutMs);
-    if (result.outcome === "ok") {
+    let clearedOk = false;
+    await assistUntilClear(softWallAssistMessage(result.outcome), {
+      reason: result.outcome,
+      check: async () => {
+        const again = await waitForOutcome(page, Math.min(8_000, options.timeoutMs));
+        result = again;
+        if (again.outcome === "ok") {
+          clearedOk = true;
+          return { clear: true };
+        }
+        if (wallKindForSubmit(again.outcome) === "hard") {
+          return {
+            clear: false,
+            reason: again.outcome,
+            message: hardWallReason(again.outcome, again.evidence),
+          };
+        }
+        return {
+          clear: false,
+          reason: again.outcome,
+          message: softWallAssistMessage(again.outcome),
+        };
+      },
+    });
+    if (clearedOk) {
       logger.success("Human assist cleared the wall — submit ok.");
       return result;
-    }
-    // Another soft wall → one more assist pass, then fail.
-    if (wallKindForSubmit(result.outcome) === "soft") {
-      await waitForHuman(softWallAssistMessage(result.outcome));
-      result = await waitForOutcome(page, options.timeoutMs);
-      if (result.outcome === "ok") {
-        logger.success("Human assist cleared the wall — submit ok.");
-        return result;
-      }
     }
   }
 

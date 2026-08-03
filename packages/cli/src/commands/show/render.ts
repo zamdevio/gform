@@ -5,6 +5,7 @@ import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
+import { listZipPersonaRows } from "./personas.js";
 import { listPoolRows, poolsHaveUnequalLengths } from "./pools.js";
 
 function poolLen(step: Step): number | undefined {
@@ -39,6 +40,8 @@ export function renderFormShow(
       form: style.bold(style.white(config.name)),
       path: linkPath(opts.path),
       url: linkUrl(config.url),
+      description: config.description,
+      tags: config.tags?.length ? config.tags.join(", ") : undefined,
       steps: String(config.steps.length),
       pools: configHasPools(config) ? style.accent("yes") : style.dim("no"),
       variant: style.accent(config.options.variantMode),
@@ -66,9 +69,28 @@ export function renderFormShow(
     }
     listing.moreHidden(slice, run);
     if (poolsHaveUnequalLengths(poolRows)) {
-      logger.warn(
-        `Unequal pool lengths under variantMode=${config.options.variantMode} — rows can desync across repeats`,
-      );
+      if (config.options.variantMode === "zip") {
+        logger.err(
+          "variantMode zip requires equal pool lengths — gform verify / run will fail",
+        );
+      } else {
+        logger.warn(
+          `Unequal pool lengths under variantMode=${config.options.variantMode} — rows can desync across repeats`,
+        );
+      }
+    } else if (config.options.variantMode === "zip") {
+      listing.blank(run);
+      listing.section("Personas (zip)", run);
+      const personas = listZipPersonaRows(config);
+      const pSlice = applyListPolicy(personas, listPolicyFromRun(run));
+      for (const row of pSlice.shown) {
+        listing.bullet(
+          `${style.dim(`#${row.index}`)}  ${row.cells.join(` ${style.dim("·")} `)}`,
+          run,
+        );
+      }
+      listing.moreHidden(pSlice, run);
+      logger.tip(`Use gform run <form> -r ${personas.length} for one pass per persona row`);
     }
   }
 

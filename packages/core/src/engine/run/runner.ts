@@ -18,7 +18,7 @@ import {
   parseDelayMs,
   sleep,
 } from "../artifacts/history.js";
-import { configHasPools, resolveConfigForRun } from "./variants.js";
+import { assertZipPoolLengths, configHasPools, listPooledStepLengths, resolveConfigForRun } from "./variants.js";
 import { resolveRunConcurrency } from "./concurrency.js";
 import {
   extractResolvedAnswers,
@@ -34,8 +34,7 @@ import {
 } from "../artifacts/artifacts.js";
 import { configRefFromDir } from "../artifacts/snapshot.js";
 import { localIso } from "../../utils/time.js";
-import { canAssistHuman, waitForHuman } from "../submit/human.js";
-import { softWallAssistMessage } from "../submit/walls.js";
+import { canAssistHuman, assistUntilClear, softWallAssistMessage } from "../submit/index.js";
 import type {
   BatchOverrides,
   BatchResult,
@@ -56,31 +55,37 @@ import {
 
 async function probePageGates(
   page: import("playwright").Page,
-  opts: { auth?: boolean; assist?: boolean; headed?: boolean },
+  opts: {
+    auth?: boolean;
+    assist?: boolean;
+    headed?: boolean;
+    runIndex?: number;
+    runTotal?: number;
+  },
 ): Promise<void> {
-  const url = page.url();
-  const bodyText = ((await page.locator("body").innerText().catch(() => "")) || "").toLowerCase();
+  const pauseOpts = {
+    runIndex: opts.runIndex ?? null,
+    runTotal: opts.runTotal ?? null,
+  };
 
-  if (
+  const readBody = async (): Promise<{ url: string; bodyText: string }> => {
+    const url = page.url();
+    const bodyText = (
+      (await page.locator("body").innerText().catch(() => "")) || ""
+    ).toLowerCase();
+    return { url, bodyText };
+  };
+
+  const hardClosed = (bodyText: string): boolean =>
     bodyText.includes("no longer accepting responses") ||
-    bodyText.includes("not accepting responses")
-  ) {
-    throw new GformError(
-      "Hard wall: form is closed / not accepting responses. Nothing to assist — run state is saved.",
-    );
-  }
+    bodyText.includes("not accepting responses");
 
-  if (
+  const hardAlready = (bodyText: string): boolean =>
     bodyText.includes("already responded") ||
     bodyText.includes("you have already filled out this form") ||
-    bodyText.includes("you've already responded")
-  ) {
-    throw new GformError(
-      "Hard wall: this Google account already responded. Nothing to assist — run state is saved.",
-    );
-  }
+    bodyText.includes("you've already responded");
 
-  const botCheck =
+  const isBot = (url: string, bodyText: string): boolean =>
     /google\.com\/sorry|\/sorry\/index/i.test(url) ||
     bodyText.includes("unusual traffic from your computer network") ||
     bodyText.includes("unusual traffic") ||
@@ -88,54 +93,121 @@ async function probePageGates(
     bodyText.includes("im not a robot") ||
     (bodyText.includes("about this page") && bodyText.includes("recaptcha"));
 
-  if (botCheck) {
-    if (canAssistHuman(opts.assist) && opts.headed !== false) {
-      await waitForHuman(softWallAssistMessage("captcha"));
-      const afterUrl = page.url();
-      const afterBody = (
-        (await page.locator("body").innerText().catch(() => "")) || ""
-      ).toLowerCase();
-      const stillBot =
-        /google\.com\/sorry|\/sorry\/index/i.test(afterUrl) ||
-        afterBody.includes("unusual traffic") ||
-        afterBody.includes("i'm not a robot") ||
-        afterBody.includes("im not a robot");
-      if (stillBot) {
-        throw new GformError(
-          "Bot-check still present after assist. Solve the CAPTCHA fully, then press Enter — or retry with a quieter network / lower concurrency.",
-        );
-      }
-      return;
-    }
+  const isLogin = (url: string, bodyText: string): boolean =>
+    url.includes("accounts.google.com") ||
+    (bodyText.includes("you need permission") && !bodyText.includes("what is your age")) ||
+    bodyText.includes("sign in to continue") ||
+    bodyText.includes("you must be signed in") ||
+    (bodyText.includes("sign in required") &&
+      !bodyText.includes("sign in to google to save"));
+
+  let { url, bodyText } = await readBody();
+
+  if (hardClosed(bodyText)) {
     throw new GformError(
-      "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges.",
+      "Hard wall: form is closed / not accepting responses. Nothing to assist — run state is saved.",
     );
   }
 
-  const loginWall =
-    url.includes("accounts.google.com") ||
-    (bodyText.includes("you need permission") && !bodyText.includes("what is your age"));
-
-  if (loginWall && !opts.auth) {
-    if (canAssistHuman(opts.assist) && opts.headed !== false) {
-      await waitForHuman(softWallAssistMessage("login"));
-      const afterUrl = page.url();
-      const afterBody = (
-        (await page.locator("body").innerText().catch(() => "")) || ""
-      ).toLowerCase();
-      const stillLogin =
-        afterUrl.includes("accounts.google.com") ||
-        (afterBody.includes("you need permission") && !afterBody.includes("what is your age"));
-      if (stillLogin) {
-        throw new GformError(
-          "Login wall still present after assist. Create a profile with `gform auth create` and re-run with --auth.",
-        );
-      }
-      return;
-    }
+  if (hardAlready(bodyText)) {
     throw new GformError(
-      "Hit a Google login/permission wall. Re-run with --auth after `gform auth create` / `activate`, or --headed (assist) to sign in during the run.",
+      "Hard wall: this Google account already responded. Nothing to assist — run state is saved.",
     );
+  }
+
+  if (isBot(url, bodyText)) {
+    if (!(canAssistHuman(opts.assist) && opts.headed !== false)) {
+      throw new GformError(
+        "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges.",
+      );
+    }
+    await assistUntilClear(softWallAssistMessage("captcha"), {
+      reason: "captcha",
+      ...pauseOpts,
+      check: async () => {
+        const after = await readBody();
+        if (hardClosed(after.bodyText)) {
+          return {
+            clear: false,
+            reason: "closed",
+            message: "Form closed while assisting — cannot continue.",
+          };
+        }
+        if (hardAlready(after.bodyText)) {
+          return {
+            clear: false,
+            reason: "already",
+            message: "This account already responded — hard wall, cannot assist further.",
+          };
+        }
+        if (isBot(after.url, after.bodyText)) {
+          return { clear: false, reason: "captcha", message: softWallAssistMessage("captcha") };
+        }
+        if (!opts.auth && isLogin(after.url, after.bodyText)) {
+          return { clear: false, reason: "login", message: softWallAssistMessage("login") };
+        }
+        return { clear: true };
+      },
+    });
+    ({ url, bodyText } = await readBody());
+    if (hardClosed(bodyText) || hardAlready(bodyText) || isBot(url, bodyText)) {
+      throw new GformError(
+        "Soft wall still present after assist checks. Re-run with --headed --keep-open or a quieter network.",
+      );
+    }
+  }
+
+  if (!opts.auth && isLogin(url, bodyText)) {
+    if (!(canAssistHuman(opts.assist) && opts.headed !== false)) {
+      throw new GformError(
+        "Hit a Google login/permission wall (Sign in to continue). Re-run with --auth after `gform auth create` / `activate`, or --headed (assist) to sign in during the run.",
+      );
+    }
+    await assistUntilClear(softWallAssistMessage("login"), {
+      reason: "login",
+      ...pauseOpts,
+      check: async () => {
+        const after = await readBody();
+        if (hardClosed(after.bodyText)) {
+          return {
+            clear: false,
+            reason: "closed",
+            message: "Form closed while assisting — cannot continue.",
+          };
+        }
+        if (hardAlready(after.bodyText)) {
+          return {
+            clear: false,
+            reason: "already",
+            message:
+              "Signed in, but this Google account already responded — hard wall. Use another profile or a different form.",
+          };
+        }
+        if (isBot(after.url, after.bodyText)) {
+          return { clear: false, reason: "captcha", message: softWallAssistMessage("captcha") };
+        }
+        if (isLogin(after.url, after.bodyText)) {
+          return { clear: false, reason: "login", message: softWallAssistMessage("login") };
+        }
+        return { clear: true };
+      },
+    });
+    ({ url, bodyText } = await readBody());
+    if (hardClosed(bodyText)) {
+      throw new GformError(
+        "Hard wall: form is closed / not accepting responses. Nothing to assist — run state is saved.",
+      );
+    }
+    if (hardAlready(bodyText)) {
+      throw new GformError(
+        "Hard wall: this Google account already responded. Nothing to assist — run state is saved.",
+      );
+    }
+    if (isLogin(url, bodyText)) {
+      throw new GformError(
+        "Login wall still present after assist checks. Create a profile with `gform auth create` and re-run with --auth.",
+      );
+    }
   }
 }
 
@@ -251,7 +323,25 @@ export async function runForm(
       auth: overrides.auth,
       assist: overrides.assist,
       headed: overrides.headed ?? false,
+      runIndex: overrides.runIndex,
+      runTotal: overrides.totalRuns,
     });
+
+    // Let late chrome (auth redirect, section paint) settle before first fill.
+    await page
+      .locator(
+        [
+          'input[type="text"]',
+          "textarea",
+          '[role="radio"]',
+          '[role="listbox"]',
+          '[role="heading"]',
+          'div[role="button"]',
+        ].join(", "),
+      )
+      .first()
+      .waitFor({ state: "visible", timeout: Math.min(15_000, config.options.timeoutMs) })
+      .catch(() => undefined);
 
     for (let i = 0; i < config.steps.length; i++) {
       if (isRunAborted()) {
@@ -403,6 +493,7 @@ async function runFormBatchInner(
   const delayMs = parseDelayMs(overrides.delay);
   const variantMode = overrides.variantMode ?? config.options.variantMode;
   const hasPools = configHasPools(config);
+  assertZipPoolLengths(config, variantMode);
 
   if (repeat > 1 && !hasPools) {
     logger.warn(
@@ -545,7 +636,64 @@ async function runFormBatchInner(
       return;
     }
 
-    const resolved = resolveConfigForRun(config, runIndex, variantMode);
+    /**
+     * Single-run zip: advance to the next persona row that isn't blocked by
+     * unique/history or --skip-duplicates / --once. Batch `-r N` keeps
+     * runIndex → slot N (no remap).
+     */
+    let slotIndex = runIndex;
+    if (variantMode === "zip" && repeat === 1) {
+      const lengths = listPooledStepLengths(config);
+      const zipLen = lengths.length ? Math.min(...lengths.map((r) => r.length)) : 0;
+      if (zipLen > 0) {
+        let picked: number | null = null;
+        const blocked: number[] = [];
+        for (let i = 1; i <= zipLen; i += 1) {
+          const cand = resolveConfigForRun(config, i, variantMode);
+          const fp = fingerprintConfig(cand);
+          const answers = extractResolvedAnswers(cand);
+          const sig = uniqueFieldSignature(cand, answers);
+          let blockedWhy: string | null = null;
+          if (sig && config.options.unique) {
+            if (
+              hasUniqueFieldCollision({
+                form: config.name,
+                signature: sig,
+                scope: config.options.unique.scope,
+                batchSeen: uniqueSeenInBatch,
+              })
+            ) {
+              blockedWhy = "unique";
+            }
+          }
+          if (
+            !blockedWhy &&
+            (overrides.once || overrides.skipDuplicates) &&
+            (succeededInBatch.has(fp) || hasSuccessfulFingerprint(fp))
+          ) {
+            blockedWhy = "fingerprint";
+          }
+          if (blockedWhy) {
+            blocked.push(i);
+            continue;
+          }
+          picked = i;
+          break;
+        }
+        if (picked != null && picked !== runIndex) {
+          logger.info(
+            `zip single-run → persona #${picked} (skipped used slots: ${blocked.join(", ") || "—"})`,
+          );
+          slotIndex = picked;
+        } else if (picked == null && blocked.length) {
+          logger.info(
+            `zip single-run: all ${zipLen} persona slots used (${blocked.join(", ")}) — will skip`,
+          );
+        }
+      }
+    }
+
+    const resolved = resolveConfigForRun(config, slotIndex, variantMode);
     const fingerprint = fingerprintConfig(resolved);
     const answers = extractResolvedAnswers(resolved);
     const uniqueSig = uniqueFieldSignature(resolved, answers);

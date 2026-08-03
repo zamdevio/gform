@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_LABELS } from "../engine/browser/locale.js";
+import { DEFAULT_LABELS } from "../shared/constants/index.js";
 
 const buttonLabelsSchema = z.object({
   next: z.array(z.string().min(1)).default([...DEFAULT_LABELS.next]),
@@ -46,9 +46,9 @@ export const formOptionsSchema = z.object({
   locale: z.string().min(2).default("en-US"),
   /**
    * How to pick from step `pool`s across --repeat runs.
-   * rotate = deterministic by run index; random = Math.random each run.
+   * rotate = by run index (wrap); random = independent; zip = shared index + equal lengths.
    */
-  variantMode: z.enum(["rotate", "random"]).default("rotate"),
+  variantMode: z.enum(["rotate", "random", "zip"]).default("rotate"),
   labels: buttonLabelsSchema.default({
     next: [...DEFAULT_LABELS.next],
     back: [...DEFAULT_LABELS.back],
@@ -115,6 +115,9 @@ export const stepSchema = z.discriminatedUnion("action", [
 export const formConfigSchema = z.object({
   name: z.string().min(1),
   url: z.url(),
+  description: z.string().optional(),
+  tags: z.array(z.string().min(1)).optional(),
+  schemaVersion: z.number().int().positive().optional(),
   options: formOptionsSchema.default({
     headed: false,
     slowMo: 100,

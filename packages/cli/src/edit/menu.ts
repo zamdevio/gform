@@ -99,11 +99,20 @@ async function editOptions(config: FormConfig): Promise<FormConfig> {
         o.variantMode = await select({
           message: "variantMode",
           choices: [
-            { name: "rotate", value: "rotate" },
-            { name: "random", value: "random" },
+            { name: "rotate (by run index, wrap)", value: "rotate" },
+            { name: "random (independent each run)", value: "random" },
+            {
+              name: "zip (shared index — equal-length persona rows)",
+              value: "zip",
+            },
           ],
           default: o.variantMode,
         });
+        if (o.variantMode === "zip") {
+          logger.tip(
+            "zip needs equal pool lengths on every pooled field — gform show / verify will check",
+          );
+        }
       } else if (choice === "unique") {
         const enable = await confirm({
           message: "Enable unique field rules?",
@@ -121,6 +130,11 @@ async function editOptions(config: FormConfig): Promise<FormConfig> {
           ],
           default: o.unique?.scope ?? "history",
         });
+        if (scope === "batch") {
+          logger.tip(
+            "unique scope=batch only applies inside a --repeat wave — use gform run -r N (or set options.repeat starter)",
+          );
+        }
         const answerSteps = config.steps.filter(
           (s) =>
             s.action === "text" ||

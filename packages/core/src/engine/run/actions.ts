@@ -2,9 +2,9 @@ import type { Locator, Page } from "playwright";
 import { ActionError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
 import type { SubmitResult } from "../../types/submit/index.js";
-import { GFORM_BUTTON_JSNAME } from "../browser/locale.js";
+import { GFORM_BUTTON_JSNAME } from "../../shared/constants/index.js";
 import { submitAndClassify } from "../submit/submit.js";
-import { canAssistHuman, waitForHuman } from "../submit/human.js";
+import { canAssistHuman, waitForHuman, assistUntilClear } from "../submit/index.js";
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
 import { escapeRegex, splitQuestionTitle } from "./question.js";
@@ -218,37 +218,220 @@ async function selectDropdown(page: Page, question: string, value: string): Prom
     await trigger.click();
   }
 
-  const option = page.getByRole("option", { name: value, exact: true });
-  if ((await option.count()) === 0) {
-    const byText = page.getByText(value, { exact: true }).last();
-    if ((await byText.count()) === 0) {
-      throw new ActionError(`Dropdown option "${value}" not found for "${question}"`);
+  const attr = value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const menu = page.locator('[jsname="V68bde"]');
+  await menu.waitFor({ state: "visible", timeout: 8_000 });
+
+  const options = menu.locator('[role="option"]');
+  const total = await options.count();
+  let targetIndex = -1;
+  for (let i = 0; i < total; i += 1) {
+    const dv = await options.nth(i).getAttribute("data-value");
+    if (dv === value) {
+      targetIndex = i;
+      break;
     }
-    await byText.click();
-    return;
   }
-  await option.first().click();
+  if (targetIndex < 0) {
+    throw new ActionError(`Dropdown option "${value}" not found for "${question}"`);
+  }
+
+  // Keyboard selection is what Forms honors reliably under headless; pointer
+  // clicks often look fine in screenshots but leave aria-selected on "Choose".
+  await combo.focus().catch(() => undefined);
+  for (let i = 0; i < targetIndex; i += 1) {
+    await page.keyboard.press("ArrowDown");
+  }
+  await page.keyboard.press("Enter");
+  await menu.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => undefined);
+
+  const selected = await combo
+    .locator('[role="option"][aria-selected="true"]')
+    .first()
+    .getAttribute("data-value")
+    .catch(() => null);
+  if (selected !== value) {
+    // Last resort: click the open-menu option by coordinates after re-open
+    await combo.click();
+    await menu.waitFor({ state: "visible", timeout: 5_000 });
+    const option = menu.locator(`[role="option"][data-value="${attr}"]`).first();
+    const box = await option.boundingBox();
+    if (box) {
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, {
+        delay: 50,
+      });
+    }
+    await menu.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => undefined);
+    const again = await combo
+      .locator('[role="option"][aria-selected="true"]')
+      .first()
+      .getAttribute("data-value")
+      .catch(() => null);
+    if (again !== value) {
+      throw new ActionError(
+        `Dropdown option "${value}" did not stick for "${question}" (selected="${again ?? "none"}")`,
+      );
+    }
+  }
 }
 
 /**
- * Soft-degrade: on headed+assist, pause for the operator instead of aborting the batch.
- * Headless / --no-assist still throws (clear ActionError).
+ * Soft-degrade: on headed+assist, pause for the operator instead of aborting.
+ * Before pausing on "Question not found", try one chrome-only Next (title page
+ * with no inputs) — works headed and headless, no human wait.
  */
+async function pageHasAnswerControls(page: Page): Promise<boolean> {
+  const n = await page
+    .locator(
+      [
+        'input[type="text"]',
+        'input[type="email"]',
+        "textarea",
+        '[role="radio"]',
+        '[role="checkbox"]',
+        '[role="listbox"]',
+        '[role="combobox"]',
+        '[data-value][role="option"]',
+      ].join(", "),
+    )
+    .count()
+    .catch(() => 0);
+  return n > 0;
+}
+
+async function tryChromeOnlyNext(
+  page: Page,
+  labels: StepRunOptions["labels"],
+): Promise<boolean> {
+  if (await pageHasAnswerControls(page)) return false;
+  try {
+    await clickNamedButton(page, labels.next, "next");
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(400);
+    logger.info("Auto-next: chrome-only page (no answer controls) → advanced");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function questionHeadingVisible(page: Page, question: string): Promise<boolean> {
+  const { heading } = splitQuestionTitle(question);
+  const exact = page.getByRole("heading", { name: heading });
+  if ((await exact.count()) > 0 && (await exact.first().isVisible().catch(() => false))) {
+    return true;
+  }
+  const partial = page.getByRole("heading", {
+    name: new RegExp(escapeRegex(heading), "i"),
+  });
+  return (
+    (await partial.count()) > 0 &&
+    (await partial.first().isVisible().catch(() => false))
+  );
+}
+
+/** Advance Next while the target question is missing (capped) — multi-section seek. */
+async function seekQuestionViaNext(
+  page: Page,
+  question: string,
+  labels: StepRunOptions["labels"],
+  maxAdvances = 5,
+): Promise<boolean> {
+  for (let i = 0; i < maxAdvances; i += 1) {
+    if (await questionHeadingVisible(page, question)) return true;
+    try {
+      await clickNamedButton(page, labels.next, "next");
+      await page.waitForLoadState("domcontentloaded");
+      await page.waitForTimeout(350);
+      logger.info(`Auto-next: seeking "${question}" (advance ${i + 1}/${maxAdvances})`);
+    } catch {
+      return await questionHeadingVisible(page, question);
+    }
+  }
+  return questionHeadingVisible(page, question);
+}
+
 async function withFillAssist(
+  page: Page,
   options: StepRunOptions,
   label: string,
   run: () => Promise<void>,
 ): Promise<void> {
   try {
     await run();
+    return;
   } catch (error) {
     if (!(error instanceof ActionError)) throw error;
+
+    const missing = /question not found/i.test(error.message);
+    if (missing) {
+      if (await tryChromeOnlyNext(page, options.labels)) {
+        try {
+          await run();
+          return;
+        } catch (retryError) {
+          if (!(retryError instanceof ActionError)) throw retryError;
+          error = retryError;
+        }
+      } else if (await seekQuestionViaNext(page, label, options.labels)) {
+        try {
+          await run();
+          return;
+        } catch (retryError) {
+          if (!(retryError instanceof ActionError)) throw retryError;
+          error = retryError;
+        }
+      }
+    }
+
     if (!canAssistHuman(options.assist) || options.headed !== true) {
       throw error;
     }
-    logger.warn(`Fill soft-wall · ${label}: ${error.message}`);
-    await waitForHuman(
-      `Could not fill automatically — fix "${label}" in the browser, then press Enter to continue.`,
+
+    await assistUntilClear(
+      `Could not fill automatically — fix "${label}" in the browser (worker paused / not filling), then press Enter to re-check.`,
+      {
+        reason: "fill",
+        check: async () => {
+          try {
+            await run();
+            return { clear: true };
+          } catch (retryError) {
+            if (!(retryError instanceof ActionError)) throw retryError;
+            const msg = retryError.message;
+            if (/question not found/i.test(msg)) {
+              if (await tryChromeOnlyNext(page, options.labels)) {
+                try {
+                  await run();
+                  return { clear: true };
+                } catch {
+                  /* fall through */
+                }
+              }
+              if (await seekQuestionViaNext(page, label, options.labels)) {
+                try {
+                  await run();
+                  return { clear: true };
+                } catch (e2) {
+                  if (e2 instanceof ActionError) {
+                    return {
+                      clear: false,
+                      reason: "fill",
+                      message: `Still cannot fill "${label}": ${e2.message}. Fix in the browser, then Enter.`,
+                    };
+                  }
+                  throw e2;
+                }
+              }
+            }
+            return {
+              clear: false,
+              reason: "fill",
+              message: `Still cannot fill "${label}": ${msg}. Fix in the browser, then Enter.`,
+            };
+          }
+        },
+      },
     );
   }
 }
@@ -261,22 +444,22 @@ export async function runStep(
 ): Promise<SubmitResult | void> {
   switch (step.action) {
     case "radio":
-      await withFillAssist(options, step.question, () =>
+      await withFillAssist(page, options, step.question, () =>
         selectRadio(page, step.question, step.value),
       );
       return;
     case "checkbox":
-      await withFillAssist(options, step.question, () =>
+      await withFillAssist(page, options, step.question, () =>
         selectCheckboxes(page, step.question, step.values),
       );
       return;
     case "text":
-      await withFillAssist(options, step.question, () =>
+      await withFillAssist(page, options, step.question, () =>
         fillText(page, step.question, step.value),
       );
       return;
     case "select":
-      await withFillAssist(options, step.question, () =>
+      await withFillAssist(page, options, step.question, () =>
         selectDropdown(page, step.question, step.value),
       );
       return;
@@ -293,7 +476,8 @@ export async function runStep(
     case "pause":
       await waitForHuman(
         step.message ??
-          "Paused for a manual step (file upload, tricky field, etc.) — finish it in the browser.",
+          "Paused for a manual step (file upload, tricky field, etc.) — finish it in the browser (worker idle).",
+        { reason: "pause" },
       );
       return;
     case "wait":
