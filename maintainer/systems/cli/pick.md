@@ -1,6 +1,6 @@
 # Shared TTY pickers
 
-> **Status:** Wave 1 + UX polish. Form pick on edit/delete/rename still deferred.
+> **Status:** P1 pickers + show enrich shipped. Deferred: edit/delete/rename form pick; restore artifact pick; zip persona rows (P2).
 
 ## Goal
 

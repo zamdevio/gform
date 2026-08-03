@@ -30,11 +30,11 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
 - **[`parse.md`](../shipped/core/parse.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata (**shipped**)
 - Docs **agents** + **schema** pages; stamped YAML header → schema/agents; edit `--editor` agent handoff; form constants URL helpers in core
-- **`gform show` / `sh`** (form config) + shared TTY pickers (`shared/pick`) on show/inspect + `run show` artifacts
+- **`gform show` / `sh`** (form config) + shared TTY pickers (`shared/pick`) on show/inspect + `run show` artifacts; show enrich (starter provenance + pool summary)
 
 ## Next (ordered)
 
-1. **[`policy.md`](policy.md)** P1 remainder (enrich `gform show`; then P2 zip) — pickers wave landed (`shared/pick`; show/inspect forms; `run show` artifacts). See [`../systems/cli/pick.md`](../systems/cli/pick.md).
+1. **[`policy.md`](policy.md)** P2 (`variantMode: zip` + agent/schema/header refresh) — **next product wave**. Leftover form picks (edit/delete/rename) optional before or after. See [`../systems/cli/pick.md`](../systems/cli/pick.md).
 2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
 4. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)

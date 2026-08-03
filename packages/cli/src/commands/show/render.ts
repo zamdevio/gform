@@ -2,27 +2,37 @@ import type { FormConfig, Step } from "@zamdevio/gform-core";
 import { configHasPools, stepSummary } from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath, linkUrl } from "../../shared/link/index.js";
+import { logger } from "../../shared/logger/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
+import { listPoolRows, poolsHaveUnequalLengths } from "./pools.js";
 
 function poolLen(step: Step): number | undefined {
   if ("pool" in step && step.pool?.length) return step.pool.length;
-  if ("pools" in step && step.pools?.length) {
-    return step.pools.reduce((n, p) => n + p.length, 0);
-  }
+  if ("pools" in step && step.pools?.length) return step.pools.length;
   return undefined;
+}
+
+function withSource(value: string, source: string): string {
+  return `${value}${style.dim(` · ${source}`)}`;
 }
 
 /** Human listing of the form the engine would run — no network, no execute. */
 export function renderFormShow(
   config: FormConfig,
-  opts: { path: string; startedMs: number },
+  opts: { path: string; durationMs: number },
 ): void {
   const run = getCliRunOptions();
   const unique = config.options.unique;
   const uniqueLine = unique?.fields?.length
     ? `${unique.scope} · ${unique.fields.join(", ")}`
     : "(none)";
+
+  const headedValue = config.options.headed ? style.ok("yes") : style.dim("no");
+  const repeatValue =
+    config.options.repeat != null
+      ? style.white(String(config.options.repeat))
+      : style.dim("(omit → 1 at run)");
 
   listing.meta(
     {
@@ -33,16 +43,34 @@ export function renderFormShow(
       pools: configHasPools(config) ? style.accent("yes") : style.dim("no"),
       variant: style.accent(config.options.variantMode),
       unique: uniqueLine,
-      headed: config.options.headed ? style.ok("yes") : style.dim("no"),
-      repeat:
-        config.options.repeat != null
-          ? String(config.options.repeat)
-          : style.dim("(omit)"),
+      headed: withSource(headedValue, "form.yaml starter"),
+      repeat: withSource(repeatValue, "form.yaml starter"),
       locale: config.options.locale,
       timeoutMs: String(config.options.timeoutMs),
     },
     run,
   );
+
+  logger.tip("headed / repeat are form starters — CLI flags and --policy win at run");
+
+  const poolRows = listPoolRows(config);
+  if (poolRows.length) {
+    listing.blank(run);
+    listing.section("Pools", run);
+    const slice = applyListPolicy(poolRows, listPolicyFromRun(run));
+    for (const row of slice.shown) {
+      listing.bullet(
+        `${style.white(row.label)}  ${style.dim("·")}  ${style.accent(`×${row.length}`)}`,
+        run,
+      );
+    }
+    listing.moreHidden(slice, run);
+    if (poolsHaveUnequalLengths(poolRows)) {
+      logger.warn(
+        `Unequal pool lengths under variantMode=${config.options.variantMode} — rows can desync across repeats`,
+      );
+    }
+  }
 
   listing.blank(run);
   listing.section("Steps", run);
@@ -52,10 +80,9 @@ export function renderFormShow(
     const absIndex = config.steps.indexOf(step);
     const summary = stepSummary(step, absIndex >= 0 ? absIndex : i);
     const len = poolLen(step);
-    const poolBit =
-      len != null ? style.dim(` · pool×${len}`) : "";
+    const poolBit = len != null ? style.dim(` · pool×${len}`) : "";
     listing.bullet(`${summary}${poolBit}`, run);
   }
   listing.moreHidden(slice, run);
-  listing.footer("show", "ok", Date.now() - opts.startedMs, run);
+  listing.footer("show", "ok", opts.durationMs, run);
 }

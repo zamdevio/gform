@@ -213,10 +213,9 @@ IDE open (`edit` without `--ask`, or after ask) and init scaffold still get the 
 
 1. `commands/show/` + docs/sidebar/help.
 2. Shared `shared/pick` (`pickOne`) + form pickers on `show` / `inspect`; artifact picker on `run show` (optional `[id]`). Auth/browsers pickers delegate to the same core.
-3. Show prints pools / zip row preview (**partial** — enrich still open; zip rows land with P2).
+3. Show prints starters with provenance labels + pool length summary (zip persona rows → P2).
 
-**Done (picker wave):** no-arg show/inspect pick on TTY; `run show` artifact pick on TTY; `run` still help; non-TTY forms/artifacts require an explicit arg.  
-**Still open in P1:** richer show (provenance polish / zip row preview once zip exists).
+**Done:** no-arg show/inspect pick on TTY; `run show` artifact pick on TTY; `run` still help; non-TTY forms/artifacts require an explicit arg; `gform show` surfaces form.yaml starter provenance + pool lengths.
 
 See [`systems/cli/pick.md`](../systems/cli/pick.md).
 

@@ -24,7 +24,6 @@ export function registerShowCommand(program: Command): void {
         opts: { formsDir?: string; json: boolean },
       ) => {
         const timer = attachWallTimer();
-        const startedMs = Date.now();
         try {
           const run = getCliRunOptions();
           const lookup = lookupFromOpts(opts);
@@ -48,7 +47,7 @@ export function registerShowCommand(program: Command): void {
             return;
           }
 
-          renderFormShow(config, { path, startedMs });
+          renderFormShow(config, { path, durationMs: timer.elapsedMs() });
         } finally {
           timer.dispose();
         }
