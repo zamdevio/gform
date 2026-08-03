@@ -281,12 +281,31 @@ describe("artifact ids + index + restore", () => {
     expect(listArtifactEntries(home).some((e) => e.id === runId)).toBe(true);
     expect(readHistory(home)).toHaveLength(1);
 
-    const result = deleteArtifact(runId, home);
+    const result = deleteArtifact(runId, { home });
     expect(result.id).toBe(runId);
     expect(result.historyRemoved).toBe(1);
     expect(existsSync(runDir)).toBe(false);
     expect(listArtifactEntries(home).some((e) => e.id === runId)).toBe(false);
     expect(readHistory(home)).toHaveLength(0);
-    expect(() => deleteArtifact(`${runId}/r01`, home)).toThrow(/batch child/i);
+    expect(() => deleteArtifact(`${runId}/r01`, { home })).toThrow(/batch child/i);
+  });
+
+  it("deleteArtifact blocks live running unless force", () => {
+    const { runId, runDir } = createRunDir({ form: "contact", home });
+    writeManifest(runDir, {
+      runId,
+      form: "contact",
+      status: "running",
+      startedAt: new Date().toISOString(),
+      paths: {
+        dir: runDir,
+        log: join(runDir, "run.log"),
+        screenshots: join(runDir, "screenshots"),
+      },
+    });
+    expect(() => deleteArtifact(runId, { home })).toThrow(/looks live|stale-running/i);
+    const result = deleteArtifact(runId, { home, force: true });
+    expect(result.id).toBe(runId);
+    expect(existsSync(runDir)).toBe(false);
   });
 });

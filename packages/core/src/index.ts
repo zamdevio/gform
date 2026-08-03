@@ -21,6 +21,7 @@ export type {
   HistoryRecord,
   ResolvedAnswer,
   DeleteArtifactResult,
+  ArtifactLiveness,
   VariantMode,
   RunOverrides,
   BatchOverrides,
@@ -204,8 +205,25 @@ export {
   restoreFormFromArtifact,
   artifactHasConfigSnapshot,
   deleteArtifact,
+  assessArtifactLiveness,
+  createArtifactWriteWatch,
+  withArtifactWriteWatch,
+  homogeneousChildReason,
+  formatLivenessBlockMessage,
+  inferTimeoutMsFromArtifact,
 } from "./engine/artifacts/index.js";
-export { ARTIFACT_CONFIG_FILENAME } from "./shared/constants/index.js";
+export {
+  ARTIFACT_CONFIG_FILENAME,
+  RUN_REASON_CODES,
+  RUN_REASON_META,
+  isRunReasonCode,
+  resolveRunReason,
+} from "./shared/constants/index.js";
+export type {
+  RunReasonCode,
+  RunReasonMeta,
+  RunReasonTone,
+} from "./shared/constants/index.js";
 export {
   createAuthProfile,
   verifyAuthProfile,

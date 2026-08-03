@@ -14,6 +14,16 @@ export type ArtifactConfigRef = {
   sha256?: string;
 };
 
+export type BatchChildRef = {
+  runId: string;
+  dir: string;
+  status: string;
+  /** Stable reason code when known. */
+  reason?: string;
+  /** Frozen human line for list/show. */
+  message?: string;
+};
+
 export type RunManifest = {
   runId: string;
   batchId?: string;
@@ -28,7 +38,10 @@ export type RunManifest = {
   finishedAt?: string;
   durationMs?: number;
   error?: string;
+  /** Stable reason code (`once`, `unique-field`, `ok`, …). */
   reason?: string;
+  /** Frozen human message paired with {@link reason}. */
+  message?: string;
   submit?: {
     outcome: string;
     url?: string;
@@ -65,7 +78,7 @@ export type BatchManifest = {
   finishedAt?: string;
   repeat: number;
   concurrency: number;
-  children: Array<{ runId: string; dir: string; status: string }>;
+  children: BatchChildRef[];
   summary?: {
     success: number;
     failed: number;
@@ -84,6 +97,17 @@ export type ArtifactEntry = {
   policy?: string;
   status?: string;
   submit?: string;
+  /** Solo run reason, or homogeneous batch-child reason. */
+  reason?: string;
+  /** Solo run message, or homogeneous batch-child message. */
+  message?: string;
+  /** Batch summary counts (list rollup). */
+  summary?: {
+    success: number;
+    failed: number;
+    skipped: number;
+    cancelled?: number;
+  };
   startedAt?: string;
   finishedAt?: string;
   durationMs?: number;
@@ -108,6 +132,14 @@ export type ArtifactIndexEntry = {
   policy?: string;
   status?: string;
   submit?: string;
+  reason?: string;
+  message?: string;
+  summary?: {
+    success: number;
+    failed: number;
+    skipped: number;
+    cancelled?: number;
+  };
   startedAt?: string;
   finishedAt?: string;
   durationMs?: number;
@@ -137,6 +169,7 @@ export type HistoryRecord = {
   runIndex?: number;
   totalRuns?: number;
   reason?: string;
+  message?: string;
   policy?: string;
   batchId?: string;
   runId?: string;
@@ -153,4 +186,12 @@ export type DeleteArtifactResult = {
   path: string;
   /** History rows dropped because they pointed at this artifact (or its batch children). */
   historyRemoved: number;
+};
+
+/** Liveness estimate for protect / clean / delete. */
+export type ArtifactLiveness = {
+  state: "idle" | "live" | "stale";
+  /** 0–1 chance the job is still running. */
+  confidence: number;
+  detail: string;
 };

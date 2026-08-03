@@ -21,6 +21,7 @@ import {
   ARTIFACT_INDEX_FILENAME,
   ARTIFACT_INDEX_VERSION,
 } from "../../shared/constants/index.js";
+import { homogeneousChildReason } from "./guard.js";
 
 export function artifactIndexPath(home = getGformHome()): string {
   return join(artifactsDir(home), ARTIFACT_INDEX_FILENAME);
@@ -63,6 +64,7 @@ export function scanArtifactDir(
     if (!batch) return null;
     const st = statSync(path);
     const mSt = statSync(batchFile);
+    const homo = homogeneousChildReason(batch);
     return {
       id,
       kind: "batch",
@@ -70,6 +72,9 @@ export function scanArtifactDir(
       form: batch.form,
       policy: batch.policy,
       status: batchStatus(batch),
+      reason: homo.reason,
+      message: homo.message,
+      summary: batch.summary,
       startedAt: batch.startedAt,
       finishedAt: batch.finishedAt,
       repeat: batch.repeat,
@@ -95,6 +100,8 @@ export function scanArtifactDir(
     policy: manifest.policy,
     status: manifest.status,
     submit: manifest.submit?.outcome,
+    reason: manifest.reason,
+    message: manifest.message,
     startedAt: manifest.startedAt,
     finishedAt: manifest.finishedAt,
     durationMs: manifest.durationMs,
@@ -103,8 +110,7 @@ export function scanArtifactDir(
     variantMode: typeof eff.variantMode === "string" ? eff.variantMode : undefined,
     runIndex: manifest.runIndex,
     totalRuns: manifest.totalRuns,
-    hasConfig:
-      Boolean(manifest.config) || existsSync(join(path, ARTIFACT_CONFIG_FILENAME)),
+    hasConfig: Boolean(manifest.config) || existsSync(join(path, ARTIFACT_CONFIG_FILENAME)),
     mtimeMs: st.mtimeMs,
     manifestMtimeMs: mSt.mtimeMs,
   };
@@ -117,6 +123,9 @@ function entryToIndex(entry: ArtifactEntry): ArtifactIndexEntry {
     policy: entry.policy,
     status: entry.status,
     submit: entry.submit,
+    reason: entry.reason,
+    message: entry.message,
+    summary: entry.summary,
     startedAt: entry.startedAt,
     finishedAt: entry.finishedAt,
     durationMs: entry.durationMs,
@@ -146,6 +155,9 @@ function indexToEntry(
     policy: row.policy,
     status: row.status,
     submit: row.submit,
+    reason: row.reason,
+    message: row.message,
+    summary: row.summary,
     startedAt: row.startedAt,
     finishedAt: row.finishedAt,
     durationMs: row.durationMs,

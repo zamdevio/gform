@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseDocument } from "yaml";
+import { stampFormYaml } from "../../config/header.js";
 import { loadFormConfig, resolveFormPath } from "../../config/load.js";
 import type { LookupOptions } from "../../types/config/index.js";
 import { ConfigError } from "../../utils/errors.js";
@@ -40,7 +41,8 @@ function rewriteYamlName(filePath: string, newName: string): void {
   const raw = readFileSync(filePath, "utf8");
   const doc = parseDocument(raw);
   doc.set("name", newName);
-  writeFileSync(filePath, String(doc), "utf8");
+  // Stamp header only — body options / steps (incl. any policy-ish fields) stay intact.
+  writeFileSync(filePath, stampFormYaml(String(doc)), "utf8");
 }
 
 /** Rename form YAML in the global library and, if present, cwd ./forms twin. */
@@ -262,16 +264,26 @@ export function cleanPreview(opts?: { olderThanDays?: number }): CleanPreview {
   };
 }
 
-export function cleanArtifacts(opts: { yes: boolean; olderThanDays?: number }): {
+export function cleanArtifacts(opts: {
+  yes: boolean;
+  olderThanDays?: number;
+  /** Delete stale-running / live artifacts anyway. */
+  force?: boolean;
+}): {
   removed: string[];
   kept: string[];
+  skippedLive: string[];
 } {
   if (!opts.yes) {
     throw new ConfigError("Refusing to clean artifacts without --yes (preview first).");
   }
   const olderThanMs =
     opts.olderThanDays != null ? opts.olderThanDays * 24 * 60 * 60 * 1000 : undefined;
-  return clearArtifacts({ olderThanMs, dryRun: false });
+  return clearArtifacts({
+    olderThanMs,
+    dryRun: false,
+    force: opts.force,
+  });
 }
 
 export function cleanHistory(opts: { yes: boolean }): number {

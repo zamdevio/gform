@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { dirname } from "node:path";
 import { historyFile, ensureGformLayout, getGformHome } from "../../paths/home.js";
 import type { HistoryRecord } from "../../types/artifacts/index.js";
+import { getActiveWriteWatch } from "./guard.js";
 
 export function readHistory(home = getGformHome()): HistoryRecord[] {
   ensureGformLayout(home);
@@ -32,7 +33,10 @@ export function appendHistory(record: HistoryRecord, home = getGformHome()): voi
   ensureGformLayout(home);
   const file = historyFile(home);
   mkdirSync(dirname(file), { recursive: true });
+  const watch = getActiveWriteWatch();
+  watch?.warnIfMutated(file, "history.jsonl");
   appendFileSync(file, `${JSON.stringify(record)}\n`, "utf8");
+  watch?.note(file);
 }
 
 export function parseDelayMs(value: string | undefined): number {

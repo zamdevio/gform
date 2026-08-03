@@ -29,10 +29,13 @@ import {
   appendRunLog,
   createBatchDir,
   createRunDir,
+  readManifest,
   writeBatchManifest,
   writeManifest,
 } from "../artifacts/artifacts.js";
+import { withArtifactWriteWatch } from "../artifacts/guard.js";
 import { configRefFromDir } from "../artifacts/snapshot.js";
+import { resolveRunReason } from "../../shared/constants/index.js";
 import { localIso } from "../../utils/time.js";
 import { canAssistHuman, assistUntilClear, softWallAssistMessage } from "../submit/index.js";
 import type {
@@ -215,6 +218,7 @@ export async function runForm(
   config: FormConfig,
   overrides: RunOverrides = {},
 ): Promise<RunResult> {
+  return withArtifactWriteWatch(async () => {
   const startedAt = localIso();
   const startedMs = Date.now();
   const { runId, runDir, screenshotsDir, logPath } = createRunDir({
@@ -230,6 +234,7 @@ export async function runForm(
   const answers = extractResolvedAnswers(config);
   const uniqueSig = uniqueFieldSignature(config, answers) ?? undefined;
   const configRef = configRefFromDir(runDir, overrides.configPath);
+  const runningReason = resolveRunReason("running");
 
   const manifest: RunManifest = {
     runId,
@@ -238,6 +243,8 @@ export async function runForm(
     url: config.url,
     policy: overrides.policy,
     status: "running",
+    reason: runningReason.reason,
+    message: runningReason.message,
     runIndex: overrides.runIndex,
     totalRuns: overrides.totalRuns,
     startedAt,
@@ -251,6 +258,7 @@ export async function runForm(
       pwTrace: Boolean(overrides.pwTrace),
       debug: Boolean(overrides.debug),
       variantMode: config.options.variantMode,
+      timeoutMs: config.options.timeoutMs,
     },
     paths: {
       dir: runDir,
@@ -422,6 +430,7 @@ export async function runForm(
       submit: submitOutcome,
     });
     manifest.status = "success";
+    Object.assign(manifest, resolveRunReason("ok"));
     manifest.finishedAt = localIso();
     manifest.durationMs = Date.now() - startedMs;
     writeManifest(runDir, manifest);
@@ -439,10 +448,16 @@ export async function runForm(
     manifest.status = aborted ? "cancelled" : "failed";
     manifest.finishedAt = localIso();
     manifest.durationMs = Date.now() - startedMs;
-    manifest.error = aborted
+    const detail = aborted
       ? "cancelled — interrupted (Ctrl+C / SIGINT?)"
       : formatAbortDetail(error, Boolean(overrides.debug));
-    manifest.reason = aborted ? "signal" : manifest.reason;
+    manifest.error = detail;
+    Object.assign(
+      manifest,
+      aborted
+        ? resolveRunReason("signal")
+        : resolveRunReason("error", detail),
+    );
     writeManifest(runDir, manifest);
     return {
       ok: false,
@@ -461,6 +476,7 @@ export async function runForm(
       await closeSession(session);
     }
   }
+  });
 }
 
 export async function runFormBatch(
@@ -482,6 +498,7 @@ async function runFormBatchInner(
   config: FormConfig,
   overrides: BatchOverrides,
 ): Promise<BatchResult> {
+  return withArtifactWriteWatch(async () => {
   const startedMs = Date.now();
   const repeat = Math.max(1, overrides.repeat ?? 1);
   const resolvedConcurrency = resolveRunConcurrency({
@@ -540,6 +557,7 @@ async function runFormBatchInner(
         policy: overrides.policy,
         configPath: overrides.configPath,
       });
+      const onceReason = resolveRunReason("once");
       writeManifest(runDir, {
         runId,
         form: config.name,
@@ -548,7 +566,8 @@ async function runFormBatchInner(
         fingerprint: baseFp,
         startedAt: localIso(),
         finishedAt: localIso(),
-        reason: "once",
+        reason: onceReason.reason,
+        message: onceReason.message,
         config: configRefFromDir(runDir, overrides.configPath),
         paths: { dir: runDir, log: join(runDir, "run.log"), screenshots: join(runDir, "screenshots") },
       });
@@ -557,7 +576,8 @@ async function runFormBatchInner(
         form: config.name,
         fingerprint: baseFp,
         status: "skipped",
-        reason: "once",
+        reason: onceReason.reason,
+        message: onceReason.message,
         policy: overrides.policy,
         runId,
         artifactDir: runDir,
@@ -724,6 +744,7 @@ async function runFormBatchInner(
           configPath: batch ? undefined : overrides.configPath,
         });
         lastRunId = runId;
+        const uniqueReason = resolveRunReason("unique-field");
         writeManifest(runDir, {
           runId,
           batchId: batch?.batchId,
@@ -735,7 +756,8 @@ async function runFormBatchInner(
           totalRuns: repeat,
           startedAt: localIso(),
           finishedAt: localIso(),
-          reason: "unique-field",
+          reason: uniqueReason.reason,
+          message: uniqueReason.message,
           answers,
           uniqueSignature: uniqueSig,
           config: configRefFromDir(runDir, overrides.configPath),
@@ -752,13 +774,20 @@ async function runFormBatchInner(
           status: "skipped",
           runIndex,
           totalRuns: repeat,
-          reason: "unique-field",
+          reason: uniqueReason.reason,
+          message: uniqueReason.message,
           policy: overrides.policy,
           batchId: batch?.batchId,
           runId,
           artifactDir: runDir,
         });
-        batchManifest?.children.push({ runId, dir: runDir, status: "skipped" });
+        batchManifest?.children.push({
+          runId,
+          dir: runDir,
+          status: "skipped",
+          reason: uniqueReason.reason,
+          message: uniqueReason.message,
+        });
         return;
       }
     }
@@ -784,6 +813,9 @@ async function runFormBatchInner(
         configPath: batch ? undefined : overrides.configPath,
       });
       lastRunId = runId;
+      const dupReason = resolveRunReason(
+        overrides.once ? "once" : "skip-duplicates",
+      );
       writeManifest(runDir, {
         runId,
         batchId: batch?.batchId,
@@ -795,7 +827,8 @@ async function runFormBatchInner(
         totalRuns: repeat,
         startedAt: localIso(),
         finishedAt: localIso(),
-        reason: overrides.once ? "once" : "skip-duplicates",
+        reason: dupReason.reason,
+        message: dupReason.message,
         config: configRefFromDir(runDir, overrides.configPath),
         paths: {
           dir: runDir,
@@ -810,13 +843,20 @@ async function runFormBatchInner(
         status: "skipped",
         runIndex,
         totalRuns: repeat,
-        reason: overrides.once ? "once" : "skip-duplicates",
+        reason: dupReason.reason,
+        message: dupReason.message,
         policy: overrides.policy,
         batchId: batch?.batchId,
         runId,
         artifactDir: runDir,
       });
-      batchManifest?.children.push({ runId, dir: runDir, status: "skipped" });
+      batchManifest?.children.push({
+        runId,
+        dir: runDir,
+        status: "skipped",
+        reason: dupReason.reason,
+        message: dupReason.message,
+      });
       return;
     }
 
@@ -851,10 +891,13 @@ async function runFormBatchInner(
         : result.aborted || isBrowserClosedError(result.error) || isRunAborted()
           ? "cancelled"
           : "failed";
+      const childMan = readManifest(result.runDir);
       batchManifest?.children.push({
         runId: result.runId,
         dir: result.runDir,
         status: childStatus,
+        reason: childMan?.reason,
+        message: childMan?.message,
       });
     }
 
@@ -870,6 +913,7 @@ async function runFormBatchInner(
         message: `[run ${runIndex}/${repeat}] ok`,
         data: { batch: true, runIndex, total: repeat, phase: "ok" },
       });
+      const okReason = resolveRunReason("ok");
       appendHistory({
         ts: localIso(),
         form: config.name,
@@ -877,6 +921,8 @@ async function runFormBatchInner(
         status: "success",
         runIndex,
         totalRuns: repeat,
+        reason: okReason.reason,
+        message: okReason.message,
         policy: overrides.policy,
         batchId: batch?.batchId,
         runId: result.runId,
@@ -904,6 +950,7 @@ async function runFormBatchInner(
           logger.debug(formatAbortDetail(result.error, true));
         }
       }
+      const cancelReason = resolveRunReason("cancelled");
       appendHistory({
         ts: localIso(),
         form: config.name,
@@ -911,7 +958,8 @@ async function runFormBatchInner(
         status: "failed",
         runIndex,
         totalRuns: repeat,
-        reason: "cancelled",
+        reason: cancelReason.reason,
+        message: cancelReason.message,
         policy: overrides.policy,
         batchId: batch?.batchId,
         runId: result.runId,
@@ -923,6 +971,8 @@ async function runFormBatchInner(
     }
 
     failures += 1;
+    const failDetail = formatAbortDetail(result.error, Boolean(overrides.debug));
+    const errReason = resolveRunReason("error", failDetail);
     appendHistory({
       ts: localIso(),
       form: config.name,
@@ -930,7 +980,8 @@ async function runFormBatchInner(
       status: "failed",
       runIndex,
       totalRuns: repeat,
-      reason: formatAbortDetail(result.error, Boolean(overrides.debug)),
+      reason: errReason.reason,
+      message: errReason.message,
       policy: overrides.policy,
       batchId: batch?.batchId,
       runId: result.runId,
@@ -940,7 +991,7 @@ async function runFormBatchInner(
 
     if (result.error instanceof GformError || result.error instanceof ActionError) {
       logger.error(
-        `[run ${runIndex}/${repeat}] ${formatAbortDetail(result.error, Boolean(overrides.debug))}`,
+        `[run ${runIndex}/${repeat}] ${failDetail}`,
         { batch: true, runIndex, total: repeat, phase: "fail" },
       );
       if (overrides.debug && result.error.cause instanceof Error) {
@@ -948,7 +999,7 @@ async function runFormBatchInner(
       }
     } else if (result.error instanceof Error) {
       logger.error(
-        `[run ${runIndex}/${repeat}] ${formatAbortDetail(result.error, Boolean(overrides.debug))}`,
+        `[run ${runIndex}/${repeat}] ${failDetail}`,
         { batch: true, runIndex, total: repeat, phase: "fail" },
       );
     }
@@ -1057,6 +1108,7 @@ async function runFormBatchInner(
       : new GformError("Run failed", { cause: hardFail });
   }
   return result;
+  });
 }
 
 function stepLabel(step: FormConfig["steps"][number]): string {

@@ -25,3 +25,11 @@ export {
   restoreFormFromArtifact,
   artifactHasConfigSnapshot,
 } from "./restore.js";
+export {
+  assessArtifactLiveness,
+  createArtifactWriteWatch,
+  withArtifactWriteWatch,
+  homogeneousChildReason,
+  formatLivenessBlockMessage,
+  inferTimeoutMsFromArtifact,
+} from "./guard.js";

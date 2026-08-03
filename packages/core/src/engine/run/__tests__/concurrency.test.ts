@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_RUN_CONCURRENCY } from "../../../shared/constants/run.js";
+import { MAX_RUN_CONCURRENCY } from "../../../shared/constants/index.js";
 import { resolveRunConcurrency } from "../concurrency.js";
 
 describe("resolveRunConcurrency", () => {

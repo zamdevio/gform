@@ -23,6 +23,14 @@ export {
 export { MAX_RUN_CONCURRENCY } from "./run.js";
 
 export {
+  RUN_REASON_CODES,
+  RUN_REASON_META,
+  isRunReasonCode,
+  resolveRunReason,
+} from "./reasons.js";
+export type { RunReasonCode, RunReasonMeta, RunReasonTone } from "./reasons.js";
+
+export {
   ARTIFACT_CONFIG_FILENAME,
   ARTIFACT_INDEX_FILENAME,
   ARTIFACT_INDEX_VERSION,

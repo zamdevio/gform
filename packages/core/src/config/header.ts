@@ -1,9 +1,10 @@
 /**
- * Short stamped comment block for form YAML writes (init / edit / restore).
+ * Short stamped comment block for form YAML writes (init / edit / rename / restore).
  * Regenerated on every materializing write — see maintainer/phases/policy.md.
  *
  * Always exactly one header: {@link stampFormYaml} strips any leading comment
  * block (including a previous stamp) before writing the canonical lines.
+ * Does **not** rewrite form options, unique, or steps (unlike scaffolding a new init).
  */
 
 import { docsPageUrl } from "../shared/constants/index.js";

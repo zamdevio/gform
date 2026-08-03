@@ -30,6 +30,12 @@ import {
 } from "./cache.js";
 import { readHistory, rewriteHistory } from "./history.js";
 import { snapshotConfigYaml } from "./snapshot.js";
+import {
+  assessArtifactLiveness,
+  formatLivenessBlockMessage,
+  getActiveWriteWatch,
+  inferTimeoutMsFromArtifact,
+} from "./guard.js";
 
 /** Top-level artifact id for a run/batch dir (batch children map to parent id). */
 function topLevelArtifactId(dir: string, home: string): string | null {
@@ -104,17 +110,28 @@ function refreshIndexForDir(dir: string, home: string): void {
 }
 
 export function writeManifest(runDir: string, manifest: RunManifest): void {
-  writeFileSync(join(runDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  const file = join(runDir, "manifest.json");
+  const watch = getActiveWriteWatch();
+  watch?.warnIfMutated(file, `manifest ${manifest.runId}`);
+  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  watch?.note(file);
   refreshIndexForDir(runDir, getGformHome());
 }
 
 export function writeBatchManifest(batchDir: string, manifest: BatchManifest): void {
-  writeFileSync(join(batchDir, "batch.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  const file = join(batchDir, "batch.json");
+  const watch = getActiveWriteWatch();
+  watch?.warnIfMutated(file, `batch ${manifest.batchId}`);
+  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  watch?.note(file);
   refreshIndexForDir(batchDir, getGformHome());
 }
 
 export function appendRunLog(logPath: string, line: string): void {
+  const watch = getActiveWriteWatch();
+  watch?.warnIfMutated(logPath, "run.log");
   appendFileSync(logPath, `${line}\n`, "utf8");
+  watch?.note(logPath);
 }
 
 export function readManifest(runDir: string): RunManifest | null {
@@ -188,6 +205,8 @@ export function findArtifact(
     policy: manifest?.policy ?? top.policy,
     status: manifest?.status,
     submit: manifest?.submit?.outcome,
+    reason: manifest?.reason,
+    message: manifest?.message,
     startedAt: manifest?.startedAt,
     finishedAt: manifest?.finishedAt,
     durationMs: manifest?.durationMs,
@@ -205,17 +224,29 @@ export function clearArtifacts(opts: {
   home?: string;
   olderThanMs?: number;
   dryRun?: boolean;
-}): { removed: string[]; kept: string[] } {
+  /** Delete stale-running / live artifacts anyway. */
+  force?: boolean;
+}): { removed: string[]; kept: string[]; skippedLive: string[] } {
   const home = opts.home ?? getGformHome();
   const entries = listArtifactEntries(home);
   const removed: string[] = [];
   const kept: string[] = [];
+  const skippedLive: string[] = [];
   const now = Date.now();
 
   for (const entry of entries) {
     const old =
       opts.olderThanMs != null ? now - entry.mtimeMs > opts.olderThanMs : true;
     if (!old) {
+      kept.push(entry.id);
+      continue;
+    }
+    const live = assessArtifactLiveness(entry, {
+      timeoutMs: inferTimeoutMsFromArtifact(entry),
+      now,
+    });
+    if (live.state === "live" || (live.state === "stale" && !opts.force)) {
+      skippedLive.push(entry.id);
       kept.push(entry.id);
       continue;
     }
@@ -227,18 +258,20 @@ export function clearArtifacts(opts: {
   if (!opts.dryRun && removed.length) {
     removeArtifactIndexEntries(removed, home);
   }
-  return { removed, kept };
+  return { removed, kept, skippedLive };
 }
 
 /**
  * Remove one top-level run/batch artifact dir, prune `artifacts/index.json`,
  * and drop matching `history.jsonl` rows (unique / `--once` / `-sd` forget this run).
  * Child refs (`id/r01`) are rejected — delete the parent batch instead.
+ * Live runs are blocked unless `force` (stale-running also needs force).
  */
 export function deleteArtifact(
   idOrPrefix: string,
-  home = getGformHome(),
+  opts?: { home?: string; force?: boolean },
 ): DeleteArtifactResult {
+  const home = opts?.home ?? getGformHome();
   const { child } = parseArtifactRef(idOrPrefix);
   if (child) {
     throw new GformError(
@@ -254,6 +287,16 @@ export function deleteArtifact(
     throw new GformError(
       `Cannot delete batch child "${entry.id}" — delete the parent batch id instead.`,
     );
+  }
+
+  const live = assessArtifactLiveness(entry, {
+    timeoutMs: inferTimeoutMsFromArtifact(entry),
+  });
+  if (
+    (live.state === "live" || live.state === "stale") &&
+    !opts?.force
+  ) {
+    throw new GformError(formatLivenessBlockMessage(live, entry.id));
   }
 
   const childRunIds = new Set<string>();

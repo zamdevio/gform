@@ -1,4 +1,4 @@
-import { MAX_RUN_CONCURRENCY } from "../../shared/constants/run.js";
+import { MAX_RUN_CONCURRENCY } from "../../shared/constants/index.js";
 
 /**
  * Resolve effective workers from a requested `--concurrency` and `--repeat`.

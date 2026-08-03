@@ -18,6 +18,7 @@ export type {
   HistoryRecord,
   ResolvedAnswer,
   DeleteArtifactResult,
+  ArtifactLiveness,
 } from "./artifacts/index.js";
 export type {
   VariantMode,
