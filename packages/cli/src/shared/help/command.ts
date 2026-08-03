@@ -16,14 +16,14 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   "": {
     workflows: [
       "List forms              list",
-      "Show a past run         show <id>",
-      "Scaffold + fill         init <url> -n <name> → edit → verify → run",
-      "Browse artifacts        run list · show <id>",
+      "Show a form             show <form>",
+      "Scaffold + fill         init <url> -n <form> → edit → verify → run",
+      "Browse artifacts        run list · run show <id>",
     ],
     examples: [
       `${CLI_NAME} list`,
-      `${CLI_NAME} show <id>`,
-      `${CLI_NAME} init https://docs.google.com/forms/d/e/…/viewform -n contact`,
+      `${CLI_NAME} show <form>`,
+      `${CLI_NAME} init https://docs.google.com/forms/d/e/…/viewform -n <form>`,
       `${CLI_NAME} run <form>`,
       `${CLI_NAME} run list`,
       `${CLI_NAME} help run`,
@@ -32,7 +32,8 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     notes: [
       NOTE_LIST,
       NOTE_JSON,
-      "Form names list, show, last (and aliases ls, sh) are reserved — they collide with artifact browse cmds.",
+      "Form names list, show, last (and aliases ls, sh) are reserved — they collide with browse cmds.",
+      "Artifact ids use run show / run sh — top-level show is the form contract only.",
     ],
     docsPage: "guide",
   },
@@ -49,22 +50,22 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   },
   show: {
     workflows: [
-      "Inspect a run           show <id>",
-      "Verbose batch           show <batch-id> -v",
-      "Same under run          run show <id>",
+      "Inspect form YAML       show <form>",
+      "JSON contract           show <form> -j",
+      "Past run artifacts      run show <id>",
     ],
     examples: [
-      `${CLI_NAME} show <id>`,
-      `${CLI_NAME} sh <id>`,
-      `${CLI_NAME} show <id> -v`,
+      `${CLI_NAME} show <form>`,
+      `${CLI_NAME} sh <form>`,
+      `${CLI_NAME} show <form> -j`,
       `${CLI_NAME} run show <id>`,
     ],
-    related: ["run list", "run last", "restore", "list"],
+    related: ["list", "edit", "verify", "run", "inspect"],
     notes: [
       NOTE_LIST,
-      "Top-level show / sh is the same payload as run show / run sh.",
+      "Top-level show / sh prints the resolved form — not run artifacts (use run show / run sh).",
     ],
-    docs: "run",
+    docs: "edit",
   },
   init: {
     workflows: [
