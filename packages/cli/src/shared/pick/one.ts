@@ -7,6 +7,7 @@ import { select } from "../prompt.js";
 import { getCliRunOptions } from "../run-options.js";
 import { style } from "../style.js";
 import { resolvePickPageSize } from "./pageSize.js";
+import { formatPickMessage } from "./style.js";
 
 type PickChoice<T> = {
   name: string;
@@ -88,7 +89,7 @@ export async function pickOne<T>(opts: PickOneOptions<T>): Promise<T> {
 
   try {
     return await select({
-      message: opts.message,
+      message: formatPickMessage(opts.message, choices.length),
       choices,
       pageSize,
       loop: false,

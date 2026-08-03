@@ -45,3 +45,8 @@ export function pickWhen(iso: string | undefined): string | undefined {
 export function pickSep(): string {
   return style.dim("·");
 }
+
+/** Prompt title with total count — e.g. `Select artifact · 12`. */
+export function formatPickMessage(message: string, count: number): string {
+  return `${message} ${pickSep()} ${style.dim(String(count))}`;
+}

@@ -165,10 +165,13 @@ describe("pickOne", () => {
     ).resolves.toBe("2");
     expect(selectMock).toHaveBeenCalledOnce();
     const arg = selectMock.mock.calls[0]![0] as {
+      message: string;
       pageSize: number;
       loop: boolean;
       theme: { indexMode: string };
     };
+    expect(arg.message).toMatch(/pick/);
+    expect(arg.message).toMatch(/20/);
     expect(arg.pageSize).toBe(10);
     expect(arg.loop).toBe(false);
     expect(arg.theme.indexMode).toBe("number");

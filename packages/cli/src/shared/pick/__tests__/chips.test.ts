@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ArtifactEntry } from "@zamdevio/gform-core";
 import { formatArtifactChip } from "../artifact.js";
-import { pickDuration, pickWhen } from "../style.js";
+import { formatPickMessage, pickDuration, pickWhen } from "../style.js";
 import { stripAnsiVisible } from "../../ansi.js";
 
 function entry(
@@ -19,6 +19,12 @@ describe("pick style helpers", () => {
 
   it("truncates ISO startedAt", () => {
     expect(pickWhen("2026-08-03T12:34:56.000Z")).toBe("2026-08-03 12:34");
+  });
+
+  it("appends choice count on the prompt title", () => {
+    expect(stripAnsiVisible(formatPickMessage("Select artifact", 12))).toBe(
+      "Select artifact · 12",
+    );
   });
 });
 
