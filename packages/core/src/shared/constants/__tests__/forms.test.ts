@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isReservedFormName, RESERVED_FORM_NAMES } from "../forms.js";
+import { isReservedFormName, RESERVED_FORM_NAMES } from "../form.js";
 
 describe("reserved form names", () => {
   it("flags run subcommand names and aliases", () => {

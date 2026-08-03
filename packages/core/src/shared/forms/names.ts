@@ -1,4 +1,4 @@
-import { isReservedFormName } from "../constants/forms.js";
+import { isReservedFormName } from "../constants/form.js";
 import { ConfigError } from "../../utils/errors.js";
 
 /** Throw when a library form name would shadow `gform run` subcommands. */
