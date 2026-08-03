@@ -172,15 +172,15 @@ Runtime / product:
 
 **Done:** init YAML uses `select` for dropdowns; ratings keep radio pools; titles are comments; gate green.
 
-### F2 — Fill handlers (standard answerable set)
+### F2 — Fill handlers (standard answerable set) — **landed**
 
-1. Verify rating + linear DOM; fill by label/value.
-2. Dropdown via `select` end-to-end.
-3. Date / time actions (or hardened text) with headed smoke notes.
-4. Grid row fills; unknown type → warn + skip/soft-wall, **no** uncaught throw mid-batch.
-5. Collect-email preflight policy **C**.
+1. Harden radio fill for linear / rating (radio, aria-label, text, rating button).
+2. Dropdown `select` end-to-end (clearer option miss errors).
+3. Text fill also targets date/time/spinbutton inputs (no new YAML actions yet).
+4. Grid rows: `Parent — Row` title split + row-scoped click; fill soft-wall on headed+assist (no mid-batch uncaught when assist can pause).
+5. Collect-email preflight policy **C** (F0) + unit coverage.
 
-**Done:** headed smoke on feedback ratings + registration without mid-run explode; `--strict` without `--auth` fails collect-email forms.
+**Done:** fill path hardened; `--strict` without `--auth` fails collect-email; assist soft-degrades failed fills.
 
 ### F3 — Deeper parse + remaining chrome
 

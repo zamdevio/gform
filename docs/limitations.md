@@ -12,6 +12,7 @@ On a TTY with a **headed** browser, soft walls pause: solve the hard bit in the 
 | Login / permission | Sign in in browser, or use `gform auth create` + `--auth` |
 | Field validation errors after submit | Fix answers in browser |
 | File uploads | Put a `pause` step (optional `message:`) before/after the upload question |
+| Auto-fill miss (odd widget / DOM drift) | Headed + assist: pause, fix in browser, Enter — continue the run |
 
 Unattended / headless: soft walls fail with a clear tip (`--headed`, `--auth`, or `--no-assist` for CI).
 
@@ -25,6 +26,7 @@ No amount of clicking helps. We **stop**, log why, and write the run manifest / 
 | Already responded | Limit-to-1 for this Google account |
 | Timeout / browser closed mid-run | No recoverable page state |
 | Strict mode + invisible captcha flag | You asked to abort early (`--strict`) |
+| Strict mode + collect-email without `--auth` | Email collection needs a signed-in profile |
 
 ## Still out of scope (by design)
 
@@ -38,7 +40,8 @@ No amount of clicking helps. We **stop**, log why, and write the run manifest / 
 ## What works well
 
 - Public forms (no login)
-- Signed-in forms after `gform auth create` + `--auth`
+- Signed-in forms after `gform auth create` + `--auth` (incl. collect-email)
 - Soft walls with `--policy demo|watch` (headed) + assist on TTY
-- Multi-page radio / checkbox / text / dropdown + Next/Submit
+- Multi-page radio / checkbox / text / dropdown / linear / rating + Next/Submit
+- Grid rows scaffolded as `Parent — Row` radios
 - Fully unattended runs when YAML is complete and `--no-assist` (or non-TTY)

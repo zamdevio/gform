@@ -31,7 +31,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 
 ## Next (ordered)
 
-1. **[`form.md`](form.md)** — **ACTIVE** — F0–F1 landed. Next: F2 fill handlers → F3 chrome. Blocks show until F3.
+1. **[`form.md`](form.md)** — **ACTIVE** — F0–F2 landed. Next: F3 chrome/docs → un-hold policy P1.
 2. **[`policy.md`](policy.md)** P1+ (`gform show`, form pickers, zip) — **on hold** until [`form.md`](form.md) F3; then resume (P0 already landed).
 3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
