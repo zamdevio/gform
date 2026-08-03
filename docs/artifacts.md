@@ -18,9 +18,11 @@ $GFORM_HOME/artifacts/
 
 Ids are **16 lowercase hex** chars. Sort order for `run list` comes from manifest `startedAt`, not the directory name.
 
-`index.json` is a **cache**, not source of truth. Create/finish write through it; `run list` / `run show` verify dir-set + manifest mtimes and rebuild when stale.
+`index.json` is a **cache**, not source of truth. Create/finish write through it; `run list` / `run show` verify dir-set + manifest mtimes and rebuild when stale. `gform run delete` / `run rm` removes one top-level dir, drops its index row, and rewrites matching `history.jsonl` lines — unique / `--once` / `--skip-duplicates` then forget that run. Bulk wipe stays on `gform clean artifacts` (see [clean](./commands/clean.md) · [run delete](./commands/run.md#delete-one-artifact)).
 
-Skipped duplicates / unique-field collisions still get a tiny `manifest.json` (`status: skipped`).
+`run list` labels top-level dirs as **single** or **batch** (JSON `kind` remains `"run"` | `"batch"`).
+
+Skipped duplicates / unique-field collisions still get a tiny `manifest.json` (`status: skipped`). Unique `scope: history` also reads successful **children inside batches**, not only solo run dirs.
 
 ## Config snapshot + restore
 
@@ -127,5 +129,7 @@ gform run list --status success
 gform run show <id-or-prefix>
 gform run show <batch-id>/r01
 gform run last
+gform run delete <id>          # one artifact + its history rows
+gform run rm <id> --yes
 gform restore <id>
 ```

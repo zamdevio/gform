@@ -27,3 +27,6 @@
 | 2026-08-03 | Activate form parse phase (shared FormModel / field coverage); hold policy P1 until form F3 |
 | 2026-08-03 | Ship form parse F0–F3 → [`core/parse.md`](core/parse.md); unhold policy P1 |
 | 2026-08-03 | Form parse F0–F3 complete; policy P1 unblocked; expgov deferred to [`phases/refactor.md`](../phases/refactor.md) Wave I |
+| 2026-08-04 | Policy P2: `variantMode: zip`, show Personas, equal-length pools; tree types/constants barrels |
+| 2026-08-04 | `gform run delete` / `run rm` (artifact + history); list **single** label; unique history scans batch children |
+| 2026-08-04 | Picker titles include list totals (`Select artifact · N`) |

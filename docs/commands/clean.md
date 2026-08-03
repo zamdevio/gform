@@ -1,6 +1,6 @@
 # clean
 
-Purge generated data — run artifacts, history ledger, and auth profiles. **Never deletes form YAMLs.** Use [delete.md](./delete.md) for library forms.
+Purge generated data — run artifacts, history ledger, and auth profiles. **Never deletes form YAMLs.** Use [delete.md](./delete.md) for library forms. To remove **one** past run/batch (and its history rows), prefer [`gform run delete`](./run.md#delete-one-artifact).
 
 ## scopes
 

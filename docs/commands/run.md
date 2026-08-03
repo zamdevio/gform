@@ -45,7 +45,7 @@ gform run <form> -r 10 --variant-mode random
 | `--once` | skip if this exact fingerprint already succeeded |
 | `--skip-duplicates` | skip fingerprints that already succeeded in history |
 | `--continue-on-error` | keep going after a failed repeat |
-| `--variant-mode rotate\|random` | how step `pool:` values are picked |
+| `--variant-mode rotate\|random\|zip` | how step `pool:` values are picked |
 
 **Concurrency clamp:** if `-C` exceeds the worker max (**16**) or `-r`, gform warns and caps workers — extra slots would sit idle. Example: `-r 20 -C 20` → warn, use **16**. Live panel rows still respect global `-T` (default 10) / `-F`.
 
@@ -70,7 +70,7 @@ YAML `options.unique` and CLI `--skip-duplicates` / `--once` are different gates
 | gate | what it blocks |
 |---|---|
 | `unique.scope: batch` | same field values **within this `--repeat` wave only** |
-| `unique.scope: history` | same field values across past **successful** runs + this batch |
+| `unique.scope: history` | same field values across past **successful** solo runs **and** children inside finished batches + this batch |
 | `--skip-duplicates` / `-sd` | whole-payload fingerprint already succeeded (history or this batch) |
 | `--once` | base fingerprint already succeeded — skip the whole invocation |
 
@@ -107,7 +107,22 @@ gform run list --form <form>
 gform run show             # TTY: pick an artifact
 gform run show <id>
 gform run last
+gform run delete           # TTY: pick an artifact
+gform run delete <id>
+gform run rm <id> --yes    # alias; skip confirm
 ```
+
+`run list` labels top-level entries as **single** (one run) or **batch** (a `--repeat` wave). JSON still uses internal `kind: "run" | "batch"`.
+
+### delete one artifact
+
+Removes the artifact directory, refreshes `artifacts/index.json`, and drops matching rows from `history.jsonl`.
+
+**Important:** after `run delete` / `run rm`, unique / `--once` / `--skip-duplicates` can no longer see that run — the history ledger for it is gone. Use this when you mean to forget a run locally; use `gform clean artifacts` for bulk wipe.
+
+Batch children (`id/r01`) cannot be deleted alone — delete the parent batch id (removes the whole wave).
+
+Top-level `gform delete` / `gform rm` removes **library form YAML** only — not artifacts. See [delete.md](./delete.md).
 
 ## other useful flags
 
@@ -120,7 +135,7 @@ gform run last
 
 ## gotchas
 
-- Reserved form names: `list`, `ls`, `show`, `sh`, `last` — cannot be library form names.
+- Reserved form names: `list`, `ls`, `show`, `sh`, `last`, `delete`, `rm` — cannot be library form names.
 - Headed: `--headed`, headed `--policy`, or form YAML `options.headed` starter (CLI/policy win). Intro shows the source.
 - Soft-wall assist needs a real window — headless fallback disables assist.
 

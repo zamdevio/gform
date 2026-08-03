@@ -19,7 +19,7 @@ For narrative guides (paths, auth sessions, artifacts), see the [docs index](../
 | `doctor` | [doctor.md](./doctor.md) | host health check |
 | `policies` | [policies.md](./policies.md) | named run presets |
 | `clean` | [clean.md](./clean.md) | purge artifacts, history, auth |
-| `delete` | [delete.md](./delete.md) | remove library forms |
+| `delete` | [delete.md](./delete.md) | remove library forms (see also `run delete` for artifacts) |
 | `restore` | [restore.md](./restore.md) | recover YAML from artifact snapshot |
 | `rename` | [rename.md](./rename.md) | rename library + cwd twin |
 | `version` | [version.md](./version.md) | CLI version and update check |

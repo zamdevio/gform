@@ -32,6 +32,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 |--------|-------|-----------|
 | `run` | `ls` | `list` |
 | `run` | `sh` | `show` |
+| `run` | `rm` | `delete` |
 | `browsers` | `ls` | `list` |
 | `auth` | `ls` | `list` |
 

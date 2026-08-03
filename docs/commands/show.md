@@ -10,18 +10,18 @@ gform show ./forms/contact.yaml
 gform show                 # TTY: pick from resolvable forms
 gform sh contact           # alias
 gform show contact -j      # JSON (+ global -j)
+gform show contact -T 20   # more pool / persona rows
 ```
 
-On a TTY, omitting the form opens a picker over the same search path as `gform list`. Non-interactive shells must pass the name or path.
+On a TTY, omitting the form opens a picker over the same search path as `gform list` (title shows the count, e.g. `Select form · 4`). Non-interactive shells must pass the name or path.
 
 ## what it shows
 
-- **Meta** — name, path, url, steps, variantMode, unique
+- **Meta** — name, path, url, optional description/tags, steps, variantMode, unique
 - **Starters** — `headed` / `repeat` labeled as `form.yaml starter` (CLI / `--policy` still win at run)
-- **Pools** — each pooled question with length; warns when lengths differ (rotate can desync; zip will require equal lengths later)
+- **Pools** — each pooled question with length; warns when lengths differ under rotate/random; errors tip under zip
+- **Personas (zip)** — aligned rows when `variantMode: zip` and lengths match (`-T` / Top caps the list)
 - **Steps** — short step summary (+ `pool×N` when present)
-
-Zip persona row tables land with policy P2 (`variantMode: zip`).
 
 ## related
 

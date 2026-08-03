@@ -48,13 +48,13 @@ After `gform edit … --editor …` closes, the CLI prints a pasteable **agent h
 |---|---|
 | `steps[].action` | `text` · `radio` · `checkbox` · `select` · `next` · `back` · `submit` · `pause` · `wait` |
 | `pool` / `pools` | Variants across `--repeat` |
-| `options.variantMode` | `rotate` (default) · `random` · **`zip` / persona rows coming** (after `gform show`) |
+| `options.variantMode` | `rotate` (default) · `random` · `zip` (equal-length persona rows — `gform show` previews) |
 | `options.unique` | Skip when named fields already succeeded (`batch` or `history`) |
 | `options.headed` / `repeat` | **Starters only** — CLI / `--policy` win; run intro shows source |
 
 Full shape: [schema](./schema.md). Zod truth: [schema.ts](https://github.com/zamdevio/gform/blob/main/packages/core/src/config/schema.ts). Edit command: [commands/edit](./commands/edit.md).
 
-**Ask before assuming** rotate vs random vs aligned persona rows (`name[i]` with `email[i]`). Until zip ships, equal-length pools + `rotate` is the closest pattern.
+**Ask before assuming** rotate vs random vs zip. Zip keeps `name[i]` with `email[i]` and errors if pool lengths differ — confirm with `gform show` before a big `-r`.
 
 ## Auth profiles
 
@@ -145,7 +145,7 @@ Form YAML owns pools / unique / variantMode. `--policy` only bundles CLI-ish run
 
 **Don't**
 
-- Assume zip/persona alignment exists until the product ships it — ask the user
+- Set `variantMode: zip` without equal-length pools — verify/show will fail; ask the user first
 - Silence errors with `-s` and then wonder why debugging is empty
 - Treat form `options.headed` as stronger than `--headed` / policy (it isn't)
 - Bypass challenges or invent selectors outside the YAML contract

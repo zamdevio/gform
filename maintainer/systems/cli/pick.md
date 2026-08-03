@@ -1,6 +1,6 @@
 # Shared TTY pickers
 
-> **Status:** Form + artifact pick fan-out complete (incl. edit/delete/rename/restore). Zip persona rows remain P2.
+> **Status:** Form + artifact pick fan-out complete (incl. edit/delete/rename/restore). Zip persona rows shipped with policy P2 (`gform show`).
 
 ## Goal
 
@@ -44,6 +44,7 @@ Auth/browsers keep `commands/*/pick.ts` call-site paths; they delegate to `pickO
 | `gform delete [target]` | `pickFormName` (`all` stays typed) |
 | `gform rename [from] [to]` | pick `<from>`; one arg = new name |
 | `gform run show [id]` | `pickArtifactId` |
+| `gform run delete [id]` | `pickArtifactId` |
 | `gform restore [id]` | `pickArtifactId` |
 | `gform auth activate/delete/show/verify` | `pickAuthProfile` (show/verify highlight active) |
 | `gform browsers check` | `pickBrowserOpenId` |
@@ -67,6 +68,7 @@ Auth/browsers keep `commands/*/pick.ts` call-site paths; they delegate to `pickO
 
 ## TTY UX
 
+- Prompt title includes the list total — `Select artifact · 12` (all `pickOne` callers)
 - Numbered rows (`indexMode: "number"`) — type `1`–`9` to jump
 - Viewport: **default 10**, honor Top (`-T` / `--top`) clamped to **3…15** (warn outside range); `pageSize = min(choices, want)` so short lists still fit fully
 - `loop: false` — no wrap from last→first inside the window

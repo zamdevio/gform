@@ -1,6 +1,6 @@
 # Phase: Form config (YAML schema, show, variants)
 
-> **Status:** P0 landed. **P1–P3 open** — form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; resume P1 (`gform show`, pickers). Ship by wave — do **not** land show + zip + pickers in one PR.
+> **Status:** P0–P2 landed. **P3 open** — form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; show + pickers + zip shipped. Ship by wave — do **not** land show + zip + pickers in one PR.
 
 **Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform show` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
 
@@ -87,7 +87,7 @@ steps:
 
 `rotate` with equal lengths already *looks* like zip; `zip` makes the contract explicit and safe for agents.
 
-**Later sugar (P2+):** optional top-level `rows:` / `personas:` table that expands into per-step pools — nicer for agents; still compiles to the same resolver.
+**Later sugar:** optional top-level `rows:` / `personas:` table that expands into per-step pools — nicer for agents; still compiles to the same resolver. Not required for zip v1.
 
 ---
 
@@ -98,14 +98,14 @@ Stamp on `init` / `edit` save / restore / any materializing write (`formatFormYa
 ```yaml
 # gform form — https://thegform.pages.dev/schema
 # agents — https://thegform.pages.dev/agents
-# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random
+# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random|zip
 # steps: text|radio|checkbox|select|next|back|submit|pause|wait (+ pool/pools, note)
-# gform verify <form>  ·  edit <form> --ask  ·  inspect <form>  ·  run <form>
+# gform verify <form>  ·  show <form>  ·  edit <form> --ask  ·  run <form>
 ```
 
-Rules: ≤ ~8 comment lines; regenerate on save; one blank line before `name:`; no secrets; same text library + cwd. Links that matter for agents: **schema** (contract) + **agents** (flags/artifacts mastery). Do **not** advertise unshipped cmds (`show`) or unshipped variant modes as if live.
+Rules: ≤ ~8 comment lines; regenerate on save; one blank line before `name:`; no secrets; same text library + cwd. Links that matter for agents: **schema** (contract) + **agents** (flags/artifacts mastery).
 
-When zip / personas land (P2), refresh this stamp in the **same PR** as `agent.ts` + `docs/schema.md` / `docs/agents.md`.
+When zip lands, refresh this stamp in the **same PR** as `agent.ts` + `docs/schema.md` / `docs/agents.md` (done in P2).
 
 ---
 
@@ -227,7 +227,7 @@ See [`systems/cli/pick.md`](../systems/cli/pick.md).
 4. Optional design note for future `rows:` / `personas:` sugar (implement only if zip pools feel clumsy) — **after show (P1)**; this is the persona-table mode operators ask agents for (`name[i]` ↔ `email[i]`).
 5. **Update agent surfaces together** — `packages/cli/src/edit/agent.ts` (`formatEditorAgentPrompt`) + YAML stamp (`packages/core/src/config/header.ts` / `FORM_YAML_HEADER_LINES`) + [`docs/agents.md`](../../docs/agents.md) + [`docs/schema.md`](../../docs/schema.md): stop saying zip/persona is “coming”; document real `variantMode: zip` (and personas sugar if shipped); drop any stale cheat-sheet lines. Same PR as the schema change.
 
-**Done:** zip errors on length mismatch; rotate/random unchanged; old YAML loads; agent prompt + stamped header + agents/schema docs match shipped variants.
+**Done:** zip errors on length mismatch; rotate/random unchanged; old YAML loads; `gform show` prints persona rows; `--variant-mode zip` + edit `--ask` zip; agent prompt + stamped header + agents/schema docs match shipped variants. Top-level `rows:` / `personas:` sugar still **later** (optional).
 
 ### P3 — Richer surface + careful new steps
 
@@ -249,14 +249,14 @@ Unchanged. No schema knob that bypasses challenges. `file` / assist stay human-o
 |-----|------|
 | This file | Wave checklist |
 | [`terminal.md`](terminal.md) §1c / §2b | Prompt façade + edit reclaim (shared cursor helpers) |
-| [`active-phase.md`](active-phase.md) | Sequencing — next product wave is this file’s P1 |
+| [`active-phase.md`](active-phase.md) | Sequencing — next product wave is this file’s **P3** (P0–P2 shipped) |
 | [`parse.md`](../shipped/core/parse.md) | **Shipped** — shared FormModel parser (F0–F3) |
 | [`systems/core/policies.md`](../systems/core/policies.md) | Run presets only; links here for form YAML |
-| `packages/cli/src/edit/agent.ts` | Edit `--editor` agent handoff — **refresh on P2 zip/persona** |
-| `packages/core/src/config/header.ts` | Stamped YAML header — **review with agent.ts on P2** |
+| `packages/cli/src/edit/agent.ts` | Edit `--editor` agent handoff — keep in sync with variants |
+| `packages/core/src/config/header.ts` | Stamped YAML header — keep in sync with agent.ts |
 | `docs/agents.md` | Public agent mastery page — keep in sync with variants |
 | `docs/schema.md` | Form YAML contract — keep in sync with Zod + zip |
-| `docs/commands/show.md` | With P1 |
+| `docs/commands/show.md` | Show + zip persona preview |
 
 ---
 

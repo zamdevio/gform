@@ -30,15 +30,19 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
 - **[`parse.md`](../shipped/core/parse.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata (**shipped**)
 - Docs **agents** + **schema** pages; stamped YAML header → schema/agents; edit `--editor` agent handoff; form constants URL helpers in core
-- **`gform show` / `sh`** (form config) + shared TTY pickers (`shared/pick`) on show/inspect + `run show` artifacts; show enrich (starter provenance + pool summary)
+- **`gform show` / `sh`** + shared TTY pickers (`shared/pick`) — show/inspect/edit/delete/rename + `run show`/`restore` artifacts; show enrich (starter provenance + pool summary); picker titles include list totals (`Select artifact · N`)
+- **`variantMode: zip`** — equal-length persona rows; show Personas section; edit `--ask` + header/agent/docs refresh; optional `description` / `tags` / `schemaVersion`
+- **`gform run delete` / `run rm`** — one artifact + index + history prune; `run list` labels **single** vs **batch**; unique history scans batch children
 
 ## Next (ordered)
 
-1. **[`policy.md`](policy.md)** P2 (`variantMode: zip` + agent/schema/header refresh) — **next product wave**. See [`../systems/cli/pick.md`](../systems/cli/pick.md) (form/artifact picks complete).
-2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
-3. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
-4. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
+1. **[`policy.md`](policy.md)** P3 (richer surface / careful new steps) — **next product wave**. See [`../systems/cli/pick.md`](../systems/cli/pick.md).
+2. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK (does not block variant smoke).
+3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
+4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
+5. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
 
 ## Drafted (not next)
 
-- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after P1, or parallel only if P1 is idle and export stays library-scoped.
+- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after P3, or parallel only if product wave is idle and export stays library-scoped.
+- **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause contract across inspect·run·show (schedule after parse follow-ons or with purity waves).

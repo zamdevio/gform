@@ -15,6 +15,9 @@ Every write from `init` / `edit --ask` save / `restore` stamps a short header th
 |---|---|---|
 | `name` | yes | Library id; must not be a reserved run subcommand (`list`, `ls`, `show`, `sh`, `last`) |
 | `url` | yes | Absolute Google Forms `viewform` URL |
+| `description` | no | Free-text summary for humans / agents |
+| `tags` | no | String labels (listing / filter later) |
+| `schemaVersion` | no | Optional integer when you break your own conventions |
 | `options` | no | Defaults applied when omitted |
 | `steps` | yes | At least one step |
 
@@ -45,7 +48,7 @@ Run presets (`safe` / `demo` / `load` / `watch`) are CLI `--policy` only. Form Y
 |---|---|---|
 | `headed` | `false` | **Starter** for headed launch. Applies only when CLI `--headed` / headed `--policy` did not set it. Run intro shows source. |
 | `repeat` | *(omit)* | Optional **starter** for `-r`. CLI `-r` / policy win when set. |
-| `variantMode` | `rotate` | How step `pool`s pick across repeats: `rotate` · `random`. (`zip` = equal-length persona rows — coming after `gform show`.) |
+| `variantMode` | `rotate` | How step `pool`s pick across repeats: `rotate` · `random` · `zip` (equal-length persona rows) |
 | `unique` | *(omit)* | `{ scope: history\|batch, fields: [question titles…] }` — skip when those resolved answers already succeeded (independent of `--once` / `-sd`). |
 | `slowMo` | `100` | Playwright slow-mo ms |
 | `timeoutMs` | `30000` | Navigation / action timeout |
@@ -110,13 +113,28 @@ See [repeat](./repeat.md).
 
 ## Variant modes
 
-| Mode | Behavior today |
+| Mode | Behavior |
 |---|---|
 | `rotate` | Deterministic: run index `i` → `pool[i % length]` |
 | `random` | Pick randomly each run |
-| `zip` | **Coming** — equal-length pools → persona row `i` (`name[i]` with `email[i]`). Unequal lengths → hard error. |
+| `zip` | Shared index: every pooled field takes slot `i` (`name[i]` with `email[i]`). Needs ≥1 pool and **equal lengths** — mismatch → hard error on verify / load / run. |
 
-Until zip ships: equal-length pools + `rotate` is the closest persona pattern. Agents must **ask** before assuming zip/persona alignment. Optional later sugar: top-level `rows:` / `personas:` (after `gform show`).
+```yaml
+options:
+  variantMode: zip
+
+steps:
+  - action: text
+    question: Name
+    value: Ada
+    pool: [Ada, Grace, Alan]
+  - action: text
+    question: Email
+    value: ada@example.com
+    pool: [ada@example.com, grace@example.com, alan@example.com]
+```
+
+`-r 3` → three personas. Preview rows with `gform show`. Agents must **ask** before assuming zip vs rotate/random. Optional later sugar: top-level `rows:` / `personas:` (expands to the same pools — not shipped).
 
 ## How validation runs
 
@@ -126,7 +144,7 @@ Until zip ships: equal-length pools + `rotate` is the closest persona pattern. A
 | `edit --ask` → **Save** / Preview | Zod before write; Preview shows validity |
 | `gform run` | Loads via the same schema |
 
-Fail closed on unknown keys and bad types — fix YAML, do not invent fields.
+Fail closed on unknown keys and bad types — fix YAML, do not invent fields. `variantMode: zip` with unequal pool lengths fails **verify** / **run** (Zod still loads so `gform show` can diagnose).
 
 ## Related
 

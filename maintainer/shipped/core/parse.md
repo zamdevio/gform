@@ -1,6 +1,6 @@
 # Form parse / inspect / init / fill (shipped)
 
-> **Receipt:** F0–F3 shipped — shared `FormModel`, inspect/init honesty, fill harden, branching metadata. Follow-ons: checkbox-grid / duration fixtures. Product next: [`../../phases/policy.md`](../../phases/policy.md) P1 (`gform show`).
+> **Receipt:** F0–F3 shipped — shared `FormModel`, inspect/init honesty, fill harden, branching metadata. Follow-ons: checkbox-grid / duration fixtures. Product next: [`../../phases/policy.md`](../../phases/policy.md) P3.
 
 **Goal:** One shared core pipeline parses Google Forms the way the public UI exposes them — every standard field named, unknown codes handled without mid-run crashes, collect-email / risk flags truthful — so `inspect`, `init`, run preflight, and later `show` all drink from the same model. CLI is host only.
 
@@ -192,9 +192,11 @@ Runtime / product:
 
 **Done:** form parse phase complete for current catalog; policy P1 unblocked.
 
-### Follow-ons (not blocking P1)
+### Follow-ons → [`../../phases/parse.md`](../../phases/parse.md)
 
+- Section inspect UX (detect exists; nesting / page framing open)
 - Live checkbox-grid + duration fixtures → name + init/fill
+- Image / video chrome — **open discussion** in phases/parse.md (default: name as non-answerable later)
 - Branch-aware `next` automation (optional)
 - Dedicated `date` / `time` YAML actions if text remains fragile
 
