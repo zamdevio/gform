@@ -65,30 +65,31 @@ export function registerBrowsersCommand(program: Command): void {
       }
     });
 
-  const check = browsers
+  browsers
     .command("check")
-    .alias("test")
     .description("Headless launch+close smoke test for a browser id")
     .argument("[id]", `Browser id (${idsHelp()})`)
     .action(async (idRaw: string | undefined) => {
-      let id = idRaw?.trim()
-        ? parseBrowserOpenId(idRaw)
-        : await pickBrowserOpenId("Which browser to check?");
-      logger.info(`Probing ${style.bold(id)} on host=${detectHost()}…`);
-      const result = await probeBrowser(id);
-      if (result.ok) {
-        logger.success(`Launch ok · ${result.label} · ${result.durationMs}ms`);
-      } else {
-        logger.err(`Launch failed · ${result.label}`);
-      }
-      renderBrowserProbe(result);
-      if (!result.ok) {
-        process.exitCode = 1;
+      const timer = attachWallTimer();
+      try {
+        const id = idRaw?.trim()
+          ? parseBrowserOpenId(idRaw)
+          : await pickBrowserOpenId("Which browser to check?");
+        logger.info(`Probing ${style.bold(id)} on host=${detectHost()}…`);
+        const result = await probeBrowser(id);
+        if (result.ok) {
+          logger.success(`Launch ok · ${result.label} · ${result.durationMs}ms`);
+        } else {
+          logger.err(`Launch failed · ${result.label}`);
+        }
+        renderBrowserProbe(result);
+        if (!result.ok) {
+          process.exitCode = 1;
+        }
+      } finally {
+        timer.dispose();
       }
     });
-
-  // Keep commander happy if someone runs `browsers test` as nested — alias covers it.
-  void check;
 
   browsers
     .command("default")

@@ -19,6 +19,12 @@ export const GROUP_SUBCOMMAND_ALIASES: Readonly<
     ls: "list",
     sh: "show",
   },
+  browsers: {
+    ls: "list",
+  },
+  auth: {
+    ls: "list",
+  },
 };
 
 export const GROUP_COMMANDS = new Set(Object.keys(GROUP_SUBCOMMAND_ALIASES));

@@ -29,6 +29,11 @@ describe("preprocessArgv", () => {
 
   it("maps run group subcommand aliases", () => {
     expect(preprocessArgv(argv("run", "ls"))).toEqual(argv("run", "list"));
+    expect(preprocessArgv(argv("browsers", "ls"))).toEqual(
+      argv("browsers", "list"),
+    );
+    expect(preprocessArgv(argv("br", "ls"))).toEqual(argv("browsers", "list"));
+    expect(preprocessArgv(argv("auth", "ls"))).toEqual(argv("auth", "list"));
     expect(preprocessArgv(argv("run", "sh", "abc"))).toEqual(argv("run", "show", "abc"));
     expect(preprocessArgv(argv("run", "contact"))).toEqual(argv("run", "contact"));
   });
@@ -130,6 +135,8 @@ describe("resolveHelpTopicToken", () => {
     expect(resolveHelpTopicToken(null, "sh")).toBe("show");
     expect(resolveHelpTopicToken("run", "ls")).toBe("list");
     expect(resolveHelpTopicToken("run", "sh")).toBe("show");
+    expect(resolveHelpTopicToken("browsers", "ls")).toBe("list");
+    expect(resolveHelpTopicToken("auth", "ls")).toBe("list");
   });
 });
 

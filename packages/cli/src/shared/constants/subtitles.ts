@@ -28,7 +28,6 @@ export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   browsers: "launch browsers for this host",
   "browsers list": "discovered launch targets",
   "browsers check": "launch smoke test",
-  "browsers test": "launch smoke test",
   "browsers default": "preferred launch browser",
   "browsers setup": "install or guide a browser",
   doctor: "host health check",

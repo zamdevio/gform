@@ -1,0 +1,140 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GformError } from "@zamdevio/gform-core";
+import { pickOne } from "../one.js";
+
+vi.mock("../../prompt.js", () => ({
+  select: vi.fn(),
+}));
+
+import { select } from "../../prompt.js";
+
+const selectMock = vi.mocked(select);
+
+describe("pickOne", () => {
+  const prevIn = process.stdin.isTTY;
+  const prevOut = process.stdout.isTTY;
+
+  afterEach(() => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: prevIn,
+      configurable: true,
+    });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: prevOut,
+      configurable: true,
+    });
+    selectMock.mockReset();
+  });
+
+  it("throws on empty choices", async () => {
+    await expect(
+      pickOne({
+        message: "x",
+        choices: [],
+        emptyError: "nothing here",
+        nonTty: "error",
+        nonTtyError: "pass arg",
+      }),
+    ).rejects.toBeInstanceOf(GformError);
+    await expect(
+      pickOne({
+        message: "x",
+        choices: [],
+        emptyError: "nothing here",
+        nonTty: "error",
+        nonTtyError: "pass arg",
+      }),
+    ).rejects.toThrow(/nothing here/);
+  });
+
+  it("auto-selects the only choice", async () => {
+    await expect(
+      pickOne({
+        message: "x",
+        choices: [{ name: "a", value: "only" }],
+        emptyError: "empty",
+        nonTty: "error",
+        nonTtyError: "pass",
+      }),
+    ).resolves.toBe("only");
+    expect(selectMock).not.toHaveBeenCalled();
+  });
+
+  it("non-TTY multi with error policy throws", async () => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: false,
+      configurable: true,
+    });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: false,
+      configurable: true,
+    });
+    await expect(
+      pickOne({
+        message: "x",
+        choices: [
+          { name: "a", value: "1" },
+          { name: "b", value: "2" },
+        ],
+        emptyError: "empty",
+        nonTty: "error",
+        nonTtyError: "pass an id",
+      }),
+    ).rejects.toThrow(/pass an id/);
+  });
+
+  it("non-TTY multi with first policy returns first", async () => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: false,
+      configurable: true,
+    });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: false,
+      configurable: true,
+    });
+    await expect(
+      pickOne({
+        message: "x",
+        choices: [
+          { name: "a", value: "1" },
+          { name: "b", value: "2" },
+        ],
+        emptyError: "empty",
+        nonTty: "first",
+      }),
+    ).resolves.toBe("1");
+  });
+
+  it("TTY multi calls select with capped pageSize + no loop", async () => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: true,
+      configurable: true,
+    });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      configurable: true,
+    });
+    selectMock.mockResolvedValue("2");
+    await expect(
+      pickOne({
+        message: "pick",
+        choices: Array.from({ length: 20 }, (_, i) => ({
+          name: `n${i}`,
+          value: String(i),
+        })),
+        emptyError: "empty",
+        nonTty: "error",
+        nonTtyError: "pass",
+      }),
+    ).resolves.toBe("2");
+    expect(selectMock).toHaveBeenCalledOnce();
+    const arg = selectMock.mock.calls[0]![0] as {
+      pageSize: number;
+      loop: boolean;
+      theme: { indexMode: string };
+    };
+    expect(arg.pageSize).toBe(10);
+    expect(arg.loop).toBe(false);
+    expect(arg.theme.indexMode).toBe("number");
+  });
+});

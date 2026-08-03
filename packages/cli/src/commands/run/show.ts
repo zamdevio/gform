@@ -196,7 +196,7 @@ export function renderBatchManifest(
   listing.footer(opts.footerOp ?? "run show", "ok", Date.now() - opts.startedMs, run);
 }
 
-/** Shared by top-level `show` / `sh` and `run show`. */
+/** `run show` / `run sh` / `run last` artifact browse. */
 export function executeShowArtifact(
   id: string,
   opts: { json?: boolean; verbose?: boolean; footerOp?: string } = {},

@@ -16,9 +16,9 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   "": {
     workflows: [
       "List forms              list",
-      "Show a form             show <form>",
+      "Show a form             show [form]",
       "Scaffold + fill         init <url> -n <form> → edit → verify → run",
-      "Browse artifacts        run list · run show <id>",
+      "Browse artifacts        run list · run show [id]",
     ],
     examples: [
       `${CLI_NAME} list`,
@@ -50,22 +50,24 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   },
   show: {
     workflows: [
-      "Inspect form YAML       show <form>",
+      "Inspect form YAML       show [form]",
       "JSON contract           show <form> -j",
-      "Past run artifacts      run show <id>",
+      "Past run artifacts      run show [id]",
     ],
     examples: [
+      `${CLI_NAME} show`,
       `${CLI_NAME} show <form>`,
       `${CLI_NAME} sh <form>`,
       `${CLI_NAME} show <form> -j`,
-      `${CLI_NAME} run show <id>`,
+      `${CLI_NAME} run show`,
     ],
     related: ["list", "edit", "verify", "run", "inspect"],
     notes: [
       NOTE_LIST,
       "Top-level show / sh prints the resolved form — not run artifacts (use run show / run sh).",
+      "Omit the form on a TTY to pick from the library.",
     ],
-    docs: "edit",
+    docs: "show",
   },
   init: {
     workflows: [
@@ -101,8 +103,13 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     docs: "verify",
   },
   inspect: {
-    examples: [`${CLI_NAME} inspect contact`, `${CLI_NAME} inspect ./contact.yaml`],
+    examples: [
+      `${CLI_NAME} inspect`,
+      `${CLI_NAME} inspect contact`,
+      `${CLI_NAME} inspect ./contact.yaml`,
+    ],
     related: ["verify", "run", "doctor"],
+    notes: ["Omit the target on a TTY to pick a form from the library (URLs still typed)."],
     docs: "inspect",
   },
   run: {
@@ -110,7 +117,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       "Single run              run <form>",
       "Repeat + workers        run <form> -r 10 -C 5",
       "Print-and-go logs       run <form> -nl",
-      "Browse artifacts        run list · run show <id>",
+      "Browse artifacts        run list · run show [id]",
     ],
     examples: [
       `${CLI_NAME} run <form>`,
@@ -119,6 +126,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       `${CLI_NAME} run <form> --policy load`,
       `${CLI_NAME} run <form> --headed`,
       `${CLI_NAME} run list`,
+      `${CLI_NAME} run show`,
       `${CLI_NAME} run show <id>`,
     ],
     related: ["inspect", "policies", "auth", "clean"],
@@ -143,8 +151,13 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     docs: "run",
   },
   "run show": {
-    examples: [`${CLI_NAME} run show <id>`, `${CLI_NAME} run show <id> -v`],
+    examples: [
+      `${CLI_NAME} run show`,
+      `${CLI_NAME} run show <id>`,
+      `${CLI_NAME} run show <id> -v`,
+    ],
     related: ["run list", "restore"],
+    notes: ["Omit the id on a TTY to pick from accessible artifacts."],
     docs: "run",
   },
   policies: {

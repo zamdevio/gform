@@ -231,21 +231,17 @@ export function registerAuthCommand(program: Command): void {
   auth
     .command("verify")
     .description("Check that a profile session still looks signed-in")
-    .argument("[name]", "Profile name (default: active)")
+    .argument("[name]", "Profile name (TTY picker if omitted)")
     .option("--headless", "Run check without a browser window", false)
     .action(async (name: string | undefined, opts: { headless: boolean }) => {
       const timer = attachWallTimer();
       try {
-      let profile = name?.trim();
-      if (!profile) {
-        profile = getActiveAuthProfileName() ?? undefined;
-        if (!profile) {
-          profile = await pickAuthProfile(
-            listAuthProfiles(),
-            "Verify profile",
-          );
-        }
-      }
+      const profiles = listAuthProfiles();
+      const profile =
+        name?.trim() ||
+        (await pickAuthProfile(profiles, "Verify profile", {
+          default: getActiveAuthProfileName() ?? undefined,
+        }));
       if (!profile) {
         listing.footer("auth verify", "fail", timer.elapsedMs());
         return;
@@ -296,51 +292,62 @@ export function registerAuthCommand(program: Command): void {
   auth
     .command("show")
     .description("Show profile metadata (no secrets)")
-    .argument("[name]", "Profile name (default: active)")
+    .argument("[name]", "Profile name (TTY picker if omitted)")
     .option("--json", "JSON output", false)
     .action(async (name: string | undefined, opts: { json: boolean }) => {
-      const run = getCliRunOptions();
-      let profile = name?.trim() || getActiveAuthProfileName() || undefined;
-      if (!profile) {
-        profile = await pickAuthProfile(listAuthProfiles(), "Show profile");
+      const timer = attachWallTimer();
+      try {
+        const run = getCliRunOptions();
+        const profiles = listAuthProfiles();
+        const profile =
+          name?.trim() ||
+          (await pickAuthProfile(profiles, "Show profile", {
+            default: getActiveAuthProfileName() ?? undefined,
+          }));
+        const info = profiles.find((p) => p.name === profile);
+        if (!info) throw new GformError(`Auth profile not found: ${profile}`);
+        if (opts.json || run.json) {
+          console.log(
+            run.jsonPretty !== false
+              ? JSON.stringify(info, null, 2)
+              : JSON.stringify(info),
+          );
+          listing.footer("auth show", "ok", timer.elapsedMs());
+          return;
+        }
+        listing.section("Profile");
+        listing.meta({
+          name: info.name,
+          active: info.active ? "yes" : "no",
+          email: info.accountEmail || "(unknown)",
+          label: info.accountLabel || undefined,
+          created: info.createdAt || "-",
+          updated: info.updatedAt || "-",
+          storage: info.storagePath,
+        });
+        listing.blank();
+        listing.section("Verify (saved)");
+        listing.bullet(formatVerifyStatus(info.lastVerifyStatus));
+        listing.meta({
+          verifiedOk: info.lastVerifiedAt || "never",
+          lastAttempt: info.lastVerifyAt || "never",
+          detail: info.lastVerifyDetail || undefined,
+        });
+        if (info.lastVerifyStatus === "invalid") {
+          logger.warn(
+            `Marked invalid — recreate: gform auth delete ${info.name} --yes && gform auth create ${info.name}`,
+          );
+        } else if (info.lastVerifyStatus === "inconclusive") {
+          logger.tip(
+            `Last attempt inconclusive — retry: gform auth verify ${info.name}`,
+          );
+        } else if (!info.lastVerifiedAt) {
+          logger.tip(`Never verified ok — run: gform auth verify ${info.name}`);
+        }
+        listing.footer("auth show", "ok", timer.elapsedMs());
+      } finally {
+        timer.dispose();
       }
-      if (!profile) return;
-      const info = listAuthProfiles().find((p) => p.name === profile);
-      if (!info) throw new GformError(`Auth profile not found: ${profile}`);
-      if (opts.json || run.json) {
-        console.log(
-          run.jsonPretty !== false ? JSON.stringify(info, null, 2) : JSON.stringify(info),
-        );
-        return;
-      }
-      listing.section("Profile");
-      listing.meta({
-        name: info.name,
-        active: info.active ? "yes" : "no",
-        email: info.accountEmail || "(unknown)",
-        label: info.accountLabel || undefined,
-        created: info.createdAt || "-",
-        updated: info.updatedAt || "-",
-        storage: info.storagePath,
-      });
-      listing.blank();
-      listing.section("Verify (saved)");
-      listing.bullet(formatVerifyStatus(info.lastVerifyStatus));
-      listing.meta({
-        verifiedOk: info.lastVerifiedAt || "never",
-        lastAttempt: info.lastVerifyAt || "never",
-        detail: info.lastVerifyDetail || undefined,
-      });
-      if (info.lastVerifyStatus === "invalid") {
-        logger.warn(
-          `Marked invalid — recreate: gform auth delete ${info.name} --yes && gform auth create ${info.name}`,
-        );
-      } else if (info.lastVerifyStatus === "inconclusive") {
-        logger.tip(`Last attempt inconclusive — retry: gform auth verify ${info.name}`);
-      } else if (!info.lastVerifiedAt) {
-        logger.tip(`Never verified ok — run: gform auth verify ${info.name}`);
-      }
-      listing.footer("auth show", "ok");
     });
 
   auth

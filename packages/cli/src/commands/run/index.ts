@@ -20,6 +20,7 @@ import { logger } from "../../shared/logger/index.js";
 import { lookupFromOpts, argvHas } from "../../shared/helpers.js";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath } from "../../shared/link/index.js";
+import { pickArtifactId } from "../../shared/pick/index.js";
 import {
   canPrintLiveProgress,
   createBatchStatusLine,
@@ -127,20 +128,33 @@ export function registerRunCommand(program: Command): void {
   run
     .command("show")
     .description("Show manifest (+ log tail) for a run/batch id")
-    .argument("<id>", "Artifact id or prefix")
+    .argument("[id]", "Artifact id or prefix (TTY picker if omitted)")
     .option("--json", "Raw JSON only", false)
     .option(
       "-v, --verbose",
       "For batches: expand each child run with full metadata",
       false,
     )
-    .action((id: string, opts: { json: boolean; verbose: boolean }) => {
-      executeShowArtifact(id, {
-        json: opts.json,
-        verbose: opts.verbose,
-        footerOp: "run show",
-      });
-    });
+    .action(
+      async (id: string | undefined, opts: { json: boolean; verbose: boolean }) => {
+        const timer = attachWallTimer();
+        try {
+          const resolved =
+            id?.trim() ||
+            (await pickArtifactId({
+              usage:
+                "Pass an artifact id (non-interactive). Example: gform run show <id>",
+            }));
+          executeShowArtifact(resolved, {
+            json: opts.json,
+            verbose: opts.verbose,
+            footerOp: "run show",
+          });
+        } finally {
+          timer.dispose();
+        }
+      },
+    );
 
   run
     .command("last")
