@@ -160,13 +160,42 @@ Ordered by blast radius (smallest first):
 
 ---
 
+## Wave I — Export governance + first public release
+
+Fits **after** Waves E–H: adapters exist, `exports` map is real, core/CLI are clean enough to publish. `zamdevio/gform` is public but empty today — do **not** install expgov mid-form/parser work.
+
+### Why here (not earlier)
+
+- [`@expgov/cli`](https://expgov.pages.dev) governs barrels / tiers / `package.json` `exports` parity — valuable once `./runtime/node` (and friends) exist and the root barrel must **not** leak adapters.
+- Before adapters + clean `exports`, expgov mostly inventories a single `"."` surface and fights churn from Wave B–G moves.
+- First GitHub push / npm publish of `@zamdevio/gform-core` + `gform` is the natural CI gate moment.
+
+### Work
+
+1. `pnpm add -D @expgov/cli` at repo root; `expgov init` → `expgov.config.ts` (tiers for public / internal / runtime-only).
+2. Point inventory at `packages/core` (and later root `gform` bin package if needed).
+3. Scripts: `pnpm expgov:validate` (or `pnpm exec expgov validate`); wire into CI after [`ci.md`](ci.md) lands.
+4. Rules: root barrel never exports adapter factories; runtime subpath is its own tier; knip + expgov agree.
+5. First public release checklist (separate from form parser):
+   - Push `zamdevio/gform` (README, LICENSE, CI green)
+   - `npm publish` dry-run for `@zamdevio/gform-core` + CLI package
+   - Docs site already on `thegform.pages.dev`
+6. Shipped receipt: expgov + first publish under `maintainer/shipped/`
+
+**Done when:** `expgov validate` green in CI; first tagged release can ship without accidental public surface; empty GH repo is no longer empty.
+
+**Not this wave:** Rewriting barrels automatically (expgov is governance, not a generator). Form parse / fill ([`form.md`](form.md)) stays on its own track.
+
+---
+
 ## Out of scope (later / other phases)
 
 - Web/edge runtime adapters (Node-first)
 - Full vitest coverage of every op
-- Publishing `@zamdevio/gform-core` to npm
+- Publishing `@zamdevio/gform-core` to npm **before** Wave I (hold until exports + expgov gate)
 - `profiles/` runtime feature
 - Terminal protocol extras from peers
+- Installing `@expgov/cli` during active [`form.md`](form.md) / product waves (defer to Wave I)
 
 ---
 
