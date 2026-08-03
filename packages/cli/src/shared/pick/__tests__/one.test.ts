@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GformError } from "@zamdevio/gform-core";
-import { pickOne } from "../one.js";
+import { PickCancelled, pickOne } from "../index.js";
 
 vi.mock("../../prompt.js", () => ({
   select: vi.fn(),
@@ -175,5 +175,33 @@ describe("pickOne", () => {
     expect(arg.pageSize).toBe(10);
     expect(arg.loop).toBe(false);
     expect(arg.theme.indexMode).toBe("number");
+  });
+
+  it("TTY cancel throws PickCancelled", async () => {
+    Object.defineProperty(process.stdin, "isTTY", {
+      value: true,
+      configurable: true,
+    });
+    Object.defineProperty(process.stdout, "isTTY", {
+      value: true,
+      configurable: true,
+    });
+    const cancel = Object.assign(new Error("Prompt was canceled"), {
+      name: "CancelPromptError",
+    });
+    selectMock.mockRejectedValue(cancel);
+    const err = await pickOne({
+      message: "pick",
+      choices: [
+        { name: "a", value: "1" },
+        { name: "b", value: "2" },
+      ],
+      emptyError: "empty",
+      cancelError: "Form selection cancelled.",
+      nonTty: "error",
+      nonTtyError: "pass",
+    }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(PickCancelled);
+    expect((err as Error).message).toMatch(/Form selection cancelled/);
   });
 });

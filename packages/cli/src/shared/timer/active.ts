@@ -18,6 +18,11 @@ export function attachWallTimer(): WallTimer & { dispose(): void } {
   };
 }
 
+/** Snapshot elapsed ms while a wall timer is installed (e.g. pick cancel). */
+export function peekActiveWallElapsedMs(): number | undefined {
+  return active?.elapsedMs();
+}
+
 /**
  * Exclude wall time during `@inquirer/prompts` (or other blocking stdin reads)
  * from {@link WallTimer.elapsedMs}.

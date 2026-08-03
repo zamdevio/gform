@@ -6,6 +6,8 @@ import { logger } from "../logger/index.js";
 import { select } from "../prompt.js";
 import { getCliRunOptions } from "../run-options.js";
 import { style } from "../style.js";
+import { peekActiveWallElapsedMs } from "../timer/active.js";
+import { PickCancelled } from "./cancel.js";
 import { resolvePickPageSize } from "./pageSize.js";
 import { formatPickMessage } from "./style.js";
 
@@ -103,7 +105,10 @@ export async function pickOne<T>(opts: PickOneOptions<T>): Promise<T> {
     });
   } catch (error) {
     if (isPromptCancel(error)) {
-      throw new GformError(opts.cancelError ?? "Selection cancelled.");
+      throw new PickCancelled(
+        opts.cancelError ?? "Selection cancelled.",
+        peekActiveWallElapsedMs(),
+      );
     }
     throw error;
   }

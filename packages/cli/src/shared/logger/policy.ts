@@ -2,7 +2,7 @@ import type { CliRunOptions } from "../../types/run/index.js";
 import type { LogGate, LoggerMask } from "../../types/logger/index.js";
 
 export function canPrintCommandBanner(run: CliRunOptions): boolean {
-  return !run.json && !run.silent;
+  return !run.json && !run.silent && !run.noBanner;
 }
 
 export function canPrintDecorative(run: CliRunOptions): boolean {

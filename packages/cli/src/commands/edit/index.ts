@@ -4,7 +4,7 @@ import { isEditCancelled } from "../../edit/cancel.js";
 import { lookupFromOpts } from "../../shared/helpers.js";
 import { listing } from "../../shared/listing/index.js";
 import { logger } from "../../shared/logger/index.js";
-import { pickFormName } from "../../shared/pick/index.js";
+import { isPickCancelled, pickFormName } from "../../shared/pick/index.js";
 import { forceShowCursor } from "../../shared/progress/terminal.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
 
@@ -55,6 +55,8 @@ export function registerEditCommand(program: Command): void {
             process.exitCode = 1;
             return;
           }
+          // Pick Esc → runCli prints message then fail footer (timer last).
+          if (isPickCancelled(error)) throw error;
           if (!opts.print) {
             listing.footer("edit", "error", timer.elapsedMs());
           }

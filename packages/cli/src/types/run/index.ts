@@ -8,6 +8,8 @@ export type CliRunOptions = {
   noColor: boolean;
   noLogChannel: boolean;
   noLogPrefix: boolean;
+  /** Skip the command box banner (and help header when synced). */
+  noBanner: boolean;
   /** Global list top (`-T`); ignored when `full`. */
   top: number;
   /** Global full list (`-F`). */

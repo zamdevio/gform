@@ -11,6 +11,7 @@ const base: CliRunOptions = {
   noColor: false,
   noLogChannel: false,
   noLogPrefix: false,
+  noBanner: false,
   top: 10,
   full: false,
 };

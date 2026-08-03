@@ -4,7 +4,7 @@ import { CLI_NAME, commandSubtitle } from "./constants/index.js";
 import { getCliRunOptions } from "./run-options.js";
 import { maybePrintUpdateNoticeAfterBanner } from "./update/notice.js";
 
-function commandPath(actionCommand: Command, rootProgram: Command): string {
+export function commandPath(actionCommand: Command, rootProgram: Command): string {
   const parts: string[] = [];
   let cur: Command | null | undefined = actionCommand;
   while (cur && cur !== rootProgram) {

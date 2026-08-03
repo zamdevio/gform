@@ -10,6 +10,8 @@ import {
   commandSubtitle,
 } from "./constants/index.js";
 import { formatCommandHelpExtras } from "./help/command.js";
+import { canPrintCommandBanner } from "./logger/policy.js";
+import { getCliRunOptions } from "./run-options.js";
 import { style } from "./style.js";
 
 const SECTION_HEADER =
@@ -88,9 +90,10 @@ export function configureCliHelp(program: Command): void {
         cmd.parent === null || cmd.name() === CLI_NAME
           ? CLI_ROOT_TAGLINE
           : commandSubtitle(path || cmd.name(), () => cmd.description());
-      // Always end with `\n` — appendix Docs lines used to eat Commander's trailing newline,
-      // so `gform <cmd> -h` glued the shell prompt onto Documentation.
       const body = colored.endsWith("\n") ? colored : `${colored}\n`;
+      if (!canPrintCommandBanner(getCliRunOptions())) {
+        return `\n${body}`;
+      }
       return `\n${header(title, { subtitle })}\n\n${body}`;
     },
   });

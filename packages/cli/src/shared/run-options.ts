@@ -10,6 +10,7 @@ const defaults: CliRunOptions = {
   noColor: false,
   noLogChannel: false,
   noLogPrefix: false,
+  noBanner: false,
   top: DEFAULT_LIST_TOP,
   full: false,
 };

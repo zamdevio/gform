@@ -13,10 +13,16 @@ import { bootstrap, argvHas, setArgvSnapshot } from "./shared/helpers.js";
 import { registerCommands } from "./commands/register.js";
 import { configureStyle } from "./shared/style.js";
 import { configureCliHelp, help } from "./shared/help.js";
-import { maybePrintCommandBanner } from "./shared/banner.js";
+import {
+  getActiveFooterOp,
+  setActiveFooterOp,
+} from "./shared/active-op.js";
+import { commandPath, maybePrintCommandBanner } from "./shared/banner.js";
 import { CLI_ROOT_TAGLINE } from "./shared/constants/index.js";
+import { listing } from "./shared/listing/index.js";
 import { logger } from "./shared/logger/index.js";
 import { canPrintCommandBanner } from "./shared/logger/policy.js";
+import { isPickCancelled } from "./shared/pick/index.js";
 import { createCliRunEmitter } from "./shared/run/render.js";
 import { getCliRunOptions, setCliRunOptions } from "./shared/run-options.js";
 import { ensureUpdateCacheRefreshed } from "./shared/update/index.js";
@@ -37,6 +43,7 @@ function syncRunOptionsFromGlobals(program: Command): void {
     noColor?: boolean;
     noLogChannel?: boolean;
     noLogPrefix?: boolean;
+    noBanner?: boolean;
     top?: string;
     full?: boolean;
   }>();
@@ -58,6 +65,8 @@ function syncRunOptionsFromGlobals(program: Command): void {
     noLogChannel:
       Boolean(opts.noLogChannel) || argvHas("--no-log-channel") || argvHas("-nlc"),
     noLogPrefix: Boolean(opts.noLogPrefix) || argvHas("--no-log-prefix") || argvHas("-nlp"),
+    noBanner:
+      Boolean(opts.noBanner) || argvHas("--no-banner") || argvHas("-nb"),
     top,
     full: Boolean(opts.full) || argvHas("--full") || argvHas("-F"),
   });
@@ -74,6 +83,11 @@ export async function runCli(argv = process.argv): Promise<void> {
   configureStyle(
     argvHas("--no-color") || Boolean(process.env.NO_COLOR),
   );
+  // Early so `formatHelp` / `-h` see `--no-banner` before preAction.
+  setCliRunOptions({
+    noBanner: argvHas("--no-banner") || argvHas("-nb"),
+    noColor: argvHas("--no-color") || Boolean(process.env.NO_COLOR),
+  });
 
   const program = new Command();
   program
@@ -88,11 +102,14 @@ export async function runCli(argv = process.argv): Promise<void> {
     .option("--no-color", "Disable ANSI colors", false)
     .option("--no-log-channel", "Omit [info]/[warn] tags on human log lines", false)
     .option("--no-log-prefix", "Omit [gform] prefix on human log lines", false)
+    .option("--no-banner", "Skip the command box banner", false)
     .option("-T, --top <n>", "List limit for human/list outputs", "10")
     .option("-F, --full", "Show full lists (ignore --top)", false)
-    // Multi-char shorts (-jp, -ncl, -nlc, -nlp) + command aliases: argv/preprocessArgv
+    // Multi-char shorts (-jp, -ncl, -nlc, -nlp, -nb) + command aliases: argv/preprocessArgv
     .hook("preAction", async (_thisCommand, actionCommand) => {
       syncRunOptionsFromGlobals(program);
+      const path = commandPath(actionCommand, program);
+      setActiveFooterOp(path || actionCommand.name());
       const name = actionCommand.name();
       const op = (name === "gform" ? "gform" : name) as OperationId;
       setActiveOp(op);
@@ -132,6 +149,16 @@ export async function runCli(argv = process.argv): Promise<void> {
   try {
     await program.parseAsync(args);
   } catch (error) {
+    if (isPickCancelled(error)) {
+      logger.err(error.message);
+      listing.footer(
+        getActiveFooterOp() || "gform",
+        "fail",
+        error.elapsedMs,
+      );
+      process.exitCode = 1;
+      return;
+    }
     if (error instanceof GformError) {
       logger.err(error.message);
       if (error.cause instanceof Error) logger.err(error.cause.message);
