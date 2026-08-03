@@ -15,6 +15,7 @@ One canonical name per command; positional + short-flag aliases from a single ar
 | Alias | Canonical |
 |-------|-----------|
 | `ls` | `list` |
+| `sh` | `show` (form config; artifacts stay `run sh` → `run show`) |
 | `rm` | `delete` |
 | `ver` | `verify` |
 | `insp` | `inspect` |

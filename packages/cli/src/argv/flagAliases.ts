@@ -124,6 +124,8 @@ export function lookupFlagAlias(
 /** Long → short for help Options injection (not already printed by Commander). */
 export function globalLongToHelpShort(): Readonly<Record<string, string>> {
   return {
+    // Subcommands re-declare `--json`; inject `-j` so help matches preprocess.
+    "--json": "-j",
     "--json-pretty": "-jp",
     "--no-color": "-ncl",
     "--no-log-channel": "-nlc",

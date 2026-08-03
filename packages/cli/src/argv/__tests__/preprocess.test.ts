@@ -219,4 +219,20 @@ describe("injectCommandAliasesIntoHelp", () => {
     } as unknown as import("commander").Command;
     expect(injectCommandAliasesIntoHelp(raw, fakeRoot, "gform")).toContain("ls, list");
   });
+
+  it("injects -j onto subcommand --json (and -fd onto --forms-dir)", () => {
+    const raw = [
+      "Options:",
+      "  --forms-dir <dir>      forms root",
+      "  --json                 JSON output",
+      "",
+    ].join("\n");
+    const fakeShow = {
+      name: () => "show",
+      parent: { name: () => "gform", parent: null },
+    } as unknown as import("commander").Command;
+    const out = injectCommandAliasesIntoHelp(raw, fakeShow, "gform");
+    expect(out).toContain("-fd, --forms-dir");
+    expect(out).toContain("-j, --json");
+  });
 });
