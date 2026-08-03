@@ -28,6 +28,7 @@ Ids: `chrome` · `brave` · `msedge` · `chromium` · `playwright` (bundled).
 
 ```bash
 gform browsers check
+gform browsers chk chrome          # alias
 gform browsers check chrome
 ```
 
@@ -39,6 +40,7 @@ Run this after setup or when auth create fails to launch.
 
 ```bash
 gform browsers default                # show current (no picker — intentional)
+gform browsers def chrome             # alias for default
 gform browsers default chrome         # set
 gform browsers default --pick         # TTY picker to set
 gform browsers default --clear        # back to auto-discovery
@@ -52,6 +54,7 @@ Saved to `$GFORM_HOME/browsers/default.json`. `gform auth create` uses this auto
 
 ```bash
 gform browsers setup                  # catalog for this host
+gform browsers set chrome             # alias for setup
 gform browsers setup chrome           # plan + optional install
 gform browsers setup chrome --yes     # non-interactive install
 gform browsers setup chrome --print-only

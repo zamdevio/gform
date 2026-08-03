@@ -110,15 +110,20 @@ gform run last
 gform run delete           # TTY: pick an artifact
 gform run delete <id>
 gform run rm <id> --yes    # alias; skip confirm
+gform run rm <id> --force  # override live/stale-running protect
 ```
 
 `run list` labels top-level entries as **single** (one run) or **batch** (a `--repeat` wave). JSON still uses internal `kind: "run" | "batch"`.
+
+List/show also print a frozen **reason** (colored) and **message** (dim) when present. Batches show rollup counts; a batch reason appears only when all children share one reason code.
 
 ### delete one artifact
 
 Removes the artifact directory, refreshes `artifacts/index.json`, and drops matching rows from `history.jsonl`.
 
 **Important:** after `run delete` / `run rm`, unique / `--once` / `--skip-duplicates` can no longer see that run — the history ledger for it is gone. Use this when you mean to forget a run locally; use `gform clean artifacts` for bulk wipe.
+
+If the artifact looks **live** (running + recent writes), delete refuses and asks you to wait. Stale-running needs `--force`. Prefer finishing the other terminal’s job over force-deleting.
 
 Batch children (`id/r01`) cannot be deleted alone — delete the parent batch id (removes the whole wave).
 

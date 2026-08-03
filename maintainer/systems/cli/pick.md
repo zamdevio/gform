@@ -18,6 +18,7 @@ Interactive gate: same as destructive confirms — TTY **and** not `CI` / `GITHU
 packages/cli/src/shared/pick/
   index.ts      # barrel
   one.ts        # pickOne (select via shared/prompt → duringPrompt)
+  cancel.ts     # PickCancelled (Esc → fail footer with timer last)
   form.ts       # pickFormName + form chip
   artifact.ts   # pickArtifactId + artifact chip
   style.ts      # shared chip colors / duration / when
@@ -26,6 +27,8 @@ packages/cli/src/shared/pick/
 ```
 
 Auth/browsers keep `commands/*/pick.ts` call-site paths; they delegate to `pickOne`.
+
+Esc / soft cancel throws **`PickCancelled`**; `runCli` prints the clear error then the command fail footer (timer last). Titles include list totals (`Select form · N`).
 
 ## Non-interactive
 

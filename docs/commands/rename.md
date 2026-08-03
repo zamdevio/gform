@@ -16,6 +16,9 @@ Updates:
 - `$GFORM_HOME/forms/<from>.yaml` → `<to>.yaml`
 - `./forms/<from>.yaml` → `./forms/<to>.yaml` (when present)
 - the `name:` field inside the YAML
+- the stamped comment header (explanation block) — refreshed to the current canonical text
+
+Does **not** rewrite form options, unique, steps, or pools (unlike `init`, which scaffolds a new YAML). Policy/run presets stay on the CLI (`--policy`); rename never invents or clears them.
 
 Prints each renamed path on success.
 

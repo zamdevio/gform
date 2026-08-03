@@ -6,7 +6,9 @@ Purge generated data — run artifacts, history ledger, and auth profiles. **Nev
 
 ```bash
 gform clean artifacts
+gform clean art                    # alias
 gform clean history
+gform clean hist                   # alias
 gform clean auth
 gform clean all
 ```
@@ -38,6 +40,14 @@ gform clean all --older-than 7 --yes
 ```
 
 Only removes artifact dirs older than N days. Applies to `artifacts` and `all` scopes. History and auth in `all` are still fully cleared.
+
+## live / running protect
+
+Artifacts that look **still running** (status + recent manifest writes vs form timeout) are **skipped** by `clean artifacts` / `clean all`. The command reports how many were skipped and asks you to wait for the other terminal, or pass `--force` to remove them anyway (including stale-running orphans).
+
+```bash
+gform clean artifacts --force --yes
+```
 
 ## what clean does not touch
 

@@ -50,7 +50,7 @@ gform -nl                           # no live panel (with run)
 gform -q / -s                       # quiet / silent
 ```
 
-Multi-char shorts (`-jp`, `-nlc`, `-nlp`) and command aliases (`ls`, `rm`, `ver`, `br`, …) expand before parsing — `gform help run` documents the canonical long forms.
+Multi-char shorts (`-jp`, `-nlc`, `-nlp`, `-nb`) and command aliases (`ls`, `rm`, `ver`, `br`, …) expand before parsing — `gform help run` documents the canonical long forms.
 
 ## command aliases
 
@@ -67,8 +67,12 @@ Multi-char shorts (`-jp`, `-nlc`, `-nlp`) and command aliases (`ls`, `rm`, `ver`
 | `rs` | `restore` |
 | `run ls` | `run list` |
 | `run sh` | `run show` |
+| `run rm` | `run delete` |
 | `browsers ls` / `br ls` | `browsers list` |
-| `auth ls` | `auth list` |
+| `browsers chk` / `def` / `set` | `check` / `default` / `setup` |
+| `auth ls` / `sh` / `rm` / `ver` | `list` / `show` / `delete` / `verify` |
+| `auth cre` / `act` | `create` / `activate` |
+| `clean art` / `hist` | `artifacts` / `history` |
 
 ## online docs
 

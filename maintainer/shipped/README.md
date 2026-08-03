@@ -30,3 +30,5 @@
 | 2026-08-04 | Policy P2: `variantMode: zip`, show Personas, equal-length pools; tree types/constants barrels |
 | 2026-08-04 | `gform run delete` / `run rm` (artifact + history); list **single** label; unique history scans batch children |
 | 2026-08-04 | Picker titles include list totals (`Select artifact · N`) |
+| 2026-08-04 | Run reason/message + live-artifact protect (delete/clean) + external write watch |
+| 2026-08-04 | Auth/browsers/clean aliases; `-nb` / `--no-banner`; pick cancel fail footers |

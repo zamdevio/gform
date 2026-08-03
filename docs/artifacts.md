@@ -20,6 +20,10 @@ Ids are **16 lowercase hex** chars. Sort order for `run list` comes from manifes
 
 `index.json` is a **cache**, not source of truth. Create/finish write through it; `run list` / `run show` verify dir-set + manifest mtimes and rebuild when stale. `gform run delete` / `run rm` removes one top-level dir, drops its index row, and rewrites matching `history.jsonl` lines — unique / `--once` / `--skip-duplicates` then forget that run. Bulk wipe stays on `gform clean artifacts` (see [clean](./commands/clean.md) · [run delete](./commands/run.md#delete-one-artifact)).
 
+Live (`status=running` with recent writes) artifacts are **protected**: `run delete` / `clean artifacts` skip or refuse them and tell you to wait (or pass `--force` for stale-running / override). During a live run, outside edits to manifests / `run.log` / `history.jsonl` log a warning so you know something mutated the tree.
+
+Every finished or skipped run freezes a stable **`reason`** code plus a human **`message`** (see `RUN_REASON_META` in core). `run list` / `run show` color the reason by tone; messages stay dim. Batches do **not** invent a parent message — list shows summary counts (`✓`/`✗`/`⊘`/`■`) and only surfaces a parent reason when every child shares the same code.
+
 `run list` labels top-level dirs as **single** or **batch** (JSON `kind` remains `"run"` | `"batch"`).
 
 Skipped duplicates / unique-field collisions still get a tiny `manifest.json` (`status: skipped`). Unique `scope: history` also reads successful **children inside batches**, not only solo run dirs.

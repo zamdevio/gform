@@ -41,6 +41,7 @@ Full tables: [`aliases.md`](aliases.md). Help shows `ls, list` / `ver, verify` /
 | `--json-pretty` / `-jp` | Default `true` |
 | `--no-log-channel` / `-nlc` | Drop `[info]` tags |
 | `--no-log-prefix` / `-nlp` | Drop `[gform]` |
+| `--no-banner` / `-nb` | Skip command box (+ help header) |
 | `-d, --debug` | Debug channel + core debug bridge (global only) |
 | `--no-color` / `-ncl` | Plain text |
 | `-T, --top <n>` | List limit (default 10) |
@@ -61,7 +62,7 @@ Full tables: [`aliases.md`](aliases.md). Help shows `ls, list` / `ver, verify` /
 
 ## Banner
 
-One box per real command path (e.g. `gform run list`); skipped for help / root help / silent / json. See [`emit.md`](emit.md).
+One box per real command path (e.g. `gform run list`); skipped for help / root help / silent / json / `--no-banner`. See [`emit.md`](emit.md).
 
 ## Help appendix
 

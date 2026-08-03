@@ -33,6 +33,9 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **`gform show` / `sh`** + shared TTY pickers (`shared/pick`) — show/inspect/edit/delete/rename + `run show`/`restore` artifacts; show enrich (starter provenance + pool summary); picker titles include list totals (`Select artifact · N`)
 - **`variantMode: zip`** — equal-length persona rows; show Personas section; edit `--ask` + header/agent/docs refresh; optional `description` / `tags` / `schemaVersion`
 - **`gform run delete` / `run rm`** — one artifact + index + history prune; `run list` labels **single** vs **batch**; unique history scans batch children
+- **Run reasons + live protect** — stable `reason`/`message` on manifests/history; list/show color reasons; delete/clean skip live runs (`--force`); write-watch warns on outside mutations
+- **CLI aliases expand** — auth `cre`/`act`/`ls`/`sh`/`rm`/`ver`; browsers `chk`/`def`/`set`; clean `art`/`hist`; global `-nb` / `--no-banner`
+- **Pick cancel footers** — Esc → clear error then fail timer footer (consistent across show/edit/run/auth)
 
 ## Next (ordered)
 
@@ -45,4 +48,4 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 ## Drafted (not next)
 
 - **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after P3, or parallel only if product wave is idle and export stays library-scoped.
-- **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause contract across inspect·run·show (schedule after parse follow-ons or with purity waves).
+- **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·show·clean (schedule after parse follow-ons or with purity waves).

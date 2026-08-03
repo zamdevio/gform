@@ -45,6 +45,11 @@ Operator never sees three different stories for the same wall.
 | Page ready / chrome-only Next | ad hoc in fill assist | `pageProbe` in shared run/inspect helpers |
 | Assist pause UX | logger + stdin | host hook later; same pause event shape for live panel |
 | Branch / section map | on model, unused by fill | optional section cursor (parse.md W3 adjacent) |
+| **Artifact listing** | `listArtifactEntries` in core, but `run list` / `clean` preview / pickers each format & filter their own way | **one** shared list/query surface (filters, sort, status/reason projection) consumed by CLI cmds + any core ops that need “what’s on disk” — present differently, same source rows |
+| **History query** | `readHistory` + ad hoc filters in unique / clean / form `ls` counts | shared history view helpers (by form, fingerprint, artifact id) |
+| **Reason / status presentation** | CLI `shared/reason` + status colors duplicated vs clean preview | optional shared “present artifact row” helpers (or keep CLI-only paint; core stays data) |
+
+Open to add more rows here as we notice duplicated listing / index / protect logic.
 
 ---
 
@@ -71,6 +76,9 @@ Stable `assistPause` / `assistResume` emit fields (started with human waiter UX)
 ### C3 — Optional FormSession
 Only if C0–C2 still leave inspect/run disagreeing in the wild.
 
+### C4 — Shared artifact / history listing (open module slot)
+Centralize “list artifacts / query history” so `run ls`, `clean` preview, TTY pickers, and core ops (unique collision scans, restore, delete protect) share one query layer — same rows, different presentation/filters. Same pattern for other listable system parts we keep rediscovering (auth profiles, browser targets already closer). Do **not** merge CLI paint into core; core returns structured entries, hosts style them.
+
 ---
 
 ## Soft / hard walls
@@ -93,6 +101,6 @@ Unchanged product rules. Centralization must not weaken hard walls or invent byp
 
 ## Out of scope
 
-- Moving CLI pick/list into core
+- Moving CLI **paint**/pick widgets into core (shared **data** listing is in scope for C4; chalk stays in CLI)
 - Replacing Zod YAML with a second schema language
 - Auto-next across pages that still have unanswered controls

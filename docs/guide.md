@@ -35,7 +35,7 @@ Full reference: [commands/](./commands/README.md).
 | `gform delete` (`rm`) | Remove forms — [commands/delete.md](./commands/delete.md) |
 | `gform clean …` | Purge data — [commands/clean.md](./commands/clean.md) |
 
-Short aliases (`ls`, `rm`, `ver`, `br`, …) and multi-char flags (`-jp`, `-ncl`, `-nlc`, `-nlp`) expand before Commander parses — same as the long forms. Debug is global only: `-d` / `--debug`.
+Short aliases (`ls`, `rm`, `ver`, `br`, …) and multi-char flags (`-jp`, `-ncl`, `-nlc`, `-nlp`, `-nb`) expand before Commander parses — same as the long forms. Debug is global only: `-d` / `--debug`.
 
 `<form>` can be a name (`contact`) or a path (`forms/foo.yaml`).
 

@@ -11,7 +11,7 @@ gform rs a3f9c1e2                  # prefix match works
 gform restore a3f9c1e2/r01          # child run inside a batch
 ```
 
-Writes to `$GFORM_HOME/forms/<name>.yaml` using the `name:` from the snapshot.
+Writes to `$GFORM_HOME/forms/<name>.yaml` using the `name:` from the snapshot. Refreshes the stamped comment header; keeps the snapshotted options / steps / unique / pools intact (not an `init` scaffold).
 
 Find ids with `gform run list` or `gform run last`. See [artifacts.md](../artifacts.md).
 

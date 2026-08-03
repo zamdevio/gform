@@ -8,9 +8,11 @@ For the full session story (storage layout, verify semantics, duplicate detectio
 
 ```bash
 gform auth create
-gform auth create work
+gform auth cre work
 gform auth create work --url 'https://accounts.google.com'
+gform auth cre work -u 'https://accounts.google.com'
 gform auth create work --open chrome
+gform auth cre work -o chrome
 gform auth create work --default-browser
 ```
 
@@ -24,6 +26,7 @@ Browser pick order: `--open <id>` → `gform browsers default` → auto-discover
 
 ```bash
 gform auth activate work
+gform auth act work
 gform auth activate                     # TTY picker
 ```
 
@@ -43,7 +46,7 @@ Shows name, active marker, verify status, email, storage path.
 
 ```bash
 gform auth verify                     # TTY picker (active highlighted)
-gform auth verify work
+gform auth ver work
 gform auth verify work --headless
 ```
 
@@ -61,7 +64,7 @@ Exit code 1 on invalid or inconclusive.
 
 ```bash
 gform auth show                       # TTY picker (active highlighted)
-gform auth show work
+gform auth sh work
 gform auth show -j
 ```
 
@@ -71,7 +74,7 @@ Profile details without secrets — verify timestamps, email, storage path.
 
 ```bash
 gform auth delete work
-gform auth delete work --yes          # skip confirm (CI / non-TTY)
+gform auth rm work -y                 # skip confirm (CI / non-TTY)
 ```
 
 Removes profile storage. Does not delete forms or run artifacts — use [clean.md](./clean.md) for bulk auth purge.

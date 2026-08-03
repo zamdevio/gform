@@ -24,7 +24,7 @@ One canonical name per command; positional + short-flag aliases from a single ar
 | `br` | `browsers` |
 | `rs` | `restore` |
 
-No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
+No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `version` (use `-V`).
 
 ### Group subcommands
 
@@ -34,7 +34,19 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `run` | `sh` | `show` |
 | `run` | `rm` | `delete` |
 | `browsers` | `ls` | `list` |
+| `browsers` | `chk` | `check` |
+| `browsers` | `def` | `default` |
+| `browsers` | `set` | `setup` |
 | `auth` | `ls` | `list` |
+| `auth` | `sh` | `show` |
+| `auth` | `rm` | `delete` |
+| `auth` | `ver` | `verify` |
+| `auth` | `cre` | `create` |
+| `auth` | `act` | `activate` |
+| `clean` | `art` | `artifacts` |
+| `clean` | `hist` | `history` |
+
+`clean auth` / `clean all` stay full words (short enough; `auth` would clash with the top-level mental model).
 
 ---
 
@@ -49,6 +61,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `-ncl` | `--no-color` | preprocess (not `-nc`) |
 | `-nlc` | `--no-log-channel` | preprocess |
 | `-nlp` | `--no-log-prefix` | preprocess |
+| `-nb` | `--no-banner` | skip command box (+ help header) |
 | `-d` | `--debug` | **global only** — run reads `getCliRunOptions().debug` |
 | `-T` | `--top` | Commander root |
 | `-F` | `--full` | Commander root |
@@ -75,13 +88,21 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`.
 | `run` | `-na` | `--no-assist` |
 | `run` | `-ko` | `--keep-open` |
 | `run` | `-nl` | `--no-live` |
+| `run delete` | `-f` | `--force` (live/stale override) |
 | `init` | `-n` | `--name` |
 | `init` | `-o` | `--out` |
-| `init` / `add` / `rename` / `restore` | `-f` | `--force` (scoped, not global) |
+| `init` / `add` / `rename` / `restore` / `browsers setup` / `clean artifacts\|all` | `-f` | `--force` (scoped, not global) |
 | `restore` | `-a` | `--save-as` |
 | `restore` | `-o` | `--out` |
+| `edit` | `-ak` | `--ask` |
+| `edit` | `-e` | `--editor` |
+| `edit` | `-p` | `--print` |
+| `auth create` | `-u` | `--url` |
+| `auth create` | `-o` | `--open` |
+| `doctor` | `-A` | `--auth` |
+| `doctor` | `-B` | `--browser` |
 
-Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--no-live` / doctor `--auth`/`--browser`.
+Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--default-browser` / `--clear` / `--pick` / `--print-only` / version `--check` / `--reset`.
 
 ---
 
@@ -89,8 +110,8 @@ Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` /
 
 | Piece | Path |
 |-------|------|
-| Positional maps | `argv/commandAliases.ts` |
-| Flag maps | `argv/flagAliases.ts` |
+| Positional maps | `argv/commandAliases.ts` (+ `shared/constants/argv.ts`) |
+| Flag maps | `argv/flagAliases.ts` (+ constants) |
 | Preprocess | `argv/index.ts` → `preprocessArgv` |
 | Help inject | `argv/inject-help.ts` |
 | Argv snapshot | `shared/helpers.ts` → `setArgvSnapshot` (so `argvHas('--long')` sees expanded shorts) |
@@ -102,6 +123,8 @@ Wired in `runCli` before `program.parseAsync`.
 
 - **One name:** `verify`; short **`ver`**.
 - **Browsers:** `br` (+ silent `browser`); never `browser, browsers` in help.
-- **Unix:** `ls`→`list`, `rm`→`delete`.
+- **Unix:** `ls`→`list`, `rm`→`delete`, `sh`→`show`.
+- **Auth:** same unix shorts + `cre`/`act`.
 - **Color:** `-ncl` (not `-nc`).
 - **Debug:** global `-d` only.
+- **Edit ask:** `-ak` (not `-a` — that is restore `--save-as` value short).
