@@ -65,6 +65,7 @@ function isBatchSummaryEvent(event: RunEvent): boolean {
 /** Live mode hushes scrolling spam; worker rows + summary carry the signal. */
 export function shouldHushLiveLog(event: RunEvent): boolean {
   if (event.type !== "run.message") return false;
+  if (event.data?.keepOpenWait === true) return false;
   if (isLiveProgressOnlyEvent(event)) return true;
   if (isRunFinishedEvent(event)) return true;
   if (isBatchSummaryEvent(event)) return true;
@@ -430,6 +431,17 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     startHeartbeat();
     paint();
     return (event) => {
+      // Keep-open starts after the run finishes — tear down the live panel so
+      // Ctrl+C is only handled as a clean exit (not a mid-run interrupt chrome).
+      if (
+        event.type === "run.message" &&
+        event.data != null &&
+        event.data.keepOpenWait === true
+      ) {
+        done();
+        next(event);
+        return;
+      }
       if (finished) {
         observe(event);
         if (!shouldHushLiveLog(event)) next(event);

@@ -34,12 +34,38 @@ export async function launchSession(
   overrides: LaunchOverrides = {},
 ): Promise<BrowserSession> {
   ensureGformLayout();
-  const headed = overrides.headed ?? options.headed;
+  const wantHeaded = Boolean(overrides.headed ?? options.headed);
+  const requireGui = Boolean(overrides.requireGui);
+  const savedDefault = getDefaultBrowserId();
 
-  const { browser } = await launchChromium({
-    headed,
+  // Headed on WSL: Playwright's bundled Chromium often launches "headed" with no
+  // visible window (same stuck `playwright cr`). Prefer browsers default / system
+  // Chrome so WSLg actually shows a GUI — same policy as auth create.
+  const launched = await launchChromium({
+    headed: wantHeaded,
     slowMo: options.slowMo,
+    allowHeadlessFallback: requireGui ? false : undefined,
+    preferSystemBrowser: wantHeaded,
+    preferId: wantHeaded ? (savedDefault ?? undefined) : undefined,
   });
+
+  logger.notice(
+    `browser · ${launched.headed ? "headed" : "headless"} · ${launched.label} (${launched.openId})`,
+    {
+      browserHeaded: launched.headed,
+      browserOpenId: launched.openId,
+    },
+  );
+  if (wantHeaded && launched.openId === "playwright") {
+    logger.warn(
+      "Headed run is using Playwright Chromium — on WSL this often has no visible window. Prefer: gform browsers default chrome",
+    );
+  }
+  if (requireGui && !launched.headed) {
+    throw new ConfigError(
+      "--keep-open needs a visible headed browser. Re-run with --headed on a host with a working display (WSL: WSLg; try `gform browsers setup` / `--open playwright`).",
+    );
+  }
 
   let storageState: string | undefined;
   if (overrides.auth) {
@@ -49,7 +75,7 @@ export async function launchSession(
     logger.debug(`storageState path resolved → ${resolved.storagePath}`);
   }
 
-  const context = await browser.newContext({
+  const context = await launched.browser.newContext({
     viewport: { width: 1280, height: 900 },
     locale: options.locale,
     extraHTTPHeaders: {
@@ -61,7 +87,7 @@ export async function launchSession(
 
   const page = await context.newPage();
   return trackSession({
-    browser,
+    browser: launched.browser,
     context,
     page,
     screenshotsDir: overrides.screenshotsDir,
@@ -76,38 +102,50 @@ export async function closeSession(session: BrowserSession): Promise<void> {
 
 /**
  * Keep the browser open for inspection. Process stays alive until the window
- * is closed or the user hits Ctrl+C. Call only AFTER manifests/logs are written.
+ * is closed or the user hits Ctrl+C / Ctrl+Z. Call only AFTER manifests/logs
+ * are written. Callers should wrap with beginKeepOpenPhase / endKeepOpenPhase
+ * so batch abort treats signals as a clean exit (not Interrupted / fail).
  */
 export async function waitUntilBrowserClosed(session: BrowserSession): Promise<void> {
   logger.warn("Browser left open for inspection. Artifacts/logs already saved.");
-  logger.warn("Close the browser window, or press Ctrl+C, to exit.");
+  logger.warn("Close the browser window, or press Ctrl+C / Ctrl+Z, to exit.");
 
   await new Promise<void>((resolve) => {
     let settled = false;
-    const finish = () => {
+    let poll: ReturnType<typeof setInterval> | undefined;
+
+    const finish = (how: string) => {
       if (settled) return;
       settled = true;
+      if (poll) clearInterval(poll);
       session.browser.off("disconnected", onDisconnected);
-      process.off("SIGINT", onSignal);
-      process.off("SIGTERM", onSignal);
+      session.context.off("close", onContextClose);
+      session.page.off("close", onPageClose);
+      logger.notice(`Keep-open · ${how}`);
+      process.exitCode = 0;
       resolve();
     };
 
-    const onDisconnected = () => finish();
+    const onDisconnected = () => finish("browser disconnected");
+    const onContextClose = () => finish("context closed");
+    const onPageClose = () => finish("page closed");
 
-    const onSignal = () => {
-      process.exitCode = 130;
-      void closeSession(session).finally(finish);
-    };
-
-    if (!session.browser.isConnected()) {
-      finish();
+    if (!session.browser.isConnected() || session.page.isClosed()) {
+      finish("already closed");
       return;
     }
 
     session.browser.on("disconnected", onDisconnected);
-    process.on("SIGINT", onSignal);
-    process.on("SIGTERM", onSignal);
+    session.context.on("close", onContextClose);
+    session.page.on("close", onPageClose);
+
+    // Backup: some Chromium builds don't fire disconnected when the last window closes.
+    poll = setInterval(() => {
+      if (settled) return;
+      if (!session.browser.isConnected() || session.page.isClosed()) {
+        finish("window closed");
+      }
+    }, 400);
   });
 }
 

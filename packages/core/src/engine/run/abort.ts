@@ -1,6 +1,9 @@
 /**
  * Process-wide abort for concurrent batches (SIGINT / closed browser).
  * Warns immediately on first signal (via host notify); second signal force-exits.
+ *
+ * Keep-open phase: after a successful run with `-ko`, Ctrl+C/Z/TERM closes the
+ * browser and exits cleanly (not "Interrupted" / fail).
  */
 import { closeAllTrackedSessions } from "../browser/sessions.js";
 
@@ -8,6 +11,8 @@ let aborted = false;
 let reason: string | undefined;
 let signalCount = 0;
 let onAbortNotify: ((why: string) => void) | undefined;
+/** True while waiting for the operator to close a keep-open browser. */
+let keepOpenPhase = false;
 
 export function isRunAborted(): boolean {
   return aborted;
@@ -23,6 +28,20 @@ export function resetRunAbort(): void {
   aborted = false;
   reason = undefined;
   signalCount = 0;
+  keepOpenPhase = false;
+}
+
+export function beginKeepOpenPhase(): void {
+  keepOpenPhase = true;
+  signalCount = 0;
+}
+
+export function endKeepOpenPhase(): void {
+  keepOpenPhase = false;
+}
+
+export function isKeepOpenPhase(): boolean {
+  return keepOpenPhase;
 }
 
 export function setAbortNotify(fn?: (why: string) => void): void {
@@ -56,8 +75,41 @@ function syncWarnFallback(message: string): void {
   );
 }
 
+function notify(msg: string): void {
+  let notified = false;
+  try {
+    if (onAbortNotify) {
+      onAbortNotify(msg);
+      notified = true;
+    }
+  } catch {
+    // fall through
+  }
+  if (!notified) syncWarnFallback(msg);
+}
+
 export function installBatchAbortHandlers(): () => void {
   const onSignal = (signal: NodeJS.Signals) => {
+    // Post-run keep-open: operator done looking — close browser, stay successful.
+    if (keepOpenPhase) {
+      signalCount += 1;
+      if (signalCount >= 2) {
+        syncWarnFallback(`force exit (${signal})`);
+        process.exit(0);
+      }
+      const label =
+        signal === "SIGTSTP"
+          ? "Ctrl+Z"
+          : signal === "SIGTERM"
+            ? "SIGTERM"
+            : "Ctrl+C";
+      notify(`Keep-open · exiting (${label}) — closing browser…`);
+      // Force success exit — never leave SIGINT/130 for the shell prompt.
+      process.exitCode = 0;
+      void closeAllTrackedSessions();
+      return;
+    }
+
     signalCount += 1;
     if (signalCount >= 2) {
       syncWarnFallback(`force exit (${signal})`);
@@ -72,17 +124,7 @@ export function installBatchAbortHandlers(): () => void {
     }
 
     if (first) {
-      const msg = `Interrupted (${why}) — stopping workers, please wait…`;
-      let notified = false;
-      try {
-        if (onAbortNotify) {
-          onAbortNotify(msg);
-          notified = true;
-        }
-      } catch {
-        // fall through to ANSI fallback
-      }
-      if (!notified) syncWarnFallback(msg);
+      notify(`Interrupted (${why}) — stopping workers, please wait…`);
     }
 
     void closeAllTrackedSessions();
@@ -90,9 +132,11 @@ export function installBatchAbortHandlers(): () => void {
 
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
+  process.on("SIGTSTP", onSignal);
   return () => {
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
+    process.off("SIGTSTP", onSignal);
     setAbortNotify(undefined);
   };
 }

@@ -50,6 +50,8 @@ import type { BatchManifest, RunManifest } from "../../types/artifacts/index.js"
 import {
   formatAbortDetail,
   installBatchAbortHandlers,
+  beginKeepOpenPhase,
+  endKeepOpenPhase,
   isBrowserClosedError,
   isRunAborted,
   markRunAborted,
@@ -294,12 +296,19 @@ export async function runForm(
     auth: overrides.auth,
     authProfile: overrides.authProfile,
     screenshotsDir,
+    requireGui: Boolean(overrides.keepOpen && overrides.headed),
   });
   const { page, context } = session;
 
+  if (overrides.keepOpen && (overrides.headed ?? false) !== true) {
+    logger.warn(
+      "--keep-open needs --headed (visible window). Ignoring -ko for this run.",
+    );
+  }
+
   if ((overrides.headed ?? false) !== true) {
     logger.notice(
-      "assist off · headless — soft walls / file pause need --headed (optionally -ko); path/url auto-upload still tried",
+      "assist off · headless — soft walls / file pause need --headed (optionally -ko); source auto-upload still tried",
     );
   }
 
@@ -521,8 +530,21 @@ export async function runForm(
   } finally {
     setLogSink(undefined);
     if (overrides.keepOpen) {
-      // Manifests/logs already written above — wait for window close or Ctrl+C.
-      await waitUntilBrowserClosed(session);
+      // Manifests/logs already written — drop live panel, then wait for close/Ctrl+C.
+      beginKeepOpenPhase();
+      emitRunMessage(getHostEmit(), {
+        op: getActiveOp(),
+        level: "notice",
+        message: "keep-open · waiting for browser close or Ctrl+C",
+        data: { keepOpenWait: true },
+      });
+      try {
+        await waitUntilBrowserClosed(session);
+      } finally {
+        endKeepOpenPhase();
+        process.exitCode = 0;
+        await closeSession(session).catch(() => undefined);
+      }
     } else {
       await closeSession(session);
     }
@@ -930,7 +952,7 @@ async function runFormBatchInner(
       skipInspect: true,
       runIndex,
       totalRuns: repeat,
-      keepOpen: overrides.keepOpen && repeat === 1,
+      keepOpen: Boolean(overrides.keepOpen && overrides.headed && repeat === 1),
       batchDir: batch?.batchDir,
       batchId: batch?.batchId,
     });
@@ -1183,8 +1205,18 @@ function stepLabel(step: FormConfig["steps"][number]): string {
       return "submit";
     case "pause":
       return "pause (inspector)";
-    case "file":
-      return `file "${step.question}"${step.path ? ` ← ${step.path}` : step.url ? ` ← ${step.url}` : " (assist)"}`;
+    case "file": {
+      if (step.source?.type === "local") {
+        return `file "${step.question}" ← ${step.source.path}`;
+      }
+      if (step.source?.type === "remote") {
+        return `file "${step.question}" ← ${step.source.url}`;
+      }
+      if (step.source?.type === "gdrive") {
+        return `file "${step.question}" ← gdrive:${step.source.id ?? "link"}`;
+      }
+      return `file "${step.question}" (assist)`;
+    }
     case "wait":
       return `wait ${step.ms}ms`;
   }

@@ -440,6 +440,8 @@ export function registerRunCommand(program: Command): void {
           }
           if (result.cancelledBySignal || result.aborted > 0) status = "fail";
           else if (result.failed > 0) status = "fail";
+          // Keep-open Ctrl+C must not leave a SIGINT shell status after a good run.
+          if (status === "ok") process.exitCode = 0;
           const showId = result.batchId ?? result.artifactId ?? result.runId;
           if (showId) {
             logger.info(`id  ${showId}`);

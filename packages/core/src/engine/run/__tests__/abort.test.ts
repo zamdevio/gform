@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  beginKeepOpenPhase,
+  endKeepOpenPhase,
   formatAbortDetail,
   isBrowserClosedError,
+  isKeepOpenPhase,
   isRunAborted,
   markRunAborted,
   resetRunAbort,
@@ -17,6 +20,14 @@ describe("run abort helpers", () => {
     markRunAborted("signal");
     markRunAborted("browser-closed");
     expect(isRunAborted()).toBe(true);
+  });
+
+  it("tracks keep-open phase", () => {
+    expect(isKeepOpenPhase()).toBe(false);
+    beginKeepOpenPhase();
+    expect(isKeepOpenPhase()).toBe(true);
+    endKeepOpenPhase();
+    expect(isKeepOpenPhase()).toBe(false);
   });
 
   it("detects closed browser errors", () => {

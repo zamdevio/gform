@@ -26,6 +26,17 @@ const execFileAsync = promisify(execFile);
 
 const AUTH_LAUNCH_ARGS = ["--disable-blink-features=AutomationControlled"];
 
+/**
+ * gform owns SIGINT/SIGTERM via run abort / keep-open handlers.
+ * Playwright's defaults close the browser AND can abort the Node process
+ * before the CLI prints the run summary / footer.
+ */
+const OWN_SIGNALS = {
+  handleSIGINT: false,
+  handleSIGTERM: false,
+  handleSIGHUP: false,
+} as const;
+
 /** Keep human logs short — Playwright dumps full arg lists. */
 function summarizeLaunchError(message: string): string {
   const pipe = /Remote debugging pipe file descriptors are not open/i.test(
@@ -70,6 +81,7 @@ async function tryLaunchCandidate(
     headless: opts.headless,
     slowMo: opts.slowMo,
     args: AUTH_LAUNCH_ARGS,
+    ...OWN_SIGNALS,
   };
 
   // On WSL, Playwright channel=chrome looks for Linux Chrome — prefer exe path.
@@ -119,10 +131,13 @@ async function launchPlaywrightBundled(opts: {
     headless: opts.headless,
     slowMo: opts.slowMo,
     args: AUTH_LAUNCH_ARGS,
+    ...OWN_SIGNALS,
   });
 }
 
-async function launchChromiumOnce(opts: LaunchChromiumOpts): Promise<LaunchResult> {
+async function launchChromiumOnce(
+  opts: LaunchChromiumOpts,
+): Promise<Omit<LaunchResult, "headed">> {
   const slowMo = opts.slowMo ?? 0;
   const headless = !opts.headed;
   const host = detectHost();
@@ -236,12 +251,13 @@ async function launchChromiumOnce(opts: LaunchChromiumOpts): Promise<LaunchResul
  * Launch a Playwright-controlled Chromium-family browser.
  * `preferId` tries that target first; `requirePreferId` fails hard if it cannot launch.
  * Headed failures that look like a missing GUI fall back to headless unless
- * `allowHeadlessFallback: false` (auth create).
+ * `allowHeadlessFallback: false` (auth create / keep-open).
  */
 export async function launchChromium(opts: LaunchChromiumOpts): Promise<LaunchResult> {
   const allowFallback = opts.allowHeadlessFallback !== false;
   try {
-    return await launchChromiumOnce(opts);
+    const result = await launchChromiumOnce(opts);
+    return { ...result, headed: opts.headed };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (opts.headed && allowFallback && looksLikeDisplayFailure(message)) {
@@ -249,12 +265,13 @@ export async function launchChromium(opts: LaunchChromiumOpts): Promise<LaunchRe
         "Headed browser failed to open a GUI window — falling back to headless. Pass a working display, or omit --headed.",
       );
       logger.debug(summarizeLaunchError(message));
-      return launchChromiumOnce({ ...opts, headed: false });
+      const result = await launchChromiumOnce({ ...opts, headed: false });
+      return { ...result, headed: false };
     }
     if (opts.headed && !allowFallback && looksLikeDisplayFailure(message)) {
       throw new ConfigError(
         `Headed browser could not open a GUI window on this host.\n${summarizeLaunchError(message)}\n` +
-          "Fix your display (WSL: WSLg / Windows browser; Linux: DISPLAY/Wayland), or run without a window when the command allows it.",
+          "Fix your display (WSL: WSLg / Windows browser; Linux: DISPLAY/Wayland), or run without --keep-open / --headed when the command allows it.",
       );
     }
     throw error;

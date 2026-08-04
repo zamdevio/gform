@@ -14,6 +14,11 @@ export type LaunchOverrides = {
   /** Profile name; omit → active profile when `auth` is set. */
   authProfile?: string;
   screenshotsDir?: string;
+  /**
+   * When true with headed, do not silently fall back to headless on display
+   * failure (`--keep-open` needs a visible window).
+   */
+  requireGui?: boolean;
 };
 
 export type LaunchResult = {
@@ -23,6 +28,8 @@ export type LaunchResult = {
   label: string;
   executablePath?: string;
   openId: BrowserOpenId;
+  /** Actual launch mode after any headless fallback. */
+  headed: boolean;
 };
 
 export type LaunchChromiumOpts = {
