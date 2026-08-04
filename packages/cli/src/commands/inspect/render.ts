@@ -32,6 +32,14 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     formId: inspection.formId ?? "(unknown)",
     url: linkUrl(inspection.url),
     questions: String(inspection.questionCount),
+    gate: inspection.fetch?.gate
+      ? style.accent(inspection.fetch.gate)
+      : undefined,
+    auth: inspection.fetch
+      ? inspection.fetch.usedAuth
+        ? style.ok(inspection.fetch.authProfile ?? "yes")
+        : style.dim("anonymous")
+      : undefined,
   });
 
   listing.blank();
@@ -97,6 +105,24 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     for (const note of inspection.notes) {
       listing.bullet(style.warn(note));
     }
+  }
+
+  if (
+    inspection.fetch?.gate === "login_required" &&
+    !inspection.fetch.usedAuth
+  ) {
+    listing.blank();
+    listing.section("Next");
+    listing.bullet(
+      style.white(
+        "Retry with auth: gform inspect <url> --auth   or   --profile work",
+      ),
+    );
+    listing.bullet(
+      style.dim(
+        "Common causes: file-upload question, org-restricted form, collect-email verified mode",
+      ),
+    );
   }
 
   const questions = inspection.questions;

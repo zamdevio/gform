@@ -52,8 +52,18 @@ export function printRunIntro(
       authLine = `${name} [never]`;
     }
   }
-  const assist =
-    overrides.assist === false ? "off" : overrides.assist === true ? "on" : "auto";
+  // Headless never pauses — intro matches effective assist (same as canAssistRun).
+  let assist: string;
+  if (!headed) {
+    assist =
+      overrides.assist === false ? "off (headless)" : "off (headless · auto)";
+  } else if (overrides.assist === false) {
+    assist = "off";
+  } else if (overrides.assist === true) {
+    assist = "on";
+  } else {
+    assist = "auto";
+  }
 
   const unique = config.options.unique;
   const uniqueLine = unique?.fields?.length

@@ -92,6 +92,16 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-n": "--name",
     "-o": "--out",
     "-f": "--force",
+    "-A": "--auth",
+    "-pr": "--profile",
+  },
+  inspect: {
+    "-A": "--auth",
+    "-pr": "--profile",
+  },
+  insp: {
+    "-A": "--auth",
+    "-pr": "--profile",
   },
   add: {
     "-f": "--force",

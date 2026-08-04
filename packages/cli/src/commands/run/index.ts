@@ -1,4 +1,6 @@
 import type { Command } from "commander";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import {
   loadFormConfig,
   findArtifact,
@@ -110,6 +112,7 @@ export function registerRunCommand(program: Command): void {
             e.variantMode ? `variant=${e.variantMode}` : null,
             e.durationMs != null ? `${e.durationMs}ms` : null,
             e.hasConfig ? "config" : null,
+            existsSync(join(e.path, "content")) ? "content" : null,
           ].filter(Boolean);
           const bits = [
             style.dim(artifactKindLabel(e.kind)),

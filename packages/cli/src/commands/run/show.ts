@@ -76,6 +76,44 @@ export function renderRunManifest(
     run,
   );
 
+  const uniqueEff = eff.unique as
+    | { scope?: string; fields?: string[] }
+    | undefined;
+  const tagsEff = Array.isArray(eff.tags) ? (eff.tags as string[]) : undefined;
+  if (uniqueEff?.fields?.length || tagsEff?.length) {
+    listing.blank(run);
+    listing.section("Config", run);
+    if (uniqueEff?.fields?.length) {
+      listing.bullet(
+        `unique  ${style.accent(String(uniqueEff.scope ?? "history"))} · ${uniqueEff.fields.join(", ")}`,
+        run,
+      );
+    }
+    if (tagsEff?.length) {
+      listing.bullet(`tags  ${style.accent(tagsEff.join(", "))}`, run);
+    }
+    if (typeof eff.variantMode === "string") {
+      listing.bullet(`variant  ${style.accent(String(eff.variantMode))}`, run);
+    }
+  }
+
+  if (manifest.content?.length) {
+    listing.blank(run);
+    listing.section("Content", run);
+    for (const c of manifest.content) {
+      const bits = [
+        style.accent(c.status),
+        c.mime ? style.dim(c.mime) : undefined,
+        c.path ? linkPath(join(opts.path, c.path)) : undefined,
+        c.bytes ? style.dim(`${c.bytes}B`) : undefined,
+      ].filter(Boolean);
+      listing.bullet(
+        `${style.white(c.question)}  ${style.dim("·")}  ${bits.join(` ${style.dim("·")} `)}`,
+        run,
+      );
+    }
+  }
+
   if (manifest.error) {
     listing.blank(run);
     listing.section("Error", run);

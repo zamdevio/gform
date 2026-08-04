@@ -142,7 +142,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       "If -C exceeds max 16 or -r, gform warns and caps workers.",
       "Live panel worker rows respect global -T / -F (default top 10; visible when -C > 10).",
       "unique / --skip-duplicates / --once print notices when armed and warns when they skip.",
-      "Soft walls pause for human assist on a headed TTY unless --no-assist.",
+      "Soft walls pause for human assist only on a headed TTY; headless never pauses (use --headed / -ko).",
     ],
     docs: "run",
   },

@@ -10,6 +10,7 @@ const ACTIONS = [
   "radio",
   "checkbox",
   "select",
+  "file",
   "next",
   "back",
   "submit",
@@ -88,6 +89,41 @@ export async function migrateAction(from: Step, to: ActionKind): Promise<Step> {
             : ((await number({ message: "Wait ms", default: 1000 })) ?? 1000),
         note,
       };
+    case "file": {
+      const pathDefault =
+        "path" in from && typeof from.path === "string" ? from.path : "";
+      const urlDefault =
+        "url" in from && typeof from.url === "string" ? from.url : "";
+      const path = await input({
+        message: "Local path (empty = skip / use url or assist)",
+        default: pathDefault,
+      });
+      const url = await input({
+        message: "Remote url (empty = skip)",
+        default: urlDefault,
+      });
+      const acceptRaw = await input({
+        message: "Accept (comma-separated: pdf,image,.png — empty = any/live)",
+        default:
+          "accept" in from && Array.isArray(from.accept)
+            ? from.accept.join(",")
+            : "",
+      });
+      const accept = acceptRaw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      return {
+        action: "file",
+        question: await input({ message: "Question", default: question }),
+        path: path.trim() || undefined,
+        url: url.trim() || undefined,
+        accept: accept.length ? accept : undefined,
+        pool: "pool" in from ? from.pool : undefined,
+        urls: "urls" in from ? from.urls : undefined,
+        note,
+      };
+    }
     case "next":
     case "back":
     case "submit":
@@ -125,6 +161,14 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
             : []),
           ...(current.action === "wait"
             ? [{ name: "Edit wait ms", value: "ms" as const }]
+            : []),
+          ...(current.action === "file"
+            ? [
+                { name: "Edit path", value: "path" as const },
+                { name: "Edit url", value: "url" as const },
+                { name: "Edit accept", value: "accept" as const },
+                { name: "Edit path pool", value: "pool" as const },
+              ]
             : []),
           { name: "Done", value: "done" },
         ],
@@ -209,6 +253,44 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
           ...current,
           ms: (await number({ message: "Wait ms", default: current.ms })) ?? current.ms,
         };
+        continue;
+      }
+
+      if (choice === "path" && current.action === "file") {
+        const path = await input({
+          message: "Local path",
+          default: current.path ?? "",
+        });
+        current = { ...current, path: path.trim() || undefined };
+        continue;
+      }
+
+      if (choice === "url" && current.action === "file") {
+        const url = await input({
+          message: "Remote url",
+          default: current.url ?? "",
+        });
+        current = { ...current, url: url.trim() || undefined };
+        continue;
+      }
+
+      if (choice === "accept" && current.action === "file") {
+        const raw = await input({
+          message: "Accept (comma-separated)",
+          default: current.accept?.join(",") ?? "",
+        });
+        const accept = raw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        current = { ...current, accept: accept.length ? accept : undefined };
+        continue;
+      }
+
+      if (choice === "pool" && current.action === "file") {
+        const pool = await editStringPool(current.pool, "Path pool");
+        current = { ...current, pool };
+        continue;
       }
     } catch (error) {
       if (isPromptCancel(error)) continue;

@@ -12,10 +12,10 @@ export function registerVerifyCommand(program: Command): void {
     .description("Verify form YAML(s) via the same lookup layer as run")
     .argument("[target]", "Form name/path (omit = verify global library)")
     .option("--forms-dir <dir>", "Override forms lookup root")
-    .action((target: string | undefined, opts: { formsDir?: string }) => {
+    .action(async (target: string | undefined, opts: { formsDir?: string }) => {
       const timer = attachWallTimer();
       try {
-        const results = verifyForm(target, lookupFromOpts(opts));
+        const results = await verifyForm(target, lookupFromOpts(opts));
         if (!results.length) {
           logger.warn("Nothing to verify.");
           listing.footer("verify", "ok", timer.elapsedMs());
@@ -23,10 +23,21 @@ export function registerVerifyCommand(program: Command): void {
         }
         let failed = 0;
         for (const row of results) {
-          if (row.ok) logger.success(`${row.name} → ${linkPath(row.path)}`);
-          else {
+          if (row.ok) {
+            logger.success(`${row.name} → ${linkPath(row.path)}`);
+            for (const c of row.content ?? []) {
+              if (c.ok) {
+                logger.notice(`  content · ${c.question} · ok`);
+              }
+            }
+          } else {
             failed += 1;
             logger.err(`${row.name}: ${row.error}`);
+            for (const c of row.content ?? []) {
+              if (!c.ok) {
+                logger.err(`  content · ${c.question}: ${c.error}`);
+              }
+            }
           }
         }
         if (failed) process.exitCode = 1;

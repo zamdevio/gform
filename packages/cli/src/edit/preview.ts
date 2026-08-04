@@ -54,6 +54,9 @@ function stepHeading(step: Step): string {
 }
 
 function stepAnswer(step: Step): string | undefined {
+  if (step.action === "file") {
+    return truncate(step.path ?? step.url ?? "(assist)");
+  }
   if ("value" in step) return truncate(String(step.value));
   if ("values" in step) return truncate(`[${step.values.join(", ")}]`);
   return undefined;
