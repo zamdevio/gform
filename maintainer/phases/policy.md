@@ -1,6 +1,6 @@
 # Phase: Form config (YAML schema, show, variants)
 
-> **Status:** P0–P2 landed. **P3 open** — form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; show + pickers + zip shipped. Ship by wave — do **not** land show + zip + pickers in one PR.
+> **Status:** P0–**P3 landed**. Form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; show + pickers + zip + `file` content system shipped. Next product wave: [`prefer-ask.md`](prefer-ask.md).
 
 **Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform show` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
 
@@ -128,16 +128,17 @@ Single Zod source: `packages/core/src/config/schema.ts` → `types/config/`. Unk
 
 `radio` · `checkbox` · `text` · `select` · `next` · `back` · `submit` · `pause` · `wait`
 
-**Propose next (only if engine can do them honestly):**
+**P3 ships:** `file` — path-aware soft-wall step (local / remote + mime layer). See P3 checklist.
+
+**Propose later (only if engine can do them honestly):**
 
 | Action | Why |
 |--------|-----|
-| `file` | Explicit soft-wall pause for Google file questions (today people abuse `pause` + note). Same assist rules — **no bypass**. |
 | `date` / `time` | Common Forms widgets; better than raw `text` for locale/format. |
 | `linear` / `scale` | Likert / rating questions — map to a value or pool. |
 | `paragraph` | Alias or distinct from short `text` if UI differs enough to matter. |
 
-**Do not add:** captcha-solve, login-bypass, invisible clicks that violate soft/hard walls.
+**Do not add:** captcha-solve, login-bypass, Drive upload bypass, invisible clicks that violate soft/hard walls.
 
 **Prefer rules over new actions** when possible: zip / unique / templates (`{{i}}`) beat a zoo of one-off actions.
 
@@ -229,17 +230,75 @@ See [`systems/cli/pick.md`](../systems/cli/pick.md).
 
 **Done:** zip errors on length mismatch; rotate/random unchanged; old YAML loads; `gform show` prints persona rows; `--variant-mode zip` + edit `--ask` zip; agent prompt + stamped header + agents/schema docs match shipped variants. Top-level `rows:` / `personas:` sugar still **later** (optional).
 
-### P3 — Richer surface + careful new steps
+### P3 — Richer surface + `file` content system
 
-1. Manifest / `run show` compact config summary.
-2. Implement **one** new step action only when a real Forms gap hurts (`file` first candidate).
-3. List columns for tags/unique if cheap.
+**Locked design (do not reopen without product call):**
+
+| Topic | Decision |
+|-------|----------|
+| Approach | Dedicated `content/` module + emit notices (not thin `pause` rename) |
+| Auto-upload | Path-aware: try `setInputFiles` when a real file input exists; else headed+TTY assist |
+| Remote files | Fetch once → cache by content hash under `$GFORM_HOME/cache/files/` |
+| Accept matching | Live Forms categories ∪ step `accept` (YAML overrides live); sniff mime+ext |
+| Observability | verify / edit / run emit notices for fetch, cache hit/miss, form inspect, mime ok/fail |
+| Artifacts | Copy used bytes to `artifacts/<id>/content/`; extend `manifest.json` `content[]`; `config.yaml` stays form snapshot |
+| Surfaces | `run show` Config + Content; `run list` content chip; `gform list` tags/unique/variant |
+| Prefer-ask / debug | **Out of P3** — park in [`prefer-ask.md`](prefer-ask.md) / [`debug.md`](debug.md) |
+
+#### P3a — Compact surfaces (cheap)
+
+1. **`run show` compact Config** — unique / variant / tags / headed (and other thin `effective` bits worth surfacing). Not a second `gform show` (no full persona table).
+2. **`run show` / `run list` Content** — section or chip **only when** `manifest.content?.length` (or batch rollup count).
+3. **`gform list` columns** — tags / unique / variantMode when set (JSON too). Data already loaded.
+
+#### P3b — `content/` module (shared)
+
+Layout target:
+
+```text
+packages/core/src/content/
+  index.ts
+  resolve.ts    # local → abs; remote → fetch + cache
+  cache.ts      # $GFORM_HOME/cache/files/<hash>/ + meta
+  sniff.ts      # mime from bytes + extension
+  accept.ts     # normalize YAML ∪ live categories → match
+  verify.ts     # shared check API (verify / edit / run preflight)
+```
+
+4. Cache key = content hash; meta records source URL, mime, bytes, etag/mtime when available.
+5. All networked / mime work emits via host logger / `RunEmitter` notices (quiet/silent suppress chatter; failures always surface).
+6. Paths helper: `cacheDir` / `contentCacheDir` under home; `ensureGformLayout` creates it.
+
+#### P3c — Schema + parse + init/edit
+
+7. Zod `action: file`: `question`; `path` **or** `url` (resolve-time); optional `pool` / `urls`; optional `accept: string[]`; optional `message` / `note`.
+8. Extend FormModel / inspect parse for `file_upload` **accept/categories** when FB/DOM exposes them.
+9. Init emits `action: file` (question + tip for path/url/accept) instead of skip+pause tip only.
+10. Edit `--ask` ACTIONS + agent header stamp + `docs/schema.md` / `docs/agents.md` / limitations / init / verify pages in the **same** change set.
+11. `pause` remains for generic manual steps (not file-specific).
+
+#### P3d — Verify / edit use the same checks
+
+12. `verifyForm` (and CLI `gform verify`): for each `file` step, resolve + sniff + accept match; when live accept needed, inspect form URL and **notice** that network work.
+13. Edit preview / save path: validate file steps (local + remote) before write; same notices.
+14. Verify output lists per-file verdicts (ok / mime mismatch / fetch fail / missing accept).
+
+#### P3e — Run fill + artifact persistence
+
+15. Run order for `file`: resolve → mime-check → copy into `artifacts/<id>/content/` → append `manifest.content[]` → try `setInputFiles` → assist fallback → re-probe / fail.
+16. Manifest `content[]` fields (sketch): `question`, `source`, `sourceKind` (`local`\|`remote`), `path` (artifact-relative), `sha256`, `mime`, `bytes`, `accept`, `status` (`uploaded`\|`assisted`\|`failed`\|`skipped`).
+17. Headless + no assist + no settable input → hard fail with tip (`--headed --assist`).
+18. Soft/hard walls unchanged — **no** Drive/CAPTCHA/login bypass.
+
+**Done when:** P3a–P3e green; typecheck/build (+ tests for content/accept/cache); docs/header/agent in sync; `policy.md` / `active-phase` / shipped README updated. Prefer-ask decision prompts and debug-phase log overhaul **not** required.
+
+**Shipped (P3):** compact `run show` Config/Content + `gform list` tags/unique/variant; `content/` module (resolve/cache/sniff/accept/verify); `action: file`; init/edit/verify/run wiring; artifact `content/` + manifest `content[]`.
 
 ---
 
 ## Soft / hard walls
 
-Unchanged. No schema knob that bypasses challenges. `file` / assist stay human-on-TTY.
+Unchanged. No schema knob that bypasses challenges. `file` may auto-set a **local file input** when Playwright can; Drive picker / login / captcha stay human-on-TTY assist.
 
 ---
 
@@ -249,14 +308,18 @@ Unchanged. No schema knob that bypasses challenges. `file` / assist stay human-o
 |-----|------|
 | This file | Wave checklist |
 | [`terminal.md`](terminal.md) §1c / §2b | Prompt façade + edit reclaim (shared cursor helpers) |
-| [`active-phase.md`](active-phase.md) | Sequencing — next product wave is this file’s **P3** (P0–P2 shipped) |
+| [`active-phase.md`](active-phase.md) | Sequencing — next product wave is [`prefer-ask.md`](prefer-ask.md) (P0–P3 shipped) |
+| [`prefer-ask.md`](prefer-ask.md) | **Draft / after P3** — `-pa` decision prompts (file, browser, login, assist) |
+| [`debug.md`](debug.md) | **Draft / after prefer-ask** — richer debug logs |
 | [`parse.md`](../shipped/core/parse.md) | **Shipped** — shared FormModel parser (F0–F3) |
 | [`systems/core/policies.md`](../systems/core/policies.md) | Run presets only; links here for form YAML |
-| `packages/cli/src/edit/agent.ts` | Edit `--editor` agent handoff — keep in sync with variants |
+| [`systems/core/walls.md`](../systems/core/walls.md) | Soft/hard walls — file stays assist when not a plain input |
+| `packages/cli/src/edit/agent.ts` | Edit `--editor` agent handoff — keep in sync with variants + `file` |
 | `packages/core/src/config/header.ts` | Stamped YAML header — keep in sync with agent.ts |
-| `docs/agents.md` | Public agent mastery page — keep in sync with variants |
-| `docs/schema.md` | Form YAML contract — keep in sync with Zod + zip |
+| `docs/agents.md` | Public agent mastery page — keep in sync with variants + `file` |
+| `docs/schema.md` | Form YAML contract — keep in sync with Zod + zip + `file` |
 | `docs/commands/show.md` | Show + zip persona preview |
+| `docs/commands/run.md` | `run show` Config/Content; artifact `content/` |
 
 ---
 
@@ -266,3 +329,5 @@ Unchanged. No schema knob that bypasses challenges. `file` / assist stay human-o
 - Making YAML `repeat` beat `-r` (never)
 - Overloading `--policy` for zip/unique/personas
 - Wave D JSON envelopes (parallel track)
+- `-pa` / `--prefer-ask` decision prompts → [`prefer-ask.md`](prefer-ask.md)
+- Debug-phase log overhaul → [`debug.md`](debug.md)

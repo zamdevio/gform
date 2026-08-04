@@ -4,17 +4,21 @@ What gform will **not** fake, plus how soft walls get a human assist instead of 
 
 ## Soft walls (human assist)
 
-On a TTY with a **headed** browser, soft walls pause: solve the hard bit in the window, press Enter, continue. Disable with `--no-assist`.
+Assist needs a **headed** browser **and** a TTY. Headless never pauses for Enter.
+
+On a headed TTY, soft walls pause: solve the hard bit in the window, press Enter, continue. Disable with `--no-assist`.
 
 | Wall | Assist |
 |---|---|
 | CAPTCHA / unusual traffic | Solve in browser — **no bypass** |
 | Login / permission | Sign in in browser, or use `gform auth create` + `--auth` |
 | Field validation errors after submit | Fix answers in browser |
-| File uploads | Put a `pause` step (optional `message:`) before/after the upload question |
+| File uploads | Prefer `action: file` with `path`/`url` (+ optional `accept`). Auto-set when a plain file input exists; Drive UI → headed assist. Manifest content status: uploaded / assisted / skipped. Drive picks record metadata only (no `content/` bytes). No Drive bypass. |
 | Auto-fill miss (odd widget / DOM drift) | Headed + assist: pause, fix in browser, Enter — continue the run |
+| Pause / assist-only file under headless | Fail with `assist-headed-required` + tip for `--headed` / `-ko` |
+| Manual submit while paused | Fail with `assist-advanced` — do only the asked assist, then Enter |
 
-Unattended / headless: soft walls fail with a clear tip (`--headed`, `--auth`, or `--no-assist` for CI).
+Unattended / headless: soft walls fail with a clear tip (`--headed`, `--auth`, or `--no-assist` for CI). Failed assists are not success — `--once` / `-sd` / unique stay clean.
 
 ## Hard walls (stop + reason + keep run state)
 

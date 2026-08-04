@@ -1,6 +1,8 @@
 # init
 
-Scaffold a form YAML from a public Google Form URL. Fetches the same public metadata as `gform inspect` and writes step stubs with placeholder answers.
+Scaffold a form YAML from a Google Form URL. Fetches the same metadata as `gform inspect` and writes step stubs with placeholder answers.
+
+File-upload (and other login-walled) forms **need a Google session** — anonymous fetch cannot see questions.
 
 ## basic workflow
 
@@ -8,7 +10,14 @@ Scaffold a form YAML from a public Google Form URL. Fetches the same public meta
 gform init 'https://docs.google.com/forms/d/e/…/viewform'
 gform init 'https://…/viewform' --name contact
 gform init 'https://…/viewform' -n my-survey
+
+# login-walled / file-upload forms:
+gform init 'https://…/viewform' -n document --auth
+gform init 'https://…/viewform' -n document --profile work
+gform init -n document -A -pr work   # same shorts as run
 ```
+
+Omit the URL on a TTY to be prompted. Invalid URLs fail **before** any network call.
 
 Default output: `$GFORM_HOME/forms/<name>.yaml` (the global library). The form title becomes the name unless you pass `--name`.
 
@@ -22,7 +31,7 @@ Default output: `$GFORM_HOME/forms/<name>.yaml` (the global library). The form t
 | grid (multi-row) | one `radio` per row (`Title — row`) |
 | short_text / paragraph / date / time | `text` (date/time notes in comments) |
 | title | comment only |
-| file_upload | skip + `pause` tip |
+| file_upload | `action: file` (+ tip for `path`/`url`/`accept`) |
 | section | `# ---` + `next` between pages |
 
 You still need real answers (or pools) for a successful submit. After a successful init, the CLI tips you toward edit:

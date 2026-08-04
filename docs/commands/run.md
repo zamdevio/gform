@@ -78,12 +78,18 @@ YAML `options.unique` and CLI `--skip-duplicates` / `--once` are different gates
 
 ## soft walls and assist
 
-On a TTY with a **headed** browser, soft walls (captcha, login prompt mid-run, validation errors) **pause** for human assist — solve in the window, press Enter, continue.
+Assist **only** when headed **and** on a TTY. Headless never pauses for Enter — there is no window to fix.
+
+On a headed TTY, soft walls (captcha, login prompt mid-run, Drive file UI, fill misses) **pause** — solve in the window, press Enter, continue.
 
 ```bash
 gform run <form> --headed              # watch + assist on TTY
+gform run <form> --headed -ko          # leave window open after (handy for uploads)
 gform run <form> --headed --no-assist  # fail fast on soft walls (CI)
+gform run <form>                       # headless: soft walls / assist-only files fail with tip
 ```
+
+`file` steps: set `path:` / `url:` for auto-upload when the DOM allows (bytes land in `artifacts/<id>/content/`); omit for assist-only (needs `--headed`). Drive / in-browser picks are detected as **assisted** with metadata — local bytes only when you set path/url. After assist, content status is honest: **uploaded** / **assisted** / **skipped**. Headless assist need → reason `assist-headed-required`. If you submit the form yourself during a pause → `assist-advanced` (run stops).
 
 Headless / non-TTY: soft walls fail with a clear tip. Use `--policy demo` or `watch` for headed debugging. Full semantics: [limitations.md](../limitations.md).
 
@@ -113,9 +119,11 @@ gform run rm <id> --yes    # alias; skip confirm
 gform run rm <id> --force  # override live/stale-running protect
 ```
 
-`run list` labels top-level entries as **single** (one run) or **batch** (a `--repeat` wave). JSON still uses internal `kind: "run" | "batch"`.
+`run list` labels top-level entries as **single** (one run) or **batch** (a `--repeat` wave). JSON still uses internal `kind: "run" | "batch"`. A **content** chip appears when the artifact has an uploaded `content/` dir.
 
 List/show also print a frozen **reason** (colored) and **message** (dim) when present. Batches show rollup counts; a batch reason appears only when all children share one reason code.
+
+`run show` prints a compact **Config** block (unique / tags / variant when present) and a **Content** section for `file` step artifacts (`artifacts/<id>/content/` + `manifest.content[]`). `config.yaml` remains the form snapshot.
 
 ### delete one artifact
 
@@ -142,7 +150,7 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 
 - Reserved form names: `list`, `ls`, `show`, `sh`, `last`, `delete`, `rm` — cannot be library form names.
 - Headed: `--headed`, headed `--policy`, or form YAML `options.headed` starter (CLI/policy win). Intro shows the source.
-- Soft-wall assist needs a real window — headless fallback disables assist.
+- Soft-wall assist needs a real window — headless never pauses (effective assist off).
 
 ## related
 

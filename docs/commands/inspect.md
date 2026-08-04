@@ -1,6 +1,6 @@
 # inspect
 
-Fetch public form metadata and risk flags — no browser, no submit. Reads public HTML / embedded form data only.
+Fetch form metadata and risk flags — no submit. Anonymous `fetch` by default; use `--auth` / `--profile` when the form requires Google sign-in (file uploads, org restrict).
 
 ## basic usage
 
@@ -9,6 +9,11 @@ gform inspect contact
 gform inspect ./forms/contact.yaml
 gform inspect 'https://docs.google.com/forms/d/e/…/viewform'
 gform insp contact                   # alias
+
+# login-walled / file-upload forms:
+gform inspect 'https://…/viewform' --auth
+gform inspect 'https://…/viewform' --profile work
+gform insp 'https://…/viewform' -A -pr work
 ```
 
 Pass a **URL** directly, or a form name/path (gform loads the YAML and inspects its `url:` field). On a TTY, omit the target to pick a form from the library.
@@ -16,6 +21,8 @@ Pass a **URL** directly, or a form name/path (gform loads the YAML and inspects 
 ```bash
 gform inspect              # TTY: pick a form, then inspect its url
 ```
+
+Meta shows a **gate** (`ok` · `login_required` · `unavailable` · `bot_check` · `closed` · `unparsed`) and whether the fetch used auth. Invalid URLs fail before any network call.
 
 ## risk flags
 
@@ -57,8 +64,9 @@ Machine-readable inspection object — useful for scripting preflight checks.
 ## gotchas
 
 - Collect-email is a real flag (`collectEmail` / mode). Limit-to-1 / org-restrict still often show up only as login wall or already-responded when signed in.
+- File-upload forms almost always need `--auth` for inspect/init — anonymous HTML has no `FB_PUBLIC_LOAD_DATA_`.
 - `--policy` on `gform list` fetches the same live flags per form (slower). `inspect` is the single-form deep dive.
-- Closed / login-wall forms can still be scaffolded with `gform init` — inspect tells you what run will hit.
+- Login-walled forms: `gform init <url> --auth` (or `--profile`) after inspect confirms the gate.
 
 ## related
 

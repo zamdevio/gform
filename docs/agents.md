@@ -46,7 +46,7 @@ After `gform edit … --editor …` closes, the CLI prints a pasteable **agent h
 
 | Piece | Notes |
 |---|---|
-| `steps[].action` | `text` · `radio` · `checkbox` · `select` · `next` · `back` · `submit` · `pause` · `wait` |
+| `steps[].action` | `text` · `radio` · `checkbox` · `select` · `file` · `next` · `back` · `submit` · `pause` · `wait` |
 | `pool` / `pools` | Variants across `--repeat` |
 | `options.variantMode` | `rotate` (default) · `random` · `zip` (equal-length persona rows — `gform show` previews) |
 | `options.unique` | Skip when named fields already succeeded (`batch` or `history`) |
@@ -106,7 +106,7 @@ gform restore <id>                # revive YAML from snapshot
 
 | Kind | Behavior |
 |---|---|
-| Soft (CAPTCHA, mid-run login, some validation) | Headed + TTY → pause for human (`--assist`); headless → fail with tip |
+| Soft (CAPTCHA, mid-run login, some validation) | Headed + TTY → pause for human; headless → fail (`assist-headed-required`) — never pauses |
 | Hard (closed form, missing auth on login wall) | Stop with reason; **artifacts kept** |
 
 No CAPTCHA bypass. Ever. [limitations](./limitations.md).

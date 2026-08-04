@@ -85,8 +85,27 @@ Every step may include optional `note` (docs only — ignored by fill).
 | `checkbox` | `question`, `values[]`, optional `pools[]` | Multi-select; `pools` = one pool **per value slot** |
 | `next` / `back` | — | Multi-section navigation |
 | `submit` | — | Final submit |
+| `file` | `question`, optional `path` / `url` / `pool` / `urls` / `accept` / `message` | File upload: try `setInputFiles` when a real input exists; else headed+TTY assist. Remote `url` is fetched once into `$GFORM_HOME/cache/files`. `accept` (pdf, image, `.png`, …) overrides live Forms categories when set. Mime-checked on verify / edit / run. |
 | `pause` | optional `message` | Soft-wall wait for the operator (TTY) |
 | `wait` | `ms` (default `1000`) | Sleep between steps |
+
+### File uploads
+
+```yaml
+- action: file
+  question: Resume
+  path: ./files/resume.pdf
+  accept: [pdf]
+```
+
+```yaml
+- action: file
+  question: Photo
+  url: https://example.com/avatar.png
+  accept: [image]
+```
+
+Omit `path`/`url` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected as **assisted** with filename metadata when possible; **bytes are not copied from the DOM** (no File path). Persisting a Drive file would need a separate authenticated download (not shipped). Local `path:`/`url:` copies into `artifacts/<id>/content/`. Status on `gform run show`: **uploaded** / **assisted** / **skipped**.
 
 ### Pools
 
@@ -105,7 +124,8 @@ Every step may include optional `note` (docs only — ignored by fill).
     - ["Python", "Go", "Rust"]
 ```
 
-- `pool` — single-answer steps (`text` / `radio` / `select`)
+- `pool` — single-answer steps (`text` / `radio` / `select` / `file` paths)
+- `urls` — `file` remote URL pool (same variant rules)
 - `pools` — checkbox only; length should match how you vary each slot across repeats
 - Without pools, `--repeat` + `--skip-duplicates` mostly skips (same fingerprint)
 

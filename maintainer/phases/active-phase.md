@@ -36,16 +36,18 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Run reasons + live protect** — stable `reason`/`message` on manifests/history; list/show color reasons; delete/clean skip live runs (`--force`); write-watch warns on outside mutations
 - **CLI aliases expand** — auth `cre`/`act`/`ls`/`sh`/`rm`/`ver`; browsers `chk`/`def`/`set`; clean `art`/`hist`; global `-nb` / `--no-banner`
 - **Pick cancel footers** — Esc → clear error then fail timer footer (consistent across show/edit/run/auth)
+- **Policy P3** — `action: file` + `content/` (cache/sniff/accept/verify); artifact `content/` + manifest; `run show` Config/Content; `gform list` tags/unique/variant
 
 ## Next (ordered)
 
-1. **[`policy.md`](policy.md)** P3 (richer surface / careful new steps) — **next product wave**. See [`../systems/cli/pick.md`](../systems/cli/pick.md).
-2. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK (does not block variant smoke).
-3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
-4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
-5. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
+1. **[`prefer-ask.md`](prefer-ask.md)** — `-pa` / decision prompts on run (file, browser, login, assist) — **next product wave** (after P3).
+2. **[`debug.md`](debug.md)** — richer `-d` / debug emit across run·verify·… — after prefer-ask (or with it).
+3. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
+4. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
+5. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows — parallel OK
+6. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
 
 ## Drafted (not next)
 
-- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after P3, or parallel only if product wave is idle and export stays library-scoped.
+- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after prefer-ask if product wave busy; parallel only if export stays library-scoped.
 - **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·show·clean (schedule after parse follow-ons or with purity waves).

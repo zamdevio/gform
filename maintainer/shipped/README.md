@@ -32,3 +32,4 @@
 | 2026-08-04 | Picker titles include list totals (`Select artifact · N`) |
 | 2026-08-04 | Run reason/message + live-artifact protect (delete/clean) + external write watch |
 | 2026-08-04 | Auth/browsers/clean aliases; `-nb` / `--no-banner`; pick cancel fail footers |
+| 2026-08-04 | Policy P3: `action: file` + content cache/mime/verify; artifact `content/`; run show Config/Content; list tags/unique/variant |
