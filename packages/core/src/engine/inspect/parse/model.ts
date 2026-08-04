@@ -37,9 +37,10 @@ export function parseFormModel(input: ParseFormModelInput): FormModel {
   flags.hasFileUpload = items.some((q) => q.type === "file_upload");
   if (flags.hasFileUpload) {
     notes.push(
-      "File upload question detected — Google requires sign-in; uploads unsupported.",
+      "File upload question detected — Google requires sign-in. Prefer `action: file` with path:/url:; Drive UI needs --headed assist (headless never pauses).",
     );
   }
+
   if (flags.invisibleCaptchaOnSubmit === true) {
     notes.push("Invisible captcha flag is on — submit may be challenged.");
   }

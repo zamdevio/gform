@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { networkErrorMessage } from "../inspect.js";
+import { networkErrorMessage } from "../network.js";
 
 describe("networkErrorMessage", () => {
   it("maps EAI_AGAIN / fetch failed to a clear DNS tip", () => {

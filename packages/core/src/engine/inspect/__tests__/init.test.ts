@@ -44,6 +44,7 @@ function baseQ(
     rows: [],
     branches: {},
     subtype: null,
+    accept: [],
     ...partial,
   };
 }
@@ -130,18 +131,21 @@ describe("stepsFromInspection (F1)", () => {
     expect(yaml.match(/action: radio/g)?.length).toBe(2);
   });
 
-  it("documents file upload skip + pause tip", () => {
+  it("scaffolds file_upload as action: file", () => {
     const yaml = stepsFromInspection(
       inspectionOf(
         baseQ({
           type: "file_upload",
           typeCode: 13,
           title: "Resume",
+          accept: ["pdf"],
         }),
       ),
     ).join("\n");
-    expect(yaml).toContain("SKIP file upload");
-    expect(yaml).toContain("action: pause");
+    expect(yaml).toContain("action: file");
+    expect(yaml).toContain("question: Resume");
+    expect(yaml).toContain("accept:");
+    expect(yaml).toContain("pdf");
   });
 
   it("scaffolds date/time as text with format notes", () => {

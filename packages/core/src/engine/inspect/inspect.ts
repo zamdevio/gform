@@ -2,84 +2,81 @@ import { createHash } from "node:crypto";
 import type { FormConfig, Step } from "../../types/config/index.js";
 import { GformError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
-import type { FormInspection } from "../../types/inspect/index.js";
-import {
-  inspectionFromModel,
-  parseFormModel,
-} from "./parse/index.js";
+import type {
+  FormInspection,
+  InspectFormOpts,
+} from "../../types/inspect/index.js";
+import { inspectionFromModel, parseFormModel } from "./parse/index.js";
+import { fetchFormHtml } from "./fetch.js";
+import { classifyFormFetch } from "./classify.js";
 
-/** DNS / offline / TLS failures from `fetch` → clear GformError (never raw TypeError). */
-export function networkErrorMessage(error: unknown, hostHint?: string): string {
-  const err = error instanceof Error ? error : new Error(String(error));
-  const cause =
-    err.cause instanceof Error
-      ? err.cause
-      : err.cause != null
-        ? new Error(String(err.cause))
-        : null;
-  const code =
-    (cause && "code" in cause && typeof (cause as { code?: unknown }).code === "string"
-      ? (cause as { code: string }).code
-      : null) ??
-    ("code" in err && typeof (err as { code?: unknown }).code === "string"
-      ? (err as { code: string }).code
-      : null);
-  const host =
-    hostHint ??
-    (cause && "hostname" in cause && typeof (cause as { hostname?: unknown }).hostname === "string"
-      ? (cause as { hostname: string }).hostname
-      : undefined);
+export async function inspectFormUrl(
+  url: string,
+  opts: InspectFormOpts = {},
+): Promise<FormInspection> {
+  const fetched = await fetchFormHtml(url, opts);
+  const model = parseFormModel({
+    html: fetched.html,
+    url: fetched.requestUrl,
+    finalUrl: fetched.finalUrl,
+  });
 
+  // Strengthen login wall when anonymous HTML has no FB but clear sign-in signals
   if (
-    code === "EAI_AGAIN" ||
-    code === "ENOTFOUND" ||
-    code === "ECONNREFUSED" ||
-    code === "ETIMEDOUT" ||
-    code === "ENETUNREACH" ||
-    /getaddrinfo|fetch failed|network/i.test(err.message) ||
-    (cause && /getaddrinfo|fetch failed|network/i.test(cause.message))
+    !model.items.length &&
+    !model.flags.looksLoginWall &&
+    looksLikeSignedOutFormShell(fetched.html, fetched.finalUrl)
   ) {
-    const where = host ? ` (${host})` : "";
-    return (
-      `Network error${where}: cannot reach Google Forms` +
-      (code ? ` [${code}]` : "") +
-      ". Check DNS/VPN/internet, then retry."
+    model.flags.looksLoginWall = true;
+    model.flags.fillable = false;
+    if (!model.notes.some((n) => /login|sign-in|sign in/i.test(n))) {
+      model.notes.unshift(
+        "Login wall inferred — no form body without Google sign-in (common for file-upload forms).",
+      );
+    }
+  }
+
+  const inspection = inspectionFromModel(model);
+  const fetchMeta = classifyFormFetch({ fetched, model, inspection });
+  inspection.fetch = fetchMeta;
+
+  // Mirror gate into flags/notes for older consumers
+  if (fetchMeta.gate === "login_required") {
+    inspection.flags.looksLoginWall = true;
+    inspection.flags.fillable = false;
+  }
+  for (const reason of fetchMeta.reasons) {
+    if (!inspection.notes.includes(reason)) inspection.notes.push(reason);
+  }
+
+  if (fetched.usedAuth) {
+    inspection.notes.unshift(
+      `Fetched with auth profile "${fetched.authProfile ?? "?"}".`,
     );
   }
-  return cause ? `${err.message}: ${cause.message}` : err.message;
+
+  return inspection;
 }
 
-export async function inspectFormUrl(url: string): Promise<FormInspection> {
-  const target = new URL(url);
-  target.searchParams.set("hl", "en");
-
-  let response: Response;
-  try {
-    response = await fetch(target.toString(), {
-      headers: {
-        "Accept-Language": "en-US,en;q=0.9",
-        "User-Agent":
-          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-      },
-      redirect: "follow",
-    });
-  } catch (error) {
-    throw new GformError(networkErrorMessage(error, target.hostname), { cause: error });
+function looksLikeSignedOutFormShell(html: string, finalUrl: string): boolean {
+  const lower = html.toLowerCase();
+  const urlLower = finalUrl.toLowerCase();
+  if (urlLower.includes("accounts.google.com")) return true;
+  if (lower.includes("sign in to continue")) return true;
+  if (lower.includes("you need a google account")) return true;
+  if (
+    lower.includes("associated with your google account will be recorded") &&
+    !lower.includes("fb_public_load_data_")
+  ) {
+    return true;
   }
-
-  let html: string;
-  try {
-    html = await response.text();
-  } catch (error) {
-    throw new GformError(networkErrorMessage(error, target.hostname), { cause: error });
+  if (
+    lower.includes("when you upload files") &&
+    !lower.includes("fb_public_load_data_")
+  ) {
+    return true;
   }
-
-  const model = parseFormModel({
-    html,
-    url: target.toString(),
-    finalUrl: response.url,
-  });
-  return inspectionFromModel(model);
+  return false;
 }
 
 export function assertInspectAllowsRun(
@@ -110,11 +107,11 @@ export function assertInspectAllowsRun(
   if (flags.hasFileUpload) {
     if (opts.strict) {
       throw new GformError(
-        "Strict mode: form has file-upload questions. Add a `pause` step for the upload, or drop --strict.",
+        "Strict mode: form has file-upload questions. Use `action: file` (path/url) or drop --strict.",
       );
     }
     logger.warn(
-      "Form has file-upload questions — automation cannot pick OS files. Add a `pause` step (optional message) and complete uploads by hand.",
+      "Form has file-upload questions — use `action: file` with path/url (or assist). Google requires --auth for these forms.",
     );
   }
   if (flags.collectEmail && !opts.auth) {
@@ -161,6 +158,14 @@ function normalizeStep(step: Step): unknown {
         question: step.question,
         values: [...step.values].sort(),
       };
+    case "file":
+      return {
+        action: step.action,
+        question: step.question,
+        path: step.path,
+        url: step.url,
+        accept: step.accept,
+      };
     case "wait":
       return { action: step.action, ms: step.ms };
     default:
@@ -174,6 +179,10 @@ export function formatInspection(inspection: FormInspection): string {
   lines.push(`Form ID: ${inspection.formId ?? "(unknown)"}`);
   lines.push(`Title: ${inspection.title ?? "(unknown)"}`);
   lines.push(`Questions (answerable): ${inspection.questionCount}`);
+  if (inspection.fetch) {
+    lines.push(`Fetch gate: ${inspection.fetch.gate}`);
+    lines.push(`Fetch auth: ${inspection.fetch.usedAuth ? "yes" : "no"}`);
+  }
   lines.push(`Types: ${JSON.stringify(inspection.typeCounts)}`);
   lines.push("Flags:");
   lines.push(`  fillable: ${inspection.flags.fillable}`);

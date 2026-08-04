@@ -1,9 +1,12 @@
+export { networkErrorMessage } from "./network.js";
+export { assertGoogleFormsUrl } from "./url.js";
+export { classifyFormFetch, gateErrorMessage } from "./classify.js";
+export { fetchFormHtml } from "./fetch.js";
 export {
   inspectFormUrl,
   formatInspection,
   assertInspectAllowsRun,
   fingerprintConfig,
-  networkErrorMessage,
 } from "./inspect.js";
 export {
   parseFormModel,

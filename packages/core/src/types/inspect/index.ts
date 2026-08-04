@@ -1,3 +1,7 @@
+import type { FormFetchMeta } from "./fetch.js";
+
+export type { FormFetchGate, FormFetchMeta, InspectFormOpts } from "./fetch.js";
+
 export type InspectFieldRow = {
   entryId: number | null;
   /** Grid row label when FB provides one. */
@@ -30,6 +34,11 @@ export type InspectQuestion = {
    * Dedicated duration fill remains a follow-on once we have a live fixture.
    */
   subtype: "duration" | null;
+  /**
+   * For `file_upload`: owner allow-list categories / types when parse finds them.
+   * Empty = unrestricted / unknown.
+   */
+  accept: string[];
 };
 
 /**
@@ -77,6 +86,8 @@ export type FormInspection = {
   flags: FormRiskFlags;
   notes: string[];
   unknownTypeCodes: number[];
+  /** How the HTML was obtained + gate classification. */
+  fetch?: FormFetchMeta;
 };
 
 export type ParseFormModelInput = {
@@ -85,3 +96,4 @@ export type ParseFormModelInput = {
   url: string;
   finalUrl?: string;
 };
+

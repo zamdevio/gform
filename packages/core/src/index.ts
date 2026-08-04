@@ -49,6 +49,9 @@ export type {
   FormModel,
   FormInspection,
   ParseFormModelInput,
+  FormFetchGate,
+  FormFetchMeta,
+  InspectFormOpts,
   BrowserSession,
   LaunchOverrides,
   LaunchResult,
@@ -184,6 +187,10 @@ export {
   parseFormModel,
   inspectionFromModel,
   parseFbPublicLoadData,
+  assertGoogleFormsUrl,
+  classifyFormFetch,
+  gateErrorMessage,
+  fetchFormHtml,
 } from "./engine/inspect/index.js";
 export {
   FORM_QUESTION_TYPES,
@@ -267,6 +274,8 @@ export {
 } from "./engine/browser/index.js";
 export {
   canAssistHuman,
+  canAssistRun,
+  assistHeadedRequiredMessage,
   waitForHuman,
   wallKindForSubmit,
   softWallAssistMessage,

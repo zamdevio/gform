@@ -2,6 +2,7 @@ import { writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stampFormYaml } from "../../config/header.js";
 import { inspectFormUrl } from "./inspect.js";
+import { gateErrorMessage } from "./classify.js";
 import type { FormInspection } from "../../types/inspect/index.js";
 import { formsLibraryDir, ensureGformLayout, safeSegment } from "../../paths/home.js";
 import { assertFormNameAllowed } from "../../shared/forms/names.js";
@@ -108,10 +109,18 @@ export function stepsFromInspection(inspection: FormInspection): string[] {
     }
 
     if (q.type === "file_upload") {
-      lines.push(`  # SKIP file upload: ${yamlQuote(q.title)}`);
+      lines.push(`  - action: file`);
+      lines.push(`    question: ${yamlQuote(q.title)}`);
       lines.push(
-        `  # tip: add action: pause (optional message) before/after the upload; complete by hand`,
+        `    # tip: set path: ./file.pdf or url: https://… (cached once); omit for assist-only`,
       );
+      if (q.accept.length) {
+        lines.push(
+          `    accept: [${q.accept.map((a) => yamlQuote(a)).join(", ")}]`,
+        );
+      } else {
+        lines.push(`    # accept: [pdf]  # or image, video, .png, …`);
+      }
       continue;
     }
 
@@ -199,19 +208,32 @@ export async function initFormFromUrl(opts: {
   name?: string;
   outPath?: string;
   force?: boolean;
+  auth?: boolean;
+  authProfile?: string;
+  storagePath?: string;
 }): Promise<{ name: string; path: string; inspection: FormInspection }> {
-  if (!/^https?:\/\/docs\.google\.com\/forms\//i.test(opts.url)) {
-    throw new ConfigError("init expects a Google Forms viewform URL");
-  }
+  // URL shape validated inside inspectFormUrl → fetchFormHtml
+  const inspection = await inspectFormUrl(opts.url, {
+    auth: opts.auth,
+    authProfile: opts.authProfile,
+    storagePath: opts.storagePath,
+  });
 
-  const inspection = await inspectFormUrl(opts.url);
-  if (!inspection.flags.fillable && inspection.flags.looksLoginWall) {
+  const gate = inspection.fetch?.gate;
+  if (gate && gate !== "ok" && !inspection.questions.length) {
     throw new ConfigError(
-      "Form looks like a login wall — cannot scaffold anonymously. Try after auth or check the URL.",
+      gateErrorMessage(inspection.fetch!) +
+        (gate === "login_required" && !opts.auth && !opts.authProfile
+          ? "\n  Tip: gform init <url> -n <name> --auth   or   --profile work"
+          : ""),
     );
   }
   if (!inspection.questions.length) {
-    throw new ConfigError("Could not extract questions from this form URL.");
+    throw new ConfigError(
+      inspection.fetch
+        ? gateErrorMessage(inspection.fetch)
+        : "Could not extract questions from this form URL.",
+    );
   }
 
   const name = safeSegment(opts.name ?? inspection.title ?? "form") || "form";

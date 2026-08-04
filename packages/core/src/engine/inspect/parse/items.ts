@@ -90,6 +90,45 @@ function detectTimeSubtype(
   return null;
 }
 
+/**
+ * Forms file-upload allow-list when present in FB metadata.
+ * Categories often appear as string tokens (pdf, image, …) in nested field arrays.
+ */
+function parseFileUploadAccept(item: unknown[]): string[] {
+  const found = new Set<string>();
+  const known = new Set([
+    "pdf",
+    "image",
+    "video",
+    "audio",
+    "document",
+    "spreadsheet",
+    "presentation",
+    "drawing",
+  ]);
+
+  const walk = (node: unknown, depth: number): void => {
+    if (depth > 8 || node == null) return;
+    if (typeof node === "string") {
+      const t = node.trim().toLowerCase();
+      if (known.has(t)) found.add(t);
+      if (t.startsWith(".") && t.length <= 8) found.add(t);
+      if (/^[a-z]+\/[a-z0-9.+-]+$/i.test(t)) found.add(t);
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child, depth + 1);
+    }
+  };
+
+  walk(item[4], 0);
+  // Also scan trailing item slots sometimes used for file constraints
+  for (let i = 5; i < Math.min(item.length, 12); i += 1) {
+    walk(item[i], 0);
+  }
+  return [...found];
+}
+
 export function readCollectEmailMode(data: unknown[] | null): CollectEmailMode | null {
   if (!data || !Array.isArray(data[1])) return null;
   const form = data[1] as unknown[];
@@ -197,6 +236,8 @@ export function parseFormItems(data: unknown[]): {
     const primary = rows[0];
     const branches = { ...(primary?.branches ?? {}) };
     const subtype = detectTimeSubtype(type, item, primary);
+    const accept =
+      type === "file_upload" ? parseFileUploadAccept(item) : [];
 
     items.push({
       id,
@@ -210,6 +251,7 @@ export function parseFormItems(data: unknown[]): {
       rows: rows.length > 1 ? rows : [],
       branches,
       subtype,
+      accept,
     });
   }
 
