@@ -31,7 +31,32 @@ export type AssistPauseOpts = {
   reason?: string;
   runIndex?: number | null;
   runTotal?: number | null;
+  /**
+   * Optional live page watch while waiting for Enter.
+   * `ready` ends the pause early; `stop` aborts; `warn` logs once per message.
+   */
+  watch?: AssistPageWatch;
 };
+
+/** Poll while paused for human assist. */
+export type AssistPageWatch = {
+  poll: () => Promise<AssistPagePoll | void>;
+  intervalMs?: number;
+};
+
+export type AssistPagePoll =
+  | { status: "ok" }
+  | { status: "ready"; message?: string }
+  | { status: "warn"; message: string }
+  | {
+      status: "stop";
+      message: string;
+      reasonCode?:
+        | "assist-advanced"
+        | "assist-headed-required"
+        | "error"
+        | "cancelled";
+    };
 
 /** Result of post-Enter re-check during assist. */
 export type AssistClearResult = {
@@ -40,4 +65,22 @@ export type AssistClearResult = {
   reason?: string;
   /** Fresh operator message for the next pause. */
   message?: string;
+};
+
+/** High-level page phase during a live run / assist pause. */
+export type AssistPagePhase =
+  | "fillable"
+  | "submitted"
+  | "closed"
+  | "already"
+  | "login"
+  | "captcha"
+  | "unknown";
+
+export type AssistPageState = {
+  phase: AssistPagePhase;
+  url: string;
+  /** Cheap fingerprint for “page changed but still fillable” warnings. */
+  fingerprint: string;
+  evidence?: string;
 };

@@ -8,6 +8,12 @@ export const RUN_REASON_CODES = [
   "signal",
   "running",
   "error",
+  /** Soft wall / file assist needed a visible browser; headless run stopped. */
+  "assist-headed-required",
+  /** Optional file step: Enter with no upload detected. */
+  "file-skipped",
+  /** Operator left the fillable form during assist (manual submit / navigation). */
+  "assist-advanced",
 ] as const;
 
 export type RunReasonCode = (typeof RUN_REASON_CODES)[number];
@@ -48,6 +54,20 @@ export const RUN_REASON_META: Readonly<Record<RunReasonCode, RunReasonMeta>> = {
   },
   error: {
     message: "Run failed",
+    tone: "err",
+  },
+  "assist-headed-required": {
+    message:
+      "Assist needs a visible browser — re-run with --headed (and --keep-open if useful)",
+    tone: "err",
+  },
+  "file-skipped": {
+    message: "File step skipped — no upload detected after assist",
+    tone: "skip",
+  },
+  "assist-advanced": {
+    message:
+      "Page left the fillable form during assist (manual submit or navigation)",
     tone: "err",
   },
 };

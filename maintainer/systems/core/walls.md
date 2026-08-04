@@ -11,9 +11,9 @@ User-facing: [`docs/limitations.md`](../../../docs/limitations.md).
 
 **Never:** CAPTCHA bypass, credential stuffing, SSO/2FA automation beyond saved session cookies.
 
-Bot-check interstitial (`google.com/sorry`, “unusual traffic”) is detected in `probePageGates` before steps run — headed + assist pauses so you can solve it; headless fails with a clear tip (`--headed --assist`, `-ko`).
+Bot-check interstitial (`google.com/sorry`, “unusual traffic”) is detected in `probePageGates` before steps run — headed + assist pauses so you can solve it; headless fails with `assist-headed-required` + tip (`--headed`, `-ko`). `canAssistRun` = headed **and** TTY — headless never pauses for Enter.
 
-Also shipped: `pause` step uses human assist (+ optional `message`); CLI `--no-assist` / `-na`; inspect softens file-upload / login to warn (`--strict` still hard-fails).
+Also shipped: `pause` / assist-only `file` need headed; content status uploaded|assisted|skipped; CLI `--no-assist` / `-na`; inspect softens file-upload / login to warn (`--strict` still hard-fails).
 
 ## Impurity today
 

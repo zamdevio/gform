@@ -29,6 +29,7 @@ import {
   appendRunLog,
   createBatchDir,
   createRunDir,
+  ensureScreenshotsDir,
   readManifest,
   writeBatchManifest,
   writeManifest,
@@ -37,7 +38,7 @@ import { withArtifactWriteWatch } from "../artifacts/guard.js";
 import { configRefFromDir } from "../artifacts/snapshot.js";
 import { resolveRunReason } from "../../shared/constants/index.js";
 import { localIso } from "../../utils/time.js";
-import { canAssistHuman, assistUntilClear, softWallAssistMessage } from "../submit/index.js";
+import { canAssistRun, assistUntilClear, softWallAssistMessage } from "../submit/index.js";
 import type {
   BatchOverrides,
   BatchResult,
@@ -119,9 +120,10 @@ async function probePageGates(
   }
 
   if (isBot(url, bodyText)) {
-    if (!(canAssistHuman(opts.assist) && opts.headed !== false)) {
+    if (!canAssistRun(opts)) {
       throw new GformError(
-        "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges.",
+        "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges. Headless never pauses for Enter.",
+        { reasonCode: "assist-headed-required" },
       );
     }
     await assistUntilClear(softWallAssistMessage("captcha"), {
@@ -161,9 +163,10 @@ async function probePageGates(
   }
 
   if (!opts.auth && isLogin(url, bodyText)) {
-    if (!(canAssistHuman(opts.assist) && opts.headed !== false)) {
+    if (!canAssistRun(opts)) {
       throw new GformError(
-        "Hit a Google login/permission wall (Sign in to continue). Re-run with --auth after `gform auth create` / `activate`, or --headed (assist) to sign in during the run.",
+        "Hit a Google login/permission wall (Sign in to continue). Re-run with --auth after `gform auth create` / `activate`, or --headed so you can sign in during the run. Headless never pauses for Enter.",
+        { reasonCode: opts.headed === true ? "error" : "assist-headed-required" },
       );
     }
     await assistUntilClear(softWallAssistMessage("login"), {
@@ -235,6 +238,7 @@ export async function runForm(
   const uniqueSig = uniqueFieldSignature(config, answers) ?? undefined;
   const configRef = configRefFromDir(runDir, overrides.configPath);
   const runningReason = resolveRunReason("running");
+  let liveAcceptByQuestion: Record<string, string[]> = {};
 
   const manifest: RunManifest = {
     runId,
@@ -254,12 +258,24 @@ export async function runForm(
     effective: {
       headed: overrides.headed ?? false,
       auth: Boolean(overrides.auth),
+      assist: canAssistRun({
+        assist: overrides.assist,
+        headed: overrides.headed ?? false,
+      }),
       trace: Boolean(overrides.trace),
       pwTrace: Boolean(overrides.pwTrace),
       debug: Boolean(overrides.debug),
       variantMode: config.options.variantMode,
       timeoutMs: config.options.timeoutMs,
+      unique: config.options.unique
+        ? {
+            scope: config.options.unique.scope,
+            fields: [...config.options.unique.fields],
+          }
+        : undefined,
+      tags: config.tags?.length ? [...config.tags] : undefined,
     },
+    content: [],
     paths: {
       dir: runDir,
       log: logPath,
@@ -281,6 +297,12 @@ export async function runForm(
   });
   const { page, context } = session;
 
+  if ((overrides.headed ?? false) !== true) {
+    logger.notice(
+      "assist off · headless — soft walls / file pause need --headed (optionally -ko); path/url auto-upload still tried",
+    );
+  }
+
   try {
     if (overrides.pwTrace) {
       await context.tracing.start({ screenshots: true, snapshots: true });
@@ -298,6 +320,18 @@ export async function runForm(
       if (inspection.flags.invisibleCaptchaOnSubmit === true && !overrides.strict) {
         logger.warn(
           "Invisible captcha flag is on — if challenged, --assist will pause for you to solve it (headed).",
+        );
+      }
+      liveAcceptByQuestion = Object.fromEntries(
+        inspection.questions
+          .filter((q) => q.type === "file_upload" && q.accept.length)
+          .map((q) => [q.title, q.accept]),
+      );
+      if (Object.keys(liveAcceptByQuestion).length) {
+        logger.notice(
+          `content · inspect form · file accept: ${Object.entries(liveAcceptByQuestion)
+            .map(([q, a]) => `${q}=[${a.join(",")}]`)
+            .join("; ")}`,
         );
       }
     }
@@ -370,13 +404,20 @@ export async function runForm(
           ...config.options,
           assist: overrides.assist,
           headed: overrides.headed ?? false,
+          runDir,
+          liveAcceptByQuestion,
+          onContent: (entry) => {
+            manifest.content = [...(manifest.content ?? []), entry];
+            writeManifest(runDir, manifest);
+          },
         });
         if (step.action === "submit" && stepResult) {
           manifest.submit = stepResult;
           logger.debug(`submit outcome=${stepResult.outcome} evidence=${stepResult.evidence ?? "-"}`);
         }
         if (overrides.trace && !isRunAborted()) {
-          const shot = join(screenshotsDir, `step-${String(i + 1).padStart(2, "0")}.png`);
+          const shotDir = ensureScreenshotsDir(runDir);
+          const shot = join(shotDir, `step-${String(i + 1).padStart(2, "0")}.png`);
           await page.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
           logger.debug(`trace screenshot → ${shot}`);
         }
@@ -389,8 +430,9 @@ export async function runForm(
 
         let shot: string | undefined;
         if (!cancelled && !isRunAborted()) {
+          const shotDir = ensureScreenshotsDir(runDir);
           shot = join(
-            screenshotsDir,
+            shotDir,
             `step-${String(i + 1).padStart(2, "0")}-FAILED.png`,
           );
           await page.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
@@ -403,13 +445,20 @@ export async function runForm(
           };
         }
         const shotSuffix = shot ? `. Screenshot: ${shot}` : "";
+        const reasonCode =
+          error instanceof GformError ? error.reasonCode : undefined;
         throw new ActionError(
           cancelled
             ? `Step ${i + 1} aborted (${label}) — browser closed (Ctrl+C / SIGINT?)${shotSuffix}`
             : error instanceof SubmitError
               ? `Step ${i + 1} submit=${error.result.outcome}${error.result.evidence ? ` (${error.result.evidence})` : ""}${shotSuffix}`
-              : `Step ${i + 1} failed (${label})${shotSuffix}`,
-          { cause: cancelled && !overrides.debug ? undefined : error },
+              : error instanceof GformError
+                ? `${error.message}${shotSuffix}`
+                : `Step ${i + 1} failed (${label})${shotSuffix}`,
+          {
+            cause: cancelled && !overrides.debug ? undefined : error,
+            reasonCode,
+          },
         );
       }
     }
@@ -456,7 +505,9 @@ export async function runForm(
       manifest,
       aborted
         ? resolveRunReason("signal")
-        : resolveRunReason("error", detail),
+        : error instanceof GformError && error.reasonCode
+          ? resolveRunReason(error.reasonCode, detail)
+          : resolveRunReason("error", detail),
     );
     writeManifest(runDir, manifest);
     return {
@@ -972,7 +1023,10 @@ async function runFormBatchInner(
 
     failures += 1;
     const failDetail = formatAbortDetail(result.error, Boolean(overrides.debug));
-    const errReason = resolveRunReason("error", failDetail);
+    const errReason =
+      result.error instanceof GformError && result.error.reasonCode
+        ? resolveRunReason(result.error.reasonCode, failDetail)
+        : resolveRunReason("error", failDetail);
     appendHistory({
       ts: localIso(),
       form: config.name,
@@ -1129,6 +1183,8 @@ function stepLabel(step: FormConfig["steps"][number]): string {
       return "submit";
     case "pause":
       return "pause (inspector)";
+    case "file":
+      return `file "${step.question}"${step.path ? ` ← ${step.path}` : step.url ? ` ← ${step.url}` : " (assist)"}`;
     case "wait":
       return `wait ${step.ms}ms`;
   }

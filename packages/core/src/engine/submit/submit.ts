@@ -10,7 +10,7 @@ import type {
 } from "../../types/submit/index.js";
 import { GFORM_BUTTON_JSNAME } from "../../shared/constants/index.js";
 import { localIso } from "../../utils/time.js";
-import { canAssistHuman, waitForHuman, assistUntilClear } from "./index.js";
+import { canAssistRun, assistUntilClear } from "./index.js";
 import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
 import { logger } from "../../utils/logger.js";
 
@@ -210,15 +210,9 @@ export async function submitAndClassify(
   if (result.outcome === "ok") return result;
 
   const wall = wallKindForSubmit(result.outcome);
-  const assist = canAssistHuman(options.assist);
+  const assist = canAssistRun(options);
 
   if (wall === "soft" && assist) {
-    if (options.headed === false) {
-      logger.warn(
-        `${softWallAssistMessage(result.outcome)} Re-run with --headed (assist needs a visible browser).`,
-      );
-      throw new SubmitError(result);
-    }
     let clearedOk = false;
     await assistUntilClear(softWallAssistMessage(result.outcome), {
       reason: result.outcome,
@@ -252,9 +246,15 @@ export async function submitAndClassify(
   if (wallKindForSubmit(result.outcome) === "hard") {
     logger.error(hardWallReason(result.outcome, result.evidence));
   } else if (wallKindForSubmit(result.outcome) === "soft" && !assist) {
-    logger.warn(
-      `${softWallAssistMessage(result.outcome)} Pass --assist on a TTY with --headed, or fix offline.`,
-    );
+    const tip =
+      options.headed !== true
+        ? `${softWallAssistMessage(result.outcome)} Headless never pauses — re-run with --headed (optionally -ko).`
+        : `${softWallAssistMessage(result.outcome)} Pass --assist on a TTY with --headed, or fix offline.`;
+    logger.warn(tip);
+    throw new SubmitError(result, {
+      reasonCode:
+        options.headed !== true ? "assist-headed-required" : "error",
+    });
   }
 
   throw new SubmitError(result);

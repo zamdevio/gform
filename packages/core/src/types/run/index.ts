@@ -1,6 +1,8 @@
 import type { FormOptions } from "../config/index.js";
 import type { RunManifest } from "../artifacts/index.js";
 
+import type { ArtifactContentEntry } from "../content/index.js";
+
 export type VariantMode = "rotate" | "random" | "zip";
 
 export type RunOverrides = {
@@ -103,6 +105,12 @@ export type RunPolicy = {
 export type StepRunOptions = FormOptions & {
   assist?: boolean;
   headed?: boolean;
+  /** Artifact run dir — `file` steps copy into `content/`. */
+  runDir?: string;
+  /** Live Forms accept categories keyed by question title. */
+  liveAcceptByQuestion?: Record<string, string[]>;
+  /** Called when a file step persists bytes into the artifact. */
+  onContent?: (entry: ArtifactContentEntry) => void;
 };
 
 /** Form starters considered when CLI / policy did not set the field. */

@@ -4,10 +4,19 @@ import { logger } from "../../utils/logger.js";
 import type { SubmitResult } from "../../types/submit/index.js";
 import { GFORM_BUTTON_JSNAME } from "../../shared/constants/index.js";
 import { submitAndClassify } from "../submit/submit.js";
-import { canAssistHuman, waitForHuman, assistUntilClear } from "../submit/index.js";
+import { canAssistRun, assistHeadedRequiredMessage, waitForHuman, assistUntilClear } from "../submit/index.js";
+import {
+  readAssistPageState,
+  isAssistPageDead,
+  assistAdvancedMessage,
+} from "../submit/page-state.js";
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
 import { escapeRegex, splitQuestionTitle } from "./question.js";
+import { matchAccept } from "../../content/accept.js";
+import { resolveContent } from "../../content/resolve.js";
+import { persistArtifactContent, fileStepHasSource } from "../../content/verify.js";
+import { matchFilenameWithExt, matchTruncatedFilename, createFileAttachSniffer } from "./file-attach.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
@@ -360,8 +369,9 @@ async function withFillAssist(
   try {
     await run();
     return;
-  } catch (error) {
-    if (!(error instanceof ActionError)) throw error;
+  } catch (caught) {
+    if (!(caught instanceof ActionError)) throw caught;
+    let error: ActionError = caught;
 
     const missing = /question not found/i.test(error.message);
     if (missing) {
@@ -384,15 +394,58 @@ async function withFillAssist(
       }
     }
 
-    if (!canAssistHuman(options.assist) || options.headed !== true) {
+    if (!canAssistRun(options)) {
+      if (options.headed !== true) {
+        throw new ActionError(
+          `${error.message} — ${assistHeadedRequiredMessage(`fill "${label}"`)}`,
+          { cause: error, reasonCode: "assist-headed-required" },
+        );
+      }
       throw error;
+    }
+
+    const before = await readAssistPageState(page);
+    if (isAssistPageDead(before.phase)) {
+      throw new ActionError(assistAdvancedMessage(before), {
+        reasonCode: "assist-advanced",
+      });
     }
 
     await assistUntilClear(
       `Could not fill automatically — fix "${label}" in the browser (worker paused / not filling), then press Enter to re-check.`,
       {
         reason: "fill",
+        watch: {
+          intervalMs: 700,
+          poll: async () => {
+            const now = await readAssistPageState(page);
+            if (isAssistPageDead(now.phase)) {
+              return {
+                status: "stop" as const,
+                message: assistAdvancedMessage(now),
+                reasonCode: "assist-advanced" as const,
+              };
+            }
+            if (
+              now.phase === "fillable" &&
+              now.fingerprint !== before.fingerprint
+            ) {
+              return {
+                status: "warn" as const,
+                message:
+                  "Page changed during fill assist — press Enter when the field is fixed, or stop if you already submitted",
+              };
+            }
+            return { status: "ok" as const };
+          },
+        },
         check: async () => {
+          const now = await readAssistPageState(page);
+          if (isAssistPageDead(now.phase)) {
+            throw new ActionError(assistAdvancedMessage(now), {
+              reasonCode: "assist-advanced",
+            });
+          }
           try {
             await run();
             return { clear: true };
@@ -436,6 +489,260 @@ async function withFillAssist(
   }
 }
 
+async function trySetInputFiles(
+  page: Page,
+  question: string,
+  absolutePath: string,
+): Promise<boolean> {
+  const block = await questionBlock(page, question);
+  const input = block.locator('input[type="file"]').first();
+  if ((await input.count()) === 0) return false;
+  if (!(await input.isVisible().catch(() => false))) {
+    // Some Forms inputs are visually hidden but still settable
+    const count = await input.count();
+    if (!count) return false;
+  }
+  try {
+    await input.setInputFiles(absolutePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function inspectFileAttachment(
+  page: Page,
+  question: string,
+): Promise<{ attached: boolean; filename?: string; via?: string }> {
+  try {
+    // Prefer a page-scoped DOM sniff — questionBlock xpath can miss Drive chips.
+    const sniffed = await page
+      .evaluate(createFileAttachSniffer(), question)
+      .catch(() => ({ attached: false as const }));
+    if (sniffed.attached) return sniffed;
+
+    // Last resort: Playwright locators on the question block
+    const block = await questionBlock(page, question).catch(() => null);
+    if (!block) return { attached: false };
+
+    const remove = block.locator(
+      [
+        '[aria-label*="Remove" i]',
+        '[aria-label*="Delete" i]',
+        '[aria-label*="Clear" i]',
+        'button:text-is("×")',
+        'button:text-is("✕")',
+      ].join(", "),
+    );
+    if ((await remove.count()) > 0) {
+      return { attached: true, via: "remove-locator" };
+    }
+
+    const text = ((await block.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+    const withExt = matchFilenameWithExt(text);
+    if (withExt) {
+      return { attached: true, filename: withExt, via: "block-ext" };
+    }
+    const trunc = matchTruncatedFilename(text);
+    if (trunc) {
+      return { attached: true, filename: trunc, via: "block-trunc" };
+    }
+
+    return { attached: false };
+  } catch {
+    return { attached: false };
+  }
+}
+
+async function fillFileStep(
+  page: Page,
+  step: Extract<Step, { action: "file" }>,
+  options: StepRunOptions,
+): Promise<void> {
+  const live = options.liveAcceptByQuestion?.[step.question];
+  const hasSource = fileStepHasSource(step);
+  let resolvedForPersist: Awaited<ReturnType<typeof resolveContent>> | undefined;
+
+  if (hasSource) {
+    resolvedForPersist = await resolveContent({
+      path: step.path,
+      url: step.url,
+    });
+    const match = matchAccept({
+      mime: resolvedForPersist.mime,
+      filename: resolvedForPersist.filename,
+      yamlAccept: step.accept,
+      liveAccept: live,
+    });
+    if (!match.ok) {
+      throw new ActionError(
+        `file "${step.question}": ${match.reason ?? "mime mismatch"}`,
+      );
+    }
+
+    const set = await trySetInputFiles(
+      page,
+      step.question,
+      resolvedForPersist.absolutePath,
+    );
+    if (set) {
+      logger.notice(
+        `content · uploaded · ${step.question} · ${resolvedForPersist.mime}`,
+      );
+      if (options.runDir) {
+        options.onContent?.(
+          persistArtifactContent({
+            runDir: options.runDir,
+            question: step.question,
+            resolved: resolvedForPersist,
+            accept: step.accept ?? live,
+            status: "uploaded",
+          }),
+        );
+      }
+      return;
+    }
+    logger.warn(
+      `content · no settable file input for "${step.question}" — needs human upload`,
+    );
+  }
+
+  if (!canAssistRun(options)) {
+    throw new ActionError(
+      assistHeadedRequiredMessage(
+        hasSource
+          ? `file "${step.question}" (Drive UI / no settable input)`
+          : `file "${step.question}" (no path/url)`,
+      ),
+      { reasonCode: "assist-headed-required" },
+    );
+  }
+
+  const before = await readAssistPageState(page);
+  if (isAssistPageDead(before.phase)) {
+    throw new ActionError(assistAdvancedMessage(before), {
+      reasonCode: "assist-advanced",
+    });
+  }
+
+  await waitForHuman(
+    step.message ??
+      `Upload file for "${step.question}" in the browser (worker idle), then press Enter.`,
+    {
+      reason: "file",
+      watch: {
+        intervalMs: 600,
+        poll: async () => {
+          const now = await readAssistPageState(page);
+          if (isAssistPageDead(now.phase)) {
+            return {
+              status: "stop" as const,
+              message: assistAdvancedMessage(now),
+              reasonCode: "assist-advanced" as const,
+            };
+          }
+          // Drive picker / file dialog mutates body text — only warn on URL leave.
+          if (now.url !== before.url) {
+            return {
+              status: "warn" as const,
+              message:
+                "URL changed during file assist — stay on the form unless you intend to finish manually",
+            };
+          }
+          const hit = await inspectFileAttachment(page, step.question);
+          if (hit.attached) {
+            return {
+              status: "ready" as const,
+              message: hit.filename
+                ? `content · upload detected · ${hit.filename} — continuing`
+                : `content · upload detected on "${step.question}" — continuing`,
+            };
+          }
+          return { status: "ok" as const };
+        },
+      },
+    },
+  );
+
+  const afterPause = await readAssistPageState(page);
+  if (isAssistPageDead(afterPause.phase)) {
+    throw new ActionError(assistAdvancedMessage(afterPause), {
+      reasonCode: "assist-advanced",
+    });
+  }
+
+  const attached = await inspectFileAttachment(page, step.question);
+  if (attached.attached) {
+    const nameBit = attached.filename ? ` · ${attached.filename}` : "";
+    logger.notice(
+      `content · assisted · ${step.question}${nameBit} · via ${attached.via ?? "dom"}`,
+    );
+    if (resolvedForPersist && options.runDir) {
+      options.onContent?.(
+        persistArtifactContent({
+          runDir: options.runDir,
+          question: step.question,
+          resolved: resolvedForPersist,
+          accept: step.accept ?? live,
+          status: "assisted",
+        }),
+      );
+    } else {
+      // Drive / in-browser pick: bytes stay in Google — record metadata only.
+      if (!resolvedForPersist) {
+        logger.notice(
+          `content · no local bytes to copy (Drive / browser pick) — metadata only; set path:/url: to persist under content/`,
+        );
+      }
+      options.onContent?.({
+        question: step.question,
+        source: attached.filename
+          ? `(assist · ${attached.filename})`
+          : "(assist)",
+        sourceKind: "local",
+        path: "",
+        sha256: "",
+        mime: guessMimeFromName(attached.filename),
+        bytes: 0,
+        accept: step.accept ?? live,
+        status: "assisted",
+      });
+    }
+    return;
+  }
+
+  logger.warn(
+    `content · skipped · ${step.question} · no upload detected after assist (not counted as assisted)`,
+  );
+  options.onContent?.({
+    question: step.question,
+    source: hasSource ? (resolvedForPersist?.source ?? "(none)") : "(none)",
+    sourceKind: resolvedForPersist?.sourceKind ?? "local",
+    path: "",
+    sha256: "",
+    mime: "",
+    bytes: 0,
+    accept: step.accept ?? live,
+    status: "skipped",
+  });
+}
+
+function guessMimeFromName(name?: string): string {
+  if (!name) return "";
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".pdf")) return "application/pdf";
+  if (/\.(png)$/.test(lower)) return "image/png";
+  if (/\.(jpe?g)$/.test(lower)) return "image/jpeg";
+  if (/\.(gif)$/.test(lower)) return "image/gif";
+  if (/\.(webp)$/.test(lower)) return "image/webp";
+  if (/\.(docx?)$/.test(lower)) return "application/msword";
+  if (/\.(xlsx?)$/.test(lower)) return "application/vnd.ms-excel";
+  if (/\.(txt)$/.test(lower)) return "text/plain";
+  if (/\.(csv)$/.test(lower)) return "text/csv";
+  if (/\.(zip)$/.test(lower)) return "application/zip";
+  return "";
+}
+
 /** Returns SubmitResult only for submit steps. */
 export async function runStep(
   page: Page,
@@ -474,11 +781,60 @@ export async function runStep(
     case "submit":
       return submitAndClassify(page, options);
     case "pause":
-      await waitForHuman(
-        step.message ??
-          "Paused for a manual step (file upload, tricky field, etc.) — finish it in the browser (worker idle).",
-        { reason: "pause" },
-      );
+      if (!canAssistRun(options)) {
+        throw new ActionError(
+          assistHeadedRequiredMessage(`pause step`),
+          { reasonCode: "assist-headed-required" },
+        );
+      }
+      {
+        const before = await readAssistPageState(page);
+        if (isAssistPageDead(before.phase)) {
+          throw new ActionError(assistAdvancedMessage(before), {
+            reasonCode: "assist-advanced",
+          });
+        }
+        await waitForHuman(
+          step.message ??
+            "Paused for a manual step (file upload, tricky field, etc.) — finish it in the browser (worker idle).",
+          {
+            reason: "pause",
+            watch: {
+              intervalMs: 700,
+              poll: async () => {
+                const now = await readAssistPageState(page);
+                if (isAssistPageDead(now.phase)) {
+                  return {
+                    status: "stop" as const,
+                    message: assistAdvancedMessage(now),
+                    reasonCode: "assist-advanced" as const,
+                  };
+                }
+                if (
+                  now.phase === "fillable" &&
+                  now.fingerprint !== before.fingerprint
+                ) {
+                  return {
+                    status: "warn" as const,
+                    message:
+                      "Page changed during pause — press Enter when ready, or stop if you already submitted",
+                  };
+                }
+                return { status: "ok" as const };
+              },
+            },
+          },
+        );
+        const after = await readAssistPageState(page);
+        if (isAssistPageDead(after.phase)) {
+          throw new ActionError(assistAdvancedMessage(after), {
+            reasonCode: "assist-advanced",
+          });
+        }
+      }
+      return;
+    case "file":
+      await fillFileStep(page, step, options);
       return;
     case "wait":
       await new Promise((resolve) => setTimeout(resolve, step.ms));
