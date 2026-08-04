@@ -29,7 +29,7 @@ export function assistHeadedRequiredMessage(what: string): string {
   return (
     `${what} needs a visible browser. Re-run with --headed` +
     ` (optionally --keep-open / -ko) so you can assist — headless never pauses for Enter.` +
-    ` Or set a local path:/url: on file steps to auto-upload when the DOM allows.`
+    ` Or set source.type local|gdrive|remote on file steps to auto-upload when the DOM allows.`
   );
 }
 

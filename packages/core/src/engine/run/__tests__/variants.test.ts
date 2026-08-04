@@ -83,3 +83,40 @@ describe("resolveConfigForRun zip", () => {
     expect(r2.steps[1]).toMatchObject({ action: "text", value: "b@x" });
   });
 });
+
+describe("resolveConfigForRun file source", () => {
+  it("pool picks become source.type=local", () => {
+    const config = zipForm([
+      {
+        action: "file",
+        question: "Doc",
+        pool: ["./a.pdf", "./b.pdf"],
+      },
+      { action: "submit" },
+    ]);
+    // zip needs equal pools — use rotate
+    config.options.variantMode = "rotate";
+    const r1 = resolveConfigForRun(config, 1);
+    expect(r1.steps[0]).toMatchObject({
+      action: "file",
+      source: { type: "local", path: "./a.pdf" },
+      pool: undefined,
+    });
+  });
+
+  it("templates source.path with {{i}}", () => {
+    const config = zipForm([
+      {
+        action: "file",
+        question: "Doc",
+        source: { type: "local", path: "./r{{i}}.pdf" },
+      },
+      { action: "submit" },
+    ]);
+    config.options.variantMode = "rotate";
+    const r = resolveConfigForRun(config, 2);
+    expect(r.steps[0]).toMatchObject({
+      source: { type: "local", path: "./r2.pdf" },
+    });
+  });
+});

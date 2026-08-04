@@ -28,13 +28,23 @@ export function extractResolvedAnswers(config: FormConfig): ResolvedAnswer[] {
           values: [...step.values],
         });
         break;
-      case "file":
+      case "file": {
+        let value = "(assist)";
+        if (step.source?.type === "local") value = step.source.path;
+        else if (step.source?.type === "remote") value = step.source.url;
+        else if (step.source?.type === "gdrive") {
+          value = step.source.id
+            ? `gdrive:${step.source.id}`
+            : step.source.link ?? "gdrive";
+        } else if (step.pool?.length) value = step.pool[0]!;
+        else if (step.urls?.length) value = step.urls[0]!;
         out.push({
           action: step.action,
           question: step.question,
-          value: step.path ?? step.url ?? "(assist)",
+          value,
         });
         break;
+      }
       default:
         break;
     }
@@ -149,11 +159,13 @@ export function stepSummary(step: Step, index: number): string {
             : "";
     const val =
       step.action === "file"
-        ? step.path
-          ? ` = ${String(step.path).slice(0, 40)}`
-          : step.url
-            ? ` = ${String(step.url).slice(0, 40)}`
-            : " = (assist)"
+        ? step.source?.type === "local"
+          ? ` = ${step.source.path.slice(0, 40)}`
+          : step.source?.type === "remote"
+            ? ` = ${step.source.url.slice(0, 40)}`
+            : step.source?.type === "gdrive"
+              ? ` = gdrive:${(step.source.id ?? "link").slice(0, 32)}`
+              : " = (assist)"
         : "value" in step
           ? ` = ${String(step.value).slice(0, 40)}`
           : "values" in step

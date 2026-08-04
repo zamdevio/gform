@@ -37,7 +37,7 @@ export function parseFormModel(input: ParseFormModelInput): FormModel {
   flags.hasFileUpload = items.some((q) => q.type === "file_upload");
   if (flags.hasFileUpload) {
     notes.push(
-      "File upload question detected — Google requires sign-in. Prefer `action: file` with path:/url:; Drive UI needs --headed assist (headless never pauses).",
+      "File upload question detected — Google requires sign-in. Prefer `action: file` with source.type local|gdrive|remote; Drive UI needs --headed assist (headless never pauses).",
     );
   }
 

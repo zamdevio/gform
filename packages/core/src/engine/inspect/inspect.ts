@@ -107,11 +107,11 @@ export function assertInspectAllowsRun(
   if (flags.hasFileUpload) {
     if (opts.strict) {
       throw new GformError(
-        "Strict mode: form has file-upload questions. Use `action: file` (path/url) or drop --strict.",
+        "Strict mode: form has file-upload questions. Use `action: file` with source: (or assist) or drop --strict.",
       );
     }
     logger.warn(
-      "Form has file-upload questions — use `action: file` with path/url (or assist). Google requires --auth for these forms.",
+      "Form has file-upload questions — use `action: file` with source.type local|gdrive|remote (or headed assist). Google requires --auth for these forms.",
     );
   }
   if (flags.collectEmail && !opts.auth) {
@@ -162,8 +162,7 @@ function normalizeStep(step: Step): unknown {
       return {
         action: step.action,
         question: step.question,
-        path: step.path,
-        url: step.url,
+        source: step.source,
         accept: step.accept,
       };
     case "wait":

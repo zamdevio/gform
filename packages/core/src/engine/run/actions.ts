@@ -13,11 +13,12 @@ import {
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
 import { escapeRegex, splitQuestionTitle } from "./question.js";
-import { matchAccept } from "../../content/accept.js";
-import { resolveContent } from "../../content/resolve.js";
-import { persistArtifactContent, fileStepHasSource } from "../../content/verify.js";
+import { persistArtifactContent } from "../../content/verify.js";
+import { fileStepHasSource, resolveConfiguredFileSource } from "../../content/source.js";
 import { fetchDriveFile } from "../../content/drive/index.js";
+import { matchAccept } from "../../content/accept.js";
 import { createFileAttachSniffer } from "./file-attach.js";
+import { attachFileToFormsQuestion } from "./file-upload.js";
 import type { FileAttachSniff } from "../../types/content/index.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
@@ -76,10 +77,20 @@ async function questionBlock(page: Page, question: string): Promise<Locator> {
 }
 
 async function findQuestionBlock(page: Page, question: string): Promise<Locator> {
-  const heading = page.getByRole("heading", { name: question }).first();
+  // Prefer listitem rows that contain an exact heading — avoids form titles like
+  // "Document upload smoke" matching question "Document".
+  const inItem = page
+    .locator('[role="listitem"].Qr7Oae, [role="listitem"]')
+    .filter({
+      has: page.getByRole("heading", { name: question, exact: true }),
+    })
+    .first();
+  if ((await inItem.count()) > 0) return inItem;
+
+  const heading = page.getByRole("heading", { name: question, exact: true }).first();
   if ((await heading.count()) === 0) {
     const partial = page
-      .getByRole("heading", { name: new RegExp(escapeRegex(question), "i") })
+      .getByRole("heading", { name: new RegExp(`^\\s*${escapeRegex(question)}\\s*$`, "i") })
       .first();
     if ((await partial.count()) === 0) {
       // Some widgets expose the title as a label / legend instead of a heading
@@ -91,13 +102,20 @@ async function findQuestionBlock(page: Page, question: string): Promise<Locator>
         "xpath=ancestor::div[contains(@role,'listitem') or contains(@class,'Qr7Oae')][1]",
       );
     }
-    return partial.locator(
+    const fromPartial = partial.locator(
       "xpath=ancestor::div[contains(@role,'listitem') or contains(@class,'Qr7Oae')][1]",
     );
+    if ((await fromPartial.count()) > 0) return fromPartial;
+    throw new ActionError(`Question block not found for: "${question}"`);
   }
 
-  return heading.locator(
+  const fromExact = heading.locator(
     "xpath=ancestor::div[contains(@role,'listitem') or contains(@class,'Qr7Oae')][1]",
+  );
+  if ((await fromExact.count()) > 0) return fromExact;
+
+  throw new ActionError(
+    `Question heading found but not inside a form listitem: "${question}"`,
   );
 }
 
@@ -328,16 +346,16 @@ async function tryChromeOnlyNext(
 
 async function questionHeadingVisible(page: Page, question: string): Promise<boolean> {
   const { heading } = splitQuestionTitle(question);
-  const exact = page.getByRole("heading", { name: heading });
+  const exact = page.getByRole("heading", { name: heading, exact: true });
   if ((await exact.count()) > 0 && (await exact.first().isVisible().catch(() => false))) {
     return true;
   }
-  const partial = page.getByRole("heading", {
-    name: new RegExp(escapeRegex(heading), "i"),
+  const anchored = page.getByRole("heading", {
+    name: new RegExp(`^\\s*${escapeRegex(heading)}\\s*$`, "i"),
   });
   return (
-    (await partial.count()) > 0 &&
-    (await partial.first().isVisible().catch(() => false))
+    (await anchored.count()) > 0 &&
+    (await anchored.first().isVisible().catch(() => false))
   );
 }
 
@@ -497,19 +515,14 @@ async function trySetInputFiles(
   absolutePath: string,
 ): Promise<boolean> {
   const block = await questionBlock(page, question);
-  const input = block.locator('input[type="file"]').first();
-  if ((await input.count()) === 0) return false;
-  if (!(await input.isVisible().catch(() => false))) {
-    // Some Forms inputs are visually hidden but still settable
-    const count = await input.count();
-    if (!count) return false;
+  const result = await attachFileToFormsQuestion(page, block, absolutePath);
+  if (result.ok) {
+    logger.notice(
+      `content · decide · "${question}" · attached via ${result.via ?? "dom"}`,
+      { contentDecide: "attached", via: result.via ?? "dom" },
+    );
   }
-  try {
-    await input.setInputFiles(absolutePath);
-    return true;
-  } catch {
-    return false;
-  }
+  return result.ok;
 }
 
 async function inspectFileAttachment(
@@ -527,7 +540,9 @@ async function persistAssistedFile(opts: {
   page: Page;
   step: Extract<Step, { action: "file" }>;
   attached: FileAttachSniff;
-  resolvedForPersist?: Awaited<ReturnType<typeof resolveContent>>;
+  resolvedForPersist?: Awaited<
+    ReturnType<typeof resolveConfiguredFileSource>
+  >;
   live?: string[];
   runDir?: string;
   onContent?: StepRunOptions["onContent"];
@@ -590,7 +605,7 @@ async function persistAssistedFile(opts: {
     }
   } else if (!attached.driveId) {
     logger.notice(
-      `content · no Drive id / local path to copy — metadata only; set path:/url: to persist under content/`,
+      `content · no Drive id to fetch — metadata only; set source.type local|gdrive|remote to persist under content/`,
     );
   }
 
@@ -618,60 +633,95 @@ async function fillFileStep(
 ): Promise<void> {
   const live = options.liveAcceptByQuestion?.[step.question];
   const hasSource = fileStepHasSource(step);
-  let resolvedForPersist: Awaited<ReturnType<typeof resolveContent>> | undefined;
+  let resolvedForPersist: Awaited<
+    ReturnType<typeof resolveConfiguredFileSource>
+  > | undefined;
 
   if (hasSource) {
-    resolvedForPersist = await resolveContent({
-      path: step.path,
-      url: step.url,
-    });
-    const match = matchAccept({
-      mime: resolvedForPersist.mime,
-      filename: resolvedForPersist.filename,
-      yamlAccept: step.accept,
-      liveAccept: live,
-    });
-    if (!match.ok) {
-      throw new ActionError(
-        `file "${step.question}": ${match.reason ?? "mime mismatch"}`,
+    try {
+      resolvedForPersist = await resolveConfiguredFileSource({
+        step,
+        liveAccept: live,
+        request: page.context().request,
+      });
+      const set = await trySetInputFiles(
+        page,
+        step.question,
+        resolvedForPersist.absolutePath,
       );
-    }
-
-    const set = await trySetInputFiles(
-      page,
-      step.question,
-      resolvedForPersist.absolutePath,
-    );
-    if (set) {
-      logger.notice(
-        `content · uploaded · ${step.question} · ${resolvedForPersist.mime}`,
-      );
-      if (options.runDir) {
-        options.onContent?.(
-          persistArtifactContent({
-            runDir: options.runDir,
-            question: step.question,
-            resolved: resolvedForPersist,
-            accept: step.accept ?? live,
-            status: "uploaded",
-          }),
+      if (set) {
+        logger.notice(
+          `content · decide · "${step.question}" · uploaded via setInputFiles · ${resolvedForPersist.mime}`,
+          { contentDecide: "uploaded" },
         );
+        if (options.runDir) {
+          options.onContent?.(
+            persistArtifactContent({
+              runDir: options.runDir,
+              question: step.question,
+              resolved: resolvedForPersist,
+              accept: step.accept ?? live,
+              status: "uploaded",
+            }),
+          );
+        }
+        return;
       }
-      return;
+      // Race: picker setFiles sometimes paints the chip after we give up
+      const late = await inspectFileAttachment(page, step.question);
+      if (late.attached) {
+        logger.notice(
+          `content · decide · "${step.question}" · uploaded (chip appeared late) · ${late.filename ?? resolvedForPersist.mime}`,
+          { contentDecide: "uploaded-late" },
+        );
+        if (options.runDir) {
+          options.onContent?.(
+            persistArtifactContent({
+              runDir: options.runDir,
+              question: step.question,
+              resolved: resolvedForPersist,
+              accept: step.accept ?? live,
+              status: "uploaded",
+            }),
+          );
+        }
+        return;
+      }
+      logger.warn(
+        `content · decide · "${step.question}" · no settable file input — ${
+          canAssistRun(options)
+            ? "falling back to headed assist"
+            : options.headed === true
+              ? "cannot assist (need a TTY for Enter)"
+              : "cannot assist headless"
+        }`,
+        { contentDecide: "assist-fallback" },
+      );
+    } catch (error) {
+      if (!canAssistRun(options)) throw error;
+      const msg = error instanceof Error ? error.message : String(error);
+      logger.warn(
+        `content · decide · "${step.question}" · auto source failed (${msg}) — falling back to assist`,
+        { contentDecide: "assist-fallback" },
+      );
     }
-    logger.warn(
-      `content · no settable file input for "${step.question}" — needs human upload`,
-    );
   }
 
   if (!canAssistRun(options)) {
     throw new ActionError(
       assistHeadedRequiredMessage(
         hasSource
-          ? `file "${step.question}" (Drive UI / no settable input)`
-          : `file "${step.question}" (no path/url)`,
+          ? `file "${step.question}" (configured source could not auto-apply)`
+          : `file "${step.question}" (no source — assist-only)`,
       ),
       { reasonCode: "assist-headed-required" },
+    );
+  }
+
+  if (!hasSource) {
+    logger.notice(
+      `content · decide · "${step.question}" · assist-only (no source.type) — waiting for human`,
+      { contentDecide: "assist-only" },
     );
   }
 

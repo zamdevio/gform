@@ -119,26 +119,44 @@ function resolveStep(step: Step, runIndex: number, mode: VariantMode): Step {
         const raw = pool[pickIndex(pool.length, runIndex, mode)]!;
         return {
           ...step,
-          path: applyTemplate(raw, runIndex),
+          source: { type: "local" as const, path: applyTemplate(raw, runIndex) },
           pool: undefined,
           urls: undefined,
-          url: undefined,
         };
       }
       if (urls && urls.length > 0) {
         const raw = urls[pickIndex(urls.length, runIndex, mode)]!;
         return {
           ...step,
-          url: applyTemplate(raw, runIndex),
+          source: { type: "remote" as const, url: applyTemplate(raw, runIndex) },
           urls: undefined,
           pool: undefined,
-          path: undefined,
         };
       }
+      const source = step.source
+        ? step.source.type === "local"
+          ? {
+              ...step.source,
+              path: applyTemplate(step.source.path, runIndex),
+            }
+          : step.source.type === "remote"
+            ? {
+                ...step.source,
+                url: applyTemplate(step.source.url, runIndex),
+              }
+            : {
+                ...step.source,
+                id: step.source.id
+                  ? applyTemplate(step.source.id, runIndex)
+                  : step.source.id,
+                link: step.source.link
+                  ? applyTemplate(step.source.link, runIndex)
+                  : step.source.link,
+              }
+        : undefined;
       return {
         ...step,
-        path: step.path ? applyTemplate(step.path, runIndex) : step.path,
-        url: step.url ? applyTemplate(step.url, runIndex) : step.url,
+        source,
       };
     }
     default:
