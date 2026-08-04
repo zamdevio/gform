@@ -20,6 +20,107 @@ const ACTIONS = [
 
 type ActionKind = (typeof ACTIONS)[number];
 
+type FileSourceKind = "local" | "gdrive" | "remote" | "assist";
+
+async function promptFileSourceFields(
+  from: Partial<Extract<Step, { action: "file" }>> | Step,
+): Promise<
+  Pick<
+    Extract<Step, { action: "file" }>,
+    "source" | "accept" | "maxBytes" | "pool" | "urls"
+  >
+> {
+  const existing =
+    "action" in from && from.action === "file"
+      ? (from as Extract<Step, { action: "file" }>)
+      : undefined;
+
+  let defaultKind: FileSourceKind = "assist";
+  if (existing?.source?.type === "local") defaultKind = "local";
+  else if (existing?.source?.type === "gdrive") defaultKind = "gdrive";
+  else if (existing?.source?.type === "remote") defaultKind = "remote";
+
+  const kind = (await select({
+    message: "File source (auto-upload vs assist)",
+    choices: [
+      { name: "local — path on disk", value: "local" as const },
+      {
+        name: "gdrive — Drive file id and/or share link",
+        value: "gdrive" as const,
+      },
+      { name: "remote — https URL (cached)", value: "remote" as const },
+      {
+        name: "assist-only — human uploads in headed browser",
+        value: "assist" as const,
+      },
+    ],
+    default: defaultKind,
+  })) as FileSourceKind;
+
+  let source: Extract<Step, { action: "file" }>["source"];
+  if (kind === "local") {
+    const pathDefault =
+      existing?.source?.type === "local" ? existing.source.path : "";
+    const path = await input({
+      message: "Local path",
+      default: pathDefault,
+    });
+    source = { type: "local", path: path.trim() || "./file.pdf" };
+  } else if (kind === "gdrive") {
+    const idDefault =
+      existing?.source?.type === "gdrive" ? (existing.source.id ?? "") : "";
+    const linkDefault =
+      existing?.source?.type === "gdrive" ? (existing.source.link ?? "") : "";
+    const id = await input({
+      message: "Drive file id (empty if you only have a link)",
+      default: idDefault,
+    });
+    const link = await input({
+      message: "Drive share/open link (empty if you set id)",
+      default: linkDefault,
+    });
+    source = {
+      type: "gdrive",
+      id: id.trim() || undefined,
+      link: link.trim() || undefined,
+    };
+  } else if (kind === "remote") {
+    const urlDefault =
+      existing?.source?.type === "remote" ? existing.source.url : "";
+    const url = await input({
+      message: "Remote https URL",
+      default: urlDefault || "https://example.com/file.pdf",
+    });
+    source = { type: "remote", url: url.trim() };
+  }
+
+  const acceptRaw = await input({
+    message: "Accept (comma-separated: pdf,image,.png — empty = any/live)",
+    default: existing?.accept?.join(",") ?? "",
+  });
+  const accept = acceptRaw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const maxRaw = await input({
+    message: "maxBytes (empty = no size gate)",
+    default: existing?.maxBytes != null ? String(existing.maxBytes) : "",
+  });
+  const maxBytes = maxRaw.trim() ? Number(maxRaw.trim()) : undefined;
+
+  return {
+    source,
+    accept: accept.length ? accept : undefined,
+    maxBytes:
+      maxBytes != null && Number.isFinite(maxBytes) && maxBytes > 0
+        ? Math.floor(maxBytes)
+        : undefined,
+    pool: existing?.pool,
+    urls: existing?.urls,
+  };
+}
+
 export async function createStep(defaultAction?: ActionKind): Promise<Step> {
   const action = (await select({
     message: "Step action",
@@ -90,37 +191,10 @@ export async function migrateAction(from: Step, to: ActionKind): Promise<Step> {
         note,
       };
     case "file": {
-      const pathDefault =
-        "path" in from && typeof from.path === "string" ? from.path : "";
-      const urlDefault =
-        "url" in from && typeof from.url === "string" ? from.url : "";
-      const path = await input({
-        message: "Local path (empty = skip / use url or assist)",
-        default: pathDefault,
-      });
-      const url = await input({
-        message: "Remote url (empty = skip)",
-        default: urlDefault,
-      });
-      const acceptRaw = await input({
-        message: "Accept (comma-separated: pdf,image,.png — empty = any/live)",
-        default:
-          "accept" in from && Array.isArray(from.accept)
-            ? from.accept.join(",")
-            : "",
-      });
-      const accept = acceptRaw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
       return {
         action: "file",
         question: await input({ message: "Question", default: question }),
-        path: path.trim() || undefined,
-        url: url.trim() || undefined,
-        accept: accept.length ? accept : undefined,
-        pool: "pool" in from ? from.pool : undefined,
-        urls: "urls" in from ? from.urls : undefined,
+        ...(await promptFileSourceFields(from)),
         note,
       };
     }
@@ -164,9 +238,9 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
             : []),
           ...(current.action === "file"
             ? [
-                { name: "Edit path", value: "path" as const },
-                { name: "Edit url", value: "url" as const },
+                { name: "Edit source (local|gdrive|remote|assist)", value: "source" as const },
                 { name: "Edit accept", value: "accept" as const },
+                { name: "Edit maxBytes", value: "maxBytes" as const },
                 { name: "Edit path pool", value: "pool" as const },
               ]
             : []),
@@ -256,21 +330,8 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
         continue;
       }
 
-      if (choice === "path" && current.action === "file") {
-        const path = await input({
-          message: "Local path",
-          default: current.path ?? "",
-        });
-        current = { ...current, path: path.trim() || undefined };
-        continue;
-      }
-
-      if (choice === "url" && current.action === "file") {
-        const url = await input({
-          message: "Remote url",
-          default: current.url ?? "",
-        });
-        current = { ...current, url: url.trim() || undefined };
+      if (choice === "source" && current.action === "file") {
+        current = { ...current, ...(await promptFileSourceFields(current)) };
         continue;
       }
 
@@ -287,9 +348,29 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
         continue;
       }
 
+      if (choice === "maxBytes" && current.action === "file") {
+        const raw = await input({
+          message: "maxBytes (empty = none)",
+          default: current.maxBytes != null ? String(current.maxBytes) : "",
+        });
+        const n = raw.trim() ? Number(raw.trim()) : undefined;
+        current = {
+          ...current,
+          maxBytes:
+            n != null && Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined,
+        };
+        continue;
+      }
+
       if (choice === "pool" && current.action === "file") {
         const pool = await editStringPool(current.pool, "Path pool");
-        current = { ...current, pool };
+        current = {
+          ...current,
+          pool,
+          source: pool?.length
+            ? undefined
+            : current.source,
+        };
         continue;
       }
     } catch (error) {

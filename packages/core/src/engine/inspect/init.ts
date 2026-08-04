@@ -111,16 +111,19 @@ export function stepsFromInspection(inspection: FormInspection): string[] {
     if (q.type === "file_upload") {
       lines.push(`  - action: file`);
       lines.push(`    question: ${yamlQuote(q.title)}`);
-      lines.push(
-        `    # tip: set path: ./file.pdf or url: https://… (cached once); omit for assist-only`,
-      );
+      lines.push(`    # Auto-upload (omit source for headed assist-only):`);
+      lines.push(`    # source:`);
+      lines.push(`    #   type: local            # path: ./file.pdf`);
+      lines.push(`    #   # type: gdrive         # id: <DriveId>  OR  link: https://drive.google.com/file/d/…/view`);
+      lines.push(`    #   # type: remote         # url: https://…  (+ optional maxBytes)`);
       if (q.accept.length) {
         lines.push(
           `    accept: [${q.accept.map((a) => yamlQuote(a)).join(", ")}]`,
         );
       } else {
-        lines.push(`    # accept: [pdf]  # or image, video, .png, …`);
+        lines.push(`    # accept: [pdf]  # or document, image, .png, …`);
       }
+      lines.push(`    # maxBytes: 10485760  # optional size gate (remote/gdrive)`);
       continue;
     }
 
