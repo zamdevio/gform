@@ -28,6 +28,13 @@ export function extractResolvedAnswers(config: FormConfig): ResolvedAnswer[] {
           values: [...step.values],
         });
         break;
+      case "file":
+        out.push({
+          action: step.action,
+          question: step.question,
+          value: step.path ?? step.url ?? "(assist)",
+        });
+        break;
       default:
         break;
     }
@@ -137,13 +144,21 @@ export function stepSummary(step: Step, index: number): string {
         ? ` pool=${step.pool.length}`
         : "pools" in step && step.pools?.length
           ? ` pools=${step.pools.length}`
-          : "";
+          : "urls" in step && step.urls?.length
+            ? ` urls=${step.urls.length}`
+            : "";
     const val =
-      "value" in step
-        ? ` = ${String(step.value).slice(0, 40)}`
-        : "values" in step
-          ? ` = [${step.values.join(", ").slice(0, 40)}]`
-          : "";
+      step.action === "file"
+        ? step.path
+          ? ` = ${String(step.path).slice(0, 40)}`
+          : step.url
+            ? ` = ${String(step.url).slice(0, 40)}`
+            : " = (assist)"
+        : "value" in step
+          ? ` = ${String(step.value).slice(0, 40)}`
+          : "values" in step
+            ? ` = [${step.values.join(", ").slice(0, 40)}]`
+            : "";
     return `${n}. ${step.action} — ${step.question}${val}${pool}`;
   }
   if (step.action === "wait") return `${n}. wait ${step.ms}ms`;

@@ -1,4 +1,17 @@
-export type { FormConfig, FormOptions, Step, LookupOptions } from "./config/index.js";
+export type {
+  FormConfig,
+  FormOptions,
+  Step,
+  LookupOptions,
+} from "./config/index.js";
+export type {
+  ContentSourceKind,
+  ContentStatus,
+  ArtifactContentEntry,
+  ResolvedContent,
+  AcceptMatchResult,
+  ContentVerifyVerdict,
+} from "./content/index.js";
 export type {
   SubmitOutcomeKind,
   SubmitResult,
@@ -44,6 +57,9 @@ export type {
   FormModel,
   FormInspection,
   ParseFormModelInput,
+  FormFetchGate,
+  FormFetchMeta,
+  InspectFormOpts,
 } from "./inspect/index.js";
 export type {
   BrowserSession,

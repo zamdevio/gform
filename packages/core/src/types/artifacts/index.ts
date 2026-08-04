@@ -1,3 +1,7 @@
+import type { ArtifactContentEntry } from "../content/index.js";
+
+export type { ArtifactContentEntry };
+
 export type RunStatus =
   | "success"
   | "failed"
@@ -58,6 +62,8 @@ export type RunManifest = {
   /** Signature of options.unique.fields values (for history collision checks). */
   uniqueSignature?: string;
   effective?: Record<string, unknown>;
+  /** Files resolved/copied for `file` steps (`content/` under the artifact). */
+  content?: ArtifactContentEntry[];
   /** Frozen source form YAML snapshot (when available). */
   config?: ArtifactConfigRef;
   paths?: {

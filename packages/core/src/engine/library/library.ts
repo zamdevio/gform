@@ -13,9 +13,12 @@ import { basename, join, resolve } from "node:path";
 import { parseDocument } from "yaml";
 import { stampFormYaml } from "../../config/header.js";
 import { loadFormConfig, resolveFormPath } from "../../config/load.js";
-import type { LookupOptions } from "../../types/config/index.js";
+import type { FormConfig, LookupOptions } from "../../types/config/index.js";
 import { ConfigError } from "../../utils/errors.js";
+import { logger } from "../../utils/logger.js";
 import { assertZipPoolLengths } from "../run/variants.js";
+import { isFileStep, verifyFormContent } from "../../content/index.js";
+import { inspectFormUrl } from "../inspect/inspect.js";
 import {
   ensureGformLayout,
   formsLibraryDir,
@@ -135,19 +138,54 @@ export function addFormToLibrary(opts: {
   return { name, path: dest };
 }
 
-export function verifyForm(
+export async function verifyForm(
   target: string | undefined,
   lookup: LookupOptions = {},
-): Array<{ name: string; path: string; ok: boolean; error?: string }> {
+): Promise<
+  Array<{
+    name: string;
+    path: string;
+    ok: boolean;
+    error?: string;
+    content?: Array<{ question: string; ok: boolean; error?: string }>;
+  }>
+> {
   ensureGformLayout();
-  const results: Array<{ name: string; path: string; ok: boolean; error?: string }> = [];
+  const results: Array<{
+    name: string;
+    path: string;
+    ok: boolean;
+    error?: string;
+    content?: Array<{ question: string; ok: boolean; error?: string }>;
+  }> = [];
+
+  const checkOne = async (path: string, nameHint: string) => {
+    try {
+      const config = loadFormConfig(path, lookup);
+      assertZipPoolLengths(config);
+      const contentRows = await verifyFormFileSteps(config);
+      const contentFail = contentRows.find((c) => !c.ok);
+      results.push({
+        name: config.name,
+        path,
+        ok: !contentFail,
+        error: contentFail?.error,
+        content: contentRows,
+      });
+    } catch (error) {
+      results.push({
+        name: nameHint,
+        path,
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  };
 
   if (target) {
     try {
       const path = resolveFormPath(target, lookup);
-      const config = loadFormConfig(path, lookup);
-      assertZipPoolLengths(config);
-      results.push({ name: config.name, path, ok: true });
+      await checkOne(path, target);
     } catch (error) {
       results.push({
         name: target,
@@ -163,21 +201,56 @@ export function verifyForm(
   if (!existsSync(lib)) return results;
   for (const file of readdirSync(lib)) {
     if (!/\.ya?ml$/i.test(file) || file.startsWith("_")) continue;
-    const path = join(lib, file);
-    try {
-      const config = loadFormConfig(path);
-      assertZipPoolLengths(config);
-      results.push({ name: config.name, path, ok: true });
-    } catch (error) {
-      results.push({
-        name: file,
-        path,
-        ok: false,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
+    await checkOne(join(lib, file), file);
   }
   return results;
+}
+
+async function verifyFormFileSteps(config: FormConfig): Promise<
+  Array<{ question: string; ok: boolean; error?: string }>
+> {
+  if (!config.steps.some(isFileStep)) return [];
+
+  let liveAcceptByQuestion: Record<string, string[]> | undefined;
+  const needsLive = config.steps.some(
+    (s) => isFileStep(s) && (!s.accept || s.accept.length === 0),
+  );
+  if (needsLive) {
+    logger.notice(`content · inspect form for file accept… (${config.url})`);
+    try {
+      const inspection = await inspectFormUrl(config.url);
+      liveAcceptByQuestion = Object.fromEntries(
+        inspection.questions
+          .filter((q) => q.type === "file_upload" && q.accept.length)
+          .map((q) => [q.title, q.accept]),
+      );
+      if (liveAcceptByQuestion && Object.keys(liveAcceptByQuestion).length) {
+        logger.notice(
+          `content · inspect form · file accept: ${Object.entries(liveAcceptByQuestion)
+            .map(([q, a]) => `${q}=[${a.join(",")}]`)
+            .join("; ")}`,
+        );
+      } else {
+        logger.notice(
+          "content · inspect form · no file accept metadata (any/YAML only)",
+        );
+      }
+    } catch (error) {
+      logger.warn(
+        `content · inspect form failed — verifying with YAML accept only (${error instanceof Error ? error.message : String(error)})`,
+      );
+    }
+  }
+
+  const verdicts = await verifyFormContent({
+    config,
+    liveAcceptByQuestion,
+  });
+  return verdicts.map((v) => ({
+    question: v.question,
+    ok: v.ok,
+    error: v.error,
+  }));
 }
 
 export function previewLibraryForms(): Array<{

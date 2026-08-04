@@ -107,6 +107,25 @@ export const stepSchema = z.discriminatedUnion("action", [
     message: z.string().optional(),
   }),
   baseStep.extend({
+    action: z.literal("file"),
+    question: z.string().min(1),
+    /** Local filesystem path (optional when assist-only). */
+    path: formStringMin1.optional(),
+    /** Remote HTTP(S) URL — fetched once into content cache. */
+    url: z.url().optional(),
+    /** Local path pool for variantMode rotate|random|zip. */
+    pool: poolSchema,
+    /** Remote URL pool (same variant rules as pool). */
+    urls: z.array(z.url()).min(1).optional(),
+    /**
+     * Allowed categories / mimes / extensions (e.g. pdf, image, .png).
+     * Overrides live Forms categories when set.
+     */
+    accept: z.array(z.string().min(1)).optional(),
+    /** Assist message when falling back to human upload. */
+    message: z.string().optional(),
+  }),
+  baseStep.extend({
     action: z.literal("wait"),
     ms: z.number().int().nonnegative().default(1000),
   }),

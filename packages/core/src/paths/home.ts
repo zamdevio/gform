@@ -63,6 +63,11 @@ export function stateDir(home = getGformHome()): string {
   return join(home, "state");
 }
 
+/** Remote/local file content cache (`content/` module). */
+export function contentCacheDir(home = getGformHome()): string {
+  return join(home, "cache", "files");
+}
+
 export function versionStateFile(home = getGformHome()): string {
   return join(stateDir(home), "version.json");
 }
@@ -77,6 +82,7 @@ export function ensureGformLayout(home = getGformHome()): void {
     artifactsDir(home),
     browsersDir(home),
     stateDir(home),
+    contentCacheDir(home),
   ]) {
     mkdirSync(dir, { recursive: true });
   }

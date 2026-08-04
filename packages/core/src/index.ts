@@ -5,6 +5,12 @@ export type {
   FormOptions,
   Step,
   LookupOptions,
+  ContentSourceKind,
+  ContentStatus,
+  ArtifactContentEntry,
+  ResolvedContent,
+  AcceptMatchResult,
+  ContentVerifyVerdict,
   SubmitOutcomeKind,
   SubmitResult,
   SubmitClassifyOptions,
@@ -118,9 +124,23 @@ export {
   browsersDir,
   browsersDefaultFile,
   stateDir,
+  contentCacheDir,
   versionStateFile,
   safeSegment,
 } from "./paths/home.js";
+
+export {
+  matchAccept,
+  effectiveAccept,
+  normalizeAcceptToken,
+  sniffMime,
+  sha256Hex,
+  resolveContent,
+  verifyFormContent,
+  verifyFileStep,
+  isFileStep,
+  persistArtifactContent,
+} from "./content/index.js";
 
 // Utils
 export {

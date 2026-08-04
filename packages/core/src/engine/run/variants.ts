@@ -16,7 +16,17 @@ function applyTemplate(value: string, runIndex: number): string {
 }
 
 function stepPoolLength(step: Step): number | undefined {
-  if (step.action === "radio" || step.action === "text" || step.action === "select") {
+  if (
+    step.action === "radio" ||
+    step.action === "text" ||
+    step.action === "select" ||
+    step.action === "file"
+  ) {
+    if (step.action === "file") {
+      if (step.pool?.length) return step.pool.length;
+      if (step.urls?.length) return step.urls.length;
+      return undefined;
+    }
     return step.pool?.length ? step.pool.length : undefined;
   }
   if (step.action === "checkbox") {
@@ -100,6 +110,35 @@ function resolveStep(step: Step, runIndex: number, mode: VariantMode): Step {
         ...step,
         values: values.map((v) => applyTemplate(v, runIndex)),
         pools: undefined,
+      };
+    }
+    case "file": {
+      const pool = step.pool;
+      const urls = step.urls;
+      if (pool && pool.length > 0) {
+        const raw = pool[pickIndex(pool.length, runIndex, mode)]!;
+        return {
+          ...step,
+          path: applyTemplate(raw, runIndex),
+          pool: undefined,
+          urls: undefined,
+          url: undefined,
+        };
+      }
+      if (urls && urls.length > 0) {
+        const raw = urls[pickIndex(urls.length, runIndex, mode)]!;
+        return {
+          ...step,
+          url: applyTemplate(raw, runIndex),
+          urls: undefined,
+          pool: undefined,
+          path: undefined,
+        };
+      }
+      return {
+        ...step,
+        path: step.path ? applyTemplate(step.path, runIndex) : step.path,
+        url: step.url ? applyTemplate(step.url, runIndex) : step.url,
       };
     }
     default:
