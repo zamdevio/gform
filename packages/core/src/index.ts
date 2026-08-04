@@ -143,6 +143,10 @@ export {
   verifyFileStep,
   isFileStep,
   persistArtifactContent,
+  parseDriveFileId,
+  fileStepHasSource,
+  effectiveFileSource,
+  resolveConfiguredFileSource,
   fetchDriveFile,
 } from "./content/index.js";
 

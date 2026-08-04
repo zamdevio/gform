@@ -106,25 +106,60 @@ export const stepSchema = z.discriminatedUnion("action", [
     /** Shown when waiting for the operator (file pickers, manual fields, etc.). */
     message: z.string().optional(),
   }),
-  baseStep.extend({
-    action: z.literal("file"),
-    question: z.string().min(1),
-    /** Local filesystem path (optional when assist-only). */
-    path: formStringMin1.optional(),
-    /** Remote HTTP(S) URL — fetched once into content cache. */
-    url: z.url().optional(),
-    /** Local path pool for variantMode rotate|random|zip. */
-    pool: poolSchema,
-    /** Remote URL pool (same variant rules as pool). */
-    urls: z.array(z.url()).min(1).optional(),
-    /**
-     * Allowed categories / mimes / extensions (e.g. pdf, image, .png).
-     * Overrides live Forms categories when set.
-     */
-    accept: z.array(z.string().min(1)).optional(),
-    /** Assist message when falling back to human upload. */
-    message: z.string().optional(),
-  }),
+  baseStep
+    .extend({
+      action: z.literal("file"),
+      question: z.string().min(1),
+      /**
+       * Source descriptor. When set, run auto-applies it (no assist unless apply
+       * fails and headed+TTY). Omit for headed assist-only.
+       */
+      source: z
+        .discriminatedUnion("type", [
+          z.object({
+            type: z.literal("local"),
+            path: formStringMin1,
+          }),
+          z
+            .object({
+              type: z.literal("gdrive"),
+              /** Drive file id (from share link or Forms chip data-id). */
+              id: formStringMin1.optional(),
+              /** Full Drive/Docs open link — id is parsed when `id` omitted. */
+              link: z.string().min(1).optional(),
+            })
+            .superRefine((v, ctx) => {
+              if (!v.id?.trim() && !v.link?.trim()) {
+                ctx.addIssue({
+                  code: "custom",
+                  message: "gdrive source needs id: or link:",
+                });
+              }
+            }),
+          z.object({
+            type: z.literal("remote"),
+            url: z.url(),
+          }),
+        ])
+        .optional(),
+      /** Local path pool for variantMode rotate|random|zip → source.type=local. */
+      pool: poolSchema,
+      /** Remote URL pool (same variant rules) → source.type=remote. */
+      urls: z.array(z.url()).min(1).optional(),
+      /**
+       * Allowed categories / mimes / extensions (e.g. pdf, image, .png).
+       * Overrides live Forms categories when set.
+       */
+      accept: z.array(z.string().min(1)).optional(),
+      /**
+       * Max download / file size in bytes (remote + gdrive). When omitted,
+       * only mime/accept checks run unless live Forms max is known later.
+       */
+      maxBytes: z.number().int().positive().optional(),
+      /** Assist message when falling back to human upload. */
+      message: z.string().optional(),
+    })
+    .strict(),
   baseStep.extend({
     action: z.literal("wait"),
     ms: z.number().int().nonnegative().default(1000),

@@ -24,3 +24,61 @@ describe("formConfigSchema coerce", () => {
     });
   });
 });
+
+describe("file source", () => {
+  const base = {
+    name: "docs",
+    url: "https://docs.google.com/forms/d/e/x/viewform",
+  };
+
+  it("accepts source.type local|gdrive|remote", () => {
+    const id = "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms";
+    for (const source of [
+      { type: "local" as const, path: "./a.pdf" },
+      { type: "gdrive" as const, id },
+      {
+        type: "gdrive" as const,
+        link: `https://drive.google.com/file/d/${id}/view`,
+      },
+      { type: "gdrive" as const, id, link: `https://drive.google.com/file/d/${id}/view` },
+      { type: "remote" as const, url: "https://example.com/a.pdf" },
+    ]) {
+      const parsed = formConfigSchema.parse({
+        ...base,
+        steps: [
+          { action: "file", question: "Doc", source, accept: ["pdf"], maxBytes: 1000 },
+          { action: "submit" },
+        ],
+      });
+      expect(parsed.steps[0]).toMatchObject({ action: "file", source });
+    }
+  });
+
+  it("rejects gdrive without id or link", () => {
+    expect(() =>
+      formConfigSchema.parse({
+        ...base,
+        steps: [
+          { action: "file", question: "Doc", source: { type: "gdrive" } },
+          { action: "submit" },
+        ],
+      }),
+    ).toThrow();
+  });
+
+  it("rejects bare path/url (use source:)", () => {
+    expect(() =>
+      formConfigSchema.parse({
+        ...base,
+        steps: [
+          {
+            action: "file",
+            question: "Doc",
+            path: "./a.pdf",
+          },
+          { action: "submit" },
+        ],
+      }),
+    ).toThrow();
+  });
+});

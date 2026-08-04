@@ -1,0 +1,202 @@
+import type { APIRequestContext } from "playwright";
+import type { Step } from "../types/config/index.js";
+import type { ResolvedContent } from "../types/content/index.js";
+import { GformError } from "../utils/errors.js";
+import { logger } from "../utils/logger.js";
+import { matchAccept } from "./accept.js";
+import { resolveContent } from "./resolve.js";
+import { fetchDriveFile } from "./drive/index.js";
+
+export type FileSourceType = "local" | "gdrive" | "remote";
+
+export type EffectiveFileSource =
+  | { type: "local"; path: string }
+  | { type: "gdrive"; id: string; link?: string }
+  | { type: "remote"; url: string };
+
+/**
+ * Parse a Drive file id from common share / open / uc URLs.
+ * Returns null when the string is not a recognized Drive file link.
+ */
+export function parseDriveFileId(linkOrId: string): string | null {
+  const raw = linkOrId.trim();
+  if (!raw) return null;
+  // Bare id (no slashes / query)
+  if (/^[A-Za-z0-9_-]{10,}$/.test(raw) && !/[/:?]/.test(raw)) {
+    return raw;
+  }
+  try {
+    const u = new URL(raw);
+    const host = u.hostname.toLowerCase();
+    if (!host.includes("google.com") && !host.includes("googleapis.com")) {
+      return null;
+    }
+    const fromPath = u.pathname.match(/\/file\/d\/([^/]+)/)?.[1];
+    if (fromPath) return fromPath;
+    const fromOpen = u.pathname.match(/\/open/)
+      ? u.searchParams.get("id")
+      : null;
+    if (fromOpen) return fromOpen;
+    const idParam = u.searchParams.get("id");
+    if (idParam && /\/uc\b|export=download|drive\.google/.test(raw)) {
+      return idParam;
+    }
+    // docs.google.com/document|spreadsheets|presentation — not binary Drive files
+    if (/\/(document|spreadsheets|presentation)\//.test(u.pathname)) {
+      return null;
+    }
+    return idParam;
+  } catch {
+    return null;
+  }
+}
+
+/** True when the step has a configured auto-upload source (not assist-only). */
+export function fileStepHasSource(
+  step: Extract<Step, { action: "file" }>,
+): boolean {
+  if (step.source) {
+    if (step.source.type === "local") return Boolean(step.source.path?.trim());
+    if (step.source.type === "remote") return Boolean(step.source.url?.trim());
+    if (step.source.type === "gdrive") {
+      return Boolean(step.source.id?.trim() || step.source.link?.trim());
+    }
+  }
+  return Boolean(step.pool?.length || step.urls?.length);
+}
+
+/**
+ * Normalize YAML `source:` (or pool/urls after variant resolve) into one source.
+ */
+export function effectiveFileSource(
+  step: Extract<Step, { action: "file" }>,
+): EffectiveFileSource | null {
+  if (step.source) {
+    if (step.source.type === "local") {
+      return { type: "local", path: step.source.path.trim() };
+    }
+    if (step.source.type === "remote") {
+      return { type: "remote", url: step.source.url.trim() };
+    }
+    const id =
+      step.source.id?.trim() ||
+      (step.source.link ? parseDriveFileId(step.source.link) : null);
+    if (!id) {
+      throw new GformError(
+        `file "${step.question}": gdrive source needs a valid id: or link: (could not parse Drive file id)`,
+      );
+    }
+    return {
+      type: "gdrive",
+      id,
+      link: step.source.link?.trim(),
+    };
+  }
+
+  // Pools before variant resolve — smoke first slot
+  if (step.pool?.length) {
+    return { type: "local", path: step.pool[0]!.trim() };
+  }
+  if (step.urls?.length) {
+    return { type: "remote", url: step.urls[0]! };
+  }
+  return null;
+}
+
+export type ResolveFileSourceOpts = {
+  step: Extract<Step, { action: "file" }>;
+  liveAccept?: string[];
+  /** Required for gdrive downloads. */
+  request?: APIRequestContext;
+  cwd?: string;
+  home?: string;
+};
+
+/**
+ * Resolve configured file source to on-disk bytes with mime/size gates.
+ * Logs each internal decision for operators / agents.
+ */
+export async function resolveConfiguredFileSource(
+  opts: ResolveFileSourceOpts,
+): Promise<ResolvedContent> {
+  const { step } = opts;
+  const effective = effectiveFileSource(step);
+  if (!effective) {
+    throw new GformError(
+      `file "${step.question}": no source (use source.type local|gdrive|remote, or assist-only)`,
+    );
+  }
+
+  logger.notice(
+    `content · decide · "${step.question}" · apply source.type=${effective.type}`,
+    { contentDecide: "apply", sourceType: effective.type },
+  );
+
+  let resolved: ResolvedContent;
+  if (effective.type === "local") {
+    resolved = await resolveContent({
+      path: effective.path,
+      cwd: opts.cwd,
+      home: opts.home,
+    });
+  } else if (effective.type === "remote") {
+    resolved = await resolveContent({
+      url: effective.url,
+      cwd: opts.cwd,
+      home: opts.home,
+    });
+  } else {
+    if (!opts.request) {
+      throw new GformError(
+        `file "${step.question}": gdrive source needs a live browser session (run with --auth / headed). Re-run with --auth after gform auth create.`,
+      );
+    }
+    resolved = await fetchDriveFile({
+      fileId: effective.id,
+      request: opts.request,
+      home: opts.home,
+    });
+  }
+
+  const match = matchAccept({
+    mime: resolved.mime,
+    filename: resolved.filename,
+    yamlAccept: step.accept,
+    liveAccept: opts.liveAccept,
+  });
+  if (!match.ok) {
+    logger.warn(
+      `content · decide · "${step.question}" · mime reject · ${resolved.mime} · ${match.reason}`,
+      { contentDecide: "mime-fail" },
+    );
+    throw new GformError(
+      `file "${step.question}": ${match.reason ?? "mime mismatch"}`,
+    );
+  }
+  logger.notice(
+    `content · decide · "${step.question}" · mime ok · ${resolved.mime}` +
+      (step.accept?.length || opts.liveAccept?.length
+        ? ` · accept=[${(step.accept ?? opts.liveAccept ?? []).join(",")}]`
+        : " · accept=any"),
+    { contentDecide: "mime-ok", mime: resolved.mime },
+  );
+
+  const maxBytes = step.maxBytes;
+  if (maxBytes != null && resolved.bytes > maxBytes) {
+    logger.warn(
+      `content · decide · "${step.question}" · size reject · ${resolved.bytes}B > maxBytes=${maxBytes}`,
+      { contentDecide: "size-fail" },
+    );
+    throw new GformError(
+      `file "${step.question}": ${resolved.bytes} bytes exceeds maxBytes=${maxBytes}`,
+    );
+  }
+  if (maxBytes != null) {
+    logger.notice(
+      `content · decide · "${step.question}" · size ok · ${resolved.bytes}B ≤ ${maxBytes}`,
+      { contentDecide: "size-ok", bytes: resolved.bytes, maxBytes },
+    );
+  }
+
+  return resolved;
+}

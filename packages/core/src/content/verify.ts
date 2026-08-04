@@ -9,21 +9,17 @@ import type {
 import type { FormConfig, Step } from "../types/config/index.js";
 import { logger } from "../utils/logger.js";
 import { matchAccept } from "./accept.js";
-import { resolveContent } from "./resolve.js";
+import {
+  fileStepHasSource,
+  resolveConfiguredFileSource,
+} from "./source.js";
+
+export { fileStepHasSource } from "./source.js";
 
 export function isFileStep(
   step: Step,
 ): step is Extract<Step, { action: "file" }> {
   return step.action === "file";
-}
-
-export function fileStepHasSource(step: Extract<Step, { action: "file" }>): boolean {
-  return Boolean(
-    (step.path && step.path.trim()) ||
-      (step.url && step.url.trim()) ||
-      step.pool?.length ||
-      step.urls?.length,
-  );
 }
 
 /** Copy resolved content into `artifacts/<id>/content/` and build a manifest row. */
@@ -53,8 +49,9 @@ export function persistArtifactContent(opts: {
 }
 
 /**
- * Verify one file step: resolve + mime match.
+ * Verify one file step: resolve + mime (+ maxBytes) match.
  * `liveAcceptByQuestion` maps question title → Forms accept categories.
+ * Note: gdrive verify without a browser request only checks schema / assist-only.
  */
 export async function verifyFileStep(opts: {
   step: Extract<Step, { action: "file" }>;
@@ -70,7 +67,7 @@ export async function verifyFileStep(opts: {
 
   if (!fileStepHasSource(step)) {
     notices.push(
-      `content · ${step.question} · no path/url (assist-only at run)`,
+      `content · ${step.question} · no source (assist-only at run)`,
     );
     logger.notice(notices[0]!, { contentVerify: "assist-only" });
     return {
@@ -81,51 +78,36 @@ export async function verifyFileStep(opts: {
     };
   }
 
-  const sourceUrl = step.url?.trim();
-  const sourcePath = step.path?.trim();
+  if (step.source?.type === "gdrive") {
+    notices.push(
+      `content · ${step.question} · gdrive — full fetch needs run --auth (verify checks config only)`,
+    );
+    logger.notice(notices[notices.length - 1]!, {
+      contentVerify: "gdrive-deferred",
+    });
+    return {
+      question: step.question,
+      ok: true,
+      accept: step.accept ?? live,
+      notices,
+    };
+  }
+
   try {
-    if (sourceUrl) {
-      notices.push(`content · resolve ${sourceUrl}`);
-    }
-    const resolved = await resolveContent({
-      path: sourcePath,
-      url: sourceUrl,
+    const resolved = await resolveConfiguredFileSource({
+      step,
+      liveAccept: live,
       cwd: opts.cwd,
       home: opts.home,
     });
     notices.push(
       `content · ${step.question} · ${resolved.mime} · sha256:${resolved.sha256.slice(0, 12)}…`,
     );
-
     if (live?.length) {
       notices.push(
         `content · accept live=[${live.join(",")}] yaml=[${(step.accept ?? []).join(",") || "—"}]`,
       );
     }
-
-    const match = matchAccept({
-      mime: resolved.mime,
-      filename: resolved.filename,
-      yamlAccept: step.accept,
-      liveAccept: live,
-    });
-
-    if (!match.ok) {
-      const error = match.reason ?? "mime mismatch";
-      logger.error(`content · ${step.question} · ${error}`, {
-        contentVerify: "fail",
-      });
-      return {
-        question: step.question,
-        ok: false,
-        source: resolved.source,
-        mime: resolved.mime,
-        accept: step.accept ?? live,
-        error,
-        notices,
-      };
-    }
-
     logger.notice(
       `content · ${step.question} · ${resolved.mime} matches accept`,
       { contentVerify: "ok" },
@@ -162,15 +144,23 @@ export async function verifyFormContent(opts: {
   const out: ContentVerifyVerdict[] = [];
   for (const step of opts.config.steps) {
     if (!isFileStep(step)) continue;
-    // Prefer resolved path/url on step; for pooled steps verify first slot as smoke
+    // Pooled steps: smoke-verify first slot as concrete source
     const concrete =
-      step.pool?.length || step.urls?.length
+      step.pool?.length
         ? {
             ...step,
-            path: step.path ?? step.pool?.[0],
-            url: step.url ?? step.urls?.[0],
+            source: { type: "local" as const, path: step.pool[0]! },
+            pool: undefined,
+            urls: undefined,
           }
-        : step;
+        : step.urls?.length
+          ? {
+              ...step,
+              source: { type: "remote" as const, url: step.urls[0]! },
+              pool: undefined,
+              urls: undefined,
+            }
+          : step;
     out.push(
       await verifyFileStep({
         step: concrete,

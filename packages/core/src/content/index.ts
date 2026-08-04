@@ -16,8 +16,14 @@ export {
 } from "./cache.js";
 export { resolveContent } from "./resolve.js";
 export {
-  isFileStep,
+  parseDriveFileId,
   fileStepHasSource,
+  effectiveFileSource,
+  resolveConfiguredFileSource,
+} from "./source.js";
+export type { EffectiveFileSource, FileSourceType } from "./source.js";
+export {
+  isFileStep,
   persistArtifactContent,
   verifyFileStep,
   verifyFormContent,

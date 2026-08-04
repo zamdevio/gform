@@ -17,7 +17,7 @@ const FORM_YAML_HEADER_LINES = [
   `# agents — ${docsPageUrl("agents")}`,
   "# options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random|zip",
   "# steps: text|radio|checkbox|select|file|next|back|submit|pause|wait (+ pool/pools/urls, note)",
-  "# file: path|url (+ accept); remote cached under $GFORM_HOME/cache/files",
+  "# file: source.type local|gdrive|remote (+ accept/maxBytes); cache $GFORM_HOME/cache/files",
   "# gform verify <form>  ·  show <form>  ·  edit <form> --ask  ·  run <form>",
 ] as const;
 
