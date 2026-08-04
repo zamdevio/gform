@@ -22,3 +22,8 @@ export {
   verifyFileStep,
   verifyFormContent,
 } from "./verify.js";
+export {
+  driveCacheSource,
+  driveDownloadUrl,
+  fetchDriveFile,
+} from "./drive/index.js";

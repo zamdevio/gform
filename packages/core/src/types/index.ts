@@ -11,6 +11,8 @@ export type {
   ResolvedContent,
   AcceptMatchResult,
   ContentVerifyVerdict,
+  FormsFileChip,
+  FileAttachSniff,
 } from "./content/index.js";
 export type {
   SubmitOutcomeKind,

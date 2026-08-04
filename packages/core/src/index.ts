@@ -143,6 +143,7 @@ export {
   verifyFileStep,
   isFileStep,
   persistArtifactContent,
+  fetchDriveFile,
 } from "./content/index.js";
 
 // Utils

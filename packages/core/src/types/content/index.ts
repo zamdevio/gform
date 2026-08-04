@@ -1,5 +1,5 @@
 /** Manifest / verify status for one resolved file used by a `file` step. */
-export type ContentSourceKind = "local" | "remote";
+export type ContentSourceKind = "local" | "remote" | "drive";
 
 export type ContentStatus =
   | "uploaded"
@@ -22,7 +22,7 @@ export type ArtifactContentEntry = {
   status: ContentStatus;
 };
 
-/** Resolved bytes ready for upload / verify (from local path or cache). */
+/** Resolved bytes ready for upload / verify (from local path, cache, or Drive). */
 export type ResolvedContent = {
   absolutePath: string;
   source: string;
@@ -54,3 +54,17 @@ export type ContentVerifyVerdict = {
   error?: string;
   notices: string[];
 };
+
+/** Chip metadata from Google Forms "Selected files" list (My Drive / upload). */
+export type FormsFileChip = {
+  filename?: string;
+  mime?: string;
+  driveId?: string;
+  viewLink?: string;
+};
+
+/** Result of sniffing whether a file question has an attachment. */
+export type FileAttachSniff = {
+  attached: boolean;
+  via?: string;
+} & FormsFileChip;

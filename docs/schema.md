@@ -105,7 +105,7 @@ Every step may include optional `note` (docs only — ignored by fill).
   accept: [image]
 ```
 
-Omit `path`/`url` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected as **assisted** with filename metadata when possible; **bytes are not copied from the DOM** (no File path). Persisting a Drive file would need a separate authenticated download (not shipped). Local `path:`/`url:` copies into `artifacts/<id>/content/`. Status on `gform run show`: **uploaded** / **assisted** / **skipped**.
+Omit `path`/`url` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected via the Forms **Selected files** list (`data-id` chip). When possible, gform fetches bytes with the signed-in session into `artifacts/<id>/content/`; otherwise metadata-only. Local `path:`/`url:` always copy into `content/`. Status on `gform run show`: **uploaded** / **assisted** / **skipped**.
 
 ### Pools
 

@@ -16,7 +16,9 @@ import { escapeRegex, splitQuestionTitle } from "./question.js";
 import { matchAccept } from "../../content/accept.js";
 import { resolveContent } from "../../content/resolve.js";
 import { persistArtifactContent, fileStepHasSource } from "../../content/verify.js";
-import { matchFilenameWithExt, matchTruncatedFilename, createFileAttachSniffer } from "./file-attach.js";
+import { fetchDriveFile } from "../../content/drive/index.js";
+import { createFileAttachSniffer } from "./file-attach.js";
+import type { FileAttachSniff } from "../../types/content/index.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
@@ -513,45 +515,100 @@ async function trySetInputFiles(
 async function inspectFileAttachment(
   page: Page,
   question: string,
-): Promise<{ attached: boolean; filename?: string; via?: string }> {
+): Promise<FileAttachSniff> {
   try {
-    // Prefer a page-scoped DOM sniff — questionBlock xpath can miss Drive chips.
-    const sniffed = await page
-      .evaluate(createFileAttachSniffer(), question)
-      .catch(() => ({ attached: false as const }));
-    if (sniffed.attached) return sniffed;
-
-    // Last resort: Playwright locators on the question block
-    const block = await questionBlock(page, question).catch(() => null);
-    if (!block) return { attached: false };
-
-    const remove = block.locator(
-      [
-        '[aria-label*="Remove" i]',
-        '[aria-label*="Delete" i]',
-        '[aria-label*="Clear" i]',
-        'button:text-is("×")',
-        'button:text-is("✕")',
-      ].join(", "),
-    );
-    if ((await remove.count()) > 0) {
-      return { attached: true, via: "remove-locator" };
-    }
-
-    const text = ((await block.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
-    const withExt = matchFilenameWithExt(text);
-    if (withExt) {
-      return { attached: true, filename: withExt, via: "block-ext" };
-    }
-    const trunc = matchTruncatedFilename(text);
-    if (trunc) {
-      return { attached: true, filename: trunc, via: "block-trunc" };
-    }
-
-    return { attached: false };
+    return await page.evaluate(createFileAttachSniffer(), question);
   } catch {
     return { attached: false };
   }
+}
+
+async function persistAssistedFile(opts: {
+  page: Page;
+  step: Extract<Step, { action: "file" }>;
+  attached: FileAttachSniff;
+  resolvedForPersist?: Awaited<ReturnType<typeof resolveContent>>;
+  live?: string[];
+  runDir?: string;
+  onContent?: StepRunOptions["onContent"];
+}): Promise<void> {
+  const { attached, step, live } = opts;
+  const nameBit = attached.filename ? ` · ${attached.filename}` : "";
+  logger.notice(
+    `content · assisted · ${step.question}${nameBit} · via ${attached.via ?? "dom"}`,
+  );
+
+  if (opts.resolvedForPersist && opts.runDir) {
+    opts.onContent?.(
+      persistArtifactContent({
+        runDir: opts.runDir,
+        question: step.question,
+        resolved: opts.resolvedForPersist,
+        accept: step.accept ?? live,
+        status: "assisted",
+      }),
+    );
+    return;
+  }
+
+  // My Drive chip: best-effort download via signed-in session → content/
+  if (attached.driveId && opts.runDir) {
+    try {
+      const resolved = await fetchDriveFile({
+        fileId: attached.driveId,
+        filename: attached.filename,
+        mimeHint: attached.mime,
+        request: opts.page.context().request,
+      });
+      const match = matchAccept({
+        mime: resolved.mime,
+        filename: resolved.filename,
+        yamlAccept: step.accept,
+        liveAccept: live,
+      });
+      if (!match.ok) {
+        logger.warn(
+          `content · drive · mime/accept mismatch (${match.reason}) — keeping metadata only`,
+        );
+      } else {
+        opts.onContent?.(
+          persistArtifactContent({
+            runDir: opts.runDir,
+            question: step.question,
+            resolved,
+            accept: step.accept ?? live,
+            status: "assisted",
+          }),
+        );
+        return;
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      logger.warn(
+        `content · drive · fetch failed — metadata only (${msg})`,
+      );
+    }
+  } else if (!attached.driveId) {
+    logger.notice(
+      `content · no Drive id / local path to copy — metadata only; set path:/url: to persist under content/`,
+    );
+  }
+
+  opts.onContent?.({
+    question: step.question,
+    source: attached.filename
+      ? `(assist · ${attached.filename})`
+      : attached.driveId
+        ? `(assist · drive:${attached.driveId})`
+        : "(assist)",
+    sourceKind: attached.driveId ? "drive" : "local",
+    path: "",
+    sha256: "",
+    mime: attached.mime || guessMimeFromName(attached.filename),
+    bytes: 0,
+    accept: step.accept ?? live,
+    status: "assisted",
+  });
 }
 
 async function fillFileStep(
@@ -673,41 +730,15 @@ async function fillFileStep(
 
   const attached = await inspectFileAttachment(page, step.question);
   if (attached.attached) {
-    const nameBit = attached.filename ? ` · ${attached.filename}` : "";
-    logger.notice(
-      `content · assisted · ${step.question}${nameBit} · via ${attached.via ?? "dom"}`,
-    );
-    if (resolvedForPersist && options.runDir) {
-      options.onContent?.(
-        persistArtifactContent({
-          runDir: options.runDir,
-          question: step.question,
-          resolved: resolvedForPersist,
-          accept: step.accept ?? live,
-          status: "assisted",
-        }),
-      );
-    } else {
-      // Drive / in-browser pick: bytes stay in Google — record metadata only.
-      if (!resolvedForPersist) {
-        logger.notice(
-          `content · no local bytes to copy (Drive / browser pick) — metadata only; set path:/url: to persist under content/`,
-        );
-      }
-      options.onContent?.({
-        question: step.question,
-        source: attached.filename
-          ? `(assist · ${attached.filename})`
-          : "(assist)",
-        sourceKind: "local",
-        path: "",
-        sha256: "",
-        mime: guessMimeFromName(attached.filename),
-        bytes: 0,
-        accept: step.accept ?? live,
-        status: "assisted",
-      });
-    }
+    await persistAssistedFile({
+      page,
+      step,
+      attached,
+      resolvedForPersist,
+      live,
+      runDir: options.runDir,
+      onContent: options.onContent,
+    });
     return;
   }
 
