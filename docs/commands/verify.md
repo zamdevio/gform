@@ -38,11 +38,12 @@ Verify is **offline** — no network, no browser. For live risk flags (captcha, 
 ## what it checks
 
 - required fields (`name`, `url`, `steps`)
-- step action types and shapes
+- step action types and shapes (including `file` `source.type` local|gdrive|remote)
 - option types and ranges
 - pool / unique field syntax
+- file content gates when a local/remote source is set (mime / `maxBytes`); **gdrive** fetch is deferred to `run --auth`
 
-It does **not** check whether answers match live form questions — that's a runtime concern.
+It does **not** check whether answers match live form questions — that's a runtime concern. File behavior map: [file-uploads](../file-uploads.md).
 
 ## gotchas
 
@@ -53,6 +54,7 @@ It does **not** check whether answers match live form questions — that's a run
 ## related
 
 - [inspect.md](./inspect.md) — live metadata and risk flags
+- [file-uploads.md](../file-uploads.md) — file source / assist / Drive
 - [add.md](./add.md) — install after verify passes
 - [run.md](./run.md) — execute
 - [edit.md](./edit.md) — fix schema issues

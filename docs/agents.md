@@ -51,10 +51,13 @@ After `gform edit … --editor …` closes, the CLI prints a pasteable **agent h
 | `options.variantMode` | `rotate` (default) · `random` · `zip` (equal-length persona rows — `gform show` previews) |
 | `options.unique` | Skip when named fields already succeeded (`batch` or `history`) |
 | `options.headed` / `repeat` | **Starters only** — CLI / `--policy` win; run intro shows source |
+| `file` + `source.type` | `local` · `gdrive` (`id` and/or `link`) · `remote` — or assist-only; see [file-uploads](./file-uploads.md) |
 
 Full shape: [schema](./schema.md). Zod truth: [schema.ts](https://github.com/zamdevio/gform/blob/main/packages/core/src/config/schema.ts). Edit command: [commands/edit](./commands/edit.md).
 
 **Ask before assuming** rotate vs random vs zip. Zip keeps `name[i]` with `email[i]` and errors if pool lengths differ — confirm with `gform show` before a big `-r`.
+
+**Ask before inventing file uploads** — auto (`source`) vs headed assist; for Drive, whether they have a file **id**, a **share link**, or want assist. Do not invent Drive picker automation.
 
 ## Auth profiles
 
@@ -149,7 +152,8 @@ Form YAML owns pools / unique / variantMode. `--policy` only bundles CLI-ish run
 - Silence errors with `-s` and then wonder why debugging is empty
 - Treat form `options.headed` as stronger than `--headed` / policy (it isn't)
 - Bypass challenges or invent selectors outside the YAML contract
+- Automate the Google Drive picker — use `source.type: gdrive` or headed assist
 
 ## Related
 
-- [guide](./guide.md) · [schema](./schema.md) · [commands/run](./commands/run.md) · [commands/edit](./commands/edit.md) · [artifacts](./artifacts.md) · [repeat](./repeat.md) · [portable](./portable.md)
+- [guide](./guide.md) · [schema](./schema.md) · [file-uploads](./file-uploads.md) · [commands/run](./commands/run.md) · [commands/edit](./commands/edit.md) · [artifacts](./artifacts.md) · [repeat](./repeat.md) · [portable](./portable.md)

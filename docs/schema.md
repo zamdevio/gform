@@ -85,27 +85,47 @@ Every step may include optional `note` (docs only — ignored by fill).
 | `checkbox` | `question`, `values[]`, optional `pools[]` | Multi-select; `pools` = one pool **per value slot** |
 | `next` / `back` | — | Multi-section navigation |
 | `submit` | — | Final submit |
-| `file` | `question`, optional `path` / `url` / `pool` / `urls` / `accept` / `message` | File upload: try `setInputFiles` when a real input exists; else headed+TTY assist. Remote `url` is fetched once into `$GFORM_HOME/cache/files`. `accept` (pdf, image, `.png`, …) overrides live Forms categories when set. Mime-checked on verify / edit / run. |
+| `file` | `question`, optional `source` (`local`\|`gdrive`\|`remote`), `pool`/`urls`, `accept`, `maxBytes`, `message` | Auto-upload when `source` set; else headed assist. Deep dive: [file-uploads](./file-uploads.md). |
 | `pause` | optional `message` | Soft-wall wait for the operator (TTY) |
 | `wait` | `ms` (default `1000`) | Sleep between steps |
 
 ### File uploads
 
+Use nested **`source:`** only — bare `path:` / `url:` on the file step are **not** accepted.
+
 ```yaml
 - action: file
   question: Resume
-  path: ./files/resume.pdf
+  source:
+    type: local
+    path: ./files/resume.pdf
+  accept: [pdf]
+  maxBytes: 10485760
+```
+
+```yaml
+- action: file
+  question: Signed PDF
+  source:
+    type: gdrive
+    # Support both — id wins if both set; link alone is parsed
+    id: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms
+    link: https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/view
   accept: [pdf]
 ```
 
 ```yaml
 - action: file
   question: Photo
-  url: https://example.com/avatar.png
+  source:
+    type: remote
+    url: https://example.com/avatar.png
   accept: [image]
 ```
 
-Omit `path`/`url` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected via the Forms **Selected files** list (`data-id` chip). When possible, gform fetches bytes with the signed-in session into `artifacts/<id>/content/`; otherwise metadata-only. Local `path:`/`url:` always copy into `content/`. Status on `gform run show`: **uploaded** / **assisted** / **skipped**.
+Omit `source` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected via the Forms **Selected files** list (`data-id` chip). When possible, gform fetches bytes with the signed-in session into `artifacts/<id>/content/`; otherwise metadata-only. Configured sources always copy into `content/` on success. Status on `gform run show`: **uploaded** / **assisted** / **skipped**.
+
+Full behavior map (decide logs, pools, chip detect, headed cheat sheet): [file-uploads](./file-uploads.md).
 
 ### Pools
 
@@ -169,6 +189,7 @@ Fail closed on unknown keys and bad types — fix YAML, do not invent fields. `v
 ## Related
 
 - [agents](./agents.md) — flags, auth, artifacts, JSON mastery
+- [file-uploads](./file-uploads.md) — file source / assist / Drive map
 - [commands/edit](./commands/edit.md) — open YAML / `--ask`
 - [commands/verify](./commands/verify.md) — CLI verify
 - [repeat](./repeat.md) — pools across repeats

@@ -13,7 +13,7 @@ On a headed TTY, soft walls pause: solve the hard bit in the window, press Enter
 | CAPTCHA / unusual traffic | Solve in browser — **no bypass** |
 | Login / permission | Sign in in browser, or use `gform auth create` + `--auth` |
 | Field validation errors after submit | Fix answers in browser |
-| File uploads | Prefer `action: file` with `path`/`url` (+ optional `accept`). Auto-set when a plain file input exists; Drive UI → headed assist. Detect via Forms **Selected files** listitem. Best-effort Drive download into `content/` using the auth session. Status: uploaded / assisted / skipped. |
+| File uploads | Prefer `action: file` with `source.type` `local` \| `gdrive` \| `remote` (+ `accept` / `maxBytes`). gdrive: `id:` and/or `link:`. Auto-set when a plain file input exists; Drive UI → headed assist. Detect via Forms **Selected files** listitem. Best-effort Drive download into `content/` using the auth session. Status: uploaded / assisted / skipped. Map: [file-uploads](./file-uploads.md). |
 | Auto-fill miss (odd widget / DOM drift) | Headed + assist: pause, fix in browser, Enter — continue the run |
 | Pause / assist-only file under headless | Fail with `assist-headed-required` + tip for `--headed` / `-ko` |
 | Manual submit while paused | Fail with `assist-advanced` — do only the asked assist, then Enter |

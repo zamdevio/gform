@@ -90,6 +90,8 @@ Main
 
 Pools still drive `--repeat` via `variantMode`. Editing a value syncs `pool[0]`.
 
+File steps: prefer `source.type` `local` | `gdrive` (`id` and/or `link`) | `remote` — or leave empty for headed assist. Full map: [file-uploads](./file-uploads.md).
+
 ### Unique field rules
 
 In YAML (or via Options → unique in `--ask`):

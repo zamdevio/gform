@@ -9,7 +9,7 @@ gform browsers                 # help (short: br)
 gform br list                  # same as browsers list
 gform browsers list            # paths, ready/found/missing, ★ default
 gform browsers check chrome    # headless launch smoke test
-gform browsers default chrome  # auth create prefers this
+gform browsers default chrome  # auth create + headed run prefer this
 gform browsers default --pick
 gform browsers default --clear
 gform browsers setup           # setup catalog for this host

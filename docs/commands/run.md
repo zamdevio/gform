@@ -13,6 +13,8 @@ gform run <form> --headed
 
 Default is **headless** (no window). Pass `--headed` (or `--policy demo|watch`) to watch. Form YAML `options.headed` / `options.repeat` are **starters**: they apply only when CLI / named `--policy` did not set them. Run intro shows the **source** (`form.yaml` vs `--headed` vs `policy demo`). If the GUI cannot open, gform warns and falls back to headless instead of dying.
 
+Headed runs prefer `gform browsers default` (e.g. Linux Chrome on WSL) — same as `auth create`. Playwright’s bundled Chromium often reports “headed” with **no visible window** on WSLg (`playwright cr` hangs the same way); set `gform browsers default chrome` if the window still doesn’t appear.
+
 `<form>` resolves by name (cwd `./forms/` then library) or as an explicit YAML path. See [portable.md](../portable.md) for lookup order.
 
 Preflight `inspect` runs automatically unless you pass `--skip-inspect`. See [inspect.md](./inspect.md) for risk flags.
@@ -89,7 +91,11 @@ gform run <form> --headed --no-assist  # fail fast on soft walls (CI)
 gform run <form>                       # headless: soft walls / assist-only files fail with tip
 ```
 
-`file` steps: set `path:` / `url:` for auto-upload when the DOM allows (bytes land in `artifacts/<id>/content/`); omit for assist-only (needs `--headed`). Drive / in-browser picks are detected as **assisted** with metadata — local bytes only when you set path/url. After assist, content status is honest: **uploaded** / **assisted** / **skipped**. Headless assist need → reason `assist-headed-required`. If you submit the form yourself during a pause → `assist-advanced` (run stops).
+`file` steps: set `source.type` to `local` | `gdrive` | `remote` for auto-upload when the DOM allows (bytes land in `artifacts/<id>/content/`); omit for assist-only (needs `--headed`). gdrive accepts **`id:` and/or `link:`** (link is parsed to an id). Drive / in-browser picks without YAML source are detected as **assisted** — local bytes when the session can fetch the chip. After assist, content status is honest: **uploaded** / **assisted** / **skipped**. Headless assist need → reason `assist-headed-required`. If you submit the form yourself during a pause → `assist-advanced` (run stops).
+
+Deep dig + decide-log map: [file-uploads](../file-uploads.md).
+
+With `--keep-open` / `-ko`, after a successful run the browser stays open for inspection. Close the window, or press **Ctrl+C** / **Ctrl+Z** — that exits cleanly (`run · ok`), not as `Interrupted (SIGINT)` / fail.
 
 Headless / non-TTY: soft walls fail with a clear tip. Use `--policy demo` or `watch` for headed debugging. Full semantics: [limitations.md](../limitations.md).
 

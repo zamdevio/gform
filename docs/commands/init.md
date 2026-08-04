@@ -31,7 +31,7 @@ Default output: `$GFORM_HOME/forms/<name>.yaml` (the global library). The form t
 | grid (multi-row) | one `radio` per row (`Title — row`) |
 | short_text / paragraph / date / time | `text` (date/time notes in comments) |
 | title | comment only |
-| file_upload | `action: file` (+ tip for `path`/`url`/`accept`) |
+| file_upload | `action: file` (commented `source:` tip + `accept`) |
 | section | `# ---` + `next` between pages |
 
 You still need real answers (or pools) for a successful submit. After a successful init, the CLI tips you toward edit:

@@ -9,7 +9,7 @@ $GFORM_HOME/artifacts/
     manifest.json
     config.yaml              # frozen source YAML for this run
     run.log
-    content/                 # only when a file step copied bytes (path/url)
+    content/                 # only when a file step copied bytes (source / path / url / Drive fetch)
     screenshots/             # only when a PNG is saved (fail / --trace)
   b7e14d90c2a81f33/          # batch parent
     batch.json

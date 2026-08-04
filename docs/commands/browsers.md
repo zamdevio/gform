@@ -1,6 +1,6 @@
 # browsers (command)
 
-Discover, probe, and configure Playwright launch browsers for `gform auth create` and headed runs.
+Discover, probe, and configure Playwright launch browsers for `gform auth create` and **headed** `gform run` (headless still uses Playwright Chromium by default).
 
 For host-specific setup notes (WSL, Linux `.deb`, status meanings), see [browsers.md](../browsers.md).
 
