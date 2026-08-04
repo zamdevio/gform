@@ -66,6 +66,15 @@ describe("artifact ids + index + restore", () => {
     expect(parseArtifactRef(`${id}:r02`)).toEqual({ id, child: "r02" });
   });
 
+  it("does not create empty screenshots/ until ensureScreenshotsDir", () => {
+    const { runDir, screenshotsDir } = createRunDir({
+      form: "contact",
+      home,
+    });
+    expect(existsSync(screenshotsDir)).toBe(false);
+    expect(screenshotsDir).toBe(join(runDir, "screenshots"));
+  });
+
   it("snapshots config.yaml and indexes by startedAt", () => {
     const src = join(home, "forms", "contact.yaml");
     writeFileSync(src, SAMPLE_YAML, "utf8");

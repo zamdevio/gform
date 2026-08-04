@@ -88,18 +88,26 @@ export function createRunDir(opts: {
   } else {
     runId = newArtifactId(home);
     runDir = join(artifactsDir(home), runId);
-    mkdirSync(runDir, { recursive: true });
-    if (opts.configPath) {
-      snapshotConfigYaml({ artifactDir: runDir, sourcePath: opts.configPath });
-    }
+  }
+
+  mkdirSync(runDir, { recursive: true });
+  if (!opts.batchDir && opts.configPath) {
+    snapshotConfigYaml({ artifactDir: runDir, sourcePath: opts.configPath });
   }
 
   const screenshotsDir = join(runDir, "screenshots");
-  mkdirSync(screenshotsDir, { recursive: true });
+  // Do not mkdir screenshots/ until a PNG is actually written (see ensureScreenshotsDir).
   const logPath = join(runDir, "run.log");
   writeFileSync(logPath, "", "utf8");
 
   return { runId, runDir, screenshotsDir, logPath };
+}
+
+/** Create `screenshots/` under a run dir only when a shot is about to be saved. */
+export function ensureScreenshotsDir(runDir: string): string {
+  const dir = join(runDir, "screenshots");
+  mkdirSync(dir, { recursive: true });
+  return dir;
 }
 
 function refreshIndexForDir(dir: string, home: string): void {
@@ -129,7 +137,8 @@ export function writeBatchManifest(batchDir: string, manifest: BatchManifest): v
 
 export function appendRunLog(logPath: string, line: string): void {
   const watch = getActiveWriteWatch();
-  watch?.warnIfMutated(logPath, "run.log");
+  // Append-only + concurrent log lines race warnIfMutated (SIGINT storms).
+  // Still note so future size *shrinks* can be noticed if we add that later.
   appendFileSync(logPath, `${line}\n`, "utf8");
   watch?.note(logPath);
 }
