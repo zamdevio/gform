@@ -104,8 +104,17 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     docs: "edit",
   },
   verify: {
-    examples: [`${CLI_NAME} verify contact`, `${CLI_NAME} ver contact`],
+    examples: [
+      `${CLI_NAME} verify contact`,
+      `${CLI_NAME} ver contact`,
+      `${CLI_NAME} verify document --check -A`,
+      `${CLI_NAME} ver document --check -A -y`,
+    ],
     related: ["inspect", "run", "edit"],
+    notes: [
+      "Offline by default (schema + local/remote content).",
+      "Live sync: --check (+ --auth for login-walled / file forms); -y applies without confirm.",
+    ],
     docs: "verify",
   },
   inspect: {

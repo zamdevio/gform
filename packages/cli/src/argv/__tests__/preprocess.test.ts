@@ -145,6 +145,12 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("doctor", "-A", "-B"))).toEqual(
       argv("doctor", "--auth", "--browser"),
     );
+    expect(preprocessArgv(argv("verify", "doc", "--check", "-A", "-y"))).toEqual(
+      argv("verify", "doc", "--check", "--auth", "--yes"),
+    );
+    expect(preprocessArgv(argv("ver", "doc", "-A", "-pr", "work"))).toEqual(
+      argv("verify", "doc", "--auth", "--profile", "work"),
+    );
   });
 
   it("expands shared -fd and -y", () => {

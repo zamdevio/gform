@@ -159,13 +159,22 @@ export function stepSummary(step: Step, index: number): string {
             : "";
     const val =
       step.action === "file"
-        ? step.source?.type === "local"
-          ? ` = ${step.source.path.slice(0, 40)}`
-          : step.source?.type === "remote"
-            ? ` = ${step.source.url.slice(0, 40)}`
-            : step.source?.type === "gdrive"
-              ? ` = gdrive:${(step.source.id ?? "link").slice(0, 32)}`
-              : " = (assist)"
+        ? (() => {
+            const src =
+              step.source?.type === "local"
+                ? ` = ${step.source.path.slice(0, 40)}`
+                : step.source?.type === "remote"
+                  ? ` = ${step.source.url.slice(0, 40)}`
+                  : step.source?.type === "gdrive"
+                    ? ` = gdrive:${(step.source.id ?? "link").slice(0, 32)}`
+                    : " = (assist)";
+            const gates = [
+              step.accept?.length ? ` accept=[${step.accept.join(",")}]` : "",
+              step.maxFiles != null ? ` maxFiles=${step.maxFiles}` : "",
+              step.maxBytes != null ? ` maxBytes=${step.maxBytes}` : "",
+            ].join("");
+            return `${src}${gates}`;
+          })()
         : "value" in step
           ? ` = ${String(step.value).slice(0, 40)}`
           : "values" in step

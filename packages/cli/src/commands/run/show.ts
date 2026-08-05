@@ -104,6 +104,7 @@ export function renderRunManifest(
       const bits = [
         style.accent(c.status),
         c.mime ? style.dim(c.mime) : undefined,
+        c.accept?.length ? style.dim(`accept [${c.accept.join(", ")}]`) : undefined,
         c.path ? linkPath(join(opts.path, c.path)) : undefined,
         c.bytes ? style.dim(`${c.bytes}B`) : undefined,
       ].filter(Boolean);

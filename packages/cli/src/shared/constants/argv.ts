@@ -103,6 +103,14 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-A": "--auth",
     "-pr": "--profile",
   },
+  verify: {
+    "-A": "--auth",
+    "-pr": "--profile",
+  },
+  ver: {
+    "-A": "--auth",
+    "-pr": "--profile",
+  },
   add: {
     "-f": "--force",
   },

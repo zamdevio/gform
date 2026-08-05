@@ -104,6 +104,19 @@ export function renderFormShow(
     const len = poolLen(step);
     const poolBit = len != null ? style.dim(` · pool×${len}`) : "";
     listing.bullet(`${summary}${poolBit}`, run);
+    if (step.action === "file") {
+      const bits = [
+        step.accept?.length ? `accept [${step.accept.join(", ")}]` : null,
+        step.maxFiles != null ? `maxFiles ${step.maxFiles}` : null,
+        step.maxBytes != null ? `maxBytes ${step.maxBytes}` : null,
+        step.source
+          ? `source ${step.source.type}`
+          : "source (assist-only)",
+      ].filter(Boolean);
+      if (bits.length) {
+        listing.detail(style.dim(bits.join(` ${style.dim("·")} `)), run);
+      }
+    }
   }
   listing.moreHidden(slice, run);
   listing.footer("show", "ok", opts.durationMs, run);

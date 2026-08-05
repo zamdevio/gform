@@ -4,6 +4,17 @@ import { linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
 import { style } from "../../shared/style.js";
 
+function formatBytes(n: number): string {
+  if (n >= 1024 * 1024 * 1024) {
+    return `${(n / (1024 * 1024 * 1024)).toFixed(n % (1024 * 1024 * 1024) === 0 ? 0 : 1)} GB`;
+  }
+  if (n >= 1024 * 1024) {
+    return `${(n / (1024 * 1024)).toFixed(n % (1024 * 1024) === 0 ? 0 : 1)} MB`;
+  }
+  if (n >= 1024) return `${Math.round(n / 1024)} KB`;
+  return `${n} B`;
+}
+
 function flagLine(
   label: string,
   value: boolean | null,
@@ -145,6 +156,21 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
       );
       if (q.options.length) {
         listing.detail(q.options.join(` ${style.dim("·")} `));
+      }
+      if (q.type === "file_upload") {
+        const bits = [
+          q.accept.length
+            ? `accept [${q.accept.join(", ")}]`
+            : "accept (unknown — set YAML or hydrate with --auth)",
+          q.maxFiles != null ? `maxFiles ${q.maxFiles}` : null,
+          q.maxBytes != null
+            ? `max ${formatBytes(q.maxBytes)} / file`
+            : null,
+        ].filter(Boolean);
+        listing.detail(style.dim(bits.join(` ${style.dim("·")} `)));
+        if (q.fileHint) {
+          listing.detail(style.dim(q.fileHint));
+        }
       }
       if (Object.keys(q.branches).length) {
         const bits = Object.entries(q.branches)

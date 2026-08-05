@@ -55,16 +55,24 @@ function stepHeading(step: Step): string {
 
 function stepAnswer(step: Step): string | undefined {
   if (step.action === "file") {
-    if (step.source?.type === "local") return truncate(step.source.path);
-    if (step.source?.type === "remote") return truncate(step.source.url);
-    if (step.source?.type === "gdrive") {
-      return truncate(
-        step.source.id
-          ? `gdrive:${step.source.id}`
-          : step.source.link ?? "gdrive",
-      );
-    }
-    return "(assist)";
+    const src =
+      step.source?.type === "local"
+        ? truncate(step.source.path)
+        : step.source?.type === "remote"
+          ? truncate(step.source.url)
+          : step.source?.type === "gdrive"
+            ? truncate(
+                step.source.id
+                  ? `gdrive:${step.source.id}`
+                  : step.source.link ?? "gdrive",
+              )
+            : "(assist)";
+    const gates = [
+      step.accept?.length ? `accept=${step.accept.join(",")}` : null,
+      step.maxFiles != null ? `files≤${step.maxFiles}` : null,
+      step.maxBytes != null ? `≤${step.maxBytes}B` : null,
+    ].filter(Boolean);
+    return gates.length ? `${src} · ${gates.join(" · ")}` : src;
   }
   if ("value" in step) return truncate(String(step.value));
   if ("values" in step) return truncate(`[${step.values.join(", ")}]`);
