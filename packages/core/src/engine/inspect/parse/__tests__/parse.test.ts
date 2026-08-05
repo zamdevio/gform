@@ -7,6 +7,7 @@ import {
   parseFormModel,
   parseFbPublicLoadData,
   parseFormItems,
+  parseFileUploadAccept,
   readCollectEmailMode,
 } from "../index.js";
 
@@ -96,5 +97,52 @@ describe("parseFormModel", () => {
     expect(items).toHaveLength(1);
     expect(items[0]!.branches).toEqual({ Alpha: 111, Beta: 222 });
     expect(items[0]!.options).toEqual(["Alpha", "Beta", "Stay"]);
+  });
+
+  it("does not treat file_upload question title as accept category", () => {
+    // Live Forms often echo the title in a trailing slot; title "Document"
+    // must not become accept: [document].
+    const data = [
+      null,
+      [
+        null,
+        [
+          [
+            323965756,
+            "Document",
+            null,
+            13,
+            [[1518920778, null, 0]],
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            [null, "Document"],
+          ],
+        ],
+      ],
+    ];
+    const { items } = parseFormItems(data as unknown[]);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.type).toBe("file_upload");
+    expect(items[0]!.accept).toEqual([]);
+  });
+
+  it("parses dense file accept category arrays when present", () => {
+    const item = [
+      1,
+      "Upload",
+      null,
+      13,
+      [[1, null, 0]],
+      ["pdf", "presentation", "image"],
+    ];
+    expect(parseFileUploadAccept(item)).toEqual([
+      "pdf",
+      "presentation",
+      "image",
+    ]);
   });
 });

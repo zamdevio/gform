@@ -92,9 +92,13 @@ function detectTimeSubtype(
 
 /**
  * Forms file-upload allow-list when present in FB metadata.
- * Categories often appear as string tokens (pdf, image, …) in nested field arrays.
+ *
+ * Important: viewform `FB_PUBLIC_LOAD_DATA_` often does **not** expose the
+ * editor's type checkboxes. Trailing slots may echo the question title
+ * (e.g. title "Document" → false category `document`). Never treat the
+ * question title as an accept token.
  */
-function parseFileUploadAccept(item: unknown[]): string[] {
+export function parseFileUploadAccept(item: unknown[]): string[] {
   const found = new Set<string>();
   const known = new Set([
     "pdf",
@@ -106,27 +110,68 @@ function parseFileUploadAccept(item: unknown[]): string[] {
     "presentation",
     "drawing",
   ]);
+  const title =
+    typeof item[1] === "string" ? item[1].trim().toLowerCase() : "";
+
+  const consider = (raw: string): void => {
+    const t = raw.trim().toLowerCase();
+    if (!t) return;
+    // Question title echo (common false positive).
+    if (title && t === title) return;
+    if (known.has(t)) found.add(t);
+    if (t.startsWith(".") && t.length <= 8) found.add(t);
+    if (/^[a-z]+\/[a-z0-9.+-]+$/i.test(t)) found.add(t);
+  };
 
   const walk = (node: unknown, depth: number): void => {
     if (depth > 8 || node == null) return;
     if (typeof node === "string") {
-      const t = node.trim().toLowerCase();
-      if (known.has(t)) found.add(t);
-      if (t.startsWith(".") && t.length <= 8) found.add(t);
-      if (/^[a-z]+\/[a-z0-9.+-]+$/i.test(t)) found.add(t);
+      consider(node);
       return;
     }
     if (Array.isArray(node)) {
+      // Dense allow-list arrays: ["pdf","image",…] — take the whole set.
+      const asCats = node.filter(
+        (x): x is string =>
+          typeof x === "string" && known.has(x.trim().toLowerCase()),
+      );
+      if (
+        asCats.length >= 2 &&
+        asCats.length === node.filter((x) => typeof x === "string").length
+      ) {
+        for (const c of asCats) consider(c);
+        return;
+      }
       for (const child of node) walk(child, depth + 1);
     }
   };
 
   walk(item[4], 0);
-  // Also scan trailing item slots sometimes used for file constraints
   for (let i = 5; i < Math.min(item.length, 12); i += 1) {
     walk(item[i], 0);
   }
-  return [...found];
+
+  // Stable category order for diffs / YAML.
+  const order = [
+    "document",
+    "pdf",
+    "spreadsheet",
+    "presentation",
+    "drawing",
+    "image",
+    "video",
+    "audio",
+  ];
+  const list = [...found];
+  list.sort((a, b) => {
+    const ia = order.indexOf(a);
+    const ib = order.indexOf(b);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1;
+    if (ib >= 0) return 1;
+    return a.localeCompare(b);
+  });
+  return list;
 }
 
 export function readCollectEmailMode(data: unknown[] | null): CollectEmailMode | null {
@@ -252,6 +297,9 @@ export function parseFormItems(data: unknown[]): {
       branches,
       subtype,
       accept,
+      maxFiles: null,
+      maxBytes: null,
+      fileHint: null,
     });
   }
 

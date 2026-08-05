@@ -36,9 +36,22 @@ export type InspectQuestion = {
   subtype: "duration" | null;
   /**
    * For `file_upload`: owner allow-list categories / types when parse finds them.
-   * Empty = unrestricted / unknown.
+   * Empty = unrestricted / unknown (viewform FB often omits; hydrated hint may fill).
    */
   accept: string[];
+  /**
+   * Max files per question from respondent copy ("Upload 1 supported file").
+   * Null when unknown.
+   */
+  maxFiles: number | null;
+  /**
+   * Per-file size cap in bytes from "Max 10 MB" on the live question.
+   * Form-wide Drive quota (e.g. 1 GB) is separate and not this field.
+   * Null when unknown.
+   */
+  maxBytes: number | null;
+  /** Raw respondent constraint line when scraped (jsname=EpCqVb). */
+  fileHint: string | null;
 };
 
 /**

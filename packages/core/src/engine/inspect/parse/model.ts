@@ -1,6 +1,10 @@
 import type { FormModel, ParseFormModelInput } from "../../../types/inspect/index.js";
 import { parseFbPublicLoadData, stripHtml } from "./html.js";
 import { detectFlags, parseFormItems } from "./items.js";
+import {
+  applyFileUploadHint,
+  extractFileUploadHints,
+} from "./file-hint.js";
 
 /**
  * Shared Google Forms parse pipe — HTML + FB_PUBLIC_LOAD_DATA_ → FormModel.
@@ -34,11 +38,47 @@ export function parseFormModel(input: ParseFormModelInput): FormModel {
     );
   }
 
+  // Hydrated respondent copy (jsname=EpCqVb) — accept / maxFiles / Max N MB.
+  const hints = extractFileUploadHints(html);
+  if (hints.length) {
+    const fileQs = items.filter((q) => q.type === "file_upload");
+    for (let i = 0; i < fileQs.length; i += 1) {
+      const hint = hints[Math.min(i, hints.length - 1)]!;
+      const q = fileQs[i]!;
+      const merged = applyFileUploadHint(q.accept, hint);
+      q.accept = merged.accept;
+      q.maxFiles = merged.maxFiles;
+      q.maxBytes = merged.maxBytes;
+      q.fileHint = merged.fileHint;
+    }
+  }
+
   flags.hasFileUpload = items.some((q) => q.type === "file_upload");
   if (flags.hasFileUpload) {
     notes.push(
       "File upload question detected — Google requires sign-in. Prefer `action: file` with source.type local|gdrive|remote; Drive UI needs --headed assist (headless never pauses).",
     );
+    const rich = items.filter(
+      (q) =>
+        q.type === "file_upload" &&
+        (q.accept.length > 0 || q.maxFiles != null || q.maxBytes != null),
+    );
+    if (rich.length) {
+      for (const q of rich) {
+        const bits = [
+          q.accept.length ? `accept=[${q.accept.join(",")}]` : null,
+          q.maxFiles != null ? `maxFiles=${q.maxFiles}` : null,
+          q.maxBytes != null
+            ? `maxBytes=${q.maxBytes} (per file)`
+            : null,
+        ].filter(Boolean);
+        notes.push(`File upload "${q.title}" · ${bits.join(" · ")}`);
+      }
+    } else {
+      notes.push(
+        "File accept / size limits need a hydrated page (gform inspect --auth). Static FB often omits them — verify --check widens only when live hints exist.",
+      );
+    }
   }
 
   if (flags.invisibleCaptchaOnSubmit === true) {

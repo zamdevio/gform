@@ -152,10 +152,15 @@ export const stepSchema = z.discriminatedUnion("action", [
        */
       accept: z.array(z.string().min(1)).optional(),
       /**
-       * Max download / file size in bytes (remote + gdrive). When omitted,
-       * only mime/accept checks run unless live Forms max is known later.
+       * Max download / file size in bytes (remote + gdrive + local gates).
+       * Live Forms "Max N MB" is **per file**; form-wide Drive quota is separate.
        */
       maxBytes: z.number().int().positive().optional(),
+      /**
+       * Max files for this question ("Upload N supported file(s)").
+       * gform currently uploads one file per step; kept for inspect/sync fidelity.
+       */
+      maxFiles: z.number().int().positive().optional(),
       /** Assist message when falling back to human upload. */
       message: z.string().optional(),
     })

@@ -123,7 +123,14 @@ export function stepsFromInspection(inspection: FormInspection): string[] {
       } else {
         lines.push(`    # accept: [pdf]  # or document, image, .png, …`);
       }
-      lines.push(`    # maxBytes: 10485760  # optional size gate (remote/gdrive)`);
+      if (q.maxBytes != null) {
+        lines.push(`    maxBytes: ${q.maxBytes}  # per-file (live Max N MB)`);
+      } else {
+        lines.push(`    # maxBytes: 10485760  # optional size gate (remote/gdrive)`);
+      }
+      if (q.maxFiles != null) {
+        lines.push(`    maxFiles: ${q.maxFiles}`);
+      }
       continue;
     }
 

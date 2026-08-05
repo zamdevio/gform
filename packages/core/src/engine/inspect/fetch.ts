@@ -17,8 +17,9 @@ export type FetchedFormHtml = {
 };
 
 /**
- * Fetch form HTML anonymously (`fetch`) or with a saved auth profile
- * (Playwright APIRequestContext + storageState).
+ * Fetch form HTML anonymously (`fetch`) or with a saved auth profile.
+ * Auth path uses a headless page so file-upload constraint copy
+ * (`Upload N supported file… Max N MB`) is hydrated into the HTML.
  */
 export async function fetchFormHtml(
   url: string,
@@ -49,6 +50,70 @@ export async function fetchFormHtml(
     { auth: true, authProfile: profile ?? null },
   );
 
+  try {
+    return await fetchWithAuthBrowser(href, storagePath, profile);
+  } catch (error) {
+    logger.warn(
+      `content · inspect browser hydrate failed — falling back to cookie GET (${error instanceof Error ? error.message : String(error)})`,
+    );
+    return fetchWithAuthRequest(href, storagePath, profile);
+  }
+}
+
+async function fetchWithAuthBrowser(
+  href: string,
+  storagePath: string,
+  profile: string | undefined,
+): Promise<FetchedFormHtml> {
+  const { launchChromium } = await import("../browser/launch.js");
+  const launched = await launchChromium({
+    headed: false,
+    preferSystemBrowser: true,
+    allowHeadlessFallback: true,
+  });
+  try {
+    const context = await launched.browser.newContext({
+      storageState: storagePath,
+      locale: "en-US",
+      extraHTTPHeaders: {
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+    });
+    try {
+      const page = await context.newPage();
+      const response = await page.goto(href, {
+        waitUntil: "domcontentloaded",
+        timeout: 60_000,
+      });
+      // File constraint copy hydrates after paint.
+      await page
+        .locator('[jsname="EpCqVb"]')
+        .first()
+        .waitFor({ state: "attached", timeout: 8_000 })
+        .catch(() => undefined);
+      await new Promise((r) => setTimeout(r, 400));
+      const html = await page.content();
+      return {
+        html,
+        requestUrl: href,
+        finalUrl: page.url(),
+        httpStatus: response?.status() ?? 0,
+        usedAuth: true,
+        authProfile: profile,
+      };
+    } finally {
+      await context.close().catch(() => undefined);
+    }
+  } finally {
+    await launched.browser.close().catch(() => undefined);
+  }
+}
+
+async function fetchWithAuthRequest(
+  href: string,
+  storagePath: string,
+  profile: string | undefined,
+): Promise<FetchedFormHtml> {
   const ctx = await request.newContext({
     storageState: storagePath,
     extraHTTPHeaders: {

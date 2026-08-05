@@ -45,6 +45,9 @@ function baseQ(
     branches: {},
     subtype: null,
     accept: [],
+    maxFiles: null,
+    maxBytes: null,
+    fileHint: null,
     ...partial,
   };
 }
