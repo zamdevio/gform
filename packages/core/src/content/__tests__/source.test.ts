@@ -39,6 +39,22 @@ describe("parseDriveFileId", () => {
     ).toBe(id);
   });
 
+  it("parses AI Studio / drive_link state=ids share links", () => {
+    const state = encodeURIComponent(
+      JSON.stringify({
+        ids: [id],
+        action: "open",
+        userId: "118346412215704749905",
+        resourceKeys: {},
+      }),
+    );
+    expect(
+      parseDriveFileId(
+        `https://aistudio.google.com/app/prompts?state=${state}&usp=drive_link`,
+      ),
+    ).toBe(id);
+  });
+
   it("rejects Docs editor URLs", () => {
     expect(
       parseDriveFileId(

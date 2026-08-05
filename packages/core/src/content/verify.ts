@@ -80,7 +80,7 @@ export async function verifyFileStep(opts: {
 
   if (step.source?.type === "gdrive") {
     notices.push(
-      `content · ${step.question} · gdrive — full fetch needs run --auth (verify checks config only)`,
+      `content · ${step.question} · gdrive — verify does not download; run with auth to fetch: gform run <form> --auth`,
     );
     logger.notice(notices[notices.length - 1]!, {
       contentVerify: "gdrive-deferred",

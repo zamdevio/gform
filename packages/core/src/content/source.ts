@@ -14,6 +14,27 @@ export type EffectiveFileSource =
   | { type: "gdrive"; id: string; link?: string }
   | { type: "remote"; url: string };
 
+const DRIVE_ID_RE = /^[A-Za-z0-9_-]{10,}$/;
+
+/**
+ * Drive "Copy link" sometimes opens AI Studio / Apps with
+ * `?state={"ids":["FILE_ID"],"action":"open",…}&usp=drive_link`.
+ */
+function idFromDriveStateParam(state: string | null): string | null {
+  if (!state?.trim()) return null;
+  try {
+    const parsed = JSON.parse(state) as { ids?: unknown };
+    const ids = parsed.ids;
+    if (!Array.isArray(ids)) return null;
+    for (const entry of ids) {
+      if (typeof entry === "string" && DRIVE_ID_RE.test(entry)) return entry;
+    }
+  } catch {
+    // not JSON — ignore
+  }
+  return null;
+}
+
 /**
  * Parse a Drive file id from common share / open / uc URLs.
  * Returns null when the string is not a recognized Drive file link.
@@ -22,7 +43,7 @@ export function parseDriveFileId(linkOrId: string): string | null {
   const raw = linkOrId.trim();
   if (!raw) return null;
   // Bare id (no slashes / query)
-  if (/^[A-Za-z0-9_-]{10,}$/.test(raw) && !/[/:?]/.test(raw)) {
+  if (DRIVE_ID_RE.test(raw) && !/[/:?]/.test(raw)) {
     return raw;
   }
   try {
@@ -37,6 +58,8 @@ export function parseDriveFileId(linkOrId: string): string | null {
       ? u.searchParams.get("id")
       : null;
     if (fromOpen) return fromOpen;
+    const fromState = idFromDriveStateParam(u.searchParams.get("state"));
+    if (fromState) return fromState;
     const idParam = u.searchParams.get("id");
     if (idParam && /\/uc\b|export=download|drive\.google/.test(raw)) {
       return idParam;
@@ -45,7 +68,7 @@ export function parseDriveFileId(linkOrId: string): string | null {
     if (/\/(document|spreadsheets|presentation)\//.test(u.pathname)) {
       return null;
     }
-    return idParam;
+    return idParam && DRIVE_ID_RE.test(idParam) ? idParam : null;
   } catch {
     return null;
   }

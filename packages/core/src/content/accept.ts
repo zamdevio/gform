@@ -64,7 +64,7 @@ const EXT_TO_MIME: Record<string, string> = {
   ".odp": "application/vnd.oasis.opendocument.presentation",
 };
 
-/** Normalize one accept token (category, mime, or `.ext`). */
+/** Normalize one accept token (category, mime, or `.ext` / bare `pptx`). */
 export function normalizeAcceptToken(raw: string): string[] {
   const t = raw.trim().toLowerCase();
   if (!t) return [];
@@ -73,6 +73,11 @@ export function normalizeAcceptToken(raw: string): string[] {
     return mime ? [t, mime] : [t];
   }
   if (CATEGORY_ALIASES[t]) return [...CATEGORY_ALIASES[t]!];
+  // Bare extension without dot (common YAML: accept: [pdf, pptx])
+  const asExt = `.${t}`;
+  if (EXT_TO_MIME[asExt]) {
+    return [asExt, EXT_TO_MIME[asExt]!];
+  }
   return [t];
 }
 
@@ -151,16 +156,27 @@ export function matchAccept(opts: {
     ok: false,
     effective,
     mime,
-    reason: `${mime} ∉ accept [${summarizeAccept(opts.yamlAccept, opts.liveAccept)}]`,
+    reason: formatAcceptRejectReason({
+      mime,
+      yamlAccept: opts.yamlAccept,
+      liveAccept: opts.liveAccept,
+    }),
   };
 }
 
-function summarizeAccept(
-  yamlAccept: string[] | undefined,
-  liveAccept: string[] | undefined,
-): string {
-  const src = yamlAccept?.length ? yamlAccept : liveAccept ?? [];
-  return src.join(", ") || "any";
+function formatAcceptRejectReason(opts: {
+  mime: string;
+  yamlAccept?: string[];
+  liveAccept?: string[];
+}): string {
+  const yaml = opts.yamlAccept?.length ? opts.yamlAccept.join(", ") : "";
+  const live = opts.liveAccept?.length ? opts.liveAccept.join(", ") : "";
+  if (yaml && live) {
+    return `${opts.mime} ∉ accept [${yaml}] (live form allows [${live}])`;
+  }
+  if (yaml) return `${opts.mime} ∉ accept [${yaml}]`;
+  if (live) return `${opts.mime} ∉ accept [${live}]`;
+  return `${opts.mime} ∉ accept [any]`;
 }
 
 export function extnameLower(filename: string): string {

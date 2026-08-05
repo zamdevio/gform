@@ -698,8 +698,17 @@ async function fillFileStep(
         { contentDecide: "assist-fallback" },
       );
     } catch (error) {
-      if (!canAssistRun(options)) throw error;
       const msg = error instanceof Error ? error.message : String(error);
+      // Accept gate is a config problem — don't pause for assist.
+      if (/∉ accept/.test(msg)) {
+        const tip =
+          "Widen accept (category or .ext), or sync from the live form: gform verify <form> --check";
+        throw new ActionError(`${msg}\n  Tip: ${tip}`, {
+          cause: error,
+          reasonCode: "error",
+        });
+      }
+      if (!canAssistRun(options)) throw error;
       logger.warn(
         `content · decide · "${step.question}" · auto source failed (${msg}) — falling back to assist`,
         { contentDecide: "assist-fallback" },

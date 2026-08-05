@@ -14,6 +14,21 @@ describe("normalizeAcceptToken", () => {
       expect.arrayContaining([".png", "image/png"]),
     );
   });
+
+  it("expands bare extensions like pptx/docx", () => {
+    expect(normalizeAcceptToken("pptx")).toEqual(
+      expect.arrayContaining([
+        ".pptx",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      ]),
+    );
+    expect(normalizeAcceptToken("docx")).toEqual(
+      expect.arrayContaining([
+        ".docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ]),
+    );
+  });
 });
 
 describe("effectiveAccept", () => {
@@ -57,5 +72,24 @@ describe("matchAccept", () => {
     expect(
       matchAccept({ mime: "image/jpeg", liveAccept: ["image"] }).ok,
     ).toBe(true);
+  });
+
+  it("matches bare pptx accept against OOXML presentation mime", () => {
+    const mime =
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+    expect(matchAccept({ mime, yamlAccept: ["pptx"] }).ok).toBe(true);
+    expect(matchAccept({ mime, yamlAccept: [".pptx"] }).ok).toBe(true);
+    expect(matchAccept({ mime, yamlAccept: ["presentation"] }).ok).toBe(true);
+  });
+
+  it("includes live accept in reject reason when YAML is narrow", () => {
+    const r = matchAccept({
+      mime: "image/png",
+      yamlAccept: ["pdf"],
+      liveAccept: ["pdf", "image", "presentation"],
+    });
+    expect(r.ok).toBe(false);
+    expect(r.reason).toMatch(/live form allows/);
+    expect(r.reason).toMatch(/image/);
   });
 });
