@@ -3,6 +3,9 @@ export type {
   FormOptions,
   Step,
   LookupOptions,
+  CheckSyncChange,
+  CheckSyncDiff,
+  CheckSyncResult,
 } from "./config/index.js";
 export type {
   ContentSourceKind,

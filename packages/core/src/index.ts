@@ -5,6 +5,9 @@ export type {
   FormOptions,
   Step,
   LookupOptions,
+  CheckSyncChange,
+  CheckSyncDiff,
+  CheckSyncResult,
   ContentSourceKind,
   ContentStatus,
   ArtifactContentEntry,
@@ -111,6 +114,14 @@ export {
   stripLeadingYamlComments,
   hasCanonicalFormYamlHeader,
 } from "./config/header.js";
+export {
+  diffFormAgainstInspection,
+  applyCheckSyncPatch,
+  serializeFormConfig,
+  buildCheckSyncResult,
+  writeCheckSyncResult,
+  stubStepFromQuestion,
+} from "./config/check-sync.js";
 
 // Paths / XDG
 export {
