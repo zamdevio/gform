@@ -62,10 +62,11 @@ source:
 | `drive.google.com/file/d/<ID>/…` | yes |
 | `drive.google.com/open?id=<ID>` | yes |
 | `drive.google.com/uc?id=<ID>&export=download` | yes |
+| `aistudio.google.com/…?state={"ids":["<ID>"],…}&usp=drive_link` | yes — Drive **Share → Copy link** often opens AI Studio with the id in `state` |
 | Bare id (`A-Za-z0-9_-`, length ≥ 10) | yes (as `id:`) |
 | `docs.google.com/document|spreadsheets|presentation/…` | **no** — those are Docs editors, not binary Drive files |
 
-gdrive fetch needs a live browser + Google cookies → run with **`--auth`** (or an active profile). `gform verify` only checks that the YAML looks valid; it does **not** download Drive bytes.
+Prefer a bare `id:` when you can (most reliable). gdrive fetch needs a live browser + Google cookies → run with **`--auth`** (or an active profile). Offline `gform verify` does **not** download Drive bytes (tip points at `gform run … --auth`). Sync live Forms `accept` categories with `gform verify <form> --check` (add `-A` when the form needs auth).
 
 ### Assist-only
 
@@ -114,10 +115,10 @@ file step
 
 | Field | Role |
 |---|---|
-| `accept: [pdf, image, .png, …]` | Overrides live Forms categories when set; mime-checked on verify / edit save / run |
+| `accept: [pdf, image, .png, pptx, …]` | Overrides live Forms categories when set; bare exts (`pptx`) and dotted (`.pptx`) both work; mime-checked on verify / edit save / run |
 | `maxBytes: N` | Reject after resolve if file is larger (remote + gdrive + local) |
 
-`gform verify` and `edit --ask` Save use the same gates (gdrive download deferred until run).
+`gform verify` and `edit --ask` Save use the same gates (gdrive download deferred until run). After the form owner changes allowed types, run `gform verify <form> --check -A` to **widen** YAML `accept` and fill missing `maxBytes` / `maxFiles` from hydrated live hints (`Upload N … Max N MB` is **per file**; form-wide Drive quota is separate).
 
 ## Pools / variants
 

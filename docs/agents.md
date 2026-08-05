@@ -33,6 +33,7 @@ Listing (`gform list`, run intro meta, footers) is **quiet-safe** — quiet stil
 gform init 'https://docs.google.com/forms/d/e/…/viewform' -n intake
 gform edit intake --ask                    # or --editor vim|nano|cursor|code
 gform verify intake
+gform verify intake --check -A             # refresh accept / stub new questions from live form
 gform inspect intake -j                    # risk flags as JSON
 gform run intake --policy demo             # headed watch
 gform run intake -r 5 -C 3                 # batch
@@ -140,7 +141,7 @@ Form YAML owns pools / unique / variantMode. `--policy` only bundles CLI-ish run
 
 **Do**
 
-- `verify` before big `-r` waves
+- `verify` before big `-r` waves; `verify --check` after the owner changes file types / questions
 - `inspect -j` once when the form URL is new or owners change fields
 - Read `run show` + fail screenshots before rewriting YAML blindly
 - Use `--headed --keep-open` (`-ko`) when teaching a soft wall

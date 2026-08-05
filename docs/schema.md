@@ -99,7 +99,7 @@ Use nested **`source:`** only — bare `path:` / `url:` on the file step are **n
   source:
     type: local
     path: ./files/resume.pdf
-  accept: [pdf]
+  accept: [pdf]   # categories (presentation) or exts (pptx / .pptx)
   maxBytes: 10485760
 ```
 
@@ -181,6 +181,7 @@ steps:
 | Surface | When |
 |---|---|
 | `gform verify <form>` | Explicit Zod check |
+| `gform verify <form> --check` | Live inspect → safe YAML sync (`accept` + new stubs); `-A` / `-y` with `--check` only |
 | `edit --ask` → **Save** / Preview | Zod before write; Preview shows validity |
 | `gform run` | Loads via the same schema |
 
