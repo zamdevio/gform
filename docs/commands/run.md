@@ -85,14 +85,16 @@ Assist **only** when headed **and** on a TTY. Headless never pauses for Enter �
 On a headed TTY, soft walls (captcha, login prompt mid-run, Drive file UI, fill misses) **pause** — solve in the window, press Enter, continue.
 
 ```bash
-gform run <form> --headed              # watch + assist on TTY
-gform run <form> --headed -ko          # leave window open after (handy for uploads)
-gform run <form> --headed --no-assist  # fail fast on soft walls (CI)
-gform run <form> --headed -pa          # ask at file / login / browser / soft-wall forks
-gform run <form>                       # headless: soft walls / assist-only files fail with tip
+gform run <form> -H                   # watch + assist on TTY (--headed)
+gform run <form> -H -ko               # leave window open after (handy for uploads)
+gform run <form> -H --no-assist       # fail fast on soft walls (CI)
+gform run <form> -H -pa               # ask at file / login / browser / soft-wall forks
+gform run <form>                      # headless: soft walls / assist-only files fail with tip
 ```
 
-`-pa` / `--prefer-ask` needs an **interactive TTY**. Non-TTY, CI, `--json`, or `--silent` → **warn and refuse before** any form load / browser work (clear reason). Esc cancels the menu and stops the run.
+`-pa` / `--prefer-ask` needs **headed** mode **and** an interactive TTY. Headless (no `--headed` / `-H` and no headed policy) → **warn and ignore** `-pa` for that run. Non-TTY, CI, `--json`, or `--silent` → **warn and refuse before** any form load / browser work. Esc cancels the menu and stops the run.
+
+`-ko` / `--keep-open` likewise needs headed mode; headless → **warn and ignore**.
 
 Under `-pa`, mime / size / fetch fails on `file` steps open a rematch menu (local path, Drive id|link, remote url, raise `maxBytes`, assist, skip, abort). Login walls and headed-GUI launch failures ask before enabling assist or falling back to headless.
 
@@ -152,8 +154,9 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 
 | flag | purpose |
 |---|---|
-| `--keep-open` / `-ko` | leave browser open after finish (headed) |
-| `-pa` / `--prefer-ask` | ask at file rematch / login / browser / soft-wall forks (TTY required) |
+| `--headed` / `-H` | show browser window (default is headless) |
+| `--keep-open` / `-ko` | leave browser open after finish (headed; headless warns + ignores) |
+| `-pa` / `--prefer-ask` | ask at file rematch / login / browser / soft-wall forks (headed + TTY; headless warns + ignores) |
 | `--trace` | screenshot every step (default: failures only) |
 | `--pw-trace` | Playwright `trace.zip` in the artifact dir |
 | `--skip-inspect` | skip preflight metadata inspect |
@@ -161,7 +164,7 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 ## gotchas
 
 - Reserved form names: `list`, `ls`, `view`, `v`, `last`, `delete`, `rm` — cannot be library form names.
-- Headed: `--headed`, headed `--policy`, or form YAML `options.headed` starter (CLI/policy win). Intro shows the source.
+- Headed: `--headed` / `-H`, headed `--policy`, or form YAML `options.headed` starter (CLI/policy win). Intro shows the source.
 - Soft-wall assist needs a real window — headless never pauses (effective assist off).
 
 ## related

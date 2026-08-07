@@ -5,6 +5,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | Doc | Covers |
 |-----|--------|
 | [`aliases.md`](aliases.md) | Positional + flag argv map (`preprocessArgv`) |
+| [`prefer-ask.md`](prefer-ask.md) | `-pa` decision menus on run (shipped PA0–PA1) |
 | [`emit.md`](emit.md) | `RunEmitter` → CLI logger |
 | [`help.md`](help.md) | Workflows / Examples / Documentation appendix |
 | [`listing.md`](listing.md) | Primary list payload + `-T`/`-F` policy |

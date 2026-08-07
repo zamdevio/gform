@@ -1,6 +1,6 @@
 # Phase: Debug logs (richer, honest, opt-in depth)
 
-> **Status:** **Draft** — parked until prefer-ask PA0–PA1 land enough forks to deepen. Schedule **after or with** [`prefer-ask.md`](prefer-ask.md); prerequisite [`policy.md`](policy.md) **P3** shipped.
+> **Status:** **Draft** — prefer-ask PA0–PA1 shipped ([`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)). Schedule **next**; prerequisite [`policy.md`](policy.md) **P3** shipped.
 
 **Goal:** Make “what is the engine doing?” obvious when the operator asks for it — especially run, verify (remote fetch + form inspect for file accept), and other long ops. Improve debug-level logs and breadcrumbs without flooding the default TTY.
 
@@ -79,7 +79,7 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 |-----|------|
 | This file | Wave checklist |
 | [`policy.md`](policy.md) P3 | Prerequisite notices for content/verify |
-| [`prefer-ask.md`](prefer-ask.md) | Decision forks to log when both enabled |
+| [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md) | Decision forks to log when both enabled |
 | [`systems/core/logging.md`](../systems/core/logging.md) | Emit / logger bridge |
 | [`systems/cli/emit.md`](../systems/cli/emit.md) | CLI sink mapping |
 | [`terminal.md`](terminal.md) §4 | JSON envelope parallel track |

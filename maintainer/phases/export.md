@@ -1,6 +1,6 @@
 # Phase: `gform export` (library → disk)
 
-> **Status:** **Draft** — not the next product wave. Next is [`prefer-ask.md`](prefer-ask.md) (policy P3 shipped). Schedule export after prefer-ask if the product wave is busy; parallel only if export stays CLI/library-scoped.
+> **Status:** **Draft** — not the next product wave. Prefer-ask shipped ([`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)); next is [`debug.md`](debug.md). Schedule export after debug if the product wave is busy; parallel only if export stays CLI/library-scoped.
 
 **Goal:** Symmetrical library I/O. **`gform add` already imports** (validate + install into `$GFORM_HOME/forms/`). **`gform export`** is the outbound twin — copy a library form (or several) out with clear destination rules, pretty re-serialize options, and machine-friendly stdout. **No `gform import` command** — document `add` as the import path (help / docs / agents); optional later help alias text only, never a second verb.
 

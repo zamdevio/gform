@@ -109,7 +109,7 @@ file step
 | `assist-only` | No configured source |
 | `assist-fallback` | Auto path failed; headed assist next |
 
-With `-pa` / `--prefer-ask` (TTY), mime / size / fetch fails become a rematch menu: another local path, Drive id|link, remote url, raise `maxBytes`, assist, skip, or abort — instead of silent apply-or-fail.
+With `-pa` / `--prefer-ask` (**headed** + TTY), mime / size / fetch fails become a rematch menu: another local path, Drive id|link, remote url, raise `maxBytes`, assist, skip, or abort — instead of silent apply-or-fail. Headless → warn and ignore `-pa`.
 
 ## Accept + maxBytes
 

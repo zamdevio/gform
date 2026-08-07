@@ -77,6 +77,7 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-C": "--concurrency",
     "-A": "--auth",
     "-D": "--delay",
+    "-H": "--headed",
     "-pr": "--profile",
     "-vm": "--variant-mode",
     "-sd": "--skip-duplicates",

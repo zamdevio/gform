@@ -229,10 +229,14 @@ export function registerRunCommand(program: Command): void {
     .argument("[form]", "Form name or YAML path")
     .option("--policy <name>", "Named preset: safe | demo | load | watch")
     .option("--forms-dir <dir>", "Override forms library root for name lookup")
-    .option("--headed", "Show browser window (default is headless)", false)
+    .option("--headed", "Show browser window (default is headless; -H)", false)
     .option("--auth", "Load Google session (active, picker, or first)", false)
     .option("--profile <name>", "Auth profile for this run (implies --auth)")
-    .option("--keep-open", "Leave browser open when finished", false)
+    .option(
+      "--keep-open",
+      "Leave browser open when finished (headed only; -ko)",
+      false,
+    )
     .option("--repeat <n>", "Run N times")
     .option("--delay <duration>", "Delay between sequential repeats (e.g. 2s)")
     .option("--concurrency <n>", `Parallel workers (max ${MAX_RUN_CONCURRENCY})`)
@@ -246,7 +250,7 @@ export function registerRunCommand(program: Command): void {
     )
     .option(
       "--prefer-ask",
-      "Ask at file rematch / login / browser / soft-wall forks (TTY required; -pa)",
+      "Ask at file rematch / login / browser / soft-wall forks (headed + TTY; -pa)",
       false,
     )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
@@ -364,6 +368,9 @@ export function registerRunCommand(program: Command): void {
           authProfile = resolved.profile;
         }
 
+        const wantPreferAsk = Boolean(opts.preferAsk);
+        const wantKeepOpen = Boolean(opts.keepOpen) || argvHas("--keep-open");
+
         const { overrides: merged, sources } = resolveBatchOverrides({
           policy,
           cli: {
@@ -379,9 +386,9 @@ export function registerRunCommand(program: Command): void {
             continueOnError: opts.continueOnError,
             strict: opts.strict,
             assist: opts.assist === false ? false : undefined,
-            preferAsk: opts.preferAsk || undefined,
-            onPreferAsk: opts.preferAsk ? createPreferAskHost() : undefined,
-            onPreferAskText: opts.preferAsk
+            preferAsk: wantPreferAsk || undefined,
+            onPreferAsk: wantPreferAsk ? createPreferAskHost() : undefined,
+            onPreferAskText: wantPreferAsk
               ? createPreferAskTextHost()
               : undefined,
             skipInspect: opts.skipInspect,
@@ -411,6 +418,22 @@ export function registerRunCommand(program: Command): void {
             repeat: config.options.repeat,
           },
         });
+
+        const effectiveHeaded = Boolean(merged.headed);
+        if (wantPreferAsk && !effectiveHeaded) {
+          logger.warn(
+            "prefer-ask (-pa) needs headed mode — ignored for this run. Re-run with --headed / -H (or a headed policy like demo|watch).",
+          );
+          merged.preferAsk = undefined;
+          merged.onPreferAsk = undefined;
+          merged.onPreferAskText = undefined;
+        }
+        if (wantKeepOpen && !effectiveHeaded) {
+          logger.warn(
+            "keep-open (-ko) needs headed mode — ignored for this run. Re-run with --headed / -H (or a headed policy like demo|watch).",
+          );
+          merged.keepOpen = undefined;
+        }
 
         logger.debug(`effective run opts=${JSON.stringify(merged)}`);
 

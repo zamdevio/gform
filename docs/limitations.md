@@ -76,7 +76,7 @@ Failed assists are not success — `--once` / `-sd` / `unique` stay clean.
 | Situation | Mitigation |
 |---|---|
 | Learning a form | `--policy demo` or `--headed -ko` on a TTY |
-| Interactive rematch (mime/size/fetch, login, headed GUI fail) | `--headed -pa` on a TTY (refused with `-j` / `-s` / CI) |
+| Interactive rematch (mime/size/fetch, login, headed GUI fail) | `-H -pa` on a TTY (refused with `-j` / `-s` / CI; headless ignores `-pa` with warn) |
 | Unattended public form | Complete YAML + headless + `--no-assist` if soft walls must not pause |
 | Login / collect-email | Auth profile + `--auth` |
 | File uploads | Explicit `source`; `--auth` for gdrive; start with concurrency 1 |

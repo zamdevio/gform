@@ -86,6 +86,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `vers
 | `run` | `-sd` | `--skip-duplicates` |
 | `run` | `-si` | `--skip-inspect` |
 | `run` | `-na` | `--no-assist` |
+| `run` | `-H` | `--headed` |
 | `run` | `-pa` | `--prefer-ask` |
 | `run` | `-ko` | `--keep-open` |
 | `run` | `-nl` | `--no-live` |
@@ -103,7 +104,9 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `vers
 | `doctor` | `-A` | `--auth` |
 | `doctor` | `-B` | `--browser` |
 
-Leave long-only: `--headed` / `--headless` / `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--default-browser` / `--clear` / `--pick` / `--print-only` / version `--check` / `--reset`.
+Leave long-only: `--once` / `--strict` / `--trace` / `--pw-trace` / `--continue-on-error` / `--default-browser` / `--clear` / `--pick` / `--print-only` / version `--check` / `--reset`.
+
+`-pa` / `-ko` need headed mode (`--headed` / `-H`, or a headed policy). Headless → warn and ignore for that run.
 
 ---
 

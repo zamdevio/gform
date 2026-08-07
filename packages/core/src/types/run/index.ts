@@ -29,10 +29,11 @@ export type PreferAskRequest<T extends string = string> = {
 /**
  * Host callback for `-pa`. Return the chosen value, or `null`/`undefined` to
  * decline (core keeps today’s fail/tip path). Cancel should return null or throw.
+ * Non-generic so host stubs type-check; core narrows via `preferAskChoice<T>`.
  */
-export type PreferAskHost = <T extends string>(
-  req: PreferAskRequest<T>,
-) => Promise<T | null | undefined>;
+export type PreferAskHost = (
+  req: PreferAskRequest,
+) => Promise<string | null | undefined>;
 
 /** Free-text follow-ups after a prefer-ask rematch choice (path / url / id / bytes). */
 export type PreferAskTextId =

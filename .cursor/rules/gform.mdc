@@ -23,7 +23,8 @@ alwaysApply: true
 - Op entries (as refactor lands): `packages/core/src/<op>/run.ts`
 - Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`
 - **Never** re-export adapter factories from the root core barrel
-- Phases (active/draft only): `active-phase.md`, `policy.md`, `prefer-ask.md`, `debug.md`, `export.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
+- Phases (active/draft only): `active-phase.md`, `policy.md`, `debug.md`, `export.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
+- Prefer-ask (shipped): `maintainer/systems/cli/prefer-ask.md`
 - Shipped form parse receipt: `maintainer/shipped/core/parse.md`
 
 ## Core purity (target — do not add new violations)
