@@ -1,23 +1,36 @@
-# gform
+<div align="center">
+  <img src="https://thegform.pages.dev/gform.svg" width="72" height="72" alt="gform logo" />
 
-**Portable, observable Google Forms automation from the terminal** — YAML contracts, live inspection, auth profiles, file uploads, batch execution, and run artifacts.
+  <h1>gform</h1>
 
-> **Google Forms, treated like code.**
->
-> Inspect a live form, capture it as YAML, verify its contract, run it with reusable auth, and audit every result.
+  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+  [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+  [![pnpm](https://img.shields.io/badge/pnpm-package%20manager-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
 
-GForm turns Google Forms into portable, inspectable, repeatable automation workflows. It is a TypeScript CLI and reusable engine — not a one-off fill script tied to a single form or browser setup.
-
-| | |
-|---|---|
-| **CLI** | [`gform`](https://www.npmjs.com/package/gform) |
-| **Engine** | [`@zamdevio/gform-core`](https://www.npmjs.com/package/@zamdevio/gform-core) (also `gform/core`) |
-| **Docs** | [thegform.pages.dev](https://thegform.pages.dev) |
-| **Repo** | [github.com/zamdevio/gform](https://github.com/zamdevio/gform) |
-
-**Use only with forms you own or are explicitly authorized to test or submit.**
+  <p><strong>Google Forms, treated like code.</strong></p>
+  <p>
+    Portable, observable Google Forms automation from the terminal — YAML contracts, live inspection, auth profiles, file uploads, batch execution, and run artifacts.
+  </p>
+  <p>
+    <a href="https://thegform.pages.dev">Docs</a> ·
+    <a href="https://github.com/zamdevio/gform">GitHub</a> ·
+    <a href="#real-workflow">Quick start</a>
+  </p>
+</div>
 
 ---
+
+Inspect a live form, capture it as YAML, verify its contract, run it with reusable auth, and audit every result. GForm is a TypeScript CLI and reusable engine — not a one-off fill script tied to a single form or browser setup.
+
+| Surface | URL | Role |
+|---------|-----|------|
+| **Documentation** | [thegform.pages.dev](https://thegform.pages.dev) | Install, commands, schema, artifacts, limitations |
+| **GitHub** | [github.com/zamdevio/gform](https://github.com/zamdevio/gform) | Source, issues, contributions |
+| **CLI** | [`gform`](https://www.npmjs.com/package/gform) | Published npm package |
+| **Engine** | [`@zamdevio/gform-core`](https://www.npmjs.com/package/@zamdevio/gform-core) | Same engine (also `gform/core`) |
+
+**Use only with forms you own or are explicitly authorized to test or submit.**
 
 ## Why GForm
 
