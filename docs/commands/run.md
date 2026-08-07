@@ -88,8 +88,11 @@ On a headed TTY, soft walls (captcha, login prompt mid-run, Drive file UI, fill 
 gform run <form> --headed              # watch + assist on TTY
 gform run <form> --headed -ko          # leave window open after (handy for uploads)
 gform run <form> --headed --no-assist  # fail fast on soft walls (CI)
+gform run <form> --headed -pa          # ask before assist-fallback / soft-wall auto-decide
 gform run <form>                       # headless: soft walls / assist-only files fail with tip
 ```
+
+`-pa` / `--prefer-ask` needs an **interactive TTY**. Non-TTY, CI, `--json`, or `--silent` → **warn and refuse before** any form load / browser work (clear reason). Esc cancels the menu and stops the run.
 
 `file` steps: set `source.type` to `local` | `gdrive` | `remote` for auto-upload when the DOM allows (bytes land in `artifacts/<id>/content/`); omit for assist-only (needs `--headed`). gdrive accepts **`id:` and/or `link:`** (link is parsed to an id). Drive / in-browser picks without YAML source are detected as **assisted** — local bytes when the session can fetch the chip. After assist, content status is honest: **uploaded** / **assisted** / **skipped**. Headless assist need → reason `assist-headed-required`. If you submit the form yourself during a pause → `assist-advanced` (run stops).
 
@@ -148,6 +151,7 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 | flag | purpose |
 |---|---|
 | `--keep-open` / `-ko` | leave browser open after finish (headed) |
+| `-pa` / `--prefer-ask` | ask before file assist-fallback / soft-wall auto-decide (TTY required) |
 | `--trace` | screenshot every step (default: failures only) |
 | `--pw-trace` | Playwright `trace.zip` in the artifact dir |
 | `--skip-inspect` | skip preflight metadata inspect |

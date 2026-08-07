@@ -1,4 +1,5 @@
 import type { FormOptions } from "../config/index.js";
+import type { PreferAskHost } from "../run/index.js";
 
 /** Submit classification outcomes (frozen on run manifests). */
 export type SubmitOutcomeKind =
@@ -23,6 +24,8 @@ export type SubmitClassifyOptions = FormOptions & {
   assist?: boolean;
   /** Visible browser required for assist; when false, soft walls fail with a tip. */
   headed?: boolean;
+  preferAsk?: boolean;
+  onPreferAsk?: PreferAskHost;
 };
 
 /** Soft-wall pause options (login / captcha / fill / …). */

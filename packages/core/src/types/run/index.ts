@@ -5,6 +5,30 @@ import type { ArtifactContentEntry } from "../content/index.js";
 
 export type VariantMode = "rotate" | "random" | "zip";
 
+/** Prefer-ask menu ids (PA0+). Host implements the prompt; core only requests. */
+export type PreferAskId = "file-assist-fallback" | "soft-wall-enable-assist";
+
+export type PreferAskChoice<T extends string = string> = {
+  name: string;
+  value: T;
+  description?: string;
+};
+
+export type PreferAskRequest<T extends string = string> = {
+  id: PreferAskId;
+  question: string;
+  choices: PreferAskChoice<T>[];
+  context?: Record<string, string | number | boolean | null>;
+};
+
+/**
+ * Host callback for `-pa`. Return the chosen value, or `null`/`undefined` to
+ * decline (core keeps today’s fail/tip path). Cancel should return null or throw.
+ */
+export type PreferAskHost = <T extends string>(
+  req: PreferAskRequest<T>,
+) => Promise<T | null | undefined>;
+
 export type RunOverrides = {
   headed?: boolean;
   keepOpen?: boolean;
@@ -14,6 +38,10 @@ export type RunOverrides = {
   strict?: boolean;
   /** Soft-wall human assist (captcha/login/validation). Default: TTY. */
   assist?: boolean;
+  /** Ask before auto-deciding soft walls / file assist fallback (`-pa`). */
+  preferAsk?: boolean;
+  /** Host-supplied prompt; required for interactive prefer-ask. */
+  onPreferAsk?: PreferAskHost;
   skipInspect?: boolean;
   runIndex?: number;
   totalRuns?: number;
@@ -105,6 +133,8 @@ export type RunPolicy = {
 export type StepRunOptions = FormOptions & {
   assist?: boolean;
   headed?: boolean;
+  preferAsk?: boolean;
+  onPreferAsk?: PreferAskHost;
   /** Artifact run dir — `file` steps copy into `content/`. */
   runDir?: string;
   /** Live Forms accept categories keyed by question title. */
@@ -132,6 +162,7 @@ export type PolicyExplicitFlags = {
   keepOpen?: boolean;
   variantMode?: boolean;
   assist?: boolean;
+  preferAsk?: boolean;
 };
 
 /** Length of one pooled answerable step (zip checks / view). */

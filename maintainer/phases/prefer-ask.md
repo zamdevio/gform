@@ -1,6 +1,6 @@
 # Phase: Prefer-ask (`-pa` / decision prompts)
 
-> **Status:** **Draft** — parked. **Do not start** until ready; prerequisite [`policy.md`](policy.md) **P3** (`file` content system) has **shipped**. Sequencing: **next product wave** after P3 — see [`active-phase.md`](active-phase.md).
+> **Status:** **Active — PA0** (flag + host hook + file assist-fallback / soft-wall prompts). Prerequisite [`policy.md`](policy.md) **P3** shipped. Non-TTY / CI / `--json` / `--silent` + `-pa` → **warn + fail before run work** (clear reason).
 
 **Goal:** When the engine would otherwise **auto-decide** (pick a file source, fall back to assist, reject mime/size, spin a browser, enable assist, load auth), **ask the operator** instead of guessing or failing opaque. Flag: `-pa` / `--prefer-ask`. Start focused on **`gform run`**; optional later promotion to a global CLI default for other cmds.
 
@@ -34,10 +34,10 @@ Same idea for: open headed browser?, load auth profile?, enable assist on soft w
 | Topic | Lean |
 |-------|------|
 | Default scope | **`run` only** in v1; document path to global later |
-| Flag | `-pa` / `--prefer-ask` (TTY required; non-TTY → ignore or error — decide in wave) |
+| Flag | `-pa` / `--prefer-ask` (**TTY required**). Non-interactive → **warn + fail before** load/run (do not silently ignore). |
 | Prompt façade | Reuse `shared/prompt` + reclaim ([`terminal.md`](terminal.md) §1c) |
 | Cancel | Esc / Ctrl+C → clear fail footer (same as pickers) |
-| CI / `--json` / `--silent` | No interactive asks; keep today’s fail/tip behavior |
+| CI / `--json` / `--silent` | Same as non-TTY: refuse `-pa` up front with an explicit reason |
 | Relation to `--assist` | Prefer-ask can **offer** to turn assist/headed on mid-run; does not silently enable |
 | Relation to `source:` | With `-pa`, **do not silently** apply yaml source on first failure — offer rematch (new path / id / link / url) before assist |
 
@@ -74,6 +74,9 @@ Exact menu copy lands with implementation; keep prompts short and reclaim chrome
 1. Wire `-pa` / `--prefer-ask` on `run` (help + docs).
 2. Host callback / small `preferAsk(question, choices)` used only when flag + TTY.
 3. Hook 1–2 high-value sites (**file assist fallback** + soft-wall without assist).
+4. Non-interactive + `-pa` → **warn + fail before** form load / browser (clear reason).
+
+**PA0 landing:** flag + argv `-pa`, CLI `createPreferAskHost`, core `preferAskChoice`, hooks in `fillFileStep` + `submitAndClassify`; refuse non-TTY/CI/json/silent up front.
 
 ### PA1 — File + auth + browser menus
 

@@ -86,6 +86,7 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `vers
 | `run` | `-sd` | `--skip-duplicates` |
 | `run` | `-si` | `--skip-inspect` |
 | `run` | `-na` | `--no-assist` |
+| `run` | `-pa` | `--prefer-ask` |
 | `run` | `-ko` | `--keep-open` |
 | `run` | `-nl` | `--no-live` |
 | `run delete` | `-f` | `--force` (live/stale override) |

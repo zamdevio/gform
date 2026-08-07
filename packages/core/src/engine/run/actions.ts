@@ -12,6 +12,7 @@ import {
 } from "../submit/page-state.js";
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
+import { preferAskChoice } from "./prefer-ask.js";
 import { escapeRegex, splitQuestionTitle } from "./question.js";
 import { persistArtifactContent } from "../../content/verify.js";
 import { fileStepHasSource, resolveConfiguredFileSource } from "../../content/source.js";
@@ -626,6 +627,94 @@ async function persistAssistedFile(opts: {
   });
 }
 
+async function skipFileStep(
+  step: Extract<Step, { action: "file" }>,
+  options: StepRunOptions,
+  reason: string,
+): Promise<void> {
+  logger.warn(`content · skipped · ${step.question} · ${reason}`);
+  options.onContent?.({
+    question: step.question,
+    source: "(none)",
+    sourceKind: "local",
+    path: "",
+    sha256: "",
+    mime: "",
+    bytes: 0,
+    accept: step.accept ?? options.liveAcceptByQuestion?.[step.question],
+    status: "skipped",
+  });
+}
+
+/**
+ * Prefer-ask before auto assist / fail when file auto-upload cannot proceed.
+ * Returns `assist` to continue, `skip` after recording skip, or throws on abort.
+ */
+async function preferAskFileAssistFallback(
+  step: Extract<Step, { action: "file" }>,
+  options: StepRunOptions,
+  why: string,
+): Promise<"assist" | "skipped"> {
+  const headed = options.headed === true;
+  const choices = headed
+    ? ([
+        {
+          name: "Assist in browser",
+          value: "assist" as const,
+          description: "Pause for a headed upload, then press Enter",
+        },
+        {
+          name: "Skip this file step",
+          value: "skip" as const,
+          description: "Mark skipped and continue the run",
+        },
+        {
+          name: "Abort run",
+          value: "abort" as const,
+        },
+      ] as const)
+    : ([
+        {
+          name: "Skip this file step",
+          value: "skip" as const,
+          description: "Mark skipped and continue (headless cannot assist)",
+        },
+        {
+          name: "Abort run",
+          value: "abort" as const,
+          description: "Stop now — re-run with --headed -pa to assist",
+        },
+      ] as const);
+
+  const picked = await preferAskChoice(options, {
+    id: "file-assist-fallback",
+    question: `content · ${step.question} · ${why}`,
+    choices: [...choices],
+    context: {
+      question: step.question,
+      headed,
+      assist: Boolean(options.assist),
+    },
+  });
+
+  if (picked === "assist") {
+    options.assist = true;
+    return "assist";
+  }
+  if (picked === "skip") {
+    await skipFileStep(step, options, `prefer-ask · ${why}`);
+    return "skipped";
+  }
+  if (picked === "abort") {
+    throw new ActionError(`prefer-ask · aborted · ${step.question} · ${why}`, {
+      reasonCode: "cancelled",
+    });
+  }
+  throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+    reasonCode: "cancelled",
+  });
+}
+
 async function fillFileStep(
   page: Page,
   step: Extract<Step, { action: "file" }>,
@@ -687,8 +776,9 @@ async function fillFileStep(
         }
         return;
       }
+      const fallbackWhy = "no settable file input";
       logger.warn(
-        `content · decide · "${step.question}" · no settable file input — ${
+        `content · decide · "${step.question}" · ${fallbackWhy} — ${
           canAssistRun(options)
             ? "falling back to headed assist"
             : options.headed === true
@@ -697,6 +787,10 @@ async function fillFileStep(
         }`,
         { contentDecide: "assist-fallback" },
       );
+      if (options.preferAsk) {
+        const next = await preferAskFileAssistFallback(step, options, fallbackWhy);
+        if (next === "skipped") return;
+      }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       // Accept gate is a config problem — don't pause for assist.
@@ -708,30 +802,70 @@ async function fillFileStep(
           reasonCode: "error",
         });
       }
-      if (!canAssistRun(options)) throw error;
+      if (error instanceof ActionError && error.reasonCode === "cancelled") {
+        throw error;
+      }
+      if (!canAssistRun(options) && !options.preferAsk) throw error;
       logger.warn(
         `content · decide · "${step.question}" · auto source failed (${msg}) — falling back to assist`,
         { contentDecide: "assist-fallback" },
       );
+      if (options.preferAsk) {
+        const next = await preferAskFileAssistFallback(
+          step,
+          options,
+          `auto source failed (${msg})`,
+        );
+        if (next === "skipped") return;
+      } else if (!canAssistRun(options)) {
+        throw error;
+      }
     }
   }
 
   if (!canAssistRun(options)) {
-    throw new ActionError(
-      assistHeadedRequiredMessage(
-        hasSource
-          ? `file "${step.question}" (configured source could not auto-apply)`
-          : `file "${step.question}" (no source — assist-only)`,
-      ),
-      { reasonCode: "assist-headed-required" },
-    );
+    if (options.preferAsk) {
+      const why = hasSource
+        ? "configured source could not auto-apply"
+        : "no source — assist-only";
+      const next = await preferAskFileAssistFallback(step, options, why);
+      if (next === "skipped") return;
+      if (!canAssistRun(options)) {
+        throw new ActionError(
+          assistHeadedRequiredMessage(
+            hasSource
+              ? `file "${step.question}" (configured source could not auto-apply)`
+              : `file "${step.question}" (no source — assist-only)`,
+          ),
+          { reasonCode: "assist-headed-required" },
+        );
+      }
+    } else {
+      throw new ActionError(
+        assistHeadedRequiredMessage(
+          hasSource
+            ? `file "${step.question}" (configured source could not auto-apply)`
+            : `file "${step.question}" (no source — assist-only)`,
+        ),
+        { reasonCode: "assist-headed-required" },
+      );
+    }
   }
 
   if (!hasSource) {
-    logger.notice(
-      `content · decide · "${step.question}" · assist-only (no source.type) — waiting for human`,
-      { contentDecide: "assist-only" },
-    );
+    if (options.preferAsk) {
+      const next = await preferAskFileAssistFallback(
+        step,
+        options,
+        "assist-only (no source.type)",
+      );
+      if (next === "skipped") return;
+    } else {
+      logger.notice(
+        `content · decide · "${step.question}" · assist-only (no source.type) — waiting for human`,
+        { contentDecide: "assist-only" },
+      );
+    }
   }
 
   const before = await readAssistPageState(page);

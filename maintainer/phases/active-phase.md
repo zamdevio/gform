@@ -43,8 +43,8 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 
 ## Next (ordered)
 
-1. **[`prefer-ask.md`](prefer-ask.md)** — `-pa` / decision prompts on run (file, browser, login, assist) — **next product wave** (after P3).
-2. **[`debug.md`](debug.md)** — richer `-d` / debug emit across run·verify·… — after prefer-ask (or with it).
+1. **[`prefer-ask.md`](prefer-ask.md)** — `-pa` / decision prompts on run (file, browser, login, assist) — **PA0 in progress** (flag + host hook + file/soft-wall prompts; non-TTY refuses up front).
+2. **[`debug.md`](debug.md)** — richer `-d` / debug emit; quiet auto-decide → debug; multi-run live/print-and-go debug surface — after prefer-ask (or with it).
 3. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
 4. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 5. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)

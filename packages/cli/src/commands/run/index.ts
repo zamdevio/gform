@@ -40,6 +40,8 @@ import { attachWallTimer } from "../../shared/timer/index.js";
 import { printRunIntro } from "./intro.js";
 import { registerRunDeleteCommand } from "./delete.js";
 import { renderBatchManifest, renderRunManifest, executeViewArtifact } from "./view.js";
+import { preferAskBlockedReason } from "../../shared/confirm.js";
+import { createPreferAskHost } from "../../shared/prefer-ask.js";
 import { pickAuthProfile } from "../auth/pick.js";
 
 export function registerRunCommand(program: Command): void {
@@ -239,6 +241,11 @@ export function registerRunCommand(program: Command): void {
       "--no-assist",
       "Never pause for human on soft walls (captcha/login/validation)",
     )
+    .option(
+      "-pa, --prefer-ask",
+      "Ask before auto-deciding soft walls / file assist fallback (TTY required)",
+      false,
+    )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
     .option("--variant-mode <mode>", "rotate|random|zip")
     .option(
@@ -274,6 +281,7 @@ export function registerRunCommand(program: Command): void {
           strict: boolean;
           /** Commander `--no-assist` → `assist` (default true). */
           assist: boolean;
+          preferAsk: boolean;
           skipInspect: boolean;
           variantMode?: string;
           trace: boolean;
@@ -286,6 +294,20 @@ export function registerRunCommand(program: Command): void {
           run.outputHelp();
           return;
         }
+
+        if (opts.preferAsk) {
+          const blocked = preferAskBlockedReason();
+          if (blocked) {
+            logger.warn(
+              `prefer-ask (-pa) needs an interactive TTY — ${blocked}.`,
+            );
+            throw new GformError(
+              `Refusing to run: -pa / --prefer-ask requires an interactive TTY (${blocked}). Re-run without -pa, or use a real terminal without --json/--silent.`,
+              { reasonCode: "error" },
+            );
+          }
+        }
+
         const started = Date.now();
         const runOpts = getCliRunOptions();
         if (runOpts.debug) setDebugEnabled(true);
@@ -354,6 +376,8 @@ export function registerRunCommand(program: Command): void {
             continueOnError: opts.continueOnError,
             strict: opts.strict,
             assist: opts.assist === false ? false : undefined,
+            preferAsk: opts.preferAsk || undefined,
+            onPreferAsk: opts.preferAsk ? createPreferAskHost() : undefined,
             skipInspect: opts.skipInspect,
             variantMode,
             trace: opts.trace,
@@ -373,6 +397,7 @@ export function registerRunCommand(program: Command): void {
             continueOnError: argvHas("--continue-on-error"),
             strict: argvHas("--strict"),
             assist: argvHas("--no-assist"),
+            preferAsk: argvHas("--prefer-ask") || argvHas("-pa"),
             variantMode: argvHas("--variant-mode"),
           },
           form: {

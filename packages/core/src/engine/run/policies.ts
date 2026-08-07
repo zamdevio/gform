@@ -92,6 +92,8 @@ export function mergePolicyWithCli(
     authProfile: cli.authProfile,
     skipInspect: cli.skipInspect,
     assist: explicit.assist ? cli.assist : (cli.assist ?? base.assist),
+    preferAsk: cli.preferAsk,
+    onPreferAsk: cli.onPreferAsk,
     repeat: explicit.repeat ? cli.repeat : (cli.repeat ?? base.repeat),
     delay: explicit.delay ? cli.delay : (cli.delay ?? base.delay),
     concurrency: explicit.concurrency

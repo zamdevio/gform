@@ -96,7 +96,7 @@ describe("preprocessArgv", () => {
     );
     expect(
       preprocessArgv(
-        argv("run", "contact", "-D", "2s", "-pr", "work", "-vm", "random", "-sd", "-si", "-na", "-ko", "-nl"),
+        argv("run", "contact", "-D", "2s", "-pr", "work", "-vm", "random", "-sd", "-si", "-na", "-ko", "-nl", "-pa"),
       ),
     ).toEqual(
       argv(
@@ -113,6 +113,7 @@ describe("preprocessArgv", () => {
         "--no-assist",
         "--keep-open",
         "--no-live",
+        "--prefer-ask",
       ),
     );
   });

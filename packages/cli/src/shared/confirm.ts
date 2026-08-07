@@ -12,11 +12,24 @@ function envFlagTruthy(name: string): boolean {
 
 /** True when the host may ask interactive y/N confirms. */
 export function isInteractiveHost(): boolean {
-  if (!(process.stdin.isTTY && process.stdout.isTTY)) return false;
-  if (envFlagTruthy("CI") || envFlagTruthy("GITHUB_ACTIONS")) return false;
+  return preferAskBlockedReason() == null;
+}
+
+/**
+ * Why `-pa` cannot run on this host (`null` when interactive).
+ * Used to fail before any form load / browser work.
+ */
+export function preferAskBlockedReason(): string | null {
+  if (!(process.stdin.isTTY && process.stdout.isTTY)) {
+    return "stdin/stdout are not a TTY";
+  }
+  if (envFlagTruthy("CI") || envFlagTruthy("GITHUB_ACTIONS")) {
+    return "CI environment detected (CI / GITHUB_ACTIONS)";
+  }
   const run = getCliRunOptions();
-  if (run.json || run.silent) return false;
-  return true;
+  if (run.json) return "global --json / -j is set";
+  if (run.silent) return "global --silent / -s is set";
+  return null;
 }
 
 /**

@@ -13,6 +13,7 @@ import { localIso } from "../../utils/time.js";
 import { canAssistRun, assistUntilClear } from "./index.js";
 import { hardWallReason, softWallAssistMessage, wallKindForSubmit } from "./walls.js";
 import { logger } from "../../utils/logger.js";
+import { preferAskChoice } from "../run/prefer-ask.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {
@@ -246,9 +247,67 @@ export async function submitAndClassify(
   if (wallKindForSubmit(result.outcome) === "hard") {
     logger.error(hardWallReason(result.outcome, result.evidence));
   } else if (wallKindForSubmit(result.outcome) === "soft" && !assist) {
+    if (options.preferAsk && options.headed === true) {
+      const picked = await preferAskChoice(options, {
+        id: "soft-wall-enable-assist",
+        question: `soft wall · ${result.outcome} · enable assist?`,
+        choices: [
+          {
+            name: "Enable assist for this wall",
+            value: "enable-assist",
+            description: softWallAssistMessage(result.outcome),
+          },
+          {
+            name: "Abort run",
+            value: "abort",
+          },
+        ],
+        context: {
+          outcome: result.outcome,
+          headed: true,
+        },
+      });
+      if (picked === "enable-assist") {
+        options.assist = true;
+        let clearedOk = false;
+        await assistUntilClear(softWallAssistMessage(result.outcome), {
+          reason: result.outcome,
+          check: async () => {
+            const again = await waitForOutcome(
+              page,
+              Math.min(8_000, options.timeoutMs),
+            );
+            result = again;
+            if (again.outcome === "ok") {
+              clearedOk = true;
+              return { clear: true };
+            }
+            if (wallKindForSubmit(again.outcome) === "hard") {
+              return {
+                clear: false,
+                reason: again.outcome,
+                message: hardWallReason(again.outcome, again.evidence),
+              };
+            }
+            return {
+              clear: false,
+              reason: again.outcome,
+              message: softWallAssistMessage(again.outcome),
+            };
+          },
+        });
+        if (clearedOk) {
+          logger.success("Human assist cleared the wall — submit ok.");
+          return result;
+        }
+      } else if (picked === "abort" || picked == null) {
+        throw new SubmitError(result, { reasonCode: "cancelled" });
+      }
+    }
+
     const tip =
       options.headed !== true
-        ? `${softWallAssistMessage(result.outcome)} Headless never pauses — re-run with --headed (optionally -ko).`
+        ? `${softWallAssistMessage(result.outcome)} Headless never pauses — re-run with --headed (optionally -ko)${options.preferAsk ? " -pa" : ""}.`
         : `${softWallAssistMessage(result.outcome)} Pass --assist on a TTY with --headed, or fix offline.`;
     logger.warn(tip);
     throw new SubmitError(result, {

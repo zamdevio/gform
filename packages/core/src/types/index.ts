@@ -40,6 +40,10 @@ export type {
 } from "./artifacts/index.js";
 export type {
   VariantMode,
+  PreferAskId,
+  PreferAskChoice,
+  PreferAskRequest,
+  PreferAskHost,
   RunOverrides,
   BatchOverrides,
   BatchProvenance,

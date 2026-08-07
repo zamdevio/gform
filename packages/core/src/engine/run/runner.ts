@@ -413,6 +413,8 @@ export async function runForm(
           ...config.options,
           assist: overrides.assist,
           headed: overrides.headed ?? false,
+          preferAsk: overrides.preferAsk,
+          onPreferAsk: overrides.onPreferAsk,
           runDir,
           liveAcceptByQuestion,
           onContent: (entry) => {

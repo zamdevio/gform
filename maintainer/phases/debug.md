@@ -1,6 +1,6 @@
 # Phase: Debug logs (richer, honest, opt-in depth)
 
-> **Status:** **Draft** — parked. Schedule **after** [`policy.md`](policy.md) **P3** and preferably **after or with** [`prefer-ask.md`](prefer-ask.md) so decision forks and content/network work already emit structured notices to deepen.
+> **Status:** **Draft** — parked until prefer-ask PA0–PA1 land enough forks to deepen. Schedule **after or with** [`prefer-ask.md`](prefer-ask.md); prerequisite [`policy.md`](policy.md) **P3** shipped.
 
 **Goal:** Make “what is the engine doing?” obvious when the operator asks for it — especially run, verify (remote fetch + form inspect for file accept), and other long ops. Improve debug-level logs and breadcrumbs without flooding the default TTY.
 
@@ -38,6 +38,9 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 | Correlation | `runId` / `batchId` / `runIndex` on debug lines when in a run |
 | File sink | Optional later (`--debug-file` or artifact `debug.log`) — not required for v1 |
 | Prefer-ask | When both on: log chosen menu option at debug |
+| Default noise | Move run **auto-decide** / internal chatter (`content · decide · …`, similar) off the default notice stream onto **debug** once `-d` is honest — keep operator-facing tips on info/warn |
+| Live panel (`-r N`, workers) | Under live progress, debug lines for a worker render in the **dynamic worker area** with a **dark-blue debug mark** before the text |
+| Print-and-go (`-nl`) | Same debug events print as normal debug lines, prefixed with **run + step** identity (`[run i/N] step k/M …`) so multi-run logs stay attributable |
 
 ---
 
@@ -49,18 +52,24 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 2. Ensure content/verify/run fill already-P3 notices have matching **debug** detail (URLs truncated, hashes, accept sets).
 3. Docs: when to use `-d` vs default notices.
 
+### D0b — Quiet default / multi-run debug surface *(with prefer-ask)*
+
+4. Relocate auto-decide / internal run breadcrumbs to debug (default TTY quieter; `-d` shows them).
+5. Live panel: dark-blue debug mark on worker-slot debug lines for concurrent `-r` / `-C` runs.
+6. Print-and-go: include run index + step index on each debug line.
+
 ### D1 — Run / verify / inspect coverage
 
-4. Fill step entry/exit debug (action, question, outcome) without dumping answers in CI logs by default (or gate secrets).
-5. Browser launch / profile selection debug (open-id, headed, channel) — no storage bodies.
-6. Gate / wall classification debug (soft vs hard reason codes).
+7. Fill step entry/exit debug (action, question, outcome) without dumping answers in CI logs by default (or gate secrets).
+8. Browser launch / profile selection debug (open-id, headed, channel) — no storage bodies.
+9. Gate / wall classification debug (soft vs hard reason codes).
 
 ### D2 — Optional sinks
 
-7. Artifact `debug.log` or `--debug-file` if operators still can’t diagnose from TTY.
-8. Align with Wave D JSON smokes if useful (`run.message` debug in envelopes).
+10. Artifact `debug.log` or `--debug-file` if operators still can’t diagnose from TTY.
+11. Align with Wave D JSON smokes if useful (`run.message` debug in envelopes).
 
-**Done when:** `-d` on run/verify shows actionable behind-the-scenes detail; default TTY not noisier; secrets redacted; gate clean.
+**Done when:** `-d` on run/verify shows actionable behind-the-scenes detail; default TTY not noisier; multi-run debug attributable (live mark or run/step prefix); secrets redacted; gate clean.
 
 ---
 

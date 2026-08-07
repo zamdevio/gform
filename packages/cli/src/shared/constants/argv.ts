@@ -84,6 +84,7 @@ export const COMMAND_FLAG_ALIASES: Readonly<
     "-na": "--no-assist",
     "-ko": "--keep-open",
     "-nl": "--no-live",
+    "-pa": "--prefer-ask",
   },
   "run delete": {
     "-f": "--force",
