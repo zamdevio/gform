@@ -4,8 +4,6 @@ Cross-platform **user** notes: where data lives, what stays the same across OS, 
 
 Related: [portable](./portable.md) · [browsers](./browsers.md) · [doctor](./doctor.md) · [install](./install.md)
 
-Maintainer implementation plan (not published): `maintainer/phases/platform.md` · systems map `maintainer/systems/core/paths.md`.
-
 ## Parity goal
 
 | Must stay the same | May differ by host |
@@ -16,24 +14,21 @@ Maintainer implementation plan (not published): `maintainer/phases/platform.md` 
 | JSON shapes (`-j`) | Headed GUI availability |
 | Soft vs hard wall behavior | OS install steps for browsers |
 
-Same YAML + auth + network should behave the same on Linux, macOS, Windows, and WSL unless the host honestly cannot (no display, WSL→Windows `.exe`, Google rejecting a browser brand).
-
 ## Data home (no `GFORM_HOME` yet)
 
-**Owner:** core (`getGformHome`). The CLI does not invent a separate home.
+**Owner:** core (`getGformHome` / `resolveGformHome`). The CLI does not invent a separate home.
 
-**Resolution (shipped):**
+**Resolution:**
 
 1. `GFORM_HOME` if set  
 2. else `$XDG_DATA_HOME/gform` if set  
-3. else `~/.local/share/gform`
+3. else the **native** default for this host:
 
-That fallback is the **XDG-shaped** default on every platform today — including macOS and Windows. Native macOS / Windows folders are **planned** (see maintainer phase); until then, set `GFORM_HOME` if you want an idiomatic location.
-
-| Host | What you get today without env |
+| Host | Default |
 |---|---|
 | Linux / WSL | `~/.local/share/gform` (WSL uses the **Linux** home, not `/mnt/c/Users/…`) |
-| macOS / Windows | same XDG-shaped path under the user home |
+| macOS | `~/Library/Application Support/gform` |
+| Windows | `%LOCALAPPDATA%\gform` |
 
 ```bash
 export GFORM_HOME=/custom/gform          # Unix / WSL
@@ -41,6 +36,8 @@ setx GFORM_HOME "D:\data\gform"          # Windows (new shells)
 ```
 
 Layout under the home: [portable](./portable.md).
+
+If you previously used the old XDG-shaped folder on macOS/Windows (`~/.local/share/gform`), set `GFORM_HOME` to that path or copy data into the new default — gform does not auto-migrate.
 
 ## Host-specific (already handled)
 

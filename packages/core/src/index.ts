@@ -123,9 +123,10 @@ export {
   stubStepFromQuestion,
 } from "./config/check-sync.js";
 
-// Paths / XDG
+// Paths / XDG (+ native OS defaults)
 export {
   getGformHome,
+  resolveGformHome,
   ensureGformLayout,
   formsLibraryDir,
   artifactsDir,

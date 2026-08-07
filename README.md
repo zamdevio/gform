@@ -149,7 +149,7 @@ pnpm build
 pnpm i -g .
 ```
 
-Data lives under `~/.local/share/gform/` (override with `GFORM_HOME`, or `XDG_DATA_HOME/gform`).
+Data lives under `~/.local/share/gform/` on Linux/WSL by default (override with `GFORM_HOME`). On macOS/Windows the default is the native app-data folder — see [platform](docs/platform.md).
 
 On WSL, prefer a **Linux** Chrome install for auth and headed runs — Windows `.exe` paths are often discovered but not CDP-controllable. See [browsers](docs/browsers.md) and [doctor](docs/doctor.md).
 

@@ -1,16 +1,65 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import type { HostKind } from "../types/system/index.js";
+import { detectHost } from "../system/host.js";
 
-const DEFAULT_SHARE = join(homedir(), ".local", "share", "gform");
+/** Injectable inputs for tests — production callers use {@link getGformHome}. */
+export type ResolveGformHomeInput = {
+  env?: NodeJS.Dict<string | undefined>;
+  /** Override `os.homedir()`. */
+  userHome?: string;
+  /** Override {@link detectHost}. */
+  host?: HostKind;
+};
 
-/** Resolved once per process; missing/empty GFORM_HOME heals to XDG default. */
-export function getGformHome(): string {
-  const raw = process.env.GFORM_HOME?.trim();
+/**
+ * Resolve data home without caching at module load.
+ *
+ * Precedence:
+ * 1. `GFORM_HOME`
+ * 2. `XDG_DATA_HOME/gform` (when set)
+ * 3. Native OS default (Linux/WSL XDG-shaped; macOS Application Support; Windows LOCALAPPDATA)
+ *
+ * WSL always uses the Linux user home for data — never the Windows profile (`hostHome()`).
+ */
+export function resolveGformHome(input: ResolveGformHomeInput = {}): string {
+  const env = input.env ?? process.env;
+  const raw = env.GFORM_HOME?.trim();
   if (raw) return resolve(raw);
-  const xdg = process.env.XDG_DATA_HOME?.trim();
+
+  const xdg = env.XDG_DATA_HOME?.trim();
   if (xdg) return resolve(xdg, "gform");
-  return DEFAULT_SHARE;
+
+  const userHome = input.userHome ?? homedir();
+  const host = input.host ?? detectHost();
+  return resolve(nativeDefaultHome(host, userHome, env));
+}
+
+/** Resolved once per call; missing/empty GFORM_HOME heals to the native default. */
+export function getGformHome(): string {
+  return resolveGformHome();
+}
+
+function nativeDefaultHome(
+  host: HostKind,
+  userHome: string,
+  env: NodeJS.Dict<string | undefined>,
+): string {
+  switch (host) {
+    case "macos":
+      return join(userHome, "Library", "Application Support", "gform");
+    case "windows": {
+      const local = env.LOCALAPPDATA?.trim();
+      if (local) return join(local, "gform");
+      return join(userHome, "AppData", "Local", "gform");
+    }
+    case "wsl":
+    case "linux":
+    default:
+      // WSL: Linux distro home only — do not follow hostHome()/Windows profile.
+      return join(userHome, ".local", "share", "gform");
+  }
 }
 
 export function authDir(home = getGformHome()): string {

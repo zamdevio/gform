@@ -106,6 +106,8 @@ Bring tooling and folder rules **before** moving logic.
 
 ## Wave E — Runtime ports + Node adapters (subpath)
 
+> **Companion (paths):** Native data-home defaults — [`platform.md`](platform.md) **P0–P1** — land **before or with** Wave F §1 (`paths/home.ts`). Do not wait for full adapters to fix macOS/Windows defaults; env still wins. Defer platform **P3** (CI path smoke) to [`ci.md`](ci.md).
+
 1. Define capability ports: `fs`, `path`, `system` (cwd, env get, isTty, waitForEnter, onSignal), optional `network`/`crypto` as needed.
 2. Implement `createNodeRuntimeAdapters()` under `src/runtime/node/` (only place allowed to import `node:*` / `process`).
 3. Publish `package.json` exports `./runtime/node` → `runtime/exports/node.ts`.
@@ -121,7 +123,8 @@ Bring tooling and folder rules **before** moving logic.
 
 Ordered by blast radius (smallest first):
 
-1. `paths/home.ts` → read env/home via `adapters.system` / pre-resolved `paths`
+1. `paths/home.ts` → read env/home via `adapters.system` / pre-resolved `paths`  
+   *(Prerequisite behavior: native OS defaults already from [`platform.md`](platform.md) P1 — this step only swaps impure `process.env`/`homedir` for adapters.)*
 2. `config/load.ts` form lookup FS
 3. `artifacts.ts` / `history.ts`
 4. `library.ts` / `init.ts` writes
