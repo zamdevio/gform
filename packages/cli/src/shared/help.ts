@@ -3,6 +3,7 @@ import {
   injectCommandAliasesIntoHelp,
   resolveHelpTopicToken,
 } from "../argv/index.js";
+import { commandBannerWasPrinted } from "./banner.js";
 import { header } from "./ansi.js";
 import {
   CLI_NAME,
@@ -91,7 +92,8 @@ export function configureCliHelp(program: Command): void {
           ? CLI_ROOT_TAGLINE
           : commandSubtitle(path || cmd.name(), () => cmd.description());
       const body = colored.endsWith("\n") ? colored : `${colored}\n`;
-      if (!canPrintCommandBanner(getCliRunOptions())) {
+      // preAction may already have drawn the box (e.g. bare `gform run` → outputHelp).
+      if (!canPrintCommandBanner(getCliRunOptions()) || commandBannerWasPrinted()) {
         return `\n${body}`;
       }
       return `\n${header(title, { subtitle })}\n\n${body}`;

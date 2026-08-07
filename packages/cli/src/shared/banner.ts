@@ -17,11 +17,26 @@ export function commandPath(actionCommand: Command, rootProgram: Command): strin
 /** Parent cmds whose default action is only `outputHelp` — banner comes from formatHelp. */
 const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "clean"]);
 
+let commandBannerPrinted = false;
+
+/** Call at the start of each CLI invocation. */
+export function resetCommandBannerState(): void {
+  commandBannerPrinted = false;
+}
+
+/** True after preAction already drew the box (so formatHelp must not draw again). */
+export function commandBannerWasPrinted(): boolean {
+  return commandBannerPrinted;
+}
+
 /**
  * One box banner per real command action.
  * Skipped for `help`, root/`-h`, and help-only parents (`auth`, `browsers`, `clean`)
  * so formatHelp does not double-print a box.
  * When a newer npm version is known, prints a yellow ▲ `[notice]` after the header.
+ *
+ * Commands like bare `gform run` (no form) still print here, then call `outputHelp()` —
+ * formatHelp checks `commandBannerWasPrinted()` to avoid a second box.
  */
 export async function maybePrintCommandBanner(
   actionCommand: Command,
@@ -43,5 +58,6 @@ export async function maybePrintCommandBanner(
   const title = path ? `${CLI_NAME} ${path}` : CLI_NAME;
   const subtitle = commandSubtitle(path, () => actionCommand.description());
   console.log(`\n${header(title, { subtitle })}\n`);
+  commandBannerPrinted = true;
   await maybePrintUpdateNoticeAfterBanner(getCliRunOptions(), path);
 }

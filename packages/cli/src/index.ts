@@ -17,7 +17,7 @@ import {
   getActiveFooterOp,
   setActiveFooterOp,
 } from "./shared/active-op.js";
-import { commandPath, maybePrintCommandBanner } from "./shared/banner.js";
+import { commandPath, maybePrintCommandBanner, resetCommandBannerState } from "./shared/banner.js";
 import { CLI_ROOT_TAGLINE } from "./shared/constants/index.js";
 import { listing } from "./shared/listing/index.js";
 import { logger } from "./shared/logger/index.js";
@@ -79,6 +79,7 @@ function syncRunOptionsFromGlobals(program: Command): void {
 export async function runCli(argv = process.argv): Promise<void> {
   const args = preprocessArgv(argv);
   setArgvSnapshot(args);
+  resetCommandBannerState();
   bootstrap();
   configureStyle(
     argvHas("--no-color") || Boolean(process.env.NO_COLOR),
