@@ -242,8 +242,8 @@ export function registerRunCommand(program: Command): void {
       "Never pause for human on soft walls (captcha/login/validation)",
     )
     .option(
-      "-pa, --prefer-ask",
-      "Ask before auto-deciding soft walls / file assist fallback (TTY required)",
+      "--prefer-ask",
+      "Ask before auto-deciding soft walls / file assist fallback (TTY required; -pa)",
       false,
     )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
