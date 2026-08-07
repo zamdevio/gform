@@ -2,16 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import type { HostKind } from "../types/system/index.js";
+import type { ResolveGformHomeInput } from "../types/paths/index.js";
 import { detectHost } from "../system/host.js";
-
-/** Injectable inputs for tests — production callers use {@link getGformHome}. */
-export type ResolveGformHomeInput = {
-  env?: NodeJS.Dict<string | undefined>;
-  /** Override `os.homedir()`. */
-  userHome?: string;
-  /** Override {@link detectHost}. */
-  host?: HostKind;
-};
 
 /**
  * Resolve data home without caching at module load.

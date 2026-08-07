@@ -1,8 +1,19 @@
 # Platforms
 
-Cross-platform **user** notes: where data lives, what stays the same across OS, and what is host-specific.
+**gform runs natively on Linux, macOS, Windows, and WSL** — Node.js ≥ 20 is the only runtime prerequisite. Same CLI, same engine, same YAML contracts; only absolute paths and browser discovery look local to the host.
 
-Related: [portable](./portable.md) · [browsers](./browsers.md) · [doctor](./doctor.md) · [install](./install.md)
+Related: [portable](./portable.md) · [install](./install.md) · [browsers](./browsers.md) · [doctor](./doctor.md)
+
+## Supported hosts
+
+| Host | Status |
+|---|---|
+| **Linux** | Native — default data home under `~/.local/share/gform` |
+| **macOS** | Native — default under `~/Library/Application Support/gform` |
+| **Windows** | Native — default under `%LOCALAPPDATA%\gform` |
+| **WSL** | Native Linux side — data home stays in the distro (`~/.local/share/gform`), not `/mnt/c/Users/…` |
+
+Install Node, install Playwright Chromium (and prefer system Chrome for Google sign-in). No separate Windows-only or macOS-only build.
 
 ## Parity goal
 
@@ -22,13 +33,7 @@ Related: [portable](./portable.md) · [browsers](./browsers.md) · [doctor](./do
 
 1. `GFORM_HOME` if set  
 2. else `$XDG_DATA_HOME/gform` if set  
-3. else the **native** default for this host:
-
-| Host | Default |
-|---|---|
-| Linux / WSL | `~/.local/share/gform` (WSL uses the **Linux** home, not `/mnt/c/Users/…`) |
-| macOS | `~/Library/Application Support/gform` |
-| Windows | `%LOCALAPPDATA%\gform` |
+3. else the **native** default for this host (table above)
 
 ```bash
 export GFORM_HOME=/custom/gform          # Unix / WSL
@@ -39,10 +44,10 @@ Layout under the home: [portable](./portable.md).
 
 If you previously used the old XDG-shaped folder on macOS/Windows (`~/.local/share/gform`), set `GFORM_HOME` to that path or copy data into the new default — gform does not auto-migrate.
 
-## Host-specific (already handled)
+## Host-specific notes
 
-- **Browsers / WSL** — Linux Chrome preferred; Windows `.exe` under `/mnt/c` often **found** but not CDP-ready — [browsers](./browsers.md)  
-- **Headed runs** — need a real display; otherwise warn / fall back to headless  
+- **Browsers / WSL** — prefer Linux Chrome inside the distro; Windows `.exe` under `/mnt/c` may show as **found** but often is not CDP-controllable — [browsers](./browsers.md)  
+- **Headed runs** — need a real display (desktop / WSLg); otherwise warn / fall back to headless  
 - **Doctor** — reports home writable + browser readiness — [doctor](./doctor.md)
 
 ## Quick verify

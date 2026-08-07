@@ -81,6 +81,7 @@ export type {
   DoctorLastRun,
   CleanPreview,
   HostKind,
+  ResolveGformHomeInput,
   BrowserId,
   BrowserOpenId,
   BrowserCandidate,

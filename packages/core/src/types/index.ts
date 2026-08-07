@@ -102,6 +102,7 @@ export type {
   BrowserSetupAction,
   BrowserSetupPlan,
 } from "./system/index.js";
+export type { ResolveGformHomeInput } from "./paths/index.js";
 export type { RuntimeKind } from "./runtime/index.js";
 export type { CoreContextPlaceholder } from "./context/index.js";
 export type { CliJsonEnvelopePlaceholder } from "./json/index.js";

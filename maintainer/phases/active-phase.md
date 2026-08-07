@@ -47,7 +47,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 2. **[`debug.md`](debug.md)** — richer `-d` / debug emit across run·verify·… — after prefer-ask (or with it).
 3. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
 4. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
-5. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration; **platform P1** is a paths companion (see Long arc) — do not skip ahead of prefer-ask for product UX, but platform/path defaults may land anytime in this core slice
+5. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
 6. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F
 7. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
 
