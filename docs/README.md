@@ -23,6 +23,7 @@ Canonical user docs for **gform** (synced into `apps/docs` → [thegform.pages.d
 | [auth.md](./auth.md) | Google session profiles |
 | [artifacts.md](./artifacts.md) | Runs, traces, history, restore |
 | [portable.md](./portable.md) | XDG paths + library lookup |
+| [platform.md](./platform.md) | Cross-OS parity: data home, WSL, browsers, output |
 | [browsers.md](./browsers.md) | Discovery / setup / default |
 | [doctor.md](./doctor.md) | Host health |
 | [limitations.md](./limitations.md) | Soft vs hard walls, honesty |

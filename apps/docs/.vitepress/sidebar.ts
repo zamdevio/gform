@@ -23,6 +23,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
         { text: 'Inspect & verify', link: '/inspect-verify' },
         { text: 'File uploads', link: '/file-uploads' },
         { text: 'Portable paths', link: '/portable' },
+        { text: 'Platforms', link: '/platform' },
       ],
     },
     {

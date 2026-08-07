@@ -198,6 +198,7 @@ Planned reliability work (pressure harness, upload hardening, batch log aggregat
 | Policies | [policies](docs/policies.md) |
 | Artifacts & debugging | [artifacts](docs/artifacts.md) |
 | Browser setup | [browsers](docs/browsers.md) · [doctor](docs/doctor.md) |
+| Platforms | [platform](docs/platform.md) |
 | Limitations | [limitations](docs/limitations.md) |
 | Roadmap | [roadmap](docs/roadmap.md) |
 | Architecture & SDK | [architecture](docs/architecture.md) |

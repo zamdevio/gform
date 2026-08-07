@@ -60,7 +60,7 @@ export GFORM_HOME=/custom/gform
 export XDG_DATA_HOME=/custom/xdg   # → $XDG_DATA_HOME/gform
 ```
 
-See [portable paths](./portable.md).
+See [portable paths](./portable.md) · [platforms](./platform.md).
 
 ## Browsers and WSL
 
@@ -68,7 +68,7 @@ See [portable paths](./portable.md).
 - `gform browsers setup chrome` — host-aware install plan (Linux/WSL `.deb`)
 - `gform doctor` — disk + inventory; add `--browser` / `--auth` for live probes
 
-On WSL, Windows Chrome under `/mnt/c/…` may show as **found** but is usually **not** CDP-controllable. Install Linux Chrome for auth and headed runs. Details: [browsers](./browsers.md).
+On WSL, Windows Chrome under `/mnt/c/…` may show as **found** but is usually **not** CDP-controllable. Install Linux Chrome for auth and headed runs. Details: [browsers](./browsers.md) · [platform](./platform.md).
 
 ## Next
 

@@ -79,6 +79,7 @@ export default defineConfig({
           { text: 'Inspect & verify', link: '/inspect-verify' },
           { text: 'File uploads', link: '/file-uploads' },
           { text: 'Artifacts', link: '/artifacts' },
+          { text: 'Platforms', link: '/platform' },
           { text: 'Limitations', link: '/limitations' },
           { text: 'Roadmap', link: '/roadmap' },
           { text: 'Architecture', link: '/architecture' },

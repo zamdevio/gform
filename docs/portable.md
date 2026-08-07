@@ -4,10 +4,10 @@ Where gform stores data and how form names resolve.
 
 ## Data home
 
-Default:
+Default layout lives under **`$GFORM_HOME`** (resolved by core). Fresh installs with no env vars currently fall back to the XDG-shaped path `~/.local/share/gform` on every OS — see [platform](./platform.md) for host defaults, WSL rules, and the native-home parity plan.
 
 ```text
-~/.local/share/gform/
+~/.local/share/gform/   # current default when GFORM_HOME / XDG_DATA_HOME unset
   auth/
     active.json
     profiles/<name>/storage.json
