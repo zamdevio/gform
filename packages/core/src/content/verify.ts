@@ -70,6 +70,7 @@ export async function verifyFileStep(opts: {
       `content · ${step.question} · no source (assist-only at run)`,
     );
     logger.notice(notices[0]!, { contentVerify: "assist-only" });
+    logger.debug(`verify · content · "${step.question}" · assist-only (no source)`);
     return {
       question: step.question,
       ok: true,
@@ -94,6 +95,10 @@ export async function verifyFileStep(opts: {
   }
 
   try {
+    logger.debug(
+      `verify · content · "${step.question}" · resolve + accept` +
+        (live?.length ? ` · live=[${live.join(",")}]` : ""),
+    );
     const resolved = await resolveConfiguredFileSource({
       step,
       liveAccept: live,
@@ -111,6 +116,9 @@ export async function verifyFileStep(opts: {
     logger.notice(
       `content · ${step.question} · ${resolved.mime} matches accept`,
       { contentVerify: "ok" },
+    );
+    logger.debug(
+      `verify · content · "${step.question}" · mime=${resolved.mime} bytes=${resolved.bytes} sha256=${resolved.sha256.slice(0, 16)}… ok`,
     );
     return {
       question: step.question,

@@ -1,6 +1,6 @@
 # Phase: Debug logs (richer, honest, opt-in depth)
 
-> **Status:** **Draft** — prefer-ask PA0–PA1 shipped ([`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)). Schedule **next**; prerequisite [`policy.md`](policy.md) **P3** shipped.
+> **Status:** **Active — D0** (emit path honesty + matching debug detail for content/verify/fill). Prefer-ask PA0–PA1 shipped ([`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)). Prerequisite [`policy.md`](policy.md) **P3** shipped.
 
 **Goal:** Make “what is the engine doing?” obvious when the operator asks for it — especially run, verify (remote fetch + form inspect for file accept), and other long ops. Improve debug-level logs and breadcrumbs without flooding the default TTY.
 
@@ -51,6 +51,8 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 1. Audit which “debug” flags only paint CLI chrome vs reach core.
 2. Ensure content/verify/run fill already-P3 notices have matching **debug** detail (URLs truncated, hashes, accept sets).
 3. Docs: when to use `-d` vs default notices.
+
+**D0 landing:** `-d` reaches core via `setDebugEnabled` + gated `logger.debug` → RunEmitter. Matching debug lines for content resolve/fetch/accept, verify, fill `setInputFiles`, and prefer-ask picks. Docs/agents/artifacts + CLI `--debug` copy updated. Default notices unchanged (relocate in D0b).
 
 ### D0b — Quiet default / multi-run debug surface *(with prefer-ask)*
 

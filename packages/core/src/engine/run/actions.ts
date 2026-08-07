@@ -939,6 +939,9 @@ async function fillFileStep(
           `content · decide · "${step.question}" · uploaded via setInputFiles · ${resolvedForPersist.mime}`,
           { contentDecide: "uploaded" },
         );
+        logger.debug(
+          `fill · file question="${step.question}" input=found setInputFiles=ok mime=${resolvedForPersist.mime}`,
+        );
         if (options.runDir) {
           options.onContent?.(
             persistArtifactContent({

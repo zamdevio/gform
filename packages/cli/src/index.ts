@@ -95,7 +95,11 @@ export async function runCli(argv = process.argv): Promise<void> {
     .name("gform")
     .description(CLI_ROOT_TAGLINE)
     // Version is `gform version` / `-V` (argv rewrite) — no Commander `--version`.
-    .option("-d, --debug", "God-tier developer diagnostics on stderr + run.log", false)
+    .option(
+      "-d, --debug",
+      "Verbose diagnostics on stderr + run.log (content resolve/fetch/accept, fill, inspect)",
+      false,
+    )
     .option("-q, --quiet", "Less non-essential output", false)
     .option("-s, --silent", "Suppress info/warn (errors still print)", false)
     .option("-j, --json", "Machine-readable output (commands that support it)", false)

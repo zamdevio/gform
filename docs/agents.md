@@ -20,7 +20,7 @@ CLI owns the terminal; core owns fill/inspect. Never invent CAPTCHA bypasses —
 | `--json-pretty` | `-jp` | Pretty JSON (default on with `--json`) |
 | `--quiet` | `-q` | Hide info/tip/notice; **listing primary payload stays** |
 | `--silent` | `-s` | Hide info/warn; errors remain; listing off |
-| `--debug` | `-d` | Verbose merge / fingerprints / paths (stderr + `run.log`) |
+| `--debug` | `-d` | Content resolve/fetch/accept, fill, inspect flags, merge / fingerprints (stderr + `run.log`) |
 | `--no-live` | `-nl` | Disable live worker panel on `run` |
 
 **Agent default:** prefer `-j` when you will parse stdout. Prefer `-q` when you want human-readable lists without tip spam. Avoid `-s` unless you only care about exit code + errors.
@@ -102,7 +102,7 @@ gform restore <id>                # revive YAML from snapshot
 | *(default)* | Screenshot **failed steps only** → `screenshots/step-NN-FAILED.png` |
 | `--trace` | Screenshot **every** step (success + fail) — visual flipbook |
 | `--pw-trace` | Playwright `pw-trace.zip` in the run dir — `npx playwright show-trace …` |
-| `--debug` / `-d` | Policy merge, fingerprints, pool picks, inspect flags |
+| `--debug` / `-d` | Content resolve/fetch/accept + fill detail; also policy merge, fingerprints, pool picks, inspect flags |
 
 `status=success` only when submit outcome is `ok` (or there is no submit step). Skipped duplicates still leave a tiny manifest (`status: skipped`). Full layout: [artifacts](./artifacts.md).
 

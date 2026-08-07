@@ -160,6 +160,7 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 | `--trace` | screenshot every step (default: failures only) |
 | `--pw-trace` | Playwright `trace.zip` in the artifact dir |
 | `--skip-inspect` | skip preflight metadata inspect |
+| `-d` / `--debug` | verbose content resolve/fetch/accept + fill detail (stderr + `run.log`); default notices stay without `-d` |
 
 ## gotchas
 

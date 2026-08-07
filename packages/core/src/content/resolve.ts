@@ -50,6 +50,9 @@ export async function resolveContent(opts: {
     `content · local · ${filename} · ${mime} · sha256:${sha256.slice(0, 12)}…`,
     { contentSource: "local", mime, sha256, bytes: bytes.byteLength },
   );
+  logger.debug(
+    `content · resolve · local path=${abs} · bytes=${bytes.byteLength} sha256=${sha256.slice(0, 16)}… mime=${mime}`,
+  );
   return {
     absolutePath: abs,
     source: abs,
@@ -74,6 +77,9 @@ async function resolveRemote(
         `content · resolve ${truncateUrl(url)} → cache hit · ${cached.mime}`,
         { contentCache: "hit", sha256: cached.sha256 },
       );
+      logger.debug(
+        `content · resolve · ${truncateUrl(url)} · cache=hit bytes=${cached.bytes} sha256=${cached.sha256.slice(0, 16)}… mime=${cached.mime}`,
+      );
       return {
         absolutePath,
         source: url,
@@ -91,6 +97,7 @@ async function resolveRemote(
     contentCache: "miss",
     contentFetch: true,
   });
+  logger.debug(`content · resolve · ${truncateUrl(url)} · cache=miss`);
 
   let response: Response;
   try {
@@ -127,6 +134,10 @@ async function resolveRemote(
     home,
   });
   rememberUrlCache(url, meta.sha256, home);
+
+  logger.debug(
+    `content · fetch · ${truncateUrl(url)} · bytes=${meta.bytes} sha256=${meta.sha256.slice(0, 16)}… mime=${meta.mime}`,
+  );
 
   return {
     absolutePath,

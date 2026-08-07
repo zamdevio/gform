@@ -3,7 +3,7 @@ import type { Step } from "../types/config/index.js";
 import type { ResolvedContent } from "../types/content/index.js";
 import { GformError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
-import { matchAccept } from "./accept.js";
+import { effectiveAccept, matchAccept } from "./accept.js";
 import { resolveContent } from "./resolve.js";
 import { fetchDriveFile } from "./drive/index.js";
 
@@ -154,6 +154,14 @@ export async function resolveConfiguredFileSource(
     `content · decide · "${step.question}" · apply source.type=${effective.type}`,
     { contentDecide: "apply", sourceType: effective.type },
   );
+  logger.debug(
+    `content · resolve · "${step.question}" · type=${effective.type}` +
+      (effective.type === "local"
+        ? ` path=${effective.path}`
+        : effective.type === "remote"
+          ? ` url=${effective.url.length > 64 ? `${effective.url.slice(0, 61)}…` : effective.url}`
+          : ` id=${effective.id}`),
+  );
 
   let resolved: ResolvedContent;
   if (effective.type === "local") {
@@ -187,6 +195,10 @@ export async function resolveConfiguredFileSource(
     yamlAccept: step.accept,
     liveAccept: opts.liveAccept,
   });
+  const effectiveTokens = effectiveAccept(step.accept, opts.liveAccept);
+  logger.debug(
+    `content · accept · "${step.question}" · live=[${(opts.liveAccept ?? []).join(",") || "—"}] yaml=[${(step.accept ?? []).join(",") || "—"}] → effective=[${effectiveTokens.join(",") || "any"}]`,
+  );
   if (!match.ok) {
     logger.warn(
       `content · decide · "${step.question}" · mime reject · ${resolved.mime} · ${match.reason}`,

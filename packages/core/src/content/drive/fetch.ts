@@ -134,6 +134,9 @@ export async function fetchDriveFile(opts: {
       contentCache: cacheHit ? "hit" : "miss",
     },
   );
+  logger.debug(
+    `content · fetch · drive id=${fileId} · bytes=${meta.bytes} sha256=${meta.sha256.slice(0, 16)}… mime=${meta.mime}`,
+  );
 
   return {
     absolutePath,
