@@ -6,6 +6,7 @@ import { ActionError, GformError, SubmitError } from "../../utils/errors.js";
 import { closeSession, launchSession, waitUntilBrowserClosed } from "../browser/browser.js";
 import { runStep } from "./actions.js";
 import { withEnglishUi } from "../browser/locale.js";
+import { preferAskChoice } from "./prefer-ask.js";
 import {
   assertInspectAllowsRun,
   fingerprintConfig,
@@ -65,6 +66,8 @@ async function probePageGates(
     auth?: boolean;
     assist?: boolean;
     headed?: boolean;
+    preferAsk?: boolean;
+    onPreferAsk?: import("../../types/run/index.js").PreferAskHost;
     runIndex?: number;
     runTotal?: number;
   },
@@ -123,10 +126,34 @@ async function probePageGates(
 
   if (isBot(url, bodyText)) {
     if (!canAssistRun(opts)) {
-      throw new GformError(
-        "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges. Headless never pauses for Enter.",
-        { reasonCode: "assist-headed-required" },
-      );
+      if (opts.preferAsk && opts.headed === true) {
+        const picked = await preferAskChoice(opts, {
+          id: "soft-wall-enable-assist",
+          question: "bot-check / CAPTCHA · enable headed assist?",
+          choices: [
+            {
+              name: "Enable assist",
+              value: "enable-assist",
+              description: "Solve in the browser, then press Enter (no bypass)",
+            },
+            { name: "Abort run", value: "abort" },
+          ],
+        });
+        if (picked === "enable-assist") {
+          opts.assist = true;
+        } else {
+          throw new GformError(
+            "prefer-ask · aborted · Google bot-check / CAPTCHA. Re-run with --headed -pa to assist — we do not bypass challenges.",
+            { reasonCode: "cancelled" },
+          );
+        }
+      }
+      if (!canAssistRun(opts)) {
+        throw new GformError(
+          "Google bot-check / CAPTCHA (unusual traffic). Re-run with --headed --assist (and optionally --keep-open / -ko) to solve it in the browser — we do not bypass challenges. Headless never pauses for Enter.",
+          { reasonCode: "assist-headed-required" },
+        );
+      }
     }
     await assistUntilClear(softWallAssistMessage("captcha"), {
       reason: "captcha",
@@ -166,10 +193,38 @@ async function probePageGates(
 
   if (!opts.auth && isLogin(url, bodyText)) {
     if (!canAssistRun(opts)) {
-      throw new GformError(
-        "Hit a Google login/permission wall (Sign in to continue). Re-run with --auth after `gform auth create` / `activate`, or --headed so you can sign in during the run. Headless never pauses for Enter.",
-        { reasonCode: opts.headed === true ? "error" : "assist-headed-required" },
-      );
+      if (opts.preferAsk && opts.headed === true) {
+        const picked = await preferAskChoice(opts, {
+          id: "login-wall",
+          question: "login wall · enable assist to sign in?",
+          choices: [
+            {
+              name: "Enable assist",
+              value: "enable-assist",
+              description: "Sign in in the window, then press Enter",
+            },
+            {
+              name: "Abort run",
+              value: "abort",
+              description: "Prefer: gform auth create → re-run with --auth",
+            },
+          ],
+        });
+        if (picked === "enable-assist") {
+          opts.assist = true;
+        } else {
+          throw new GformError(
+            "prefer-ask · aborted · login wall. Create a profile with `gform auth create` and re-run with --auth, or use --headed -pa to sign in during the run.",
+            { reasonCode: "cancelled" },
+          );
+        }
+      }
+      if (!canAssistRun(opts)) {
+        throw new GformError(
+          "Hit a Google login/permission wall (Sign in to continue). Re-run with --auth after `gform auth create` / `activate`, or --headed so you can sign in during the run. Headless never pauses for Enter.",
+          { reasonCode: opts.headed === true ? "error" : "assist-headed-required" },
+        );
+      }
     }
     await assistUntilClear(softWallAssistMessage("login"), {
       reason: "login",
@@ -297,6 +352,8 @@ export async function runForm(
     authProfile: overrides.authProfile,
     screenshotsDir,
     requireGui: Boolean(overrides.keepOpen && overrides.headed),
+    preferAsk: overrides.preferAsk,
+    onPreferAsk: overrides.onPreferAsk,
   });
   const { page, context } = session;
 
@@ -374,6 +431,8 @@ export async function runForm(
       auth: overrides.auth,
       assist: overrides.assist,
       headed: overrides.headed ?? false,
+      preferAsk: overrides.preferAsk,
+      onPreferAsk: overrides.onPreferAsk,
       runIndex: overrides.runIndex,
       runTotal: overrides.totalRuns,
     });
@@ -415,6 +474,7 @@ export async function runForm(
           headed: overrides.headed ?? false,
           preferAsk: overrides.preferAsk,
           onPreferAsk: overrides.onPreferAsk,
+          onPreferAskText: overrides.onPreferAskText,
           runDir,
           liveAcceptByQuestion,
           onContent: (entry) => {

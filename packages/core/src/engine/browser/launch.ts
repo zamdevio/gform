@@ -21,6 +21,7 @@ import type {
 import type { LaunchChromiumOpts, LaunchResult } from "../../types/browser/index.js";
 import { ConfigError } from "../../utils/errors.js";
 import { logger } from "../../utils/logger.js";
+import { preferAskChoice } from "../run/prefer-ask.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -261,6 +262,33 @@ export async function launchChromium(opts: LaunchChromiumOpts): Promise<LaunchRe
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (opts.headed && allowFallback && looksLikeDisplayFailure(message)) {
+      if (opts.preferAsk) {
+        const picked = await preferAskChoice(
+          { preferAsk: true, onPreferAsk: opts.onPreferAsk },
+          {
+            id: "browser-headed-fallback",
+            question: "Headed GUI failed to open — fall back to headless?",
+            choices: [
+              {
+                name: "Fall back to headless",
+                value: "fallback-headless",
+                description: "Continue without a visible window",
+              },
+              {
+                name: "Abort run",
+                value: "abort",
+                description: "Fix display / browsers default, then re-run --headed",
+              },
+            ],
+          },
+        );
+        if (picked !== "fallback-headless") {
+          throw new ConfigError(
+            `prefer-ask · aborted headed launch.\n${summarizeLaunchError(message)}\n` +
+              "Fix your display (WSL: WSLg / `gform browsers default chrome`), then re-run with --headed.",
+          );
+        }
+      }
       logger.warn(
         "Headed browser failed to open a GUI window — falling back to headless. Pass a working display, or omit --headed.",
       );

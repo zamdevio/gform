@@ -109,7 +109,7 @@ file step
 | `assist-only` | No configured source |
 | `assist-fallback` | Auto path failed; headed assist next |
 
-**Coming later:** `-pa` / `--prefer-ask` turns these forks into interactive menus (pick another path / Drive id|link / remote url / assist / skip / abort) instead of silent apply-or-fail. See maintainer phase prefer-ask — not shipped yet.
+With `-pa` / `--prefer-ask` (TTY), mime / size / fetch fails become a rematch menu: another local path, Drive id|link, remote url, raise `maxBytes`, assist, skip, or abort — instead of silent apply-or-fail.
 
 ## Accept + maxBytes
 

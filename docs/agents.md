@@ -58,7 +58,7 @@ Full shape: [schema](./schema.md). Zod truth: [schema.ts](https://github.com/zam
 
 **Ask before assuming** rotate vs random vs zip. Zip keeps `name[i]` with `email[i]` and errors if pool lengths differ — confirm with `gform view` before a big `-r`.
 
-**Ask before inventing file uploads** — auto (`source`) vs headed assist; for Drive, whether they have a file **id**, a **share link**, or want assist. Do not invent Drive picker automation.
+**Ask before inventing file uploads** — auto (`source`) vs headed assist; for Drive, whether they have a file **id**, a **share link**, or want assist. Do not invent Drive picker automation. For interactive rematch on mime/size/fetch fail: `gform run <form> --headed -pa` (TTY only — never with `-j` / `-s` / CI).
 
 ## Auth profiles
 

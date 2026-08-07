@@ -1,6 +1,6 @@
 # Phase: Prefer-ask (`-pa` / decision prompts)
 
-> **Status:** **Active — PA0** (flag + host hook + file assist-fallback / soft-wall prompts). Prerequisite [`policy.md`](policy.md) **P3** shipped. Non-TTY / CI / `--json` / `--silent` + `-pa` → **warn + fail before run work** (clear reason).
+> **Status:** **PA1 landed** (file rematch + login-wall + browser-fallback). PA0 shipped. Optional **PA2** (global) not assumed. Prerequisite [`policy.md`](policy.md) **P3** shipped.
 
 **Goal:** When the engine would otherwise **auto-decide** (pick a file source, fall back to assist, reject mime/size, spin a browser, enable assist, load auth), **ask the operator** instead of guessing or failing opaque. Flag: `-pa` / `--prefer-ask`. Start focused on **`gform run`**; optional later promotion to a global CLI default for other cmds.
 
@@ -83,6 +83,8 @@ Exact menu copy lands with implementation; keep prompts short and reclaim chrome
 4. Full file decision menu (source type / path / Drive id|link / remote url / assist / skip / abort) covering mime, size, fetch fail.
 5. Login-wall and browser-fallback prompts.
 6. Docs: run.md + file-uploads.md + agents + limitations; note non-TTY behavior.
+
+**PA1 landing:** `preferAskFileResolveFail` + `onPreferAskText` rematch; login-wall enable-assist under `-pa` + headed; headed GUI fail asks before headless fallback; docs updated.
 
 ### PA2 — Optional global
 

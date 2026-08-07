@@ -47,6 +47,8 @@ export async function launchSession(
     allowHeadlessFallback: requireGui ? false : undefined,
     preferSystemBrowser: wantHeaded,
     preferId: wantHeaded ? (savedDefault ?? undefined) : undefined,
+    preferAsk: overrides.preferAsk,
+    onPreferAsk: overrides.onPreferAsk,
   });
 
   logger.notice(

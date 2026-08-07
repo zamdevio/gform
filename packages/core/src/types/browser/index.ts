@@ -1,4 +1,5 @@
 import type { Browser, BrowserContext, Page } from "playwright";
+import type { PreferAskHost } from "../run/index.js";
 import type { BrowserOpenId, HostKind, LaunchChannel } from "../system/index.js";
 
 export type BrowserSession = {
@@ -19,6 +20,8 @@ export type LaunchOverrides = {
    * failure (`--keep-open` needs a visible window).
    */
   requireGui?: boolean;
+  preferAsk?: boolean;
+  onPreferAsk?: PreferAskHost;
 };
 
 export type LaunchResult = {
@@ -46,4 +49,6 @@ export type LaunchChromiumOpts = {
    * retry headless instead of aborting. Auth create should set false.
    */
   allowHeadlessFallback?: boolean;
+  preferAsk?: boolean;
+  onPreferAsk?: PreferAskHost;
 };

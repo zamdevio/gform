@@ -41,7 +41,10 @@ import { printRunIntro } from "./intro.js";
 import { registerRunDeleteCommand } from "./delete.js";
 import { renderBatchManifest, renderRunManifest, executeViewArtifact } from "./view.js";
 import { preferAskBlockedReason } from "../../shared/confirm.js";
-import { createPreferAskHost } from "../../shared/prefer-ask.js";
+import {
+  createPreferAskHost,
+  createPreferAskTextHost,
+} from "../../shared/prefer-ask.js";
 import { pickAuthProfile } from "../auth/pick.js";
 
 export function registerRunCommand(program: Command): void {
@@ -243,7 +246,7 @@ export function registerRunCommand(program: Command): void {
     )
     .option(
       "--prefer-ask",
-      "Ask before auto-deciding soft walls / file assist fallback (TTY required; -pa)",
+      "Ask at file rematch / login / browser / soft-wall forks (TTY required; -pa)",
       false,
     )
     .option("--skip-inspect", "Skip preflight metadata inspect", false)
@@ -378,6 +381,9 @@ export function registerRunCommand(program: Command): void {
             assist: opts.assist === false ? false : undefined,
             preferAsk: opts.preferAsk || undefined,
             onPreferAsk: opts.preferAsk ? createPreferAskHost() : undefined,
+            onPreferAskText: opts.preferAsk
+              ? createPreferAskTextHost()
+              : undefined,
             skipInspect: opts.skipInspect,
             variantMode,
             trace: opts.trace,

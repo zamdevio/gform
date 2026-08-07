@@ -12,10 +12,14 @@ import {
 } from "../submit/page-state.js";
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
-import { preferAskChoice } from "./prefer-ask.js";
+import { preferAskChoice, preferAskText } from "./prefer-ask.js";
 import { escapeRegex, splitQuestionTitle } from "./question.js";
 import { persistArtifactContent } from "../../content/verify.js";
-import { fileStepHasSource, resolveConfiguredFileSource } from "../../content/source.js";
+import {
+  fileStepHasSource,
+  parseDriveFileId,
+  resolveConfiguredFileSource,
+} from "../../content/source.js";
 import { fetchDriveFile } from "../../content/drive/index.js";
 import { matchAccept } from "../../content/accept.js";
 import { createFileAttachSniffer } from "./file-attach.js";
@@ -715,6 +719,198 @@ async function preferAskFileAssistFallback(
   });
 }
 
+type FileResolveKind = "mime" | "size" | "fetch";
+
+function classifyFileResolveFail(msg: string): FileResolveKind {
+  if (/∉ accept|mime/i.test(msg)) return "mime";
+  if (/maxBytes|exceeds/i.test(msg)) return "size";
+  return "fetch";
+}
+
+function withRematchedFileSource(
+  step: Extract<Step, { action: "file" }>,
+  source: NonNullable<Extract<Step, { action: "file" }>["source"]>,
+  maxBytes?: number,
+): Extract<Step, { action: "file" }> {
+  return {
+    ...step,
+    source,
+    pool: undefined,
+    urls: undefined,
+    ...(maxBytes != null ? { maxBytes } : {}),
+  };
+}
+
+/**
+ * Mime / size / fetch fail under `-pa`: rematch source, raise maxBytes, assist, skip, or abort.
+ */
+async function preferAskFileResolveFail(
+  step: Extract<Step, { action: "file" }>,
+  options: StepRunOptions,
+  errorMsg: string,
+): Promise<
+  | { kind: "retry"; step: Extract<Step, { action: "file" }> }
+  | { kind: "assist" }
+  | { kind: "skipped" }
+> {
+  const failKind = classifyFileResolveFail(errorMsg);
+  const headed = options.headed === true;
+  const choices: Array<{ name: string; value: string; description?: string }> = [
+    { name: "Pick another local path", value: "rematch-local" },
+    { name: "Use a Drive file id", value: "rematch-gdrive-id" },
+    { name: "Use a Drive share link", value: "rematch-gdrive-link" },
+    { name: "Use a remote URL", value: "rematch-remote" },
+  ];
+  if (failKind === "size") {
+    choices.push({
+      name: "Raise maxBytes for this step",
+      value: "raise-max",
+      description: "Enter a larger byte limit, then retry the same source",
+    });
+  }
+  if (headed) {
+    choices.push({
+      name: "Assist in browser",
+      value: "assist",
+      description: "Pause for a headed upload",
+    });
+  }
+  choices.push(
+    { name: "Skip this file step", value: "skip" },
+    { name: "Abort run", value: "abort" },
+  );
+
+  const picked = await preferAskChoice(options, {
+    id: "file-resolve-fail",
+    question: `content · ${step.question} · ${errorMsg}`,
+    choices,
+    context: { question: step.question, failKind, headed },
+  });
+
+  if (picked === "skip") {
+    await skipFileStep(step, options, `prefer-ask · ${errorMsg}`);
+    return { kind: "skipped" };
+  }
+  if (picked === "assist") {
+    options.assist = true;
+    return { kind: "assist" };
+  }
+  if (picked === "abort" || picked == null) {
+    throw new ActionError(`prefer-ask · aborted · ${step.question} · ${errorMsg}`, {
+      reasonCode: "cancelled",
+    });
+  }
+
+  if (picked === "raise-max") {
+    const raw = await preferAskText(options, {
+      id: "file-max-bytes",
+      question: `New maxBytes for "${step.question}"`,
+      default: step.maxBytes != null ? String(step.maxBytes) : undefined,
+    });
+    if (!raw) {
+      throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+        reasonCode: "cancelled",
+      });
+    }
+    const n = Number.parseInt(raw, 10);
+    if (!Number.isFinite(n) || n < 1) {
+      throw new ActionError(
+        `prefer-ask · invalid maxBytes "${raw}" for ${step.question}`,
+        { reasonCode: "error" },
+      );
+    }
+    const source =
+      step.source ??
+      (step.pool?.[0]
+        ? { type: "local" as const, path: step.pool[0]! }
+        : step.urls?.[0]
+          ? { type: "remote" as const, url: step.urls[0]! }
+          : null);
+    if (!source) {
+      throw new ActionError(
+        `prefer-ask · raise maxBytes needs an existing source on ${step.question}`,
+        { reasonCode: "error" },
+      );
+    }
+    return { kind: "retry", step: withRematchedFileSource(step, source, n) };
+  }
+
+  if (picked === "rematch-local") {
+    const pathVal = await preferAskText(options, {
+      id: "file-local-path",
+      question: `Local path for "${step.question}"`,
+    });
+    if (!pathVal) {
+      throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+        reasonCode: "cancelled",
+      });
+    }
+    return {
+      kind: "retry",
+      step: withRematchedFileSource(step, { type: "local", path: pathVal }),
+    };
+  }
+
+  if (picked === "rematch-gdrive-id") {
+    const id = await preferAskText(options, {
+      id: "file-gdrive-id",
+      question: `Drive file id for "${step.question}"`,
+    });
+    if (!id) {
+      throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+        reasonCode: "cancelled",
+      });
+    }
+    return {
+      kind: "retry",
+      step: withRematchedFileSource(step, { type: "gdrive", id }),
+    };
+  }
+
+  if (picked === "rematch-gdrive-link") {
+    const link = await preferAskText(options, {
+      id: "file-gdrive-link",
+      question: `Drive share link for "${step.question}"`,
+    });
+    if (!link) {
+      throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+        reasonCode: "cancelled",
+      });
+    }
+    if (!parseDriveFileId(link)) {
+      throw new ActionError(
+        `prefer-ask · could not parse Drive file id from link for ${step.question}`,
+        { reasonCode: "error" },
+      );
+    }
+    return {
+      kind: "retry",
+      step: withRematchedFileSource(step, { type: "gdrive", link }),
+    };
+  }
+
+  if (picked === "rematch-remote") {
+    const url = await preferAskText(options, {
+      id: "file-remote-url",
+      question: `Remote URL for "${step.question}"`,
+    });
+    if (!url) {
+      throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+        reasonCode: "cancelled",
+      });
+    }
+    return {
+      kind: "retry",
+      step: withRematchedFileSource(step, { type: "remote", url }),
+    };
+  }
+
+  throw new ActionError(`prefer-ask · cancelled · ${step.question}`, {
+    reasonCode: "cancelled",
+  });
+}
+
+
 async function fillFileStep(
   page: Page,
   step: Extract<Step, { action: "file" }>,
@@ -793,32 +989,56 @@ async function fillFileStep(
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
-      // Accept gate is a config problem — don't pause for assist.
-      if (/∉ accept/.test(msg)) {
+      if (error instanceof ActionError && error.reasonCode === "cancelled") {
+        throw error;
+      }
+      if (
+        options.preferAsk &&
+        /∉ accept|maxBytes|exceeds|mime mismatch|could not|ENOTFOUND|404|HTTP|fetch|resolve/i.test(
+          msg,
+        )
+      ) {
+        logger.warn(
+          `content · decide · "${step.question}" · resolve failed (${msg})`,
+          {
+            contentDecide: /∉ accept|mime/i.test(msg)
+              ? "mime-fail"
+              : /maxBytes|exceeds/i.test(msg)
+                ? "size-fail"
+                : "assist-fallback",
+          },
+        );
+        const next = await preferAskFileResolveFail(step, options, msg);
+        if (next.kind === "skipped") return;
+        if (next.kind === "assist") {
+          // fall through to assist path below
+        } else {
+          await fillFileStep(page, next.step, options);
+          return;
+        }
+      } else if (/∉ accept/.test(msg)) {
         const tip =
           "Widen accept (category or .ext), or sync from the live form: gform verify <form> --check";
         throw new ActionError(`${msg}\n  Tip: ${tip}`, {
           cause: error,
           reasonCode: "error",
         });
-      }
-      if (error instanceof ActionError && error.reasonCode === "cancelled") {
-        throw error;
-      }
-      if (!canAssistRun(options) && !options.preferAsk) throw error;
-      logger.warn(
-        `content · decide · "${step.question}" · auto source failed (${msg}) — falling back to assist`,
-        { contentDecide: "assist-fallback" },
-      );
-      if (options.preferAsk) {
-        const next = await preferAskFileAssistFallback(
-          step,
-          options,
-          `auto source failed (${msg})`,
+      } else {
+        if (!canAssistRun(options) && !options.preferAsk) throw error;
+        logger.warn(
+          `content · decide · "${step.question}" · auto source failed (${msg}) — falling back to assist`,
+          { contentDecide: "assist-fallback" },
         );
-        if (next === "skipped") return;
-      } else if (!canAssistRun(options)) {
-        throw error;
+        if (options.preferAsk) {
+          const next = await preferAskFileAssistFallback(
+            step,
+            options,
+            `auto source failed (${msg})`,
+          );
+          if (next === "skipped") return;
+        } else if (!canAssistRun(options)) {
+          throw error;
+        }
       }
     }
   }

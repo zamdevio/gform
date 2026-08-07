@@ -6,7 +6,12 @@ import type { ArtifactContentEntry } from "../content/index.js";
 export type VariantMode = "rotate" | "random" | "zip";
 
 /** Prefer-ask menu ids (PA0+). Host implements the prompt; core only requests. */
-export type PreferAskId = "file-assist-fallback" | "soft-wall-enable-assist";
+export type PreferAskId =
+  | "file-assist-fallback"
+  | "file-resolve-fail"
+  | "soft-wall-enable-assist"
+  | "login-wall"
+  | "browser-headed-fallback";
 
 export type PreferAskChoice<T extends string = string> = {
   name: string;
@@ -29,6 +34,24 @@ export type PreferAskHost = <T extends string>(
   req: PreferAskRequest<T>,
 ) => Promise<T | null | undefined>;
 
+/** Free-text follow-ups after a prefer-ask rematch choice (path / url / id / bytes). */
+export type PreferAskTextId =
+  | "file-local-path"
+  | "file-gdrive-id"
+  | "file-gdrive-link"
+  | "file-remote-url"
+  | "file-max-bytes";
+
+export type PreferAskTextRequest = {
+  id: PreferAskTextId;
+  question: string;
+  default?: string;
+};
+
+export type PreferAskTextHost = (
+  req: PreferAskTextRequest,
+) => Promise<string | null | undefined>;
+
 export type RunOverrides = {
   headed?: boolean;
   keepOpen?: boolean;
@@ -42,6 +65,8 @@ export type RunOverrides = {
   preferAsk?: boolean;
   /** Host-supplied prompt; required for interactive prefer-ask. */
   onPreferAsk?: PreferAskHost;
+  /** Host free-text input for rematch path/url/id/maxBytes. */
+  onPreferAskText?: PreferAskTextHost;
   skipInspect?: boolean;
   runIndex?: number;
   totalRuns?: number;
@@ -135,6 +160,7 @@ export type StepRunOptions = FormOptions & {
   headed?: boolean;
   preferAsk?: boolean;
   onPreferAsk?: PreferAskHost;
+  onPreferAskText?: PreferAskTextHost;
   /** Artifact run dir — `file` steps copy into `content/`. */
   runDir?: string;
   /** Live Forms accept categories keyed by question title. */

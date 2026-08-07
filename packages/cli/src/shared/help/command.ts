@@ -153,7 +153,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       "Live panel worker rows respect global -T / -F (default top 10; visible when -C > 10).",
       "unique / --skip-duplicates / --once print notices when armed and warns when they skip.",
       "Soft walls pause for human assist only on a headed TTY; headless never pauses (use --headed / -ko).",
-      "-pa / --prefer-ask asks before file assist-fallback and soft-wall auto-decide (TTY required; non-interactive refuses before run).",
+      "-pa / --prefer-ask asks at file rematch / login / browser / soft-wall forks (TTY required; non-interactive refuses before run).",
     ],
     docs: "run",
   },
