@@ -102,7 +102,7 @@ function completedCount(state: State): number {
 }
 
 function emptySlot(): WorkerSlot {
-  return { runIndex: null, status: "idle", detail: "" };
+  return { runIndex: null, status: "idle", detail: "", debugLine: null };
 }
 
 function claimSlot(slots: WorkerSlot[], runIndex: number): WorkerSlot {
@@ -113,6 +113,7 @@ function claimSlot(slots: WorkerSlot[], runIndex: number): WorkerSlot {
     idle.runIndex = runIndex;
     idle.status = "active";
     idle.detail = "starting";
+    idle.debugLine = null;
     return idle;
   }
   const reuse = slots.find((s) => s.status !== "active");
@@ -120,17 +121,34 @@ function claimSlot(slots: WorkerSlot[], runIndex: number): WorkerSlot {
     reuse.runIndex = runIndex;
     reuse.status = "active";
     reuse.detail = "starting";
+    reuse.debugLine = null;
     return reuse;
   }
   const first = slots[0]!;
   first.runIndex = runIndex;
   first.status = "active";
   first.detail = "starting";
+  first.debugLine = null;
   return first;
 }
 
 function findSlot(slots: WorkerSlot[], runIndex: number): WorkerSlot | undefined {
   return slots.find((s) => s.runIndex === runIndex);
+}
+
+/** Nested `-d` breadcrumb under a worker — pnpm-style tree hook. */
+function formatDebugChildLine(text: string): string {
+  const clipped = text.length > 88 ? `${text.slice(0, 85)}…` : text;
+  return `${style.debugMark("└──")} ${style.dim(clipped)}`;
+}
+
+/** Worker row (+ optional nested debug line). */
+function linesForSlot(slot: WorkerSlot, total: number): string[] {
+  const main = formatSlotLine(slot, total);
+  if (slot.debugLine && slot.status !== "idle") {
+    return [main, formatDebugChildLine(slot.debugLine)];
+  }
+  return [main];
 }
 
 function formatSlotLine(slot: WorkerSlot, total: number): string {
@@ -301,6 +319,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
             s.status = "idle";
             s.runIndex = null;
             s.detail = "";
+            s.debugLine = null;
           }
         }
       } else {
@@ -316,7 +335,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     const shown = state.slots.slice(0, limit);
     const hidden = Math.max(0, state.slots.length - shown.length);
     const lines = [
-      ...shown.map((s) => formatSlotLine(s, state.total)),
+      ...shown.flatMap((s) => linesForSlot(s, state.total)),
       ...(hidden > 0
         ? [style.dim(formatMoreHiddenMessage(hidden, state.slots.length))]
         : []),
@@ -357,7 +376,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
       }
       return;
     }
-    // Debug breadcrumbs → dark-blue mark on the worker row (not a scrolling log).
+    // Debug breadcrumbs → nested `└──` line under the worker (not a scrolling log).
     if (
       (event.channel === "verbose" || event.level === "detail") &&
       stepRun != null &&
@@ -369,9 +388,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
           .replace(/^\[run \d+\/\d+\]\s*/, "")
           .replace(/^step \d+\/\d+\s*/, "")
           .trim();
-        const clipped =
-          body.length > 72 ? `${body.slice(0, 69)}…` : body;
-        slot.detail = `${style.debugMark("◆")} ${style.dim(clipped)}`;
+        slot.debugLine = body || null;
       }
       return;
     }
@@ -394,6 +411,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
         if (slot) {
           slot.status = "ok";
           slot.detail = formatSubmitParen(submit);
+          slot.debugLine = null;
         }
       }
       return;
@@ -418,6 +436,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
             findSlot(state.slots, runIndex) ?? claimSlot(state.slots, runIndex);
           slot.status = "delaying";
           slot.detail = style.blue("delaying (-D)");
+          slot.debugLine = null;
         }
         break;
       }
@@ -431,6 +450,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
             slot.status = "idle";
             slot.runIndex = null;
             slot.detail = "";
+            slot.debugLine = null;
           }
         }
         break;
@@ -450,6 +470,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
           const slot = findSlot(state.slots, runIndex) ?? claimSlot(state.slots, runIndex);
           slot.status = "ok";
           if (!slot.detail) slot.detail = formatSubmitParen("ok");
+          slot.debugLine = null;
         }
         break;
       }
@@ -460,6 +481,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
           const slot = findSlot(state.slots, runIndex) ?? claimSlot(state.slots, runIndex);
           slot.status = "fail";
           slot.detail = style.err("failed");
+          slot.debugLine = null;
         }
         break;
       }
@@ -469,6 +491,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
           const slot = claimSlot(state.slots, runIndex);
           slot.status = "skip";
           slot.detail = style.warn("skipped");
+          slot.debugLine = null;
         }
         break;
       }
@@ -479,6 +502,7 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
           const slot = findSlot(state.slots, runIndex) ?? claimSlot(state.slots, runIndex);
           slot.status = "abort";
           slot.detail = style.warn("aborted");
+          slot.debugLine = null;
         }
         break;
       }

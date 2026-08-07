@@ -246,6 +246,53 @@ describe("createBatchStatusLine", () => {
     expect(after.length).toBeGreaterThan(0);
   });
 
+  it("nests a └── debug line under the worker when -d breadcrumbs arrive", () => {
+    const writes: string[] = [];
+    vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
+      writes.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write);
+    Object.defineProperty(process.stderr, "isTTY", { value: true, configurable: true });
+
+    const live = createBatchStatusLine({
+      form: "contact",
+      total: 2,
+      concurrency: 1,
+      enabled: true,
+    });
+    const emit = live.wrap(() => {});
+    emit({
+      type: "run.message",
+      op: "run",
+      at: 1,
+      level: "info",
+      message: "[run 1/2] start",
+      data: { batch: true, runIndex: 1, total: 2, phase: "start" },
+    });
+    emit({
+      type: "run.message",
+      op: "run",
+      at: 2,
+      level: "info",
+      channel: "step",
+      message: '[run 1/2] text "Name"',
+      data: { index: 1, total: 6, runIndex: 1 },
+    });
+    emit({
+      type: "run.message",
+      op: "run",
+      at: 3,
+      level: "detail",
+      channel: "verbose",
+      message: "[run 1/2] step 1/6 content · resolve · cache=miss",
+      data: { runIndex: 1, stepIndex: 1 },
+    });
+    const flat = writes.map(stripAnsiVisible).join("\n");
+    expect(flat).toContain("text \"Name\"");
+    expect(flat).toMatch(/└──\s+content · resolve · cache=miss/);
+    live.done();
+  });
+
   it("paints delay phase with frozen summary timer", () => {
     const writes: string[] = [];
     vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {

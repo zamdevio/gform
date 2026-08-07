@@ -39,7 +39,7 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 | File sink | Optional later (`--debug-file` or artifact `debug.log`) — not required for v1 |
 | Prefer-ask | When both on: log chosen menu option at debug |
 | Default noise | Move run **auto-decide** / internal chatter (`content · decide · …`, similar) off the default notice stream onto **debug** once `-d` is honest — keep operator-facing tips on info/warn |
-| Live panel (`-r N`, workers) | Under live progress, debug lines for a worker render in the **dynamic worker area** with a **dark-blue debug mark** before the text |
+| Live panel (`-r N`, workers) | Under each worker row, latest `-d` breadcrumb on a nested **`└──`** line (pnpm-style tree, dark blue); worker row keeps step detail. No scrolling debug spam. |
 | Print-and-go (`-nl`) | Same debug events print as normal debug lines, prefixed with **run + step** identity (`[run i/N] step k/M …`) so multi-run logs stay attributable |
 
 ---
@@ -60,7 +60,7 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 5. Live panel: dark-blue debug mark on worker-slot debug lines for concurrent `-r` / `-C` runs.
 6. Print-and-go: include run index + step index on each debug line.
 
-**D0b landing:** `content · decide` / resolve / cache / drive / inspect accept chatter is `logger.debug` (warns stay). `setDebugContext` prefixes `[run i/N] step k/M` on debug. Live panel hushes notice/verbose scroll and paints `◆` (dark blue) on the worker row; print-and-go styles the same attribution.
+**D0b landing:** `content · decide` / resolve / cache / drive / inspect accept chatter is `logger.debug` (warns stay). `setDebugContext` prefixes `[run i/N] step k/M` on debug. Live panel hushes notice/verbose scroll and nests a dark-blue **`└──`** debug line under each worker; print-and-go styles the same attribution. Sequential `-D` freezes the summary timer (blue) + `delaying …`.
 
 ### D1 — Run / verify / inspect coverage
 

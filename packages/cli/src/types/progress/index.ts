@@ -32,4 +32,6 @@ export type WorkerSlot = {
   runIndex: number | null;
   status: WorkerSlotStatus;
   detail: string;
+  /** Latest `-d` breadcrumb for a child `└──` line under this worker (live only). */
+  debugLine: string | null;
 };
