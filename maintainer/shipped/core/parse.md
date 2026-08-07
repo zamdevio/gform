@@ -2,9 +2,9 @@
 
 > **Receipt:** F0–F3 shipped — shared `FormModel`, inspect/init honesty, fill harden, branching metadata. Follow-ons: checkbox-grid / duration fixtures. Product next: [`../../phases/policy.md`](../../phases/policy.md) P3.
 
-**Goal:** One shared core pipeline parses Google Forms the way the public UI exposes them — every standard field named, unknown codes handled without mid-run crashes, collect-email / risk flags truthful — so `inspect`, `init`, run preflight, and later `show` all drink from the same model. CLI is host only.
+**Goal:** One shared core pipeline parses Google Forms the way the public UI exposes them — every standard field named, unknown codes handled without mid-run crashes, collect-email / risk flags truthful — so `inspect`, `init`, run preflight, and later `view` all drink from the same model. CLI is host only.
 
-**Why before `gform show`:** Show (and pickers) should describe what the engine already understands. Shipping show on top of `unknown_18` / missing collect-email flags would bake lies into the product surface.
+**Why before `gform view`:** View (and pickers) should describe what the engine already understands. Shipping view on top of `unknown_18` / missing collect-email flags would bake lies into the product surface.
 
 **Not this receipt:** `variantMode: zip`, form pickers, YAML schema sugar (`description` / `tags`) — those stay [`../../phases/policy.md`](../../phases/policy.md) P1+. Named run presets stay [`systems/core/policies.md`](../../systems/core/policies.md). CAPTCHA bypass never.
 
@@ -21,7 +21,7 @@ Operator (or agent) hits a live form URL → shared parser builds a **`FormModel
 | Topic | Decision |
 |-------|----------|
 | Ownership | **Core** owns parse + type map + flags + init mapping + fill handlers. CLI only fetches/renders/hosts. |
-| Shared pipe | Single parser module; inspect / init / `assertInspectAllowsRun` / future show **must not** re-parse `FB_PUBLIC_LOAD_DATA_` ad hoc. |
+| Shared pipe | Single parser module; inspect / init / `assertInspectAllowsRun` / future view **must not** re-parse `FB_PUBLIC_LOAD_DATA_` ad hoc. |
 | Standard fields | Know handler for **every** current Google Forms question / chrome type we can name (see catalog). |
 | Unknown codes | Keep `unknown_${code}`; never crash mid-process; surface in inspect notes + typeCounts; add fixture when discovered. |
 | Collect email | From `data-email-from-recipient-required` + `FB form[10][6]` (`1` none / `2` verified Google email / `3` typed email). |
@@ -59,7 +59,7 @@ HTML (+ optional finalUrl)
        → inspect (render / FormInspection view)
        → init (stepsFromModel)
        → run preflight (assert / warnings)
-       → later: show / pickers (policy P1)
+       → later: view / pickers (policy P1)
 ```
 
 ### Suggested layout (tree rules)
@@ -224,7 +224,7 @@ Unchanged. No schema or parser knob bypasses challenges. Collect-email nudges `-
 
 ## Out of scope / later
 
-- `gform show` + form pickers ([`policy.md`](../../phases/policy.md) P1)
+- `gform view` + form pickers ([`policy.md`](../../phases/policy.md) P1)
 - `variantMode: zip` (policy P2)
 - JSON Schema export for IDEs
 - CAPTCHA / login bypass

@@ -122,7 +122,7 @@ function policySource(policy: RunPolicy): RunSettingSource {
 
 /**
  * CLI → named `--policy` → form YAML starters → engine defaults.
- * Surfaces provenance for run intro / `gform show`.
+ * Surfaces provenance for run intro / `gform view`.
  */
 export function resolveBatchOverrides(opts: {
   policy?: RunPolicy;

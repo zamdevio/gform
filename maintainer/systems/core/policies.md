@@ -8,4 +8,4 @@ Named presets: `safe` | `demo` | `load` | `watch`.
 
 Pure data + merge logic (good candidate to keep early). Defaults still describe headed/assist/strict behavior for the host to apply.
 
-**Form YAML schema / headers / `gform show` / zip:** see phase [`phases/policy.md`](../../phases/policy.md) (P0–P2 landed; P3 open). Shared live-form parse / field coverage: [`shipped/core/parse.md`](../../shipped/core/parse.md) — **shipped**; different surface from these run presets.
+**Form YAML schema / headers / `gform view` / zip:** see phase [`phases/policy.md`](../../phases/policy.md) (P0–P2 landed; P3 open). Shared live-form parse / field coverage: [`shipped/core/parse.md`](../../shipped/core/parse.md) — **shipped**; different surface from these run presets.

@@ -63,19 +63,19 @@ Long names help discovery. Short aliases match terminal muscle memory:
 
 ```bash
 gform ls
-gform sh <form>
+gform v <form>
 gform insp <form>
 gform ver <form>
 gform auth ls
 gform auth ver
 gform br ls
-gform run sh
+gform run v
 ```
 
 | Alias | Canonical |
 |-------|-----------|
 | `ls` | `list` |
-| `sh` | `show` |
+| `v` | `view` |
 | `insp` | `inspect` |
 | `ver` | `verify` |
 | `rm` | `delete` |
@@ -83,8 +83,8 @@ gform run sh
 | `rs` | `restore` |
 | `pol` | `policies` |
 | `ren` | `rename` |
-| `run ls` / `run sh` / `run rm` | `run list` / `show` / `delete` |
-| `auth ls` / `sh` / `rm` / `ver` / `cre` / `act` | auth subcommands |
+| `run ls` / `run v` / `run rm` | `run list` / `view` / `delete` |
+| `auth ls` / `v` / `rm` / `ver` / `cre` / `act` | auth subcommands |
 | `br ls` / `chk` / `def` / `set` | browsers subcommands |
 
 Full map: [docs/commands/help.md](docs/commands/help.md).
@@ -123,7 +123,7 @@ Illustrative — values vary by form and host:
 ```text
 ✓ <form> · 5× · ✓5 ✗0 ⊘0
 id  a3f9c1e2b4d60718
-→   gform run show a3f9c1e2b4d60718
+→   gform run view a3f9c1e2b4d60718
 ```
 
 ---
@@ -176,7 +176,7 @@ On WSL, prefer a **Linux** Chrome install for auth and headed runs — Windows `
 | **Headed assist** | Soft walls pause on TTY + headed; you finish the step, press Enter |
 | **Headless** | Soft walls fail with a clear tip — never fake success |
 | **Hard failures** | Closed forms, already-responded, timeouts — stop, keep artifacts |
-| **Diagnosis** | Prefer `gform run show <id>`, screenshots, `--pw-trace`, and `run.log` over guessing |
+| **Diagnosis** | Prefer `gform run view <id>`, screenshots, `--pw-trace`, and `run.log` over guessing |
 
 Planned reliability work (pressure harness, upload hardening, batch log aggregation): [docs/roadmap.md](docs/roadmap.md).
 

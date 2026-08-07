@@ -45,6 +45,6 @@ export async function pickArtifactId(opts?: {
     nonTty: "error",
     nonTtyError:
       opts?.usage ??
-      "Pass an artifact id (non-interactive). Example: gform run show <id>",
+      "Pass an artifact id (non-interactive). Example: gform run view <id>",
   });
 }

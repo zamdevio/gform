@@ -8,7 +8,7 @@ Fetch form metadata and risk flags — no submit. Anonymous `fetch` by default; 
 gform inspect <form>
 gform inspect ./forms/<form>.yaml
 gform inspect 'https://docs.google.com/forms/d/e/…/viewform'
-gform insp <form>                   # alias
+gform insp <form>                   # short alias
 
 # login-walled / file-upload forms:
 gform inspect 'https://…/viewform' --auth

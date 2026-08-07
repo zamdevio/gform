@@ -7,7 +7,7 @@ Rename a form in the global library and its cwd `./forms/` twin if one exists.
 ```bash
 gform rename <new-name>            # TTY: pick current name → rename to <new-name>
 gform rename <form> <new-name>
-gform ren <form> <new-name>           # alias
+gform ren <form> <new-name>           # short alias
 gform rename <form> <new-name> --force
 ```
 
@@ -34,7 +34,7 @@ Allows replacing an existing `<to>.yaml`. Without `--force`, rename refuses if t
 
 The new name cannot be a run subcommand alias:
 
-`list` · `ls` · `show` · `sh` · `last`
+`list` · `ls` · `view` · `v` · `last`
 
 ```bash
 # bad

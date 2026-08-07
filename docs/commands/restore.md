@@ -22,7 +22,7 @@ gform restore <id> --save-as <name>
 gform restore <id> -a backup
 ```
 
-Rewrites the `name:` field and uses the new basename. Cannot use reserved names: `list`, `ls`, `show`, `sh`, `last`.
+Rewrites the `name:` field and uses the new basename. Cannot use reserved names: `list`, `ls`, `view`, `v`, `last`.
 
 ## custom output path
 
@@ -62,6 +62,6 @@ Restore prints the artifact id and original `sourcePath` when available.
 ## related
 
 - [artifacts.md](../artifacts.md) — snapshot layout
-- [run.md](./run.md) — `run list` / `run show`
+- [run.md](./run.md) — `run list` / `run view`
 - [verify.md](./verify.md) — check restored YAML
 - [add.md](./add.md) — alternative install path

@@ -1,5 +1,5 @@
 import type { FormConfig, Step } from "@zamdevio/gform-core";
-import type { PoolRow } from "../../types/show/index.js";
+import type { PoolRow } from "../../types/view/index.js";
 
 function stepPoolLength(step: Step): number | undefined {
   if ("pool" in step && step.pool?.length) return step.pool.length;
@@ -14,7 +14,7 @@ function stepLabel(step: Step, index: number): string {
   return `${step.action}#${index + 1}`;
 }
 
-/** Answerable steps that carry a pool/pools — for `gform show` summary. */
+/** Answerable steps that carry a pool/pools — for `gform view` summary. */
 export function listPoolRows(config: FormConfig): PoolRow[] {
   const rows: PoolRow[] = [];
   for (let i = 0; i < config.steps.length; i += 1) {

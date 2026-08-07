@@ -181,7 +181,7 @@ export function renderRunManifest(
   }
 
   if (!opts.nested) {
-    listing.footer(opts.footerOp ?? "run show", "ok", Date.now() - opts.startedMs, run);
+    listing.footer(opts.footerOp ?? "run view", "ok", Date.now() - opts.startedMs, run);
   }
 }
 
@@ -264,17 +264,17 @@ export function renderBatchManifest(
     listing.moreHidden(slice, run);
   }
 
-  listing.footer(opts.footerOp ?? "run show", "ok", Date.now() - opts.startedMs, run);
+  listing.footer(opts.footerOp ?? "run view", "ok", Date.now() - opts.startedMs, run);
 }
 
-/** `run show` / `run sh` / `run last` artifact browse. */
-export function executeShowArtifact(
+/** `run view` / `run v` / `run last` artifact browse. */
+export function executeViewArtifact(
   id: string,
   opts: { json?: boolean; verbose?: boolean; footerOp?: string } = {},
 ): void {
   const started = Date.now();
   const runOpts = getCliRunOptions();
-  const footerOp = opts.footerOp ?? "show";
+  const footerOp = opts.footerOp ?? "view";
   const entry = findArtifact(id);
   if (!entry) {
     throw new GformError(`Artifact not found: ${id}`);

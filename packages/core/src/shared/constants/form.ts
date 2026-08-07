@@ -37,8 +37,8 @@ export const COLLECT_EMAIL_MODE = {
 export const RESERVED_FORM_NAMES = [
   "list",
   "ls",
-  "show",
-  "sh",
+  "view",
+  "v",
   "last",
   "delete",
   "rm",

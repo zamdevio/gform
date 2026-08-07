@@ -1,7 +1,7 @@
 /** Positional subcommand shorthand → canonical name (top-level only). */
 export const POSITIONAL_COMMAND_ALIASES: Readonly<Record<string, string>> = {
   ls: "list",
-  sh: "show",
+  v: "view",
   rm: "delete",
   ver: "verify",
   insp: "inspect",
@@ -17,7 +17,7 @@ export const GROUP_SUBCOMMAND_ALIASES: Readonly<
 > = {
   run: {
     ls: "list",
-    sh: "show",
+    v: "view",
     rm: "delete",
   },
   browsers: {
@@ -28,7 +28,7 @@ export const GROUP_SUBCOMMAND_ALIASES: Readonly<
   },
   auth: {
     ls: "list",
-    sh: "show",
+    v: "view",
     rm: "delete",
     ver: "verify",
     cre: "create",

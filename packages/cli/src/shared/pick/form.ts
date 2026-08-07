@@ -48,6 +48,6 @@ export async function pickFormName(
     nonTty: "error",
     nonTtyError:
       opts?.usage ??
-      "Pass a form name or path (non-interactive). Example: gform show <form>",
+      "Pass a form name or path (non-interactive). Example: gform view <form>",
   });
 }

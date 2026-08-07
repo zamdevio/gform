@@ -8,7 +8,7 @@ Public docs: [thegform.pages.dev/agents](https://thegform.pages.dev/agents) · S
 
 1. **Form YAML** = what to fill (`steps`, pools, `unique`, variant mode).
 2. **Run flags / `--policy`** = how this invocation behaves (headed, repeat, concurrency).
-3. **Artifacts** = every run (and most failures) leave a durable id under `$GFORM_HOME/artifacts/` — inspect with `gform run show <id>`.
+3. **Artifacts** = every run (and most failures) leave a durable id under `$GFORM_HOME/artifacts/` — inspect with `gform run view <id>`.
 
 CLI owns the terminal; core owns fill/inspect. Never invent CAPTCHA bypasses — soft walls pause for a human on headed TTY; hard walls stop with a reason and keep artifacts.
 
@@ -38,7 +38,7 @@ gform inspect <form> -j                    # risk flags as JSON
 gform run <form> --policy demo             # headed watch
 gform run <form> -r 5 -C 3                 # batch
 gform run list                             # find ids
-gform run show <id>                        # answers, submit, paths
+gform run view <id>                        # answers, submit, paths
 ```
 
 After `gform edit … --editor …` closes, the CLI prints a pasteable **agent handoff** prompt. Use it: read this page + schema + the form file, **ask** how pools should vary, then edit.
@@ -49,14 +49,14 @@ After `gform edit … --editor …` closes, the CLI prints a pasteable **agent h
 |---|---|
 | `steps[].action` | `text` · `radio` · `checkbox` · `select` · `file` · `next` · `back` · `submit` · `pause` · `wait` |
 | `pool` / `pools` | Variants across `--repeat` |
-| `options.variantMode` | `rotate` (default) · `random` · `zip` (equal-length persona rows — `gform show` previews) |
+| `options.variantMode` | `rotate` (default) · `random` · `zip` (equal-length persona rows — `gform view` previews) |
 | `options.unique` | Skip when named fields already succeeded (`batch` or `history`) |
 | `options.headed` / `repeat` | **Starters only** — CLI / `--policy` win; run intro shows source |
 | `file` + `source.type` | `local` · `gdrive` (`id` and/or `link`) · `remote` — or assist-only; see [file-uploads](./file-uploads.md) |
 
 Full shape: [schema](./schema.md). Zod truth: [schema.ts](https://github.com/zamdevio/gform/blob/main/packages/core/src/config/schema.ts). Edit command: [commands/edit](./commands/edit.md).
 
-**Ask before assuming** rotate vs random vs zip. Zip keeps `name[i]` with `email[i]` and errors if pool lengths differ — confirm with `gform show` before a big `-r`.
+**Ask before assuming** rotate vs random vs zip. Zip keeps `name[i]` with `email[i]` and errors if pool lengths differ — confirm with `gform view` before a big `-r`.
 
 **Ask before inventing file uploads** — auto (`source`) vs headed assist; for Drive, whether they have a file **id**, a **share link**, or want assist. Do not invent Drive picker automation.
 
@@ -91,8 +91,8 @@ Every run writes an id (16-hex) with `manifest.json`, `config.yaml` snapshot, `r
 
 ```bash
 gform run list --form <form> -j
-gform run show <id>               # answers, submit outcome, paths
-gform run show <id> -j
+gform run view <id>               # answers, submit outcome, paths
+gform run view <id> -j
 gform run last
 gform restore <id>                # revive YAML from snapshot
 ```
@@ -133,7 +133,7 @@ Form YAML owns pools / unique / variantMode. `--policy` only bundles CLI-ish run
 | `gform doctor -j` | Host health (`--auth` / `--browser` probes) |
 | `gform auth list -j` | Profiles |
 | `gform browsers list -j` | Launch targets |
-| `gform run list -j` / `run show -j` | Artifact digests |
+| `gform run list -j` / `run view -j` | Artifact digests |
 | `gform version -j` | Version / update check |
 | `gform policies -j` | Preset table |
 
@@ -143,13 +143,13 @@ Form YAML owns pools / unique / variantMode. `--policy` only bundles CLI-ish run
 
 - `verify` before big `-r` waves; `verify --check` after the owner changes file types / questions
 - `inspect -j` once when the form URL is new or owners change fields
-- Read `run show` + fail screenshots before rewriting YAML blindly
+- Read `run view` + fail screenshots before rewriting YAML blindly
 - Use `--headed --keep-open` (`-ko`) when teaching a soft wall
 - Stamp pools so `--repeat` + `--skip-duplicates` actually vary
 
 **Don't**
 
-- Set `variantMode: zip` without equal-length pools — verify/show will fail; ask the user first
+- Set `variantMode: zip` without equal-length pools — verify/view will fail; ask the user first
 - Silence errors with `-s` and then wonder why debugging is empty
 - Treat form `options.headed` as stronger than `--headed` / policy (it isn't)
 - Bypass challenges or invent selectors outside the YAML contract

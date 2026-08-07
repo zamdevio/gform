@@ -73,7 +73,7 @@ Shipped — [`help.md`](help.md).
 | CLI | Core |
 |-----|------|
 | `list` (`ls`) / `init` / `add` / `rename` (`ren`) / `edit` / `verify` (`ver`) / `inspect` (`insp`) | library + inspect + init |
-| `run` (+ `list`/`ls`, `show`/`sh`, `last`) | `runFormBatch` / artifacts |
+| `run` (+ `list`/`ls`, `view`/`v`, `last`) | `runFormBatch` / artifacts |
 | `policies` (`pol`) | `listPolicies` |
 | `auth` (create/activate/list/verify/…) | auth profiles + browser login |
 | `browsers` (`br`) | targets + preferred launch id |

@@ -42,7 +42,7 @@ function stepPoolLabel(step: Step, index: number): string {
   return `${step.action}#${index + 1}`;
 }
 
-/** Length of each pooled answerable step (for zip checks / show). */
+/** Length of each pooled answerable step (for zip checks / view). */
 export function listPooledStepLengths(config: FormConfig): PooledStepLength[] {
   const rows: PooledStepLength[] = [];
   for (let i = 0; i < config.steps.length; i += 1) {

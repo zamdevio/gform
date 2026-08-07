@@ -8,7 +8,7 @@ For host-specific setup notes (WSL, Linux `.deb`, status meanings), see [browser
 
 ```bash
 gform browsers list
-gform browsers ls                     # alias
+gform browsers ls                     # short alias
 gform br list
 gform br ls
 gform browsers list --json
@@ -28,7 +28,7 @@ Ids: `chrome` · `brave` · `msedge` · `chromium` · `playwright` (bundled).
 
 ```bash
 gform browsers check
-gform browsers chk chrome          # alias
+gform browsers chk chrome          # short alias
 gform browsers check chrome
 ```
 

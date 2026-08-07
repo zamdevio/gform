@@ -9,7 +9,7 @@ For **one past run/batch artifact** (+ its history rows), use [`run delete`](./r
 ```bash
 gform delete                       # TTY: pick a form
 gform delete <form>
-gform rm <form>                      # alias
+gform rm <form>                      # short alias
 gform delete <form> --yes            # skip confirm
 ```
 

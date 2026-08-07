@@ -27,7 +27,7 @@ export function formatProfileChip(p: AuthProfileInfo): string {
   return parts.join(" ");
 }
 
-/** Detail fragments for list/show rows. */
+/** Detail fragments for list/view rows. */
 export function formatVerifyDetailLine(p: AuthProfileInfo): string {
   return [
     p.lastVerifiedAt ? `ok@ ${p.lastVerifiedAt}` : "never ok-verified",

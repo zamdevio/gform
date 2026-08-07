@@ -39,7 +39,7 @@ import { style } from "../../shared/style.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
 import { printRunIntro } from "./intro.js";
 import { registerRunDeleteCommand } from "./delete.js";
-import { renderBatchManifest, renderRunManifest, executeShowArtifact } from "./show.js";
+import { renderBatchManifest, renderRunManifest, executeViewArtifact } from "./view.js";
 import { pickAuthProfile } from "../auth/pick.js";
 
 export function registerRunCommand(program: Command): void {
@@ -139,8 +139,8 @@ export function registerRunCommand(program: Command): void {
     );
 
   run
-    .command("show")
-    .description("Show manifest (+ log tail) for a run/batch id")
+    .command("view")
+    .description("View manifest (+ log tail) for a run/batch id")
     .argument("[id]", "Artifact id or prefix (TTY picker if omitted)")
     .option("--json", "Raw JSON only", false)
     .option(
@@ -156,12 +156,12 @@ export function registerRunCommand(program: Command): void {
             id?.trim() ||
             (await pickArtifactId({
               usage:
-                "Pass an artifact id (non-interactive). Example: gform run show <id>",
+                "Pass an artifact id (non-interactive). Example: gform run view <id>",
             }));
-          executeShowArtifact(resolved, {
+          executeViewArtifact(resolved, {
             json: opts.json,
             verbose: opts.verbose,
-            footerOp: "run show",
+            footerOp: "run view",
           });
         } finally {
           timer.dispose();
@@ -442,10 +442,10 @@ export function registerRunCommand(program: Command): void {
           else if (result.failed > 0) status = "fail";
           // Keep-open Ctrl+C must not leave a SIGINT shell status after a good run.
           if (status === "ok") process.exitCode = 0;
-          const showId = result.batchId ?? result.artifactId ?? result.runId;
-          if (showId) {
-            logger.info(`id  ${showId}`);
-            logger.info(`→   gform run show ${showId}`);
+          const viewId = result.batchId ?? result.artifactId ?? result.runId;
+          if (viewId) {
+            logger.info(`id  ${viewId}`);
+            logger.info(`→   gform run view ${viewId}`);
           }
           listing.footer("run", status, result.durationMs);
         } catch (error) {

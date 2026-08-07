@@ -8,7 +8,7 @@ Related: [commands/run](./commands/run.md) · [restore](./commands/restore.md) �
 
 ```text
 $GFORM_HOME/artifacts/
-  index.json                 # cache for run list/show (auto-heals)
+  index.json                 # cache for run list/view (auto-heals)
   a3f9c1e2b4d60718/          # 16-hex id
     manifest.json
     config.yaml              # frozen source YAML
@@ -24,7 +24,7 @@ $GFORM_HOME/artifacts/
 
 Ids are **16 lowercase hex**. Sort order for `run list` comes from manifest `startedAt`, not the directory name.
 
-`index.json` is a **cache**. Create/finish write through it; list/show rebuild when stale. `gform run delete` / `run rm` removes one top-level dir, drops its index row, and rewrites matching `history.jsonl` lines.
+`index.json` is a **cache**. Create/finish write through it; list/view rebuild when stale. `gform run delete` / `run rm` removes one top-level dir, drops its index row, and rewrites matching `history.jsonl` lines.
 
 Live (`status=running` with recent writes) artifacts are **protected**: delete/clean skip them unless `--force`. Outside mutations during a live run log a warning.
 
@@ -34,8 +34,8 @@ Live (`status=running` with recent writes) artifacts are **protected**: delete/c
 gform run list
 gform run list --form <form> --policy load
 gform run list --status success
-gform run show <id-or-prefix>
-gform run show <batch-id>/r01
+gform run view <id-or-prefix>
+gform run view <batch-id>/r01
 gform run last
 gform run last -v                 # expand batch children
 gform run delete <id>             # one artifact + history rows
@@ -43,21 +43,21 @@ gform run rm <id> --yes
 gform restore <id>
 ```
 
-Aliases: `run ls` → list, `run sh` → show, `run rm` → delete.
+Aliases: `run ls` → list, `run v` → view, `run rm` → delete.
 
 Illustrative finish line:
 
 ```text
 ✓ <form> · 5× · ✓5 ✗0 ⊘0
 id  a3f9c1e2b4d60718
-→   gform run show a3f9c1e2b4d60718
+→   gform run view a3f9c1e2b4d60718
 ```
 
 ## Manifests, reasons, answers
 
 Finished or skipped runs freeze:
 
-- **`reason`** + human **`message`** (stable codes; list/show color by tone)
+- **`reason`** + human **`message`** (stable codes; list/view color by tone)
 - **`answers`** — post-pool resolved values
 - **`submit`** — outcome when a submit step ran (`ok`, `closed`, `already`, `login`, `captcha`, `validation`, `timeout`, `error`, …)
 - **`content[]`** — file attachments when present
@@ -104,8 +104,8 @@ JSON (`-j`) stays machine-readable and is not rewritten by the live panel. Plann
 ```bash
 gform run last
 gform run list --status failed
-gform run show <id>
-gform run show <id> -v            # batch children
+gform run view <id>
+gform run view <id> -v            # batch children
 ```
 
 Check: reason/message → Answers → Submit → Content → screenshots → `run.log` → optional `pw-trace.zip`.

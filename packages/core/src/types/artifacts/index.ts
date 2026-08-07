@@ -24,7 +24,7 @@ export type BatchChildRef = {
   status: string;
   /** Stable reason code when known. */
   reason?: string;
-  /** Frozen human line for list/show. */
+  /** Frozen human line for list/view. */
   message?: string;
 };
 

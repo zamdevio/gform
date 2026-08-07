@@ -24,7 +24,7 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("ren", "a", "b"))).toEqual(argv("rename", "a", "b"));
     expect(preprocessArgv(argv("br", "list"))).toEqual(argv("browsers", "list"));
     expect(preprocessArgv(argv("rs", "abc"))).toEqual(argv("restore", "abc"));
-    expect(preprocessArgv(argv("sh", "abc"))).toEqual(argv("show", "abc"));
+    expect(preprocessArgv(argv("v", "abc"))).toEqual(argv("view", "abc"));
   });
 
   it("maps run group subcommand aliases", () => {
@@ -52,8 +52,8 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("auth", "ver", "work"))).toEqual(
       argv("auth", "verify", "work"),
     );
-    expect(preprocessArgv(argv("auth", "sh", "work"))).toEqual(
-      argv("auth", "show", "work"),
+    expect(preprocessArgv(argv("auth", "v", "work"))).toEqual(
+      argv("auth", "view", "work"),
     );
     expect(preprocessArgv(argv("auth", "rm", "work", "-y"))).toEqual(
       argv("auth", "delete", "work", "--yes"),
@@ -64,7 +64,7 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("clean", "hist", "-y"))).toEqual(
       argv("clean", "history", "--yes"),
     );
-    expect(preprocessArgv(argv("run", "sh", "abc"))).toEqual(argv("run", "show", "abc"));
+    expect(preprocessArgv(argv("run", "v", "abc"))).toEqual(argv("run", "view", "abc"));
     expect(preprocessArgv(argv("run", "rm", "abc"))).toEqual(argv("run", "delete", "abc"));
     expect(preprocessArgv(argv("run", "contact"))).toEqual(argv("run", "contact"));
   });
@@ -185,9 +185,9 @@ describe("resolveHelpTopicToken", () => {
     expect(resolveHelpTopicToken(null, "ver")).toBe("verify");
     expect(resolveHelpTopicToken(null, "br")).toBe("browsers");
     expect(resolveHelpTopicToken(null, "ls")).toBe("list");
-    expect(resolveHelpTopicToken(null, "sh")).toBe("show");
+    expect(resolveHelpTopicToken(null, "v")).toBe("view");
     expect(resolveHelpTopicToken("run", "ls")).toBe("list");
-    expect(resolveHelpTopicToken("run", "sh")).toBe("show");
+    expect(resolveHelpTopicToken("run", "v")).toBe("view");
     expect(resolveHelpTopicToken("browsers", "ls")).toBe("list");
     expect(resolveHelpTopicToken("browsers", "chk")).toBe("check");
     expect(resolveHelpTopicToken("auth", "ls")).toBe("list");
@@ -254,7 +254,7 @@ describe("injectGroupSubcommandAliases", () => {
     const raw = [
       "Commands:",
       "  list                   past runs",
-      "  show [options]         manifest",
+      "  view [options]         manifest",
       "  last                   most recent",
       "",
       "Options:",
@@ -267,7 +267,7 @@ describe("injectGroupSubcommandAliases", () => {
     ].join("\n");
     const out = injectGroupSubcommandAliases(raw, "run");
     expect(out).toContain("ls, list");
-    expect(out).toContain("sh, show");
+    expect(out).toContain("v, view");
     expect(out).toContain("last");
     expect(out).toContain("-P, --policy");
     expect(out).toContain("-D, --delay");
@@ -295,11 +295,11 @@ describe("injectCommandAliasesIntoHelp", () => {
       "  --json                 JSON output",
       "",
     ].join("\n");
-    const fakeShow = {
-      name: () => "show",
+    const fakeView = {
+      name: () => "view",
       parent: { name: () => "gform", parent: null },
     } as unknown as import("commander").Command;
-    const out = injectCommandAliasesIntoHelp(raw, fakeShow, "gform");
+    const out = injectCommandAliasesIntoHelp(raw, fakeView, "gform");
     expect(out).toContain("-fd, --forms-dir");
     expect(out).toContain("-j, --json");
   });

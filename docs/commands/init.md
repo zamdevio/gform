@@ -66,7 +66,7 @@ Library-only is the usual path — `gform run <form>` finds it without a project
 
 These names are **blocked** — they collide with `gform run` subcommands:
 
-`list` · `ls` · `show` · `sh` · `last`
+`list` · `ls` · `view` · `v` · `last`
 
 ```bash
 # bad — will error

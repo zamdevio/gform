@@ -13,7 +13,7 @@ Every write from `init` / `edit --ask` save / `restore` stamps a short header th
 
 | Field | Required | Notes |
 |---|---|---|
-| `name` | yes | Library id; must not be a reserved run subcommand (`list`, `ls`, `show`, `sh`, `last`) |
+| `name` | yes | Library id; must not be a reserved run subcommand (`list`, `ls`, `view`, `v`, `last`) |
 | `url` | yes | Absolute Google Forms `viewform` URL |
 | `description` | no | Free-text summary for humans / agents |
 | `tags` | no | String labels (listing / filter later) |
@@ -123,7 +123,7 @@ Use nested **`source:`** only — bare `path:` / `url:` on the file step are **n
   accept: [image]
 ```
 
-Omit `source` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected via the Forms **Selected files** list (`data-id` chip). When possible, gform fetches bytes with the signed-in session into `artifacts/<id>/content/`; otherwise metadata-only. Configured sources always copy into `content/` on success. Status on `gform run show`: **uploaded** / **assisted** / **skipped**.
+Omit `source` for assist-only (operator uploads in the headed browser — headless fails with `assist-headed-required`). Drive / My Drive picks are detected via the Forms **Selected files** list (`data-id` chip). When possible, gform fetches bytes with the signed-in session into `artifacts/<id>/content/`; otherwise metadata-only. Configured sources always copy into `content/` on success. Status on `gform run view`: **uploaded** / **assisted** / **skipped**.
 
 Full behavior map (decide logs, pools, chip detect, headed cheat sheet): [file-uploads](./file-uploads.md).
 
@@ -174,7 +174,7 @@ steps:
     pool: [ada@example.com, grace@example.com, alan@example.com]
 ```
 
-`-r 3` → three personas. Preview rows with `gform show`. Agents must **ask** before assuming zip vs rotate/random. Optional later sugar: top-level `rows:` / `personas:` (expands to the same pools — not shipped).
+`-r 3` → three personas. Preview rows with `gform view`. Agents must **ask** before assuming zip vs rotate/random. Optional later sugar: top-level `rows:` / `personas:` (expands to the same pools — not shipped).
 
 ## How validation runs
 
@@ -185,7 +185,7 @@ steps:
 | `edit --ask` → **Save** / Preview | Zod before write; Preview shows validity |
 | `gform run` | Loads via the same schema |
 
-Fail closed on unknown keys and bad types — fix YAML, do not invent fields. `variantMode: zip` with unequal pool lengths fails **verify** / **run** (Zod still loads so `gform show` can diagnose).
+Fail closed on unknown keys and bad types — fix YAML, do not invent fields. `variantMode: zip` with unequal pool lengths fails **verify** / **run** (Zod still loads so `gform view` can diagnose).
 
 ## Related
 

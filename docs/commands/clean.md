@@ -6,9 +6,9 @@ Purge generated data — run artifacts, history ledger, and auth profiles. **Nev
 
 ```bash
 gform clean artifacts
-gform clean art                    # alias
+gform clean art                    # short alias
 gform clean history
-gform clean hist                   # alias
+gform clean hist                   # short alias
 gform clean auth
 gform clean all
 ```

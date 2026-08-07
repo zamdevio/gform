@@ -74,7 +74,7 @@ export type FormRiskFlags = {
   collectEmailMode: CollectEmailMode | null;
 };
 
-/** Shared parse result — inspect / init / preflight / later show consume this. */
+/** Shared parse result — inspect / init / preflight / later view consume this. */
 export type FormModel = {
   url: string;
   formId: string | null;

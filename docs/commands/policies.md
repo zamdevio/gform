@@ -8,7 +8,7 @@ For preset philosophy and override rules, see [policies.md](../policies.md).
 
 ```bash
 gform policies
-gform pol                             # alias
+gform pol                             # short alias
 gform policies --json
 ```
 

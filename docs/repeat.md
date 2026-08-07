@@ -89,7 +89,7 @@ options:
   variantMode: zip
 ```
 
-`zip` with unequal pool lengths fails verify / load / run. Preview personas with `gform show <form>`.
+`zip` with unequal pool lengths fails verify / load / run. Preview personas with `gform view <form>`.
 
 ## Cancellation
 

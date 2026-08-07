@@ -1,8 +1,8 @@
-# Phase: Form config (YAML schema, show, variants)
+# Phase: Form config (YAML schema, view, variants)
 
-> **Status:** P0–**P3 landed**. Form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; show + pickers + zip + `file` content system shipped. Next product wave: [`prefer-ask.md`](prefer-ask.md).
+> **Status:** P0–**P3 landed**. Form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; view + pickers + zip + `file` content system shipped. Next product wave: [`prefer-ask.md`](prefer-ask.md).
 
-**Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform show` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
+**Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform view` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
 
 **Not this phase:** named run presets (`safe` / `demo` / `load` / `watch`). Those stay CLI `--policy` — see [`systems/core/policies.md`](../systems/core/policies.md). Do **not** hack new product behavior into run policies when a **form variant rule** can express it.
 
@@ -10,7 +10,7 @@
 
 ## Product north star
 
-Operator (or Cursor agent) opens `form.yaml` → sets `unique` + **zipped pools** (persona table) → `gform show` proves rows → `gform run -r N` submits with eyes-open skips. User decides; tool applies; logs say **where** each setting came from.
+Operator (or Cursor agent) opens `form.yaml` → sets `unique` + **zipped pools** (persona table) → `gform view` proves rows → `gform run -r N` submits with eyes-open skips. User decides; tool applies; logs say **where** each setting came from.
 
 ---
 
@@ -40,7 +40,7 @@ Today `headed` in YAML confuses people (and briefly got ignored by run). Target 
 3. Form YAML starter (`options.headed`, optional `options.repeat`, later soft starters)
 4. Engine built-in default (headless, repeat 1, …)
 
-**Surface it** on every run intro (and `gform show`):
+**Surface it** on every run intro (and `gform view`):
 
 ```text
 headed       no     · form.yaml
@@ -100,7 +100,7 @@ Stamp on `init` / `edit` save / restore / any materializing write (`formatFormYa
 # agents — https://thegform.pages.dev/agents
 # options: headed/repeat = starters (CLI/policy win); unique; variantMode rotate|random|zip
 # steps: text|radio|checkbox|select|next|back|submit|pause|wait (+ pool/pools, note)
-# gform verify <form>  ·  show <form>  ·  edit <form> --ask  ·  run <form>
+# gform verify <form>  ·  view <form>  ·  edit <form> --ask  ·  run <form>
 ```
 
 Rules: ≤ ~8 comment lines; regenerate on save; one blank line before `name:`; no secrets; same text library + cwd. Links that matter for agents: **schema** (contract) + **agents** (flags/artifacts mastery).
@@ -146,7 +146,7 @@ Single Zod source: `packages/core/src/config/schema.ts` → `types/config/`. Unk
 
 ## CLI surfaces
 
-### `gform show <form>` (new)
+### `gform view <form>` (new)
 
 Resolved form the engine would run — **not** `cat`. Human listing + optional `-j`. No network (`inspect`), no execute (`run`). Missing arg → TTY form picker.
 
@@ -156,10 +156,10 @@ Shows: provenance-ready options, unique, variantMode, pool lengths / zip row cou
 
 | Command | No arg on TTY |
 |---------|----------------|
-| `gform show` | pick form |
+| `gform view` | pick form |
 | `gform inspect` | pick form |
 | `gform run` (parent) | **help** (no picker) |
-| `gform run show` | **artifact** id or TTY artifact pick — never a form picker |
+| `gform run view` | **artifact** id or TTY artifact pick — never a form picker |
 
 Shared `pickFormName()` + `duringPrompt`. Empty library → tip `init` / `add`.
 
@@ -210,13 +210,13 @@ IDE open (`edit` without `--ask`, or after ask) and init scaffold still get the 
 
 **Done:** new/saved YAML has short header; intro provenance green; Ctrl+C in `--ask` exits once with a clear log; gate clean.
 
-### P1 — `gform show` + form pickers
+### P1 — `gform view` + form pickers
 
-1. `commands/show/` + docs/sidebar/help.
-2. Shared `shared/pick` (`pickOne`) + form pickers on `show` / `inspect`; artifact picker on `run show` (optional `[id]`). Auth/browsers pickers delegate to the same core.
+1. `commands/view/` + docs/sidebar/help.
+2. Shared `shared/pick` (`pickOne`) + form pickers on `view` / `inspect`; artifact picker on `run view` (optional `[id]`). Auth/browsers pickers delegate to the same core.
 3. Show prints starters with provenance labels + pool length summary (zip persona rows → P2).
 
-**Done:** no-arg show/inspect pick on TTY; `run show` artifact pick on TTY; `run` still help; non-TTY forms/artifacts require an explicit arg; `gform show` surfaces form.yaml starter provenance + pool lengths.
+**Done:** no-arg view/inspect pick on TTY; `run view` artifact pick on TTY; `run` still help; non-TTY forms/artifacts require an explicit arg; `gform view` surfaces form.yaml starter provenance + pool lengths.
 
 See [`systems/cli/pick.md`](../systems/cli/pick.md).
 
@@ -225,10 +225,10 @@ See [`systems/cli/pick.md`](../systems/cli/pick.md).
 1. `variantMode: zip` + equal-length validation + tests.
 2. Optional `description` / `tags` / `schemaVersion`.
 3. Edit `--ask`: variant zip + unique; tip when batch unique + no `-r`.
-4. Optional design note for future `rows:` / `personas:` sugar (implement only if zip pools feel clumsy) — **after show (P1)**; this is the persona-table mode operators ask agents for (`name[i]` ↔ `email[i]`).
+4. Optional design note for future `rows:` / `personas:` sugar (implement only if zip pools feel clumsy) — **after view (P1)**; this is the persona-table mode operators ask agents for (`name[i]` ↔ `email[i]`).
 5. **Update agent surfaces together** — `packages/cli/src/edit/agent.ts` (`formatEditorAgentPrompt`) + YAML stamp (`packages/core/src/config/header.ts` / `FORM_YAML_HEADER_LINES`) + [`docs/agents.md`](../../docs/agents.md) + [`docs/schema.md`](../../docs/schema.md): stop saying zip/persona is “coming”; document real `variantMode: zip` (and personas sugar if shipped); drop any stale cheat-sheet lines. Same PR as the schema change.
 
-**Done:** zip errors on length mismatch; rotate/random unchanged; old YAML loads; `gform show` prints persona rows; `--variant-mode zip` + edit `--ask` zip; agent prompt + stamped header + agents/schema docs match shipped variants. Top-level `rows:` / `personas:` sugar still **later** (optional).
+**Done:** zip errors on length mismatch; rotate/random unchanged; old YAML loads; `gform view` prints persona rows; `--variant-mode zip` + edit `--ask` zip; agent prompt + stamped header + agents/schema docs match shipped variants. Top-level `rows:` / `personas:` sugar still **later** (optional).
 
 ### P3 — Richer surface + `file` content system
 
@@ -242,13 +242,13 @@ See [`systems/cli/pick.md`](../systems/cli/pick.md).
 | Accept matching | Live Forms categories ∪ step `accept` (YAML overrides live); sniff mime+ext |
 | Observability | verify / edit / run emit notices for fetch, cache hit/miss, form inspect, mime ok/fail |
 | Artifacts | Copy used bytes to `artifacts/<id>/content/`; extend `manifest.json` `content[]`; `config.yaml` stays form snapshot |
-| Surfaces | `run show` Config + Content; `run list` content chip; `gform list` tags/unique/variant |
+| Surfaces | `run view` Config + Content; `run list` content chip; `gform list` tags/unique/variant |
 | Prefer-ask / debug | **Out of P3** — park in [`prefer-ask.md`](prefer-ask.md) / [`debug.md`](debug.md) |
 
 #### P3a — Compact surfaces (cheap)
 
-1. **`run show` compact Config** — unique / variant / tags / headed (and other thin `effective` bits worth surfacing). Not a second `gform show` (no full persona table).
-2. **`run show` / `run list` Content** — section or chip **only when** `manifest.content?.length` (or batch rollup count).
+1. **`run view` compact Config** — unique / variant / tags / headed (and other thin `effective` bits worth surfacing). Not a second `gform view` (no full persona table).
+2. **`run view` / `run list` Content** — section or chip **only when** `manifest.content?.length` (or batch rollup count).
 3. **`gform list` columns** — tags / unique / variantMode when set (JSON too). Data already loaded.
 
 #### P3b — `content/` module (shared)
@@ -292,7 +292,7 @@ packages/core/src/content/
 
 **Done when:** P3a–P3e green; typecheck/build (+ tests for content/accept/cache); docs/header/agent in sync; `policy.md` / `active-phase` / shipped README updated. Prefer-ask decision prompts and debug-phase log overhaul **not** required.
 
-**Shipped (P3):** compact `run show` Config/Content + `gform list` tags/unique/variant; `content/` module (resolve/cache/sniff/accept/verify); `action: file`; init/edit/verify/run wiring; artifact `content/` + manifest `content[]`.
+**Shipped (P3):** compact `run view` Config/Content + `gform list` tags/unique/variant; `content/` module (resolve/cache/sniff/accept/verify); `action: file`; init/edit/verify/run wiring; artifact `content/` + manifest `content[]`.
 
 ---
 
@@ -318,8 +318,8 @@ Unchanged. No schema knob that bypasses challenges. `file` may auto-set a **loca
 | `packages/core/src/config/header.ts` | Stamped YAML header — keep in sync with agent.ts |
 | `docs/agents.md` | Public agent mastery page — keep in sync with variants + `file` |
 | `docs/schema.md` | Form YAML contract — keep in sync with Zod + zip + `file` |
-| `docs/commands/show.md` | Show + zip persona preview |
-| `docs/commands/run.md` | `run show` Config/Content; artifact `content/` |
+| `docs/commands/view.md` | View + zip persona preview |
+| `docs/commands/run.md` | `run view` Config/Content; artifact `content/` |
 
 ---
 

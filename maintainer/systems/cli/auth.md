@@ -21,7 +21,7 @@ $GFORM_HOME/auth/
 | `auth activate [name]` | Set `active.json` (picker if omitted) |
 | `auth list` | Listing rows (+ last verify status) |
 | `auth verify [name]` | Session check; mutates meta (ok / invalid / inconclusive) |
-| `auth show [name]` | Meta + path |
+| `auth view [name]` | Meta + path |
 | `auth delete [name] --yes` | Remove profile; clear active if it was active |
 
 ## Run resolution (`--auth` / `--profile`)

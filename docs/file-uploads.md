@@ -149,7 +149,7 @@ Do not confuse with YAML `source.type: gdrive`, which you configure up front.
 
 Statuses: **`uploaded`** · **`assisted`** · **`skipped`**. Failed assists are not success — `--once` / `-sd` / `unique` stay clean.
 
-`gform run show <id>` prints a Content section when present.
+`gform run view <id>` prints a Content section when present.
 
 ## Headed vs headless cheat sheet
 
@@ -196,7 +196,7 @@ gform does **not** claim flawless file uploads. Failed attaches should leave dec
 gform run <form> --auth --policy demo
 gform run <form> -r 3 -C 1 --auth -d --pw-trace
 gform run last
-gform run show <id>          # Content section + status uploaded|assisted|skipped
+gform run view <id>          # Content section + status uploaded|assisted|skipped
 ```
 
 ## Init / edit

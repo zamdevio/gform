@@ -35,7 +35,7 @@ gform run last
 | `verify` | Zod schema check against the local contract |
 | `verify --check` | Re-inspect live form; propose `accept` / stub updates |
 | `run` | Submit (or batch); write artifacts under `$GFORM_HOME/artifacts/` |
-| `run last` / `run show` | Answers, submit outcome, paths, reasons |
+| `run last` / `run view` | Answers, submit outcome, paths, reasons |
 
 File-upload forms often need auth on inspect/init/check:
 
@@ -51,13 +51,13 @@ After a run:
 
 ```text
 id  a3f9c1e2b4d60718
-→   gform run show a3f9c1e2b4d60718
+→   gform run view a3f9c1e2b4d60718
 ```
 
 ```bash
 gform run last
 gform run list
-gform run show <id>
+gform run view <id>
 ```
 
 Expect: resolved **Answers**, **Submit** outcome, optional **Content** for file steps, `config.yaml` snapshot, fail screenshots by default. Deep dive: [artifacts](./artifacts.md).
@@ -67,7 +67,7 @@ Expect: resolved **Answers**, **Submit** outcome, optional **Content** for file 
 | Command | Alias | Purpose |
 |---|---|---|
 | `gform list` | `ls` | Resolvable forms |
-| `gform show` | `sh` | Resolved form config |
+| `gform view` | `v` | Resolved form config |
 | `gform init <url>` | — | Scaffold YAML |
 | `gform add <source>` | — | Install into library |
 | `gform rename` | `ren` | Rename library form |
@@ -76,7 +76,7 @@ Expect: resolved **Answers**, **Submit** outcome, optional **Content** for file 
 | `gform inspect` | `insp` | Live metadata / risks |
 | `gform run` | — | Execute / browse artifacts |
 | `gform restore` | `rs` | Restore YAML from artifact |
-| `gform auth …` | `cre`/`act`/`ls`/`sh`/`rm`/`ver` | Sessions |
+| `gform auth …` | `cre`/`act`/`ls`/`v`/`rm`/`ver` | Sessions |
 | `gform browsers …` | `br` + `ls`/`chk`/`def`/`set` | Launch browsers |
 | `gform doctor` | — | Host health |
 | `gform policies` | `pol` | Named presets |
@@ -123,7 +123,7 @@ File steps: `source.type` `local` | `gdrive` | `remote`, or leave empty for head
 | Google rejects Playwright Chromium sign-in | `gform auth create work --open chrome` — [auth](./auth.md) |
 | Schema / unknown key | `gform verify <form>`; fix YAML |
 | Live form drifted | `gform verify <form> --check` (add `--auth` for file forms) |
-| Failed run | `gform run last` / `gform run show <id>` — screenshots, reason, `run.log` |
+| Failed run | `gform run last` / `gform run view <id>` — screenshots, reason, `run.log` |
 | Host / browser confusion | `gform doctor --browser` · `gform br list` |
 | Need YAML from an old run | `gform restore <id>` |
 

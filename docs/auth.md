@@ -21,7 +21,7 @@ $GFORM_HOME/auth/
 gform auth create work          # sign in (prefers system Chrome)
 gform auth activate work        # set active (first profile auto-activates)
 gform auth list                 # auth ls
-gform auth show work            # auth sh
+gform auth view work            # auth v
 gform auth verify               # auth ver — live classify sessions
 gform auth delete work          # auth rm
 
@@ -29,7 +29,7 @@ gform run <form> --auth        # -A — active / picker / first
 gform run <form> --profile work  # -pr — implies auth
 ```
 
-Aliases: `cre` · `act` · `ls` · `sh` · `rm` · `ver`.
+Aliases: `cre` · `act` · `ls` · `v` · `rm` · `ver`.
 
 ### Resolving `--auth` on run
 

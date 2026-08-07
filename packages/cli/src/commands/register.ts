@@ -1,6 +1,6 @@
 import type { Command } from "commander";
 import { registerListCommand } from "./list/index.js";
-import { registerShowCommand } from "./show/index.js";
+import { registerViewCommand } from "./view/index.js";
 import { registerPoliciesCommand } from "./policies/index.js";
 import { registerInspectCommand } from "./inspect/index.js";
 import { registerInitCommand } from "./init/index.js";
@@ -19,7 +19,7 @@ import { registerVersionCommand } from "./version/index.js";
 
 export function registerCommands(program: Command): void {
   registerListCommand(program);
-  registerShowCommand(program);
+  registerViewCommand(program);
   registerPoliciesCommand(program);
   registerInspectCommand(program);
   registerInitCommand(program);

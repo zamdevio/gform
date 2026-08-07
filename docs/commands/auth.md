@@ -60,12 +60,12 @@ Checks whether the saved session still looks signed-in. Updates `meta.json` with
 
 Exit code 1 on invalid or inconclusive.
 
-## show metadata
+## view metadata
 
 ```bash
-gform auth show                       # TTY picker (active highlighted)
-gform auth sh work
-gform auth show -j
+gform auth view                       # TTY picker (active highlighted)
+gform auth v work
+gform auth view -j
 ```
 
 Profile details without secrets — verify timestamps, email, storage path.

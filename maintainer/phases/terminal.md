@@ -13,7 +13,7 @@
 | **Aliases** | [`systems/cli/aliases.md`](../systems/cli/aliases.md) | Argv preprocess — **shipped** |
 | **Terminal** | this file | Timers, live panel, OSC-8, prompt discipline |
 | **Form parse / fill** | [`shipped/core/parse.md`](../shipped/core/parse.md) | **Shipped** (F0–F3) — shared FormModel; inspect/init/fill coverage |
-| **Form config** | [`policy.md`](policy.md) | YAML / zip / show — **P1+ open** after form F3; edit `--ask` reclaim uses **this** file’s cursor helpers |
+| **Form config** | [`policy.md`](policy.md) | YAML / zip / view — **P1+ open** after form F3; edit `--ask` reclaim uses **this** file’s cursor helpers |
 | **JSON envelopes** | Wave D in [`refactor.md`](refactor.md) | After terminal basics; smoke `-j`/`-jp` |
 
 Do **not** block live progress on full JSON envelopes.
@@ -62,7 +62,7 @@ Destructive paths already pause via `confirmDestructive` → `duringPrompt`. Rem
 | `edit/**` (`menu` / `steps` / `pools` / `preview`) | **landed** — imports `shared/prompt` |
 | `commands/auth/pick.ts` / `browsers/pick.ts` | **landed** |
 | Auth create/verify | **landed** — façade + `duringPrompt` for editor |
-| Future form picker (`show` / `inspect`) | Must use façade from day one ([`policy.md`](policy.md) P1) |
+| Future form picker (`view` / `inspect`) | Must use façade from day one ([`policy.md`](policy.md) P1) |
 | Soft-wall `waitForHuman` (core) | Core has no wall timer; `run` success footer stays engine `durationMs` |
 
 ### Implementation (shipped)
@@ -149,14 +149,14 @@ Respect `NO_COLOR`, `--json`, `--silent`.
 
 ## 4) JSON envelopes (after)
 
-Wave D: stable `-j` / `-jp` for `auth`, `inspect`, `run list|show`, etc.
+Wave D: stable `-j` / `-jp` for `auth`, `inspect`, `run list|view`, etc.
 
 ```bash
 gform list -j
 gform inspect <target> -j
 gform run list -j
 gform auth list -j
-gform run show <id> -j
+gform run view <id> -j
 ```
 
 Pretty via `--json-pretty` / `-jp` ([`systems/cli/aliases.md`](../systems/cli/aliases.md)).

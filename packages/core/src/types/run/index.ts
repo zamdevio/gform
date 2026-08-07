@@ -134,5 +134,5 @@ export type PolicyExplicitFlags = {
   assist?: boolean;
 };
 
-/** Length of one pooled answerable step (zip checks / show). */
+/** Length of one pooled answerable step (zip checks / view). */
 export type PooledStepLength = { label: string; length: number };

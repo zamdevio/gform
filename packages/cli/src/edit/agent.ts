@@ -40,9 +40,9 @@ export function formatEditorAgentPrompt(formPath: string): string {
     "4) After they answer, edit the YAML to match (pools, variantMode, unique, values).",
     "5) Tell them to verify then run, e.g.:",
     "   gform verify <form>",
-    "   gform show <form>          # pool lengths / zip persona preview",
+    "   gform view <form>          # pool lengths / zip persona preview",
     "   gform run <form> -r N      # add --headed / --auth as needed",
-    "   gform run show <id>        # inspect artifacts after a fail (see agents docs)",
+    "   gform run view <id>        # inspect artifacts after a fail (see agents docs)",
     "",
     "=== end handoff ===",
   ].join("\n");

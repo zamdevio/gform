@@ -7,7 +7,7 @@ Zod-check form YAML against the gform schema. Same validation layer `gform run` 
 ```bash
 gform verify <form>
 gform verify ./forms/<form>.yaml
-gform ver <form>                    # alias
+gform ver <form>                    # short alias
 ```
 
 Prints success with the resolved path, or an error with the schema failure reason. Exit code 1 on failure.

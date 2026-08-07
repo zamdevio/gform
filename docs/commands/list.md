@@ -6,7 +6,7 @@ List every form gform can resolve on the search path — cwd `./forms/` plus the
 
 ```bash
 gform list
-gform ls                              # alias
+gform ls                              # short alias
 gform list --json
 gform list -j
 ```

@@ -290,7 +290,7 @@ export function registerAuthCommand(program: Command): void {
     });
 
   auth
-    .command("show")
+    .command("view")
     .description("Show profile metadata (no secrets)")
     .argument("[name]", "Profile name (TTY picker if omitted)")
     .option("--json", "JSON output", false)
@@ -312,7 +312,7 @@ export function registerAuthCommand(program: Command): void {
               ? JSON.stringify(info, null, 2)
               : JSON.stringify(info),
           );
-          listing.footer("auth show", "ok", timer.elapsedMs());
+          listing.footer("auth view", "ok", timer.elapsedMs());
           return;
         }
         listing.section("Profile");
@@ -344,7 +344,7 @@ export function registerAuthCommand(program: Command): void {
         } else if (!info.lastVerifiedAt) {
           logger.tip(`Never verified ok — run: gform auth verify ${info.name}`);
         }
-        listing.footer("auth show", "ok", timer.elapsedMs());
+        listing.footer("auth view", "ok", timer.elapsedMs());
       } finally {
         timer.dispose();
       }

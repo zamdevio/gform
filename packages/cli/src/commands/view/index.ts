@@ -5,16 +5,16 @@ import { listing } from "../../shared/listing/index.js";
 import { pickFormName } from "../../shared/pick/index.js";
 import { getCliRunOptions } from "../../shared/run-options.js";
 import { attachWallTimer } from "../../shared/timer/index.js";
-import { renderFormShow } from "./render.js";
+import { renderFormView } from "./render.js";
 
 /**
  * Resolved form the engine would run — **not** artifact browse.
- * Artifacts stay on `run show` / `run sh`.
+ * Artifacts stay on `run view` / `run v`.
  */
-export function registerShowCommand(program: Command): void {
+export function registerViewCommand(program: Command): void {
   program
-    .command("show")
-    .description("Show resolved form config (options, pools, steps)")
+    .command("view")
+    .description("View resolved form config (options, pools, steps)")
     .argument("[form]", "Form name or YAML path (TTY picker if omitted)")
     .option("--forms-dir <dir>", "Override forms lookup root")
     .option("--json", "JSON output", false)
@@ -31,7 +31,7 @@ export function registerShowCommand(program: Command): void {
             form?.trim() ||
             (await pickFormName(lookup, {
               usage:
-                "Pass a form name or path (non-interactive). Example: gform show <form>",
+                "Pass a form name or path (non-interactive). Example: gform view <form>",
             }));
           const path = resolveFormPath(name, lookup);
           const config = loadFormConfig(path, lookup);
@@ -43,11 +43,11 @@ export function registerShowCommand(program: Command): void {
                 ? JSON.stringify({ path, ...config }, null, 2)
                 : JSON.stringify({ path, ...config }),
             );
-            listing.footer("show", "ok", timer.elapsedMs());
+            listing.footer("view", "ok", timer.elapsedMs());
             return;
           }
 
-          renderFormShow(config, { path, durationMs: timer.elapsedMs() });
+          renderFormView(config, { path, durationMs: timer.elapsedMs() });
         } finally {
           timer.dispose();
         }

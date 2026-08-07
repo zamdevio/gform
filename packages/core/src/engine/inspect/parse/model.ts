@@ -8,7 +8,7 @@ import {
 
 /**
  * Shared Google Forms parse pipe — HTML + FB_PUBLIC_LOAD_DATA_ → FormModel.
- * Inspect / init / preflight / later show must consume this (not re-parse FB).
+ * Inspect / init / preflight / later view must consume this (not re-parse FB).
  */
 export function parseFormModel(input: ParseFormModelInput): FormModel {
   const { html, url, finalUrl } = input;

@@ -1,16 +1,16 @@
-# show
+# view
 
-Print the resolved form config the engine would run — options, unique, pools, and steps. No network (`inspect`), no execute (`run`). Artifact browse stays on [`run show`](./run.md).
+Print the resolved form config the engine would run — options, unique, pools, and steps. No network (`inspect`), no execute (`run`). Artifact browse stays on [`run view`](./run.md).
 
 ## basic usage
 
 ```bash
-gform show <form>
-gform show ./forms/<form>.yaml
-gform show                 # TTY: pick from resolvable forms
-gform sh <form>           # alias
-gform show <form> -j      # JSON (+ global -j)
-gform show <form> -T 20   # more pool / persona rows
+gform view <form>
+gform view ./forms/<form>.yaml
+gform view                 # TTY: pick from resolvable forms
+gform v <form>           # short alias
+gform view <form> -j      # JSON (+ global -j)
+gform view <form> -T 20   # more pool / persona rows
 ```
 
 On a TTY, omitting the form opens a picker over the same search path as `gform list` (title shows the count, e.g. `Select form · 4`). Non-interactive shells must pass the name or path.

@@ -14,7 +14,7 @@ Related: [file uploads](./file-uploads.md) · [artifacts](./artifacts.md) · [ro
 | **Headless** | Soft walls fail with a tip — never counted as success |
 | **Hard walls** | Stop with reason; keep manifests / history / screenshots when possible |
 
-A failed interaction should leave an inspectable artifact (`gform run show <id>`) whenever the run got far enough to allocate one.
+A failed interaction should leave an inspectable artifact (`gform run view <id>`) whenever the run got far enough to allocate one.
 
 ## Soft walls (human assist)
 
@@ -80,7 +80,7 @@ Failed assists are not success — `--once` / `-sd` / `unique` stay clean.
 | Login / collect-email | Auth profile + `--auth` |
 | File uploads | Explicit `source`; `--auth` for gdrive; start with concurrency 1 |
 | Drift | `gform inspect` + `verify --check` |
-| Failure | `gform run last` / `run show <id>` / `--pw-trace` / `-d` |
+| Failure | `gform run last` / `run view <id>` / `--pw-trace` / `-d` |
 | Host confusion | `gform doctor --browser` · `gform br setup` |
 
 ## What works well today

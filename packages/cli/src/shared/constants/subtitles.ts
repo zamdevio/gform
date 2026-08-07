@@ -4,7 +4,7 @@
  */
 export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   list: "forms on the search path",
-  show: "resolved form config",
+  view: "resolved form config",
   init: "scaffold a form from a public URL",
   add: "install a form into the library",
   rename: "rename a library form",
@@ -15,7 +15,7 @@ export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   version: "CLI version and update check",
   run: "run a form or browse artifacts",
   "run list": "past runs and batches",
-  "run show": "run or batch details",
+  "run view": "run or batch details",
   "run last": "most recent run or batch",
   "run delete": "remove one run or batch artifact",
   policies: "named run presets",
@@ -24,7 +24,7 @@ export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   "auth activate": "set the active profile",
   "auth list": "saved profiles",
   "auth verify": "check a profile session",
-  "auth show": "profile metadata",
+  "auth view": "profile metadata",
   "auth delete": "remove a profile",
   browsers: "launch browsers for this host",
   "browsers list": "discovered launch targets",
@@ -40,7 +40,7 @@ export const COMMAND_SUBTITLES: Readonly<Record<string, string>> = {
   delete: "remove library forms",
 };
 
-/** Resolve subtitle for a command path (`run show`) or leaf name (`list`). */
+/** Resolve subtitle for a command path (`run view`) or leaf name (`list`). */
 export function commandSubtitle(
   path: string,
   fallback?: string | (() => string | undefined),

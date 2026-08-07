@@ -12,7 +12,7 @@ Narrative guides: [docs index](../README.md) · [guide](../guide.md) · [concept
 | `edit` | [edit.md](./edit.md) | editor or `--ask` REPL |
 | `verify` | [verify.md](./verify.md) | Zod schema check (+ `--check`) |
 | `inspect` | [inspect.md](./inspect.md) | public metadata + risk flags |
-| `show` | [show.md](./show.md) | resolved form config (options, pools, steps) |
+| `view` | [view.md](./view.md) | resolved form config (options, pools, steps) |
 | `list` | [list.md](./list.md) | resolvable forms on the search path |
 | `auth` | [auth.md](./auth.md) | Google session profiles (CLI) |
 | `browsers` | [browsers.md](./browsers.md) | discover, check, default, setup |
@@ -62,7 +62,7 @@ Short forms expand before parse. Long names improve discoverability; aliases sup
 | Alias | Canonical |
 |-------|-----------|
 | `ls` | `list` |
-| `sh` | `show` |
+| `v` | `view` |
 | `insp` | `inspect` |
 | `ver` | `verify` |
 | `rm` | `delete` |
@@ -70,8 +70,8 @@ Short forms expand before parse. Long names improve discoverability; aliases sup
 | `rs` | `restore` |
 | `pol` | `policies` |
 | `ren` | `rename` |
-| `run ls` / `run sh` / `run rm` | `run list` / `show` / `delete` |
-| `auth ls` / `sh` / `rm` / `ver` / `cre` / `act` | auth subcommands |
+| `run ls` / `run v` / `run rm` | `run list` / `view` / `delete` |
+| `auth ls` / `v` / `rm` / `ver` / `cre` / `act` | auth subcommands |
 | `br ls` / `chk` / `def` / `set` | browsers subcommands |
 | `clean art` / `clean hist` | `clean artifacts` / `history` |
 

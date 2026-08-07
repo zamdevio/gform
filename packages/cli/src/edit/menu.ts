@@ -110,7 +110,7 @@ async function editOptions(config: FormConfig): Promise<FormConfig> {
         });
         if (o.variantMode === "zip") {
           logger.tip(
-            "zip needs equal pool lengths on every pooled field — gform show / verify will check",
+            "zip needs equal pool lengths on every pooled field — gform view / verify will check",
           );
         }
       } else if (choice === "unique") {

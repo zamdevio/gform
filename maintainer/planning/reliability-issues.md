@@ -131,7 +131,7 @@ Each brief follows: problem · evidence · scope · non-goals · implementation 
 
 **Problem:** Partial batch failures sometimes omit expected screenshots, content copies, or index rows.
 
-**Evidence:** `run show` missing Content/screenshots on failed children that did allocate dirs.
+**Evidence:** `run view` missing Content/screenshots on failed children that did allocate dirs.
 
 **Scope:** Guarantees for manifest/config/log presence; best-effort screenshots on fail; index heal paths.
 

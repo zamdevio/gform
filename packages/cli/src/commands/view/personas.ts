@@ -1,5 +1,5 @@
 import type { FormConfig, Step } from "@zamdevio/gform-core";
-import type { PersonaRow } from "../../types/show/index.js";
+import type { PersonaRow } from "../../types/view/index.js";
 
 function slotValue(step: Step, slot: number): string | undefined {
   if (step.action === "radio" || step.action === "text" || step.action === "select") {

@@ -100,7 +100,7 @@ Every run/batch gets a **16-hex** id under `$GFORM_HOME/artifacts/`:
 - `run.log`, screenshots, optional `pw-trace.zip`, `content/`
 - Stable `reason` + `message` on finish/skip
 
-Browse: `gform run list` · `run show` · `run last`. Restore YAML: `gform restore`. [artifacts](./artifacts.md).
+Browse: `gform run list` · `run view` · `run last`. Restore YAML: `gform restore`. [artifacts](./artifacts.md).
 
 ## Batches and child runs
 

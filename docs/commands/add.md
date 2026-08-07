@@ -39,7 +39,7 @@ Without `--force`, add refuses if a library form with that name already exists.
 
 `--save-as` cannot target run subcommand names:
 
-`list` · `ls` · `show` · `sh` · `last`
+`list` · `ls` · `view` · `v` · `last`
 
 Pick a clear library id for `<form>` (letters, digits, hyphens).
 

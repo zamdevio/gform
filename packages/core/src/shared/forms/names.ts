@@ -7,6 +7,6 @@ export function assertFormNameAllowed(name: string): void {
   if (!bare) return;
   if (!isReservedFormName(bare)) return;
   throw new ConfigError(
-    `Form name "${bare}" is reserved for run subcommands (list, show, last — aliases ls, sh). Choose another name.`,
+    `Form name "${bare}" is reserved for run subcommands (list, view, last — aliases ls, v). Choose another name.`,
   );
 }

@@ -1,4 +1,4 @@
-/** Footer label for the active CLI action (`show`, `run show`, …). */
+/** Footer label for the active CLI action (`view`, `run view`, …). */
 let activeFooterOp = "";
 
 export function setActiveFooterOp(op: string): void {

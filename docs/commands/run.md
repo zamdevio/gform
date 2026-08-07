@@ -116,8 +116,8 @@ gform run <form> --policy demo --headed   # demo already headed; explicit is fin
 ```bash
 gform run list
 gform run list --form <form>
-gform run show             # TTY: pick an artifact
-gform run show <id>
+gform run view             # TTY: pick an artifact
+gform run view <id>
 gform run last
 gform run delete           # TTY: pick an artifact
 gform run delete <id>
@@ -127,9 +127,9 @@ gform run rm <id> --force  # override live/stale-running protect
 
 `run list` labels top-level entries as **single** (one run) or **batch** (a `--repeat` wave). JSON still uses internal `kind: "run" | "batch"`. A **content** chip appears when the artifact has an uploaded `content/` dir.
 
-List/show also print a frozen **reason** (colored) and **message** (dim) when present. Batches show rollup counts; a batch reason appears only when all children share one reason code.
+List/view also print a frozen **reason** (colored) and **message** (dim) when present. Batches show rollup counts; a batch reason appears only when all children share one reason code.
 
-`run show` prints a compact **Config** block (unique / tags / variant when present) and a **Content** section for `file` step artifacts (`artifacts/<id>/content/` + `manifest.content[]`). `config.yaml` remains the form snapshot.
+`run view` prints a compact **Config** block (unique / tags / variant when present) and a **Content** section for `file` step artifacts (`artifacts/<id>/content/` + `manifest.content[]`). `config.yaml` remains the form snapshot.
 
 ### delete one artifact
 
@@ -154,7 +154,7 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 
 ## gotchas
 
-- Reserved form names: `list`, `ls`, `show`, `sh`, `last`, `delete`, `rm` — cannot be library form names.
+- Reserved form names: `list`, `ls`, `view`, `v`, `last`, `delete`, `rm` — cannot be library form names.
 - Headed: `--headed`, headed `--policy`, or form YAML `options.headed` starter (CLI/policy win). Intro shows the source.
 - Soft-wall assist needs a real window — headless never pauses (effective assist off).
 

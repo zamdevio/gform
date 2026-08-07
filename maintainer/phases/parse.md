@@ -4,7 +4,7 @@
 
 **Goal:** Inspect and init tell the truth about form *structure* (pages / chrome) as clearly as they do about answerable widgets. Unknown or non-fillable media degrade gracefully; we never invent fill for widgets we cannot answer.
 
-**Not this phase:** CAPTCHA bypass; inventing `file` auto-upload; rewriting fill to follow go-to-section without an explicit product decision; zip / show (shipped).
+**Not this phase:** CAPTCHA bypass; inventing `file` auto-upload; rewriting fill to follow go-to-section without an explicit product decision; zip / view (shipped).
 
 ---
 
@@ -104,7 +104,7 @@ Unchanged. Media chrome is never a bypass surface. File upload stays soft-wall /
 | This file | Follow-on checklist + img/video discussion |
 | [`../shipped/core/parse.md`](../shipped/core/parse.md) | F0–F3 receipt (do not reopen as “active parse”) |
 | [`active-phase.md`](active-phase.md) | Sequencing |
-| [`policy.md`](policy.md) | Form YAML / zip / show — separate track |
+| [`policy.md`](policy.md) | Form YAML / zip / view — separate track |
 | [`../systems/core/walls.md`](../systems/core/walls.md) | Soft/hard walls |
 
 ---

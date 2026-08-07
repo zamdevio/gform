@@ -13,7 +13,7 @@ gform help run list
 gform help clean artifacts
 ```
 
-Topic aliases resolve the same as real commands (`ls` → `list`, `sh` → `show` under `run`).
+Topic aliases resolve the same as real commands (`ls` → `list`, `v` → `view` under `run`).
 
 ## what's in command help
 
@@ -57,7 +57,7 @@ Multi-char shorts (`-jp`, `-nlc`, `-nlp`, `-nb`) and command aliases (`ls`, `rm`
 | alias | command |
 |---|---|
 | `ls` | `list` |
-| `sh` | `show` (form config; `run sh` → `run show` for artifacts) |
+| `v` | `view` (form config; `run v` → `run view` for artifacts) |
 | `rm` | `delete` |
 | `ver` | `verify` |
 | `insp` | `inspect` |
@@ -66,11 +66,11 @@ Multi-char shorts (`-jp`, `-nlc`, `-nlp`, `-nb`) and command aliases (`ls`, `rm`
 | `br` | `browsers` |
 | `rs` | `restore` |
 | `run ls` | `run list` |
-| `run sh` | `run show` |
+| `run v` | `run view` |
 | `run rm` | `run delete` |
 | `browsers ls` / `br ls` | `browsers list` |
 | `browsers chk` / `def` / `set` | `check` / `default` / `setup` |
-| `auth ls` / `sh` / `rm` / `ver` | `list` / `show` / `delete` / `verify` |
+| `auth ls` / `v` / `rm` / `ver` | `list` / `view` / `delete` / `verify` |
 | `auth cre` / `act` | `create` / `activate` |
 | `clean art` / `hist` | `artifacts` / `history` |
 

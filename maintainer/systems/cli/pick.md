@@ -1,6 +1,6 @@
 # Shared TTY pickers
 
-> **Status:** Form + artifact pick fan-out complete (incl. edit/delete/rename/restore). Zip persona rows shipped with policy P2 (`gform show`).
+> **Status:** Form + artifact pick fan-out complete (incl. edit/delete/rename/restore). Zip persona rows shipped with policy P2 (`gform view`).
 
 ## Goal
 
@@ -41,15 +41,15 @@ Esc / soft cancel throws **`PickCancelled`**; `runCli` prints the clear error th
 
 | Command | Omit arg |
 |---------|----------|
-| `gform show [form]` | `pickFormName` |
+| `gform view [form]` | `pickFormName` |
 | `gform inspect [target]` | `pickFormName` (URL still typed when given) |
 | `gform edit [form]` | `pickFormName` |
 | `gform delete [target]` | `pickFormName` (`all` stays typed) |
 | `gform rename [from] [to]` | pick `<from>`; one arg = new name |
-| `gform run show [id]` | `pickArtifactId` |
+| `gform run view [id]` | `pickArtifactId` |
 | `gform run delete [id]` | `pickArtifactId` |
 | `gform restore [id]` | `pickArtifactId` |
-| `gform auth activate/delete/show/verify` | `pickAuthProfile` (show/verify highlight active) |
+| `gform auth activate/delete/view/verify` | `pickAuthProfile` (view/verify highlight active) |
 | `gform browsers check` | `pickBrowserOpenId` |
 | `gform browsers default --pick` / set without id | `pickBrowserOpenId` |
 
@@ -58,7 +58,7 @@ Esc / soft cancel throws **`PickCancelled`**; `runCli` prints the clear error th
 | Command | Omit behavior |
 |---------|----------------|
 | `gform run` | help only — never form pick |
-| `gform browsers default` (no id, no `--pick`) | **show** current default |
+| `gform browsers default` (no id, no `--pick`) | **print** current default |
 | `gform browsers setup` | setup **catalog** |
 | `gform verify` | whole library |
 

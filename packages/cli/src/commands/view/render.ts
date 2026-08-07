@@ -19,7 +19,7 @@ function withSource(value: string, source: string): string {
 }
 
 /** Human listing of the form the engine would run — no network, no execute. */
-export function renderFormShow(
+export function renderFormView(
   config: FormConfig,
   opts: { path: string; durationMs: number },
 ): void {
@@ -119,5 +119,5 @@ export function renderFormShow(
     }
   }
   listing.moreHidden(slice, run);
-  listing.footer("show", "ok", opts.durationMs, run);
+  listing.footer("view", "ok", opts.durationMs, run);
 }

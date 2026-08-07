@@ -30,7 +30,7 @@ describe("formatFormYamlHeader", () => {
     expect(h).toContain(docsPageUrl("schema"));
     expect(h).toContain(docsPageUrl("agents"));
     expect(h).toMatch(/variantMode rotate\|random\|zip/);
-    expect(h).toContain("show <form>");
+    expect(h).toContain("view <form>");
   });
 });
 

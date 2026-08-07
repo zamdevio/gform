@@ -20,7 +20,6 @@ const VERSION_SHORT_FLAG = "-V";
 /** Top-level command tokens (+ aliases) so `doctor -V` is not rewritten. */
 const KNOWN_COMMAND_FIRST_TOKEN = new Set([
   "list",
-  "show",
   "init",
   "add",
   "rename",
@@ -142,7 +141,7 @@ function rewritePositionalCommandAliases(argv: string[]): string[] {
   return out;
 }
 
-/** Resolve one help topic segment (e.g. `ls` → `list`, `sh` under run → `show`). */
+/** Resolve one help topic segment (e.g. `ls` → `list`, `v` under run → `view`). */
 export function resolveHelpTopicToken(parentGroup: string | null, token: string): string {
   const k = token.toLowerCase().trim();
   const top = resolvePositionalAlias(k);

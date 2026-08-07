@@ -6,7 +6,7 @@
 
 **Why:** Operators and agents already `init` / `edit` in the library; sharing a form with a teammate, committing a copy into a repo, or piping YAML into another tool still means hand-copying paths. Export makes that a first-class, non-destructive read of the library.
 
-**Not this phase:** publishing to npm; cloud sync; rewriting `url` / credentials; CAPTCHA anything; form pickers (those ride [`policy.md`](policy.md) P1 — export may reuse a picker later once show lands).
+**Not this phase:** publishing to npm; cloud sync; rewriting `url` / credentials; CAPTCHA anything; form pickers (those ride [`policy.md`](policy.md) P1 — export may reuse a picker later once view lands).
 
 ---
 
@@ -130,7 +130,7 @@ Unchanged. Export never opens a browser or submits.
 | Doc | Role |
 |-----|------|
 | This file | Wave checklist |
-| [`policy.md`](policy.md) | **Next product wave** (show); export may reuse pickers after P1 |
+| [`policy.md`](policy.md) | **Next product wave** (view); export may reuse pickers after P1 |
 | [`active-phase.md`](active-phase.md) | Sequencing — export drafted, not ahead of P1 |
 | [`shipped/core/parse.md`](../shipped/core/parse.md) | Form model already feeds honest YAML |
 | `docs/commands/add.md` | Import twin — update in E2 |
@@ -141,5 +141,5 @@ Unchanged. Export never opens a browser or submits.
 
 - `gform import` synonym command (help text pointing at `add` is enough)
 - Zip/tar bundles of many forms
-- Exporting artifacts / run history (different surface — `run show` / restore)
+- Exporting artifacts / run history (different surface — `run view` / restore)
 - Mutating remote Google Forms

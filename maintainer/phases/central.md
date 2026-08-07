@@ -2,9 +2,9 @@
 
 > **Status:** **Draft** — discussion lock, not the next product wave. Product next remains [`policy.md`](policy.md) P3; parse follow-ons in [`parse.md`](parse.md). Schedule when those are idle or as a purity wave alongside [`refactor.md`](refactor.md).
 
-**Goal:** One rich **shared contract** for facts that many ops already re-derive: live form shape, risk gates, page readiness, soft/hard walls, resolved answers. Inspect, init, run preflight, show, verify, and later export/doctor drink from the same modules instead of each re-parsing HTML or reinventing “is this page fillable?”
+**Goal:** One rich **shared contract** for facts that many ops already re-derive: live form shape, risk gates, page readiness, soft/hard walls, resolved answers. Inspect, init, run preflight, view, verify, and later export/doctor drink from the same modules instead of each re-parsing HTML or reinventing “is this page fillable?”
 
-**Why now (idea):** `inspect` said `loginWall: no` while run hit “Sign in to continue”; fill soft-walled on a question the YAML already knew. Shared gates + a shared interactive page probe would have failed closed once with a clear reason. Same pattern will keep biting as we add zip/show/export.
+**Why now (idea):** `inspect` said `loginWall: no` while run hit “Sign in to continue”; fill soft-walled on a question the YAML already knew. Shared gates + a shared interactive page probe would have failed closed once with a clear reason. Same pattern will keep biting as we add zip/view/export.
 
 **Not this phase:** CAPTCHA bypass; inventing fill for media; merging CLI listing into core; one giant god-object.
 
@@ -20,7 +20,7 @@ HTML / session page
        → inspect render
        → init scaffold
        → run probePageGates + auto-next chrome pages
-       → show / verify (when they need live facts)
+       → view / verify (when they need live facts)
 ```
 
 Operator never sees three different stories for the same wall.

@@ -15,7 +15,7 @@ One canonical name per command; positional + short-flag aliases from a single ar
 | Alias | Canonical |
 |-------|-----------|
 | `ls` | `list` |
-| `sh` | `show` (form config; artifacts stay `run sh` → `run show`) |
+| `v` | `view` (form config; artifacts stay `run v` → `run view`) |
 | `rm` | `delete` |
 | `ver` | `verify` |
 | `insp` | `inspect` |
@@ -31,14 +31,14 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `vers
 | Parent | Alias | Canonical |
 |--------|-------|-----------|
 | `run` | `ls` | `list` |
-| `run` | `sh` | `show` |
+| `run` | `v` | `view` |
 | `run` | `rm` | `delete` |
 | `browsers` | `ls` | `list` |
 | `browsers` | `chk` | `check` |
 | `browsers` | `def` | `default` |
 | `browsers` | `set` | `setup` |
 | `auth` | `ls` | `list` |
-| `auth` | `sh` | `show` |
+| `auth` | `v` | `view` |
 | `auth` | `rm` | `delete` |
 | `auth` | `ver` | `verify` |
 | `auth` | `cre` | `create` |
@@ -123,7 +123,7 @@ Wired in `runCli` before `program.parseAsync`.
 
 - **One name:** `verify`; short **`ver`**.
 - **Browsers:** `br` (+ silent `browser`); never `browser, browsers` in help.
-- **Unix:** `ls`→`list`, `rm`→`delete`, `sh`→`show`.
+- **Unix:** `ls`→`list`, `rm`→`delete`, `v`→`view`.
 - **Auth:** same unix shorts + `cre`/`act`.
 - **Color:** `-ncl` (not `-nc`).
 - **Debug:** global `-d` only.

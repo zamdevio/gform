@@ -253,7 +253,7 @@ export function loadArtifactIndex(home = getGformHome()): ArtifactIndexFile {
   return rebuildArtifactIndex(home);
 }
 
-/** Write-through upsert after create/finish (then list/show still verify). */
+/** Write-through upsert after create/finish (then list/view still verify). */
 export function upsertArtifactIndexEntry(
   entry: ArtifactEntry,
   home = getGformHome(),

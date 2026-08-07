@@ -3,7 +3,7 @@ import { CLI_NAME, docsCommandUrl, docsPageUrl } from "../constants/index.js";
 import type { CommandHelpExtra } from "../../types/help/index.js";
 
 const NOTE_LIVE =
-  "On a TTY, run shows a live worker panel by default. Opt out with -nl / --no-live.";
+  "On a TTY, run views a live worker panel by default. Opt out with -nl / --no-live.";
 const NOTE_LIST = "Human lists respect global -T / -F (default top 10 unless --full).";
 const NOTE_JSON = "Use global -j / --json when this command supports machine-readable output.";
 
@@ -16,24 +16,24 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   "": {
     workflows: [
       "List forms              list",
-      "Show a form             show [form]",
+      "View a form             view [form]",
       "Scaffold + fill         init <url> -n <form> → edit → verify → run",
-      "Browse artifacts        run list · run show [id] · run delete [id]",
+      "Browse artifacts        run list · run view [id] · run delete [id]",
     ],
     examples: [
       `${CLI_NAME} list`,
-      `${CLI_NAME} show <form>`,
+      `${CLI_NAME} view <form>`,
       `${CLI_NAME} init https://docs.google.com/forms/d/e/…/viewform -n <form>`,
       `${CLI_NAME} run <form>`,
       `${CLI_NAME} run list`,
       `${CLI_NAME} help run`,
     ],
-    related: ["list", "show", "run", "init", "doctor"],
+    related: ["list", "view", "run", "init", "doctor"],
     notes: [
       NOTE_LIST,
       NOTE_JSON,
-      "Form names list, show, last, delete (and aliases ls, sh, rm) are reserved — they collide with browse cmds.",
-      "Artifact ids use run show / run sh — top-level show is the form contract only.",
+      "Form names list, view, last, delete (and aliases ls, v, rm) are reserved — they collide with browse cmds.",
+      "Artifact ids use run view / run v — top-level view is the form contract only.",
     ],
     docsPage: "guide",
   },
@@ -48,26 +48,26 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     notes: [NOTE_LIST, NOTE_JSON],
     docs: "list",
   },
-  show: {
+  view: {
     workflows: [
-      "Inspect form YAML       show [form]",
-      "JSON contract           show <form> -j",
-      "Past run artifacts      run show [id]",
+      "Inspect form YAML       view [form]",
+      "JSON contract           view <form> -j",
+      "Past run artifacts      run view [id]",
     ],
     examples: [
-      `${CLI_NAME} show`,
-      `${CLI_NAME} show <form>`,
-      `${CLI_NAME} sh <form>`,
-      `${CLI_NAME} show <form> -j`,
-      `${CLI_NAME} run show`,
+      `${CLI_NAME} view`,
+      `${CLI_NAME} view <form>`,
+      `${CLI_NAME} v <form>`,
+      `${CLI_NAME} view <form> -j`,
+      `${CLI_NAME} run view`,
     ],
     related: ["list", "edit", "verify", "run", "inspect"],
     notes: [
       NOTE_LIST,
-      "Top-level show / sh prints the resolved form — not run artifacts (use run show / run sh).",
+      "Top-level view / v prints the resolved form — not run artifacts (use run view / run v).",
       "Omit the form on a TTY to pick from the library.",
     ],
-    docs: "show",
+    docs: "view",
   },
   init: {
     workflows: [
@@ -80,14 +80,14 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     ],
     related: ["add", "edit", "verify", "run"],
     notes: [
-      "Form names list, show, last (and aliases ls, sh) are reserved for run subcommands.",
+      "Form names list, view, last (and aliases ls, v) are reserved for run subcommands.",
     ],
     docs: "init",
   },
   add: {
     examples: [`${CLI_NAME} add ./contact.yaml`, `${CLI_NAME} add ./contact.yaml -f`],
     related: ["list", "edit", "run"],
-    notes: ["--save-as cannot use reserved run names (list, show, last, ls, sh)."],
+    notes: ["--save-as cannot use reserved run names (list, view, last, ls, v)."],
     docs: "add",
   },
   edit: {
@@ -132,7 +132,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       "Single run              run <form>",
       "Repeat + workers        run <form> -r 10 -C 5",
       "Print-and-go logs       run <form> -nl",
-      "Browse artifacts        run list · run show [id] · run delete [id]",
+      "Browse artifacts        run list · run view [id] · run delete [id]",
     ],
     examples: [
       `${CLI_NAME} run <form>`,
@@ -141,8 +141,8 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       `${CLI_NAME} run <form> --policy load`,
       `${CLI_NAME} run <form> --headed`,
       `${CLI_NAME} run list`,
-      `${CLI_NAME} run show`,
-      `${CLI_NAME} run show <id>`,
+      `${CLI_NAME} run view`,
+      `${CLI_NAME} run view <id>`,
     ],
     related: ["inspect", "policies", "auth", "clean"],
     notes: [
@@ -161,15 +161,15 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       `${CLI_NAME} run list --form <form>`,
       `${CLI_NAME} run list --status failed`,
     ],
-    related: ["run show", "run delete", "clean artifacts"],
+    related: ["run view", "run delete", "clean artifacts"],
     notes: [NOTE_LIST],
     docs: "run",
   },
-  "run show": {
+  "run view": {
     examples: [
-      `${CLI_NAME} run show`,
-      `${CLI_NAME} run show <id>`,
-      `${CLI_NAME} run show <id> -v`,
+      `${CLI_NAME} run view`,
+      `${CLI_NAME} run view <id>`,
+      `${CLI_NAME} run view <id> -v`,
     ],
     related: ["run list", "run delete", "restore"],
     notes: ["Omit the id on a TTY to pick from accessible artifacts."],
@@ -181,7 +181,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       `${CLI_NAME} run delete <id>`,
       `${CLI_NAME} run rm <id> --yes`,
     ],
-    related: ["run list", "run show", "clean artifacts", "delete"],
+    related: ["run list", "run view", "clean artifacts", "delete"],
     notes: [
       "Omit the id on a TTY to pick an artifact.",
       "Removes the artifact dir, refreshes the index cache, and drops matching history rows.",
@@ -221,7 +221,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
   },
   "auth list": {
     examples: [`${CLI_NAME} auth list`, `${CLI_NAME} auth ls`],
-    related: ["auth show", "auth activate"],
+    related: ["auth view", "auth activate"],
     notes: [NOTE_LIST],
     docs: "auth",
   },
@@ -269,10 +269,10 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       `${CLI_NAME} restore <id>`,
       `${CLI_NAME} rs <id> --save-as contact2`,
     ],
-    related: ["run show", "add"],
+    related: ["run view", "add"],
     notes: [
       "Omit the id on a TTY to pick from artifacts.",
-      "--save-as cannot use reserved run names (list, show, last, delete, ls, sh, rm).",
+      "--save-as cannot use reserved run names (list, view, last, delete, ls, v, rm).",
     ],
     docs: "restore",
   },
@@ -285,7 +285,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     related: ["list", "add"],
     notes: [
       "One arg = new name (pick current). Two args = from → to.",
-      "Target name cannot be a reserved run subcommand (list, show, last, delete, ls, sh, rm).",
+      "Target name cannot be a reserved run subcommand (list, view, last, delete, ls, v, rm).",
     ],
     docs: "rename",
   },

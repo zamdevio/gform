@@ -14,7 +14,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - Docs lowercase + `systems/core/*` maps + `agents/` + `.cursor/rules`
 - Wave A–C: types, engine subdirs, emit + CLI logger ([`../systems/cli/emit.md`](../systems/cli/emit.md))
 - Auth multi-profile + host-aware browser discovery (WSL/Win/mac/Linux)
-- Inspect/run intro; `run show -v`; richer `run list`; SIGINT + run footer timers; `cancelled` status on write
+- Inspect/run intro; `run view -v`; richer `run list`; SIGINT + run footer timers; `cancelled` status on write
 - Interactive `clean` (y/N); tree layout rules; **`browsers` top-level** (list/check/default/setup) + auth `--open` / `--default-browser`
 - Auth create/verify session gate (myaccount + cookies; email + duplicate block)
 - **`gform doctor`** (+ `--auth` live verify, `--browser` launch probe); versions / library / last run / home writable; verify mutates meta (`ok` / `invalid` / `inconclusive` — network ≠ logout)
@@ -32,13 +32,13 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **P0 form config + terminal §1c/§2b** — prompt façade (`shared/prompt`); edit `--ask` cancel once + reclaim; YAML header stamp; headed/repeat starters with intro provenance
 - **[`parse.md`](../shipped/core/parse.md) F0–F3** — shared `FormModel`, rating/title/collectEmail, init honesty, fill harden, branching metadata (**shipped**)
 - Docs **agents** + **schema** pages; stamped YAML header → schema/agents; edit `--editor` agent handoff; form constants URL helpers in core
-- **`gform show` / `sh`** + shared TTY pickers (`shared/pick`) — show/inspect/edit/delete/rename + `run show`/`restore` artifacts; show enrich (starter provenance + pool summary); picker titles include list totals (`Select artifact · N`)
-- **`variantMode: zip`** — equal-length persona rows; show Personas section; edit `--ask` + header/agent/docs refresh; optional `description` / `tags` / `schemaVersion`
+- **`gform view` / `v`** + shared TTY pickers (`shared/pick`) — view/inspect/edit/delete/rename + `run view`/`restore` artifacts; view enrich (starter provenance + pool summary); picker titles include list totals (`Select artifact · N`)
+- **`variantMode: zip`** — equal-length persona rows; view Personas section; edit `--ask` + header/agent/docs refresh; optional `description` / `tags` / `schemaVersion`
 - **`gform run delete` / `run rm`** — one artifact + index + history prune; `run list` labels **single** vs **batch**; unique history scans batch children
-- **Run reasons + live protect** — stable `reason`/`message` on manifests/history; list/show color reasons; delete/clean skip live runs (`--force`); write-watch warns on outside mutations
-- **CLI aliases expand** — auth `cre`/`act`/`ls`/`sh`/`rm`/`ver`; browsers `chk`/`def`/`set`; clean `art`/`hist`; global `-nb` / `--no-banner`
-- **Pick cancel footers** — Esc → clear error then fail timer footer (consistent across show/edit/run/auth)
-- **Policy P3** — `action: file` + `content/` (cache/sniff/accept/verify); artifact `content/` + manifest; `run show` Config/Content; `gform list` tags/unique/variant
+- **Run reasons + live protect** — stable `reason`/`message` on manifests/history; list/view color reasons; delete/clean skip live runs (`--force`); write-watch warns on outside mutations
+- **CLI aliases expand** — auth `cre`/`act`/`ls`/`v`/`rm`/`ver`; browsers `chk`/`def`/`set`; clean `art`/`hist`; global `-nb` / `--no-banner`
+- **Pick cancel footers** — Esc → clear error then fail timer footer (consistent across view/edit/run/auth)
+- **Policy P3** — `action: file` + `content/` (cache/sniff/accept/verify); artifact `content/` + manifest; `run view` Config/Content; `gform list` tags/unique/variant
 - **Platform P0–P1** — `resolveGformHome` native defaults (macOS Application Support / Windows LOCALAPPDATA; WSL Linux-side); unit tests; docs/platform + systems paths — companion to refactor Wave E–F
 
 ## Next (ordered)
@@ -54,5 +54,5 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 ## Drafted (not next)
 
 - **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after prefer-ask if product wave busy; parallel only if export stays library-scoped.
-- **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·show·clean (schedule after parse follow-ons or with purity waves).
+- **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·view·clean (schedule after parse follow-ons or with purity waves).
 - Platform **P2** migration notice (optional) — see [`platform.md`](platform.md); only after P1 shipped.
