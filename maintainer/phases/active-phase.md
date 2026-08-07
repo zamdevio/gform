@@ -41,19 +41,19 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Policy P3** — `action: file` + `content/` (cache/sniff/accept/verify); artifact `content/` + manifest; `run view` Config/Content; `gform list` tags/unique/variant
 - **Platform P0–P1** — `resolveGformHome` native defaults (macOS Application Support / Windows LOCALAPPDATA; WSL Linux-side); unit tests; docs/platform + systems paths — companion to refactor Wave E–F
 - **Prefer-ask PA0–PA1** — `-pa` / `--prefer-ask` on run (headed + TTY); `-H` short for `--headed`; file rematch + login-wall + headed-GUI fallback; headless `-pa`/`-ko` warn+ignore; non-TTY/CI/json/silent refuse up front — map [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)
+- **Debug D0–D1** — global `-d` → core emit; quiet auto-decide; live `└──` breadcrumbs; step/browser/wall debug; `DBG` in `run.log` (no separate `debug.log`) — map [`../systems/core/debug.md`](../systems/core/debug.md)
 
 ## Next (ordered)
 
-1. **[`debug.md`](debug.md)** — richer `-d` / debug emit — **D0b in progress** (D0 landed; quiet auto-decide + live/print-and-go surface).
-2. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
-3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
-4. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
-5. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F
-6. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
+1. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
+2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
+3. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
+4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F
+5. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
 
 ## Drafted (not next)
 
 - Prefer-ask **PA2** (optional global) — only if needed; see [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)
-- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after debug if product wave busy; parallel only if export stays library-scoped.
+- **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Parallel OK if export stays library-scoped.
 - **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·view·clean (schedule after parse follow-ons or with purity waves).
 - Platform **P2** migration notice (optional) — see [`platform.md`](platform.md); only after P1 shipped.

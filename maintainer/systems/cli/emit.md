@@ -21,6 +21,6 @@ Optional `next` on `createCliRunEmitter` can mirror into `run.log` (today: core 
 | banner | **on** | off | off |
 | debug | needs `--debug` | off | off |
 
-Logger lives under `packages/cli/src/shared/logger/` (`[gform] [info] …`). Global flag shorts: [`aliases.md`](aliases.md).
+Logger lives under `packages/cli/src/shared/logger/` (`[gform] [info] …`). Global flag shorts: [`aliases.md`](aliases.md). Debug contract + live `└──`: [`../core/debug.md`](../core/debug.md).
 
 **Still open:** stable JSON envelopes per command → [`phases/refactor.md`](../../phases/refactor.md) Wave D (reuses these gates). Optional prettier success-line tweaks stay CLI-only polish.

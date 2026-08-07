@@ -17,6 +17,7 @@ User docs stay in `docs/` (lowercase). This folder is maintainer-only.
 | [`policies.md`](policies.md) | Named run presets + CLI merge |
 | [`library.md`](library.md) | add / rename / verify / delete / clean |
 | [`logging.md`](logging.md) | **Today:** chalk logger · **Target:** `RunEmitter` + host pipe |
+| [`debug.md`](debug.md) | Opt-in `-d` breadcrumbs · live `└──` · `run.log` `DBG` (shipped D0–D1) |
 | [`runtime.md`](runtime.md) | **Target:** adapters, `CoreContext`, subpath exports |
 
 ## Topology (today)

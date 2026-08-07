@@ -14,7 +14,7 @@ Contributor-only planning and systems maps. **`docs/`** is user-facing; **`maint
 | **Form parse / fill** | [`shipped/core/parse.md`](shipped/core/parse.md) | **Shipped** (F0–F3); follow-ons for checkbox-grid / duration fixtures |
 | **Form config / view / zip / file** | [`phases/policy.md`](phases/policy.md) | P0–**P3 shipped** (`file` content system) |
 | **Prefer-ask (`-pa`)** | [`systems/cli/prefer-ask.md`](systems/cli/prefer-ask.md) | **Shipped** (PA0–PA1); optional PA2 not assumed |
-| **Debug logs** | [`phases/debug.md`](phases/debug.md) | **Draft** — next product wave |
+| **Debug (`-d`)** | [`systems/core/debug.md`](systems/core/debug.md) | **Shipped** (D0–D1); `DBG` in `run.log` — no separate `debug.log` |
 | **Export (library → disk)** | [`phases/export.md`](phases/export.md) | **Draft** — after prefer-ask if busy; `add` = import (no `import` cmd) |
 | **Core refactor (waves)** | [`phases/refactor.md`](phases/refactor.md) |
 | **Terminal protocols / live / timers** | [`phases/terminal.md`](phases/terminal.md) |

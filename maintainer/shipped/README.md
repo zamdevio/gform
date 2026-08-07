@@ -33,3 +33,4 @@
 | 2026-08-04 | Run reason/message + live-artifact protect (delete/clean) + external write watch |
 | 2026-08-04 | Auth/browsers/clean aliases; `-nb` / `--no-banner`; pick cancel fail footers |
 | 2026-08-07 | Prefer-ask PA0–PA1 on `gform run` — [`systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md) |
+| 2026-08-08 | Debug D0–D1 (`-d` → core; live `└──`; step/browser/wall; `DBG` in `run.log`) — [`systems/core/debug.md`](../systems/core/debug.md) |

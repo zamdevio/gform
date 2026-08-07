@@ -12,4 +12,4 @@
 
 **Rules:** no `console.*` in `packages/core/src/**`; host chooses human vs json; emit errors swallowed.
 
-See [`../cli/emit.md`](../cli/emit.md), [`phases/refactor.md`](../../phases/refactor.md) Wave C–D.
+See [`../cli/emit.md`](../cli/emit.md), [`debug.md`](debug.md) (`-d` contract), [`phases/refactor.md`](../../phases/refactor.md) Wave C–D.

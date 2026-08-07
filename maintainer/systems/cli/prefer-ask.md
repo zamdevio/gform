@@ -50,4 +50,4 @@ Rematch free-text: `onPreferAskText` (`file-local-path` / `file-gdrive-id` / `fi
 
 - PA2: global default / other commands (edit/verify)
 - Prefer-ask profile that auto-answers menus
-- Deeper debug emit around the same forks → [`../../phases/debug.md`](../../phases/debug.md)
+- Deeper fork breadcrumbs when `-d` is on → [`../../systems/core/debug.md`](../../systems/core/debug.md)

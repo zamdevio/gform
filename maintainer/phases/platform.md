@@ -1,6 +1,6 @@
 # Phase: Platform parity (data home + host behavior)
 
-> **Status:** **In progress / core-paths companion** — scheduled with refactor **Wave E–F** (`paths/home.ts`), **not** as a product interrupt ahead of [`debug.md`](debug.md).  
+> **Status:** **In progress / core-paths companion** — scheduled with refactor **Wave E–F** (`paths/home.ts`), **not** as a product interrupt ahead of parse follow-ons / export.  
 > Public surface: [`docs/platform.md`](../../docs/platform.md) · systems: [`../systems/core/paths.md`](../systems/core/paths.md) · CI: [`ci.md`](ci.md) · refactor: [`refactor.md`](refactor.md).
 
 **Goal:** Same **internal behavior** and **tool output contracts** on Linux, macOS, Windows, and WSL — host-specific only where the OS forces it (default data-home path, browser discovery, display).
@@ -17,7 +17,7 @@
 
 | Slice | Role |
 |-------|------|
-| **Product Next** | [`debug.md`](debug.md) → … |
+| **Product Next** | Parse follow-ons / Wave D JSON / export — see [`active-phase.md`](active-phase.md) |
 | **This phase** | Core cleanup / refactor **paths** companion — before or with Wave F §1 |
 | **P3** | Waits on [`ci.md`](ci.md) OS matrix |
 | **P2** | Optional migration notice — after P1; drafted |

@@ -1,6 +1,6 @@
 # Phase: Form config (YAML schema, view, variants)
 
-> **Status:** P0–**P3 landed**. Form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; view + pickers + zip + `file` content system shipped. Prefer-ask shipped → [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md). Next product wave: [`debug.md`](debug.md).
+> **Status:** P0–**P3 landed**. Form parse ([`shipped/core/parse.md`](../shipped/core/parse.md) F0–F3) complete; view + pickers + zip + `file` content system shipped. Prefer-ask shipped → [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md). Debug shipped → [`../systems/core/debug.md`](../systems/core/debug.md).
 
 **Goal:** Form YAML is the contract humans and agents edit with confidence. Short stamped headers, clear variant rules (including **zip** persona rows), provenance for every applied default, `gform view` for “what will run,” and TTY form pickers where a missing arg should not dump usage noise. Edit `--ask` must cancel cleanly and reclaim terminal rows (shared with live-run cursor helpers).
 
@@ -243,7 +243,7 @@ See [`systems/cli/pick.md`](../systems/cli/pick.md).
 | Observability | verify / edit / run emit notices for fetch, cache hit/miss, form inspect, mime ok/fail |
 | Artifacts | Copy used bytes to `artifacts/<id>/content/`; extend `manifest.json` `content[]`; `config.yaml` stays form snapshot |
 | Surfaces | `run view` Config + Content; `run list` content chip; `gform list` tags/unique/variant |
-| Prefer-ask / debug | Prefer-ask **shipped** → [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md); debug → [`debug.md`](debug.md) |
+| Prefer-ask / debug | Prefer-ask **shipped** → [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md); debug **shipped** → [`../systems/core/debug.md`](../systems/core/debug.md) |
 
 #### P3a — Compact surfaces (cheap)
 
@@ -308,9 +308,9 @@ Unchanged. No schema knob that bypasses challenges. `file` may auto-set a **loca
 |-----|------|
 | This file | Wave checklist |
 | [`terminal.md`](terminal.md) §1c / §2b | Prompt façade + edit reclaim (shared cursor helpers) |
-| [`active-phase.md`](active-phase.md) | Sequencing — next product wave is [`debug.md`](debug.md) (P0–P3 + prefer-ask shipped) |
+| [`active-phase.md`](active-phase.md) | Sequencing — P0–P3 + prefer-ask + debug shipped |
 | [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md) | **Shipped** — `-pa` decision prompts (file, browser, login, assist) |
-| [`debug.md`](debug.md) | **Draft / after prefer-ask** — richer debug logs |
+| [`../systems/core/debug.md`](../systems/core/debug.md) | **Shipped** — `-d` breadcrumbs · live `└──` · `run.log` `DBG` |
 | [`parse.md`](../shipped/core/parse.md) | **Shipped** — shared FormModel parser (F0–F3) |
 | [`systems/core/policies.md`](../systems/core/policies.md) | Run presets only; links here for form YAML |
 | [`systems/core/walls.md`](../systems/core/walls.md) | Soft/hard walls — file stays assist when not a plain input |
@@ -330,4 +330,4 @@ Unchanged. No schema knob that bypasses challenges. `file` may auto-set a **loca
 - Overloading `--policy` for zip/unique/personas
 - Wave D JSON envelopes (parallel track)
 - `-pa` / `--prefer-ask` decision prompts → [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)
-- Debug-phase log overhaul → [`debug.md`](debug.md)
+- Debug `-d` breadcrumbs → [`../systems/core/debug.md`](../systems/core/debug.md)
