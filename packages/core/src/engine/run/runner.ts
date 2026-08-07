@@ -14,10 +14,23 @@ import {
 } from "../inspect/inspect.js";
 import {
   appendHistory,
-  hasSuccessfulFingerprint,
-  mapPool,
   parseDelayMs,
   sleep,
+  createBatchDir,
+  createRunDir,
+  ensureScreenshotsDir,
+  readManifest,
+  writeBatchManifest,
+  writeManifest,
+  withArtifactWriteWatch,
+  configRefFromDir,
+} from "../artifacts/index.js";
+import {
+  appendRunLog,
+} from "../artifacts/artifacts.js";
+import {
+  hasSuccessfulFingerprint,
+  mapPool,
 } from "../artifacts/history.js";
 import { assertZipPoolLengths, configHasPools, listPooledStepLengths, resolveConfigForRun } from "./variants.js";
 import { resolveRunConcurrency } from "./concurrency.js";
@@ -26,17 +39,6 @@ import {
   hasUniqueFieldCollision,
   uniqueFieldSignature,
 } from "../library/answers.js";
-import {
-  appendRunLog,
-  createBatchDir,
-  createRunDir,
-  ensureScreenshotsDir,
-  readManifest,
-  writeBatchManifest,
-  writeManifest,
-} from "../artifacts/artifacts.js";
-import { withArtifactWriteWatch } from "../artifacts/guard.js";
-import { configRefFromDir } from "../artifacts/snapshot.js";
 import { resolveRunReason } from "../../shared/constants/index.js";
 import { localIso } from "../../utils/time.js";
 import { canAssistRun, assistUntilClear, softWallAssistMessage } from "../submit/index.js";

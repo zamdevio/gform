@@ -3,7 +3,7 @@ import {
   parseFormsFileChip,
   selectedFilesListHasItem,
 } from "../file-attach.js";
-import { driveCacheSource, driveDownloadUrl } from "../../../content/drive/index.js";
+import { driveCacheSource, driveDownloadUrl } from "../../../content/index.js";
 
 const EMPTY = `
 <div><div id="i30" class="Y01Dsf" jsname="EpCqVb">Upload 1 supported file: PDF. Max 10 MB.</div>

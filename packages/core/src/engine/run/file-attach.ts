@@ -6,7 +6,7 @@
  *   Remove file appears; Add File is display:none
  */
 
-import type { FileAttachSniff } from "../../types/content/index.js";
+import type { FileAttachSniff, FormsFileChip } from "../../types/index.js";
 
 /** True when the Selected-files list contains at least one listitem (attached). */
 export function selectedFilesListHasItem(html: string): boolean {
@@ -51,13 +51,16 @@ export function parseFormsFileChip(html: string): FileAttachSniff {
     openLabelName?.trim() ||
     html.match(/>\s*([A-Za-z0-9_\-. ()]+\.(?:pdf|png|jpe?g|gif|docx?|xlsx?|pptx?|txt|csv|zip))\s*</i)?.[1];
 
-  return {
-    attached: true,
-    via: "selected-list",
+  const meta: FormsFileChip = {
     filename: filename || undefined,
     mime: mime || undefined,
     driveId,
     viewLink,
+  };
+  return {
+    attached: true,
+    via: "selected-list",
+    ...meta,
   };
 }
 

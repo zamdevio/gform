@@ -14,8 +14,6 @@ import {
   resolveConfiguredFileSource,
 } from "./source.js";
 
-export { fileStepHasSource } from "./source.js";
-
 export function isFileStep(
   step: Step,
 ): step is Extract<Step, { action: "file" }> {

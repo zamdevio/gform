@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyFileUploadHint,
   extractFileUploadHints,
   parseFileUploadHintLine,
-} from "../file-hint.js";
+  type ParsedFileUploadHint,
+} from "../index.js";
 
 describe("parseFileUploadHintLine", () => {
   it("parses count, categories, and Max N MB", () => {
-    const parsed = parseFileUploadHintLine(
+    const parsed: ParsedFileUploadHint | null = parseFileUploadHintLine(
       "Upload 1 supported file: PDF, document, drawing, image, presentation or video. Max 10 MB.",
     );
     expect(parsed).toMatchObject({
@@ -32,5 +34,21 @@ describe("extractFileUploadHints", () => {
     expect(hints[0]!.maxFiles).toBe(1);
     expect(hints[0]!.accept).toContain("presentation");
     expect(hints[0]!.maxBytes).toBe(10485760);
+  });
+});
+
+describe("applyFileUploadHint", () => {
+  it("merges YAML accept with live hint categories", () => {
+    const hint: ParsedFileUploadHint = {
+      maxFiles: 1,
+      maxBytes: 10 * 1024 * 1024,
+      accept: ["pdf", "image"],
+      hint: "Upload 1 supported file: PDF or image. Max 10 MB.",
+    };
+    expect(applyFileUploadHint(["pdf"], hint)).toMatchObject({
+      accept: expect.arrayContaining(["pdf", "image"]),
+      maxFiles: 1,
+      maxBytes: 10 * 1024 * 1024,
+    });
   });
 });

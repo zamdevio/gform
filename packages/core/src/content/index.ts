@@ -2,18 +2,8 @@ export {
   normalizeAcceptToken,
   effectiveAccept,
   matchAccept,
-  mimeFromExtension,
-  extnameLower,
 } from "./accept.js";
-export { sniffMime, sha256Hex, safeContentFilename } from "./sniff.js";
-export {
-  writeContentCache,
-  readCacheMeta,
-  lookupUrlCache,
-  rememberUrlCache,
-  contentCacheEntryDir,
-  cacheFilePath,
-} from "./cache.js";
+export { sniffMime, sha256Hex } from "./sniff.js";
 export { resolveContent } from "./resolve.js";
 export {
   parseDriveFileId,

@@ -3,8 +3,10 @@ import {
   parseDriveFileId,
   fileStepHasSource,
   effectiveFileSource,
-} from "../source.js";
-import type { Step } from "../../types/config/index.js";
+  type EffectiveFileSource,
+  type FileSourceType,
+} from "../index.js";
+import type { Step } from "../../types/index.js";
 
 function fileStep(
   partial: Partial<Extract<Step, { action: "file" }>> & {
@@ -74,8 +76,9 @@ describe("fileStepHasSource / effectiveFileSource", () => {
       source: { type: "local", path: "./a.pdf" },
     });
     expect(fileStepHasSource(step)).toBe(true);
-    expect(effectiveFileSource(step)).toEqual({
-      type: "local",
+    const resolved: EffectiveFileSource | null = effectiveFileSource(step);
+    expect(resolved).toEqual({
+      type: "local" satisfies FileSourceType,
       path: "./a.pdf",
     });
   });

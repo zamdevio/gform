@@ -4,27 +4,30 @@ import { logger } from "../../utils/logger.js";
 import type { SubmitResult } from "../../types/submit/index.js";
 import { GFORM_BUTTON_JSNAME } from "../../shared/constants/index.js";
 import { submitAndClassify } from "../submit/submit.js";
-import { canAssistRun, assistHeadedRequiredMessage, waitForHuman, assistUntilClear } from "../submit/index.js";
 import {
+  canAssistRun,
+  assistHeadedRequiredMessage,
+  waitForHuman,
+  assistUntilClear,
   readAssistPageState,
   isAssistPageDead,
   assistAdvancedMessage,
-} from "../submit/page-state.js";
+} from "../submit/index.js";
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
 import { preferAskChoice, preferAskText } from "./prefer-ask.js";
 import { escapeRegex, splitQuestionTitle } from "./question.js";
-import { persistArtifactContent } from "../../content/verify.js";
 import {
+  persistArtifactContent,
   fileStepHasSource,
   parseDriveFileId,
   resolveConfiguredFileSource,
-} from "../../content/source.js";
-import { fetchDriveFile } from "../../content/drive/index.js";
-import { matchAccept } from "../../content/accept.js";
+  fetchDriveFile,
+  matchAccept,
+} from "../../content/index.js";
 import { createFileAttachSniffer } from "./file-attach.js";
 import { attachFileToFormsQuestion } from "./file-upload.js";
-import type { FileAttachSniff } from "../../types/content/index.js";
+import type { FileAttachSniff } from "../../types/index.js";
 
 async function firstVisible(locators: Locator[]): Promise<Locator> {
   for (const locator of locators) {

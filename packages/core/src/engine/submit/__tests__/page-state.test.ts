@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   assistAdvancedMessage,
   isAssistPageDead,
-} from "../page-state.js";
-import type { AssistPageState } from "../../../types/submit/index.js";
+} from "../index.js";
+import type { AssistPageState } from "../../../types/index.js";
 
 describe("assist page state", () => {
   it("treats submitted/closed/already/login as dead", () => {
