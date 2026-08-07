@@ -174,7 +174,19 @@ export function colorizeHelpText(text: string): string {
 
 function styleUsageLine(line: string): string {
   const rest = line.slice("Usage:".length).trimStart();
-  return `${style.bold(style.magenta("Usage:"))} ${style.bold(style.accent(rest))}`;
+  const tokens = rest.split(/\s+/).filter(Boolean);
+  const out: string[] = [];
+  let i = 0;
+  if (tokens[0] === CLI_NAME) {
+    out.push(style.bold(style.accent(tokens[0]!)));
+    i = 1;
+  }
+  while (i < tokens.length) {
+    out.push(style.dim(style.white(tokens[i]!)));
+    i += 1;
+  }
+  const body = out.length ? out.join(" ") : style.dim(style.white(rest));
+  return `${style.bold(style.magenta("Usage:"))} ${body}`;
 }
 
 function styleTerm(term: string, section: HelpSection): string {

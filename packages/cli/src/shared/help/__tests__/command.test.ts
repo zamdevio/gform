@@ -37,10 +37,12 @@ describe("formatCommandHelpExtras", () => {
     const program = new Command().name("gform").description("root");
     configureCliHelp(program);
     program.command("run").description("run a form");
-    const text = stripAnsiVisible(program.commands[0]!.helpInformation());
+    const colored = program.commands[0]!.helpInformation();
+    const text = stripAnsiVisible(colored);
     expect(text).toContain("Examples:");
     expect(text).toContain("Documentation:");
     expect(text).toContain("/commands/run");
-    expect(program.commands[0]!.helpInformation().endsWith("\n")).toBe(true);
+    expect(text).toMatch(/Usage:\s+gform run/);
+    expect(colored.endsWith("\n")).toBe(true);
   });
 });
