@@ -79,6 +79,8 @@ export function printRunIntro(
   const headedValue = headed ? "yes" : "no";
   const repeatValue = String(repeat);
   const concurrencyValue = String(concurrency);
+  const delayRaw = overrides.delay?.trim();
+  const delayValue = delayRaw ? delayRaw : "off";
 
   listing.meta(
     {
@@ -95,6 +97,9 @@ export function printRunIntro(
       concurrency: sources
         ? withSource(concurrencyValue, sources.concurrency)
         : concurrencyValue,
+      delay: sources
+        ? withSource(delayValue, sources.delay)
+        : delayValue,
       headed: sources
         ? withSource(headedValue, sources.headed)
         : headedValue,

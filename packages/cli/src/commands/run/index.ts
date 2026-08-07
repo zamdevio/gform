@@ -14,6 +14,7 @@ import {
   resolveAuthProfileForUse,
   resolveRunConcurrency,
   MAX_RUN_CONCURRENCY,
+  parseDelayMs,
   GformError,
   setDebugEnabled,
   setHostEmit,
@@ -238,7 +239,10 @@ export function registerRunCommand(program: Command): void {
       false,
     )
     .option("--repeat <n>", "Run N times")
-    .option("--delay <duration>", "Delay between sequential repeats (e.g. 2s)")
+    .option(
+      "--delay <duration>",
+      "Delay between sequential repeats (e.g. 2s, 500ms, 1m; bare number = seconds)",
+    )
     .option("--concurrency <n>", `Parallel workers (max ${MAX_RUN_CONCURRENCY})`)
     .option("--once", "Skip if identical payload already succeeded", false)
     .option("--skip-duplicates", "Skip resolved fingerprints already succeeded", false)
@@ -343,6 +347,15 @@ export function registerRunCommand(program: Command): void {
           (!Number.isFinite(concurrency) || (concurrency ?? 0) < 1)
         ) {
           throw new GformError(`Invalid --concurrency: ${opts.concurrency}`);
+        }
+        if (opts.delay) {
+          try {
+            parseDelayMs(opts.delay);
+          } catch (error) {
+            throw new GformError(
+              error instanceof Error ? error.message : String(error),
+            );
+          }
         }
 
         let variantMode: "rotate" | "random" | "zip" | undefined;

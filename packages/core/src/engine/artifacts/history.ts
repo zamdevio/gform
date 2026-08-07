@@ -44,9 +44,16 @@ export function parseDelayMs(value: string | undefined): number {
   const trimmed = value.trim().toLowerCase();
   const match = trimmed.match(/^(\d+(?:\.\d+)?)(ms|s|m)?$/);
   if (!match) {
-    throw new Error(`Invalid --delay value: ${value} (use 500ms, 2s, 1m)`);
+    throw new Error(
+      `Invalid --delay "${value}". Use 500ms, 2s, or 1m (bare number = seconds, e.g. 2 → 2s).`,
+    );
   }
   const amount = Number(match[1]);
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new Error(
+      `Invalid --delay "${value}". Use 500ms, 2s, or 1m (bare number = seconds, e.g. 2 → 2s).`,
+    );
+  }
   const unit = match[2] ?? "s";
   if (unit === "ms") return Math.round(amount);
   if (unit === "m") return Math.round(amount * 60_000);

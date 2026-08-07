@@ -246,6 +246,7 @@ export {
   readBatchManifest,
   readHistory,
   appendHistory,
+  parseDelayMs,
   newArtifactId,
   parseArtifactRef,
   isHexArtifactId,

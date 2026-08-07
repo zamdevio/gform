@@ -96,6 +96,7 @@ export type RunSettingSource =
   | "--headed"
   | "--repeat"
   | "--concurrency"
+  | "--delay"
   | `policy ${string}`
   | "form.yaml"
   | "default";
@@ -104,6 +105,7 @@ export type BatchProvenance = {
   headed: RunSettingSource;
   repeat: RunSettingSource;
   concurrency: RunSettingSource;
+  delay: RunSettingSource;
 };
 
 export type ResolvedBatchOverrides = {

@@ -10,7 +10,7 @@ export {
   deleteArtifact,
   ensureScreenshotsDir,
 } from "./artifacts.js";
-export { readHistory, appendHistory } from "./history.js";
+export { readHistory, appendHistory, parseDelayMs, sleep } from "./history.js";
 export { newArtifactId, parseArtifactRef, isHexArtifactId } from "./ids.js";
 export {
   snapshotConfigYaml,

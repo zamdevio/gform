@@ -138,6 +138,7 @@ export function resolveBatchOverrides(opts: {
     headed: "default",
     repeat: "default",
     concurrency: "default",
+    delay: opts.explicit.delay ? "--delay" : "default",
   };
 
   let headed: boolean;

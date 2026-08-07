@@ -43,7 +43,7 @@ gform run <form> -r 10 --variant-mode random
 |---|---|
 | `-r` / `--repeat <n>` | run N times (batch) |
 | `-C` / `--concurrency <n>` | parallel workers (max **16**) |
-| `--delay <duration>` | pause between sequential repeats (`2s`, `500ms`) |
+| `-D` / `--delay <duration>` | pause between sequential repeats (`500ms`, `2s`, `1m`; bare number = seconds) |
 | `--once` | skip if this exact fingerprint already succeeded |
 | `--skip-duplicates` | skip fingerprints that already succeeded in history |
 | `--continue-on-error` | keep going after a failed repeat |

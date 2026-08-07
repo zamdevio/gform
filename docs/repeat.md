@@ -18,6 +18,8 @@ Know login / captcha / file-upload / closed flags before you scale concurrency. 
 
 ```bash
 gform run <form> --repeat 5 --delay 2s
+gform run <form> -r 5 -D 500ms
+gform run <form> -r 3 -D 2          # bare number = seconds
 gform run <form> -r 10 -C 3 --skip-duplicates
 gform run <form> --policy load
 ```
@@ -26,7 +28,7 @@ gform run <form> --policy load
 |---|---|
 | `--repeat` / `-r` | Number of child runs (batch) |
 | `--concurrency` / `-C` | Parallel workers — max **16**, also capped at repeat |
-| `--delay` / `-D` | Delay between sequential repeats (`2s`, …) |
+| `--delay` / `-D` | Pause between **sequential** repeats. Formats: `500ms`, `2s`, `1m`; bare number = seconds (`2` → `2s`). Wrong unit → clear error. Run intro meta shows the value (or `off`). |
 | `--continue-on-error` | Keep going after child failures |
 | `--no-live` / `-nl` | Disable live worker panel on TTY |
 
