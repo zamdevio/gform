@@ -24,6 +24,10 @@ type State = {
   active: number;
   startedAt: number;
   slots: WorkerSlot[];
+  /** When set, summary elapsed freezes (blue) and shows delay countdown. */
+  delayUntil: number | null;
+  delayFrozenElapsedMs: number | null;
+  delayNextRun: number | null;
 };
 
 function isBatchEvent(event: RunEvent): event is RunEvent & {
@@ -71,6 +75,9 @@ export function shouldHushLiveLog(event: RunEvent): boolean {
   if (isBatchSummaryEvent(event)) return true;
   if (event.channel === "step") return true;
   if (event.level === "info") return true;
+  // Soft notices + debug → worker slot (or silent without -d), not scroll spam.
+  if (event.level === "notice") return true;
+  if (event.channel === "verbose" || event.level === "detail") return true;
   return false;
 }
 
@@ -80,6 +87,14 @@ function formatElapsed(ms: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return `${m}m${String(s).padStart(2, "0")}s`;
+}
+
+/** Countdown-friendly remaining delay (tenths while under 10s). */
+function formatDelayLeft(ms: number): string {
+  const left = Math.max(0, ms);
+  if (left >= 10_000) return formatElapsed(left);
+  if (left < 1000) return `${Math.max(1, Math.ceil(left / 100)) * 100}ms`;
+  return `${(left / 1000).toFixed(1)}s`;
 }
 
 function completedCount(state: State): number {
@@ -128,6 +143,8 @@ function formatSlotLine(slot: WorkerSlot, total: number): string {
       return `${style.accent("▸")}  ${idx}  ${slot.detail || style.dim("…")}`;
     case "paused":
       return `${style.warn("⏸")}  ${idx}  ${slot.detail || style.warn("paused · waiting for Enter")}`;
+    case "delaying":
+      return `${style.blue("…")}  ${idx}  ${slot.detail || style.blue("delaying")}`;
     case "ok":
       return `${style.ok("✓")}  ${idx}  ${slot.detail || formatSubmitParen("ok")}`;
     case "fail":
@@ -147,7 +164,16 @@ function formatSummary(state: State): string {
     state.concurrency > 1
       ? `${state.concurrency} workers`
       : "1 worker";
-  return [
+  const now = Date.now();
+  const delaying =
+    state.delayUntil != null && now < state.delayUntil;
+  const elapsedMs = delaying && state.delayFrozenElapsedMs != null
+    ? state.delayFrozenElapsedMs
+    : now - state.startedAt;
+  const elapsed = delaying
+    ? style.blue(formatElapsed(elapsedMs))
+    : style.dim(formatElapsed(elapsedMs));
+  const parts = [
     style.dim("gform run"),
     style.bold(style.blue(state.form)),
     style.dim("·"),
@@ -159,8 +185,16 @@ function formatSummary(state: State): string {
     style.dim("·"),
     style.dim(workers),
     style.dim("·"),
-    style.dim(formatElapsed(Date.now() - state.startedAt)),
-  ].join(" ");
+    elapsed,
+  ];
+  if (delaying && state.delayUntil != null) {
+    const left = Math.max(0, state.delayUntil - now);
+    parts.push(
+      style.dim("·"),
+      style.blue(`delaying ${formatDelayLeft(left)}`),
+    );
+  }
+  return parts.join(" ");
 }
 
 function runIndexFromData(data: Record<string, string | number | boolean | null> | undefined): number | null {
@@ -207,6 +241,9 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     active: 0,
     startedAt: Date.now(),
     slots: Array.from({ length: concurrency }, () => emptySlot()),
+    delayUntil: null,
+    delayFrozenElapsedMs: null,
+    delayNextRun: null,
   };
 
   let paintedLineCount = 0;
@@ -254,6 +291,27 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
   const paint = (): void => {
     if (!opts.enabled || finished || suspendPaint) return;
     ensureCursorHidden();
+    const now = Date.now();
+    if (state.delayUntil != null) {
+      if (now >= state.delayUntil) {
+        state.delayUntil = null;
+        state.delayFrozenElapsedMs = null;
+        for (const s of state.slots) {
+          if (s.status === "delaying") {
+            s.status = "idle";
+            s.runIndex = null;
+            s.detail = "";
+          }
+        }
+      } else {
+        const left = formatDelayLeft(state.delayUntil - now);
+        for (const s of state.slots) {
+          if (s.status === "delaying") {
+            s.detail = style.blue(`delaying ${left} (-D)`);
+          }
+        }
+      }
+    }
     const limit = slotLimit(opts, state.slots.length);
     const shown = state.slots.slice(0, limit);
     const hidden = Math.max(0, state.slots.length - shown.length);
@@ -299,6 +357,24 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
       }
       return;
     }
+    // Debug breadcrumbs → dark-blue mark on the worker row (not a scrolling log).
+    if (
+      (event.channel === "verbose" || event.level === "detail") &&
+      stepRun != null &&
+      !isLiveProgressOnlyEvent(event)
+    ) {
+      const slot = findSlot(state.slots, stepRun) ?? claimSlot(state.slots, stepRun);
+      if (slot.status === "active" || slot.status === "paused") {
+        const body = String(event.message ?? "")
+          .replace(/^\[run \d+\/\d+\]\s*/, "")
+          .replace(/^step \d+\/\d+\s*/, "")
+          .trim();
+        const clipped =
+          body.length > 72 ? `${body.slice(0, 69)}…` : body;
+        slot.detail = `${style.debugMark("◆")} ${style.dim(clipped)}`;
+      }
+      return;
+    }
     if (
       event.level === "info" &&
       stepRun != null &&
@@ -331,7 +407,38 @@ export function createBatchStatusLine(opts: BatchStatusLineOptions): {
     }
 
     switch (phase) {
+      case "delay": {
+        const delayMs =
+          typeof event.data.delayMs === "number" ? event.data.delayMs : 0;
+        state.delayFrozenElapsedMs = Date.now() - state.startedAt;
+        state.delayUntil = Date.now() + Math.max(0, delayMs);
+        state.delayNextRun = runIndex;
+        if (runIndex != null) {
+          const slot =
+            findSlot(state.slots, runIndex) ?? claimSlot(state.slots, runIndex);
+          slot.status = "delaying";
+          slot.detail = style.blue("delaying (-D)");
+        }
+        break;
+      }
+      case "delay-done": {
+        state.delayUntil = null;
+        state.delayFrozenElapsedMs = null;
+        state.delayNextRun = null;
+        if (runIndex != null) {
+          const slot = findSlot(state.slots, runIndex);
+          if (slot && slot.status === "delaying") {
+            slot.status = "idle";
+            slot.runIndex = null;
+            slot.detail = "";
+          }
+        }
+        break;
+      }
       case "start": {
+        state.delayUntil = null;
+        state.delayFrozenElapsedMs = null;
+        state.delayNextRun = null;
         state.active += 1;
         if (runIndex != null) claimSlot(state.slots, runIndex);
         break;

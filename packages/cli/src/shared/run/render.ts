@@ -1,6 +1,9 @@
 import type { RunEmitter, RunEvent } from "@zamdevio/gform-core";
 import { linkifyHttpUrls } from "../link/index.js";
-import { styleRunLayerMessage } from "../logger/format.js";
+import {
+  styleDebugAttribution,
+  styleRunLayerMessage,
+} from "../logger/format.js";
 import {
   formatRunFinishedBody,
   formatRunSummaryBody,
@@ -67,7 +70,7 @@ export function renderRunEvent(event: RunEvent, run: CliRunOptions): void {
   }
 
   if (event.channel === "verbose" || event.level === "detail") {
-    if (run.debug) logger.debug(message, run);
+    if (run.debug) logger.debug(styleDebugAttribution(message), run);
     return;
   }
 

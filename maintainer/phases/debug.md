@@ -1,6 +1,6 @@
 # Phase: Debug logs (richer, honest, opt-in depth)
 
-> **Status:** **Active — D0** (emit path honesty + matching debug detail for content/verify/fill). Prefer-ask PA0–PA1 shipped ([`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)). Prerequisite [`policy.md`](policy.md) **P3** shipped.
+> **Status:** **D0b ready** (+ `-D` delay visible in live/print-and-go). Next: **D1** coverage. Prefer-ask map: [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md).
 
 **Goal:** Make “what is the engine doing?” obvious when the operator asks for it — especially run, verify (remote fetch + form inspect for file accept), and other long ops. Improve debug-level logs and breadcrumbs without flooding the default TTY.
 
@@ -59,6 +59,8 @@ Default (no `-d`) stays today’s info/notice/warn. Silent/json remain host poli
 4. Relocate auto-decide / internal run breadcrumbs to debug (default TTY quieter; `-d` shows them).
 5. Live panel: dark-blue debug mark on worker-slot debug lines for concurrent `-r` / `-C` runs.
 6. Print-and-go: include run index + step index on each debug line.
+
+**D0b landing:** `content · decide` / resolve / cache / drive / inspect accept chatter is `logger.debug` (warns stay). `setDebugContext` prefixes `[run i/N] step k/M` on debug. Live panel hushes notice/verbose scroll and paints `◆` (dark blue) on the worker row; print-and-go styles the same attribution.
 
 ### D1 — Run / verify / inspect coverage
 

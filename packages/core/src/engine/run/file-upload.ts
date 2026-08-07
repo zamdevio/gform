@@ -112,9 +112,8 @@ export async function attachFileToFormsQuestion(
 
   // Already attached (draft restore / prior assist) — nothing to click
   if (await waitForSelectedChip(page, block, 400)) {
-    logger.notice(
+    logger.debug(
       "content · decide · Selected-files chip already present — treating as attached",
-      { contentDecide: "already-attached" },
     );
     return { ok: true, via: "already-attached" };
   }
@@ -135,9 +134,8 @@ export async function attachFileToFormsQuestion(
     return { ok: false };
   }
 
-  logger.notice(
+  logger.debug(
     "content · decide · opening Add File (Drive picker / filechooser)…",
-    { contentDecide: "add-file" },
   );
 
   const chooserPromise = page

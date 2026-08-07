@@ -68,10 +68,7 @@ export function writeContentCache(opts: {
   const metaPath = join(dir, "meta.json");
 
   if (existsSync(absolutePath) && existsSync(metaPath)) {
-    logger.notice(`content · cache hit · ${sha256.slice(0, 12)}… · ${mime}`, {
-      contentCache: "hit",
-      sha256,
-    });
+    logger.debug(`content · cache hit · ${sha256.slice(0, 12)}… · ${mime}`);
     const meta = readCacheMeta(sha256, home) ?? {
       sha256,
       source: opts.source,
@@ -96,9 +93,8 @@ export function writeContentCache(opts: {
     cachedAt: new Date().toISOString(),
   };
   writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
-  logger.notice(
+  logger.debug(
     `content · cached · sha256:${sha256.slice(0, 12)}… · ${mime} · ${formatBytes(opts.bytes.byteLength)}`,
-    { contentCache: "miss", sha256, mime, bytes: opts.bytes.byteLength },
   );
   return { absolutePath, meta, cacheHit: false };
 }

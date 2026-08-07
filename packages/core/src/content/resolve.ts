@@ -46,10 +46,6 @@ export async function resolveContent(opts: {
   const filename = basename(abs);
   const mime = sniffMime(bytes, filename);
   const sha256 = sha256Hex(bytes);
-  logger.notice(
-    `content · local · ${filename} · ${mime} · sha256:${sha256.slice(0, 12)}…`,
-    { contentSource: "local", mime, sha256, bytes: bytes.byteLength },
-  );
   logger.debug(
     `content · resolve · local path=${abs} · bytes=${bytes.byteLength} sha256=${sha256.slice(0, 16)}… mime=${mime}`,
   );
@@ -73,10 +69,6 @@ async function resolveRemote(
   if (cached) {
     const absolutePath = cacheFilePath(cached.sha256, cached.filename, home);
     if (existsSync(absolutePath)) {
-      logger.notice(
-        `content · resolve ${truncateUrl(url)} → cache hit · ${cached.mime}`,
-        { contentCache: "hit", sha256: cached.sha256 },
-      );
       logger.debug(
         `content · resolve · ${truncateUrl(url)} · cache=hit bytes=${cached.bytes} sha256=${cached.sha256.slice(0, 16)}… mime=${cached.mime}`,
       );
@@ -93,11 +85,7 @@ async function resolveRemote(
     }
   }
 
-  logger.notice(`content · resolve ${truncateUrl(url)} → cache miss → fetching`, {
-    contentCache: "miss",
-    contentFetch: true,
-  });
-  logger.debug(`content · resolve · ${truncateUrl(url)} · cache=miss`);
+  logger.debug(`content · resolve · ${truncateUrl(url)} · cache=miss → fetching`);
 
   let response: Response;
   try {

@@ -28,7 +28,7 @@ gform run <form> --policy load
 |---|---|
 | `--repeat` / `-r` | Number of child runs (batch) |
 | `--concurrency` / `-C` | Parallel workers — max **16**, also capped at repeat |
-| `--delay` / `-D` | Pause between **sequential** repeats. Formats: `500ms`, `2s`, `1m`; bare number = seconds (`2` → `2s`). Wrong unit → clear error. Run intro meta shows the value (or `off`). |
+| `--delay` / `-D` | Pause **between sequential runs only** (`-C 1`). Formats: `500ms`, `2s`, `1m`; bare number = seconds. With `-C` > 1, ignored (warn). Live panel freezes the timer (blue) and shows `delaying …`; print-and-go logs `[run i/N] delaying … (-D)`. |
 | `--continue-on-error` | Keep going after child failures |
 | `--no-live` / `-nl` | Disable live worker panel on TTY |
 

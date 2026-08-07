@@ -69,7 +69,7 @@ export async function verifyFileStep(opts: {
     notices.push(
       `content · ${step.question} · no source (assist-only at run)`,
     );
-    logger.notice(notices[0]!, { contentVerify: "assist-only" });
+    logger.debug(notices[0]!);
     logger.debug(`verify · content · "${step.question}" · assist-only (no source)`);
     return {
       question: step.question,
@@ -83,9 +83,7 @@ export async function verifyFileStep(opts: {
     notices.push(
       `content · ${step.question} · gdrive — verify does not download; run with auth to fetch: gform run <form> --auth`,
     );
-    logger.notice(notices[notices.length - 1]!, {
-      contentVerify: "gdrive-deferred",
-    });
+    logger.debug(notices[notices.length - 1]!);
     return {
       question: step.question,
       ok: true,
@@ -113,10 +111,6 @@ export async function verifyFileStep(opts: {
         `content · accept live=[${live.join(",")}] yaml=[${(step.accept ?? []).join(",") || "—"}]`,
       );
     }
-    logger.notice(
-      `content · ${step.question} · ${resolved.mime} matches accept`,
-      { contentVerify: "ok" },
-    );
     logger.debug(
       `verify · content · "${step.question}" · mime=${resolved.mime} bytes=${resolved.bytes} sha256=${resolved.sha256.slice(0, 16)}… ok`,
     );

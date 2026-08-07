@@ -216,7 +216,7 @@ async function verifyFormFileSteps(config: FormConfig): Promise<
     (s) => isFileStep(s) && (!s.accept || s.accept.length === 0),
   );
   if (needsLive) {
-    logger.notice(`content · inspect form for file accept… (${config.url})`);
+    logger.debug(`content · inspect form for file accept… (${config.url})`);
     try {
       const inspection = await inspectFormUrl(config.url);
       liveAcceptByQuestion = Object.fromEntries(
@@ -225,13 +225,13 @@ async function verifyFormFileSteps(config: FormConfig): Promise<
           .map((q) => [q.title, q.accept]),
       );
       if (liveAcceptByQuestion && Object.keys(liveAcceptByQuestion).length) {
-        logger.notice(
+        logger.debug(
           `content · inspect form · file accept: ${Object.entries(liveAcceptByQuestion)
             .map(([q, a]) => `${q}=[${a.join(",")}]`)
             .join("; ")}`,
         );
       } else {
-        logger.notice(
+        logger.debug(
           "content · inspect form · no file accept metadata (any/YAML only)",
         );
       }

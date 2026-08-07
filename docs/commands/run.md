@@ -43,7 +43,7 @@ gform run <form> -r 10 --variant-mode random
 |---|---|
 | `-r` / `--repeat <n>` | run N times (batch) |
 | `-C` / `--concurrency <n>` | parallel workers (max **16**) |
-| `-D` / `--delay <duration>` | pause between sequential repeats (`500ms`, `2s`, `1m`; bare number = seconds) |
+| `-D` / `--delay <duration>` | pause between sequential runs only (`-C 1`; ignored with parallel workers) — `500ms`, `2s`, `1m`; bare number = seconds |
 | `--once` | skip if this exact fingerprint already succeeded |
 | `--skip-duplicates` | skip fingerprints that already succeeded in history |
 | `--continue-on-error` | keep going after a failed repeat |
@@ -160,7 +160,7 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 | `--trace` | screenshot every step (default: failures only) |
 | `--pw-trace` | Playwright `trace.zip` in the artifact dir |
 | `--skip-inspect` | skip preflight metadata inspect |
-| `-d` / `--debug` | verbose content resolve/fetch/accept + fill detail (stderr + `run.log`); default notices stay without `-d` |
+| `-d` / `--debug` | opt-in content resolve/fetch/accept + fill detail (stderr + `run.log`); without `-d`, auto-decide chatter stays quiet |
 
 ## gotchas
 

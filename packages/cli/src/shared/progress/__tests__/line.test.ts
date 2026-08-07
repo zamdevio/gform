@@ -81,7 +81,7 @@ describe("formatRunSummaryBody", () => {
 });
 
 describe("shouldHushLiveLog", () => {
-  it("hushes info, step, runFinished, and batchSummary; keeps warn", () => {
+  it("hushes info, step, notice, verbose, runFinished, and batchSummary; keeps warn", () => {
     expect(
       shouldHushLiveLog({
         type: "run.message",
@@ -89,6 +89,27 @@ describe("shouldHushLiveLog", () => {
         at: 1,
         level: "info",
         message: "x",
+      }),
+    ).toBe(true);
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "notice",
+        message: "content · decide",
+        data: { softNotice: true },
+      }),
+    ).toBe(true);
+    expect(
+      shouldHushLiveLog({
+        type: "run.message",
+        op: "run",
+        at: 1,
+        level: "detail",
+        channel: "verbose",
+        message: "content · resolve",
+        data: { runIndex: 1 },
       }),
     ).toBe(true);
     expect(
@@ -223,6 +244,35 @@ describe("createBatchStatusLine", () => {
     // done() reclaim should not leave the more-line as the only lasting content expectation —
     // just ensure teardown does not throw.
     expect(after.length).toBeGreaterThan(0);
+  });
+
+  it("paints delay phase with frozen summary timer", () => {
+    const writes: string[] = [];
+    vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
+      writes.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write);
+    Object.defineProperty(process.stderr, "isTTY", { value: true, configurable: true });
+
+    const live = createBatchStatusLine({
+      form: "contact",
+      total: 2,
+      concurrency: 1,
+      enabled: true,
+    });
+    const emit = live.wrap(() => {});
+    emit({
+      type: "run.message",
+      op: "run",
+      at: 1,
+      level: "info",
+      message: "[run 2/2] delaying 2s (-D)",
+      data: { batch: true, runIndex: 2, total: 2, phase: "delay", delayMs: 2000 },
+    });
+    const flat = writes.map(stripAnsiVisible).join("");
+    expect(flat).toContain("delaying");
+    expect(flat).toMatch(/2\/2/);
+    live.done();
   });
 
   it("is a no-op wrap when disabled", () => {

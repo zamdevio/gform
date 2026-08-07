@@ -150,9 +150,8 @@ export async function resolveConfiguredFileSource(
     );
   }
 
-  logger.notice(
+  logger.debug(
     `content · decide · "${step.question}" · apply source.type=${effective.type}`,
-    { contentDecide: "apply", sourceType: effective.type },
   );
   logger.debug(
     `content · resolve · "${step.question}" · type=${effective.type}` +
@@ -208,12 +207,11 @@ export async function resolveConfiguredFileSource(
       `file "${step.question}": ${match.reason ?? "mime mismatch"}`,
     );
   }
-  logger.notice(
+  logger.debug(
     `content · decide · "${step.question}" · mime ok · ${resolved.mime}` +
       (step.accept?.length || opts.liveAccept?.length
         ? ` · accept=[${(step.accept ?? opts.liveAccept ?? []).join(",")}]`
         : " · accept=any"),
-    { contentDecide: "mime-ok", mime: resolved.mime },
   );
 
   const maxBytes = step.maxBytes;
@@ -227,9 +225,8 @@ export async function resolveConfiguredFileSource(
     );
   }
   if (maxBytes != null) {
-    logger.notice(
+    logger.debug(
       `content · decide · "${step.question}" · size ok · ${resolved.bytes}B ≤ ${maxBytes}`,
-      { contentDecide: "size-ok", bytes: resolved.bytes, maxBytes },
     );
   }
 

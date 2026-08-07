@@ -14,6 +14,8 @@ const chalkStyle = {
   magenta: (s: string) => chalk.magenta(s),
   blue: (s: string) => chalk.blue(s),
   tip: (s: string) => chalk.hex("#FF8C00")(s),
+  /** Live-panel debug mark (dark blue). */
+  debugMark: (s: string) => chalk.hex("#1e3a8a")(s),
 };
 
 const plainStyle = {
@@ -28,6 +30,7 @@ const plainStyle = {
   magenta: identity,
   blue: identity,
   tip: identity,
+  debugMark: identity,
 };
 
 export const style = { ...chalkStyle };

@@ -94,6 +94,28 @@ export function stepLine(
   return joinLogParts(parts);
 }
 
+/** Color `[run i/n]` / `step k/M` prefixes on debug lines (print-and-go). */
+export function styleDebugAttribution(message: string): string {
+  let rest = message;
+  const parts: string[] = [];
+  const run = /^\[run (\d+)\/(\d+)\]\s*/.exec(rest);
+  if (run) {
+    parts.push(
+      `${style.dim("[")}${style.accent("run")}${style.dim(" ")}${style.white(`${run[1]}/${run[2]}`)}${style.dim("]")}`,
+    );
+    rest = rest.slice(run[0].length);
+  }
+  const step = /^step (\d+)\/(\d+)\s*/.exec(rest);
+  if (step) {
+    parts.push(
+      `${style.dim("[")}${style.blue("step")}${style.dim(" ")}${style.white(`${step[1]}/${step[2]}`)}${style.dim("]")}`,
+    );
+    rest = rest.slice(step[0].length);
+  }
+  if (rest) parts.push(rest);
+  return parts.join(" ");
+}
+
 /** Color `[run i/n]` prefixes on plain info lines (print-and-go). */
 export function styleRunLayerMessage(message: string): string {
   return message.replace(

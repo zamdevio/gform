@@ -44,7 +44,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 
 ## Next (ordered)
 
-1. **[`debug.md`](debug.md)** — richer `-d` / debug emit — **D0 in progress** (content/verify/fill debug detail; D0b quiet auto-decide next).
+1. **[`debug.md`](debug.md)** — richer `-d` / debug emit — **D0b in progress** (D0 landed; quiet auto-decide + live/print-and-go surface).
 2. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
 3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 4. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)

@@ -55,7 +55,7 @@ Without pools, `--repeat` + `--skip-duplicates` mostly skips identical fingerpri
 
 - `--repeat N` / `-r` — N child runs (batch parent + `r01`… children)
 - `--concurrency N` / `-C` — parallel workers, capped at **16** and at `repeat`
-- `--delay` / `-D` — pause between **sequential** repeats (`500ms`, `2s`, `1m`; bare number = seconds)
+- `--delay` / `-D` — pause between **sequential** runs only (`-C 1`; ignored when parallel). Formats: `500ms`, `2s`, `1m`; bare number = seconds
 - `--continue-on-error` — keep going after child failures
 
 Live TTY shows a worker panel; `--no-live` / `-nl` is print-and-go.

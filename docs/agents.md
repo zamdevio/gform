@@ -20,7 +20,7 @@ CLI owns the terminal; core owns fill/inspect. Never invent CAPTCHA bypasses —
 | `--json-pretty` | `-jp` | Pretty JSON (default on with `--json`) |
 | `--quiet` | `-q` | Hide info/tip/notice; **listing primary payload stays** |
 | `--silent` | `-s` | Hide info/warn; errors remain; listing off |
-| `--debug` | `-d` | Content resolve/fetch/accept, fill, inspect flags, merge / fingerprints (stderr + `run.log`) |
+| `--debug` | `-d` | Opt-in depth: content resolve/fetch/accept, fill, inspect (stderr + `run.log`). Default TTY stays quieter — auto-decide chatter is debug-only. |
 | `--no-live` | `-nl` | Disable live worker panel on `run` |
 
 **Agent default:** prefer `-j` when you will parse stdout. Prefer `-q` when you want human-readable lists without tip spam. Avoid `-s` unless you only care about exit code + errors.

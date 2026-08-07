@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { FormConfig } from "../../types/config/index.js";
-import { logger, setLogSink, getHostEmit, getActiveOp } from "../../utils/logger.js";
+import { logger, setLogSink, getHostEmit, getActiveOp, setDebugContext, clearDebugContext } from "../../utils/logger.js";
 import { emitRunMessage } from "../../shared/run/index.js";
 import { ActionError, GformError, SubmitError } from "../../utils/errors.js";
 import { closeSession, launchSession, waitUntilBrowserClosed } from "../browser/browser.js";
@@ -461,6 +461,12 @@ export async function runForm(
       }
       const step = config.steps[i]!;
       const label = stepLabel(step);
+      setDebugContext({
+        runIndex: overrides.runIndex ?? null,
+        runTotal: overrides.totalRuns ?? null,
+        stepIndex: i + 1,
+        stepTotal: config.steps.length,
+      });
       logger.step(i, config.steps.length, `${labelPrefix}${label}`, {
         runIndex: overrides.runIndex ?? null,
         runTotal: overrides.totalRuns ?? null,
@@ -590,6 +596,7 @@ export async function runForm(
       submit: manifest.submit,
     };
   } finally {
+    clearDebugContext();
     setLogSink(undefined);
     if (overrides.keepOpen) {
       // Manifests/logs already written — drop live panel, then wait for close/Ctrl+C.
@@ -731,7 +738,9 @@ async function runFormBatchInner(
   }
 
   if (concurrency > 1 && delayMs > 0) {
-    logger.warn("--delay applies between sequential waves; with concurrency>1 timing is best-effort.");
+    logger.warn(
+      "-D / --delay only pauses between sequential runs (-C 1). With concurrency>1 it is ignored.",
+    );
   }
 
   if (!overrides.skipInspect) {
@@ -996,7 +1005,36 @@ async function runFormBatchInner(
     }
 
     if (runIndex > 1 && delayMs > 0 && concurrency === 1) {
-      await sleep(delayMs);
+      const delayLabel =
+        delayMs >= 1000 && delayMs % 1000 === 0
+          ? `${delayMs / 1000}s`
+          : `${delayMs}ms`;
+      logger.info(
+        `[run ${runIndex}/${repeat}] delaying ${delayLabel} (-D)`,
+        {
+          batch: true,
+          runIndex,
+          total: repeat,
+          phase: "delay",
+          delayMs,
+        },
+      );
+      const delayEnd = Date.now() + delayMs;
+      while (Date.now() < delayEnd) {
+        if (isRunAborted()) break;
+        await sleep(Math.min(250, delayEnd - Date.now()));
+      }
+      emitRunMessage(getHostEmit(), {
+        op: getActiveOp(),
+        level: "info",
+        message: `[run ${runIndex}/${repeat}] delay done`,
+        data: {
+          batch: true,
+          runIndex,
+          total: repeat,
+          phase: "delay-done",
+        },
+      });
     }
 
     logger.info(

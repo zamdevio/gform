@@ -522,9 +522,8 @@ async function trySetInputFiles(
   const block = await questionBlock(page, question);
   const result = await attachFileToFormsQuestion(page, block, absolutePath);
   if (result.ok) {
-    logger.notice(
+    logger.debug(
       `content · decide · "${question}" · attached via ${result.via ?? "dom"}`,
-      { contentDecide: "attached", via: result.via ?? "dom" },
     );
   }
   return result.ok;
@@ -935,10 +934,6 @@ async function fillFileStep(
         resolvedForPersist.absolutePath,
       );
       if (set) {
-        logger.notice(
-          `content · decide · "${step.question}" · uploaded via setInputFiles · ${resolvedForPersist.mime}`,
-          { contentDecide: "uploaded" },
-        );
         logger.debug(
           `fill · file question="${step.question}" input=found setInputFiles=ok mime=${resolvedForPersist.mime}`,
         );
@@ -958,9 +953,8 @@ async function fillFileStep(
       // Race: picker setFiles sometimes paints the chip after we give up
       const late = await inspectFileAttachment(page, step.question);
       if (late.attached) {
-        logger.notice(
+        logger.debug(
           `content · decide · "${step.question}" · uploaded (chip appeared late) · ${late.filename ?? resolvedForPersist.mime}`,
-          { contentDecide: "uploaded-late" },
         );
         if (options.runDir) {
           options.onContent?.(
@@ -1084,9 +1078,8 @@ async function fillFileStep(
       );
       if (next === "skipped") return;
     } else {
-      logger.notice(
+      logger.debug(
         `content · decide · "${step.question}" · assist-only (no source.type) — waiting for human`,
-        { contentDecide: "assist-only" },
       );
     }
   }

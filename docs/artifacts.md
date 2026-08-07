@@ -93,7 +93,7 @@ Older artifacts without `config.yaml` cannot be restored this way.
 
 | Flag | Effect |
 |---|---|
-| `-d` / `--debug` | Content resolve/fetch/accept, fill, merge, fingerprints, paths — stderr + `run.log` |
+| `-d` / `--debug` | Opt-in content resolve/fetch/accept, fill, merge, fingerprints — stderr + `run.log` (auto-decide is debug-only) |
 | default TTY | Live worker panel for concurrent batches |
 | `-nl` / `--no-live` | Print-and-go logs |
 

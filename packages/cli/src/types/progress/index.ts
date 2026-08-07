@@ -1,5 +1,11 @@
-/** CLI live batch progress types. */
-export type BatchProgressPhase = "start" | "ok" | "fail" | "skip" | "abort";
+export type BatchProgressPhase =
+  | "start"
+  | "ok"
+  | "fail"
+  | "skip"
+  | "abort"
+  | "delay"
+  | "delay-done";
 
 export type BatchStatusLineOptions = {
   form: string;
@@ -16,6 +22,7 @@ export type WorkerSlotStatus =
   | "idle"
   | "active"
   | "paused"
+  | "delaying"
   | "ok"
   | "fail"
   | "skip"

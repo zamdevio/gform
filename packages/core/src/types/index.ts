@@ -40,6 +40,7 @@ export type {
 } from "./artifacts/index.js";
 export type {
   VariantMode,
+  DebugLogContext,
   PreferAskId,
   PreferAskChoice,
   PreferAskRequest,

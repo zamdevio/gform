@@ -50,9 +50,8 @@ export async function fetchDriveFile(opts: {
   if (cached) {
     const absolutePath = cacheFilePath(cached.sha256, cached.filename, home);
     if (existsSync(absolutePath)) {
-      logger.notice(
+      logger.debug(
         `content · drive · cache hit · ${cached.filename} · ${cached.mime}`,
-        { contentCache: "hit", driveId: fileId },
       );
       return {
         absolutePath,
@@ -67,9 +66,8 @@ export async function fetchDriveFile(opts: {
     }
   }
 
-  logger.notice(
+  logger.debug(
     `content · drive · fetching ${opts.filename ?? fileId} via signed-in session…`,
-    { contentFetch: "drive", driveId: fileId },
   );
 
   let response = await opts.request.get(driveDownloadUrl(fileId), {
@@ -85,9 +83,8 @@ export async function fetchDriveFile(opts: {
       html.match(/confirm=([0-9A-Za-z_-]+)/)?.[1] ||
       html.match(/name="confirm"\s+value="([^"]+)"/)?.[1] ||
       "t";
-    logger.notice(
+    logger.debug(
       `content · drive · confirm interstitial → retry confirm=${confirm}`,
-      { driveId: fileId },
     );
     response = await opts.request.get(driveDownloadUrl(fileId, confirm), {
       timeout: 60_000,
@@ -126,14 +123,6 @@ export async function fetchDriveFile(opts: {
   });
   rememberUrlCache(source, meta.sha256, home);
 
-  logger.notice(
-    `content · drive · ok · ${meta.filename} · ${meta.mime} · ${meta.bytes}B`,
-    {
-      driveId: fileId,
-      sha256: meta.sha256,
-      contentCache: cacheHit ? "hit" : "miss",
-    },
-  );
   logger.debug(
     `content · fetch · drive id=${fileId} · bytes=${meta.bytes} sha256=${meta.sha256.slice(0, 16)}… mime=${meta.mime}`,
   );

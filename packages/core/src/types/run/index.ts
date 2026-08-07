@@ -5,6 +5,14 @@ import type { ArtifactContentEntry } from "../content/index.js";
 
 export type VariantMode = "rotate" | "random" | "zip";
 
+/** Attribution for multi-run / step debug lines (print-and-go + live slots). */
+export type DebugLogContext = {
+  runIndex?: number | null;
+  runTotal?: number | null;
+  stepIndex?: number | null;
+  stepTotal?: number | null;
+};
+
 /** Prefer-ask menu ids (PA0+). Host implements the prompt; core only requests. */
 export type PreferAskId =
   | "file-assist-fallback"
