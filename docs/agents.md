@@ -65,7 +65,7 @@ Full shape: [schema](./schema.md). Zod truth: [schema.ts](https://github.com/zam
 ```bash
 gform auth create                 # headed Google login → profile
 gform auth list -j
-gform auth use <name>
+gform auth activate <name>
 gform run <form> --auth           # active / picker / first
 gform run <form> -A -pr work      # explicit profile (implies auth)
 gform doctor --auth               # live session probe
@@ -157,4 +157,4 @@ Form YAML owns pools / unique / variantMode. `--policy` only bundles CLI-ish run
 
 ## Related
 
-- [guide](./guide.md) · [schema](./schema.md) · [file-uploads](./file-uploads.md) · [commands/run](./commands/run.md) · [commands/edit](./commands/edit.md) · [artifacts](./artifacts.md) · [repeat](./repeat.md) · [portable](./portable.md)
+- [install](./install.md) · [guide](./guide.md) · [concepts](./concepts.md) · [schema](./schema.md) · [inspect-verify](./inspect-verify.md) · [file-uploads](./file-uploads.md) · [commands/run](./commands/run.md) · [commands/edit](./commands/edit.md) · [artifacts](./artifacts.md) · [repeat](./repeat.md) · [limitations](./limitations.md) · [roadmap](./roadmap.md) · [portable](./portable.md)

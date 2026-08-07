@@ -1,12 +1,14 @@
 # Doctor
 
-Host health check for gform — layout, browsers, library, and auth profile metadata.
+Host health check for gform — layout, browsers, library, filesystem, history, and auth profile metadata.
+
+Related: [commands/doctor](./commands/doctor.md) · [browsers](./browsers.md) · [auth](./auth.md) · [install](./install.md)
 
 ```bash
 gform doctor                 # fast: disk + inventory
-gform doctor --browser       # also headless-probe default browser
+gform doctor --browser       # also headless-probe default browser (-B)
 gform doctor --browser chrome
-gform doctor --auth          # also live-verify each profile (updates meta)
+gform doctor --auth          # also live-verify each profile (-A; updates meta)
 gform doctor --auth --browser --headless
 gform doctor --json
 ```
@@ -22,6 +24,16 @@ Reads disk / local inventory only:
 - Auth profiles with **last saved** verify status (`ok` / `invalid` / `inconclusive` / never)
 
 Does **not** open a browser or hit Google.
+
+### Interpreting warnings
+
+| Signal | Likely action |
+|---|---|
+| Home not writable | Fix `GFORM_HOME` / permissions |
+| Browser **found** but not **ready** (WSL `.exe`) | `gform br setup chrome` for Linux Chrome |
+| Auth meta `invalid` | `gform auth create` / `auth verify` |
+| Auth meta `inconclusive` | Network/launch — retry; not treated as logout |
+| No forms / no history | Expected on a fresh install |
 
 ## `--browser [id]`
 

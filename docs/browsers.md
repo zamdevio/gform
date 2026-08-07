@@ -2,24 +2,32 @@
 
 gform drives a Chromium-family browser through **Playwright**. Cookies for `auth` are saved only from that controlled window.
 
+Related: [commands/browsers](./commands/browsers.md) · [doctor](./doctor.md) · [auth](./auth.md) · [install](./install.md)
+
 ## Commands
 
 ```bash
 gform browsers                 # help (short: br)
 gform br list                  # same as browsers list
 gform browsers list            # paths, ready/found/missing, ★ default
-gform browsers check chrome    # headless launch smoke test
-gform browsers default chrome  # auth create + headed run prefer this
+gform browsers check chrome    # headless launch smoke test (br chk)
+gform browsers default chrome  # auth create + headed run prefer this (br def)
 gform browsers default --pick
 gform browsers default --clear
-gform browsers setup           # setup catalog for this host
+gform browsers setup           # setup catalog for this host (br set)
 gform browsers setup chrome    # plan + confirm install (Linux/WSL .deb)
 gform browsers setup playwright
 ```
 
 Ids: `chrome` · `brave` · `msedge` · `chromium` · `playwright` (bundled).
 
-List status: **ready** (likely launchable) · **found** (path exists; WSL→Windows `.exe` usually cannot be CDP-controlled) · **missing**.
+| Status | Meaning |
+|---|---|
+| **ready** | Likely launchable under Playwright |
+| **found** | Path exists; WSL→Windows `.exe` usually **cannot** be CDP-controlled |
+| **missing** | Not discovered |
+
+**Readiness ≠ path discovery.** A found Windows Chrome from WSL is not enough for auth create — install Linux Chrome via `browsers setup chrome`.
 
 ### Setup
 

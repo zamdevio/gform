@@ -1,23 +1,34 @@
 # Documentation
 
-User-facing docs for **gform** (synced into `apps/docs`).
+Canonical user docs for **gform** (synced into `apps/docs` → [thegform.pages.dev](https://thegform.pages.dev)).
+
+## Start here
 
 | Page | Topic |
 |------|--------|
-| [commands/](./commands/README.md) | CLI command reference (`run`, `init`, `auth`, …) |
-| [guide.md](./guide.md) | Day-to-day usage + edit `--ask` |
-| [agents.md](./agents.md) | Coding-agent mastery (flags, auth, artifacts, JSON) |
-| [schema.md](./schema.md) | Form YAML contract (options, steps, pools) |
-| [file-uploads.md](./file-uploads.md) | File `source` local/gdrive/remote, assist, Drive chips, decide logs |
-| [portable.md](./portable.md) | XDG paths, form lookup, library |
-| [artifacts.md](./artifacts.md) | Runs, submit outcomes, answers |
+| [install.md](./install.md) | npm / repo install, Playwright, `GFORM_HOME`, WSL |
+| [guide.md](./guide.md) | First form lifecycle + recovery |
+| [concepts.md](./concepts.md) | Mental model: contracts, pools, policies, artifacts |
+
+## Reference
+
+| Page | Topic |
+|------|--------|
+| [commands/](./commands/README.md) | CLI command reference |
+| [schema.md](./schema.md) | Form YAML contract |
+| [inspect-verify.md](./inspect-verify.md) | Live inspect + verify / `--check` |
+| [file-uploads.md](./file-uploads.md) | `local` / `gdrive` / `remote` |
+| [repeat.md](./repeat.md) | Repeat, pools, variants, dedupe |
 | [policies.md](./policies.md) | Named run presets |
-| [repeat.md](./repeat.md) | Repeat, pools, dedupe |
-| [auth.md](./auth.md) | Google session |
-| [browsers.md](./browsers.md) | Launch browsers / setup / default |
-| [doctor.md](./doctor.md) | Host health check |
-| [limitations.md](./limitations.md) | Soft walls (assist) vs hard walls |
-| [architecture.md](./architecture.md) | Core / CLI split |
+| [auth.md](./auth.md) | Google session profiles |
+| [artifacts.md](./artifacts.md) | Runs, traces, history, restore |
+| [portable.md](./portable.md) | XDG paths + library lookup |
+| [browsers.md](./browsers.md) | Discovery / setup / default |
+| [doctor.md](./doctor.md) | Host health |
+| [limitations.md](./limitations.md) | Soft vs hard walls, honesty |
+| [roadmap.md](./roadmap.md) | Reliability phases (planned) |
+| [architecture.md](./architecture.md) | Core / CLI / SDK |
+| [agents.md](./agents.md) | Coding-agent playbook |
 
 Local site: `pnpm docs:dev` → http://localhost:8285  
 Prod: https://thegform.pages.dev

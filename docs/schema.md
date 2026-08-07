@@ -190,7 +190,9 @@ Fail closed on unknown keys and bad types — fix YAML, do not invent fields. `v
 ## Related
 
 - [agents](./agents.md) — flags, auth, artifacts, JSON mastery
+- [concepts](./concepts.md) — mental model
 - [file-uploads](./file-uploads.md) — file source / assist / Drive map
+- [inspect-verify](./inspect-verify.md) — live inspect + verify --check
 - [commands/edit](./commands/edit.md) — open YAML / `--ask`
 - [commands/verify](./commands/verify.md) — CLI verify
 - [repeat](./repeat.md) — pools across repeats

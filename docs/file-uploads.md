@@ -162,6 +162,43 @@ Statuses: **`uploaded`** · **`assisted`** · **`skipped`**. Failed assists are 
 
 Use `--headed -ko` while teaching uploads. `--auth` for login-walled forms and gdrive downloads.
 
+**Headless uploads can still fail** when Google does not expose a settable input — that is an external UI limit, not a silent success. Prefer headed assist while diagnosing.
+
+## Accept categories
+
+Tokens may be **categories**, **MIME types**, or **extensions** (`pptx` / `.pptx`):
+
+| Category aliases (examples) | Covers |
+|---|---|
+| `pdf` | application/pdf |
+| `image` / `video` / `audio` | matching MIME families |
+| `document` | Word / ODT / text / rtf / pdf, … |
+| `spreadsheet` | Excel / ODS / csv, … |
+| `presentation` | PowerPoint / ODP, … |
+| `drawing` | image/ + pdf |
+
+YAML `accept` overrides live Forms categories when set; run/verify still mime-check resolved bytes. Live hints sync via `gform verify <form> --check` (add `--auth` when needed).
+
+## Concurrency and picker risk
+
+Authenticated file uploads under high `--concurrency` are a known stress point:
+
+- Multiple workers can race on picker iframes / newly created inputs
+- Google Drive cache hits are helpful but must stay concurrency-safe (hardening on the [roadmap](./roadmap.md))
+- Recommended while debugging: concurrency **1**, `--headed` if assist may be required, `--pw-trace` on failures
+- Do not load-test third-party forms — use forms you own
+
+gform does **not** claim flawless file uploads. Failed attaches should leave decide logs, manifests, and screenshots when possible.
+
+## Debugging uploads
+
+```bash
+gform run document --auth --policy demo
+gform run document -r 3 -C 1 --auth -d --pw-trace
+gform run last
+gform run show <id>          # Content section + status uploaded|assisted|skipped
+```
+
 ## Init / edit
 
 - `gform init` stubs file questions with commented `source:` examples.
@@ -175,4 +212,5 @@ Use `--headed -ko` while teaching uploads. `--auth` for login-walled forms and g
 - [commands/verify](./commands/verify.md) — content notices
 - [artifacts](./artifacts.md) — layout
 - [limitations](./limitations.md) — walls
+- [roadmap](./roadmap.md) — picker / concurrency hardening (planned)
 - [auth](./auth.md) — profiles for Drive fetch

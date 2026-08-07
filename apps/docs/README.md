@@ -23,3 +23,5 @@ From repo root:
 - `pnpm docs:deploy` — build + deploy to Cloudflare Pages (`thegform.pages.dev`)
 
 Custom home page: `apps/docs/index.md` (YAML `layout: home`) is copied to `content/index.md` on sync — not sourced from `docs/README.md`.
+
+New user-journey pages to keep in the sidebar: `install`, `concepts`, `inspect-verify`, `roadmap` (plus existing topic guides).

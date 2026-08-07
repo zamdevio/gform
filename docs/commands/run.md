@@ -160,4 +160,4 @@ Top-level `gform delete` / `gform rm` removes **library form YAML** only — not
 
 ## related
 
-- [inspect](./inspect.md) · [auth](./auth.md) · [policies](./policies.md) · [repeat](../repeat.md) · [artifacts](../artifacts.md)
+- [inspect](./inspect.md) · [inspect & verify](../inspect-verify.md) · [auth](./auth.md) · [policies](../policies.md) · [repeat](../repeat.md) · [file uploads](../file-uploads.md) · [artifacts](../artifacts.md) · [limitations](../limitations.md) · [concepts](../concepts.md)

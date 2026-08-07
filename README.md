@@ -1,22 +1,133 @@
 # gform
 
-Portable TypeScript CLI for Google Forms automation (YAML configs + Playwright).
+**Portable, observable Google Forms automation from the terminal** — YAML contracts, live inspection, auth profiles, file uploads, batch execution, and run artifacts.
 
-## Layout
+> **Google Forms, treated like code.**
+>
+> Inspect a live form, capture it as YAML, verify its contract, run it with reusable auth, and audit every result.
 
-```text
-packages/core   @zamdevio/gform-core — engine (config, runner, inspect, artifacts)
-packages/cli    commander host + interactive edit --ask
-apps/docs       VitePress → thegform.pages.dev
-docs/           user docs (synced into apps/docs)
-maintainer/     contributor maps (not published)
-forms/          repo examples / starter (_template.yaml) — not part of core
-profiles/       repo examples (unused at runtime — decide placement)
+GForm turns Google Forms into portable, inspectable, repeatable automation workflows. It is a TypeScript CLI and reusable engine — not a one-off fill script tied to a single form or browser setup.
+
+| | |
+|---|---|
+| **CLI** | [`gform`](https://www.npmjs.com/package/gform) |
+| **Engine** | [`@zamdevio/gform-core`](https://www.npmjs.com/package/@zamdevio/gform-core) (also `gform/core`) |
+| **Docs** | [thegform.pages.dev](https://thegform.pages.dev) |
+| **Repo** | [github.com/zamdevio/gform](https://github.com/zamdevio/gform) |
+
+**Use only with forms you own or are explicitly authorized to test or submit.**
+
+---
+
+## Why GForm
+
+Typical Google Forms automation is glued to one form, one hard-coded answer set, or one browser setup. When the form changes or a run fails, you get a stack trace and little else.
+
+GForm’s model:
+
+- A form becomes a **portable YAML contract** under `$GFORM_HOME/forms/`
+- **Inspection** discovers live structure and risk flags (login, captcha, file upload, closed, …)
+- **Verification** checks the local contract — and can sync safe updates from the live form
+- **Execution** supports policies, answer pools, variants, repeat, concurrency, auth, and file sources
+- Failures stay **inspectable**: manifests, screenshots, traces, history, reason codes, and child runs
+
+Google Forms is an external browser UI. Reliability has honest limits — see [Limitations](docs/limitations.md) and the [reliability roadmap](docs/roadmap.md).
+
+---
+
+## Real workflow
+
+```bash
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n contact
+gform edit contact --ask
+gform inspect contact
+gform verify contact --check
+gform run contact --policy demo
+gform run last
 ```
 
-Published CLI: unscoped `gform`. Engine: `@zamdevio/gform-core` (also `gform/core`). Repo: [zamdevio/gform](https://github.com/zamdevio/gform). Docs: [thegform.pages.dev](https://thegform.pages.dev).
+Long names help discovery. Short aliases match terminal muscle memory:
 
-## Install
+```bash
+gform ls
+gform sh contact
+gform insp contact
+gform ver contact
+gform auth ls
+gform auth ver
+gform br ls
+gform run sh
+```
+
+| Alias | Canonical |
+|-------|-----------|
+| `ls` | `list` |
+| `sh` | `show` |
+| `insp` | `inspect` |
+| `ver` | `verify` |
+| `rm` | `delete` |
+| `br` | `browsers` |
+| `rs` | `restore` |
+| `pol` | `policies` |
+| `ren` | `rename` |
+| `run ls` / `run sh` / `run rm` | `run list` / `show` / `delete` |
+| `auth ls` / `sh` / `rm` / `ver` / `cre` / `act` | auth subcommands |
+| `br ls` / `chk` / `def` / `set` | browsers subcommands |
+
+Full map: [docs/commands/help.md](docs/commands/help.md).
+
+---
+
+## Capability overview
+
+| Capability | Docs |
+|---|---|
+| Declarative YAML forms | [schema](docs/schema.md) · [concepts](docs/concepts.md) |
+| Live inspection | [inspect](docs/commands/inspect.md) · [inspect & verify](docs/inspect-verify.md) |
+| Local + live verification | [verify](docs/commands/verify.md) |
+| Answer pools & variants (`rotate` / `random` / `zip`) | [repeat](docs/repeat.md) |
+| Repeat & concurrency (max 16 workers) | [repeat](docs/repeat.md) · [run](docs/commands/run.md) |
+| Duplicate protection (`--once`, `--skip-duplicates`, `unique`) | [repeat](docs/repeat.md) |
+| Named policies (`safe` / `demo` / `load` / `watch`) | [policies](docs/policies.md) |
+| Auth profiles | [auth](docs/auth.md) |
+| File sources: `local` · `gdrive` · `remote` | [file uploads](docs/file-uploads.md) |
+| Headed human assist (soft walls) | [limitations](docs/limitations.md) |
+| Artifacts, history, screenshots, Playwright traces | [artifacts](docs/artifacts.md) |
+| Browser discovery (incl. WSL) | [browsers](docs/browsers.md) |
+| System doctor | [doctor](docs/doctor.md) |
+| Core SDK | [architecture](docs/architecture.md) |
+
+---
+
+## Example output
+
+Illustrative — values vary by form and host:
+
+```text
+✓ contact → ~/.local/share/gform/forms/contact.yaml · in sync with live form
+```
+
+```text
+✓ contact · 5× · ✓5 ✗0 ⊘0
+id  a3f9c1e2b4d60718
+→   gform run show a3f9c1e2b4d60718
+```
+
+---
+
+## Installation
+
+**Requirements:** Node.js **≥ 20**, a Chromium-family browser for Playwright (and preferably system Chrome for Google sign-in).
+
+```bash
+# published CLI
+pnpm add -g gform
+# or: npm i -g gform
+
+pnpm exec playwright install chromium
+```
+
+From this repository:
 
 ```bash
 pnpm install
@@ -25,44 +136,82 @@ pnpm build
 pnpm i -g .
 ```
 
-Data lives in `~/.local/share/gform/` (override with `GFORM_HOME`).
+Data lives under `~/.local/share/gform/` (override with `GFORM_HOME`, or `XDG_DATA_HOME/gform`).
 
-## Docs
+On WSL, prefer a **Linux** Chrome install for auth and headed runs — Windows `.exe` paths are often discovered but not CDP-controllable. See [browsers](docs/browsers.md) and [doctor](docs/doctor.md).
 
-| Doc | Topic |
+---
+
+## Safety and authorization
+
+> Use GForm only with forms you own or are explicitly authorized to test or submit.
+
+- GForm does **not** bypass Google authentication
+- GForm does **not** defeat captchas or access controls
+- Soft walls (CAPTCHA, login, validation, some file UIs) may require a **visible** headed browser and a human on a TTY
+- Google may throttle, alter, or block automated browser behavior
+- You are responsible for submission volume and form-owner permission
+
+---
+
+## Reliability model
+
+| Layer | What it means |
 |---|---|
-| [docs/portable.md](docs/portable.md) | XDG paths, form lookup, add/verify/delete/clean |
-| [docs/artifacts.md](docs/artifacts.md) | Artifacts, submit/answers facts, run list |
-| [docs/guide.md](docs/guide.md) | Day-to-day usage + edit --ask REPL |
-| [docs/policies.md](docs/policies.md) | Named run presets |
-| [docs/repeat.md](docs/repeat.md) | Repeat, pools, dedupe |
-| [docs/auth.md](docs/auth.md) | Optional Google session |
-| [docs/limitations.md](docs/limitations.md) | Soft walls (assist) vs hard walls |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Dev layout + PR notes |
-| [maintainer/README.md](maintainer/README.md) | Core/CLI systems map |
+| **Deterministic GForm behavior** | Config load, Zod verify, pool/variant allocation, artifact layout, reason codes |
+| **External Google UI** | DOM, pickers, throttling, and page flows can change without notice |
+| **Headed assist** | Soft walls pause on TTY + headed; you finish the step, press Enter |
+| **Headless** | Soft walls fail with a clear tip — never fake success |
+| **Hard failures** | Closed forms, already-responded, timeouts — stop, keep artifacts |
+| **Diagnosis** | Prefer `gform run show <id>`, screenshots, `--pw-trace`, and `run.log` over guessing |
 
-Local docs site: `pnpm docs:dev` (port 8285).
+Planned reliability work (pressure harness, upload hardening, batch log aggregation): [docs/roadmap.md](docs/roadmap.md).
 
-## Quick start
+---
 
-```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' --name contact
-gform edit contact --ask
-gform list
-gform verify contact
-gform run contact --policy demo
-gform run list
-gform run last
+## Documentation map
+
+| Journey | Page |
+|---|---|
+| Getting started | [guide](docs/guide.md) · [install](docs/install.md) |
+| Concepts | [concepts](docs/concepts.md) |
+| Commands | [commands/](docs/commands/README.md) |
+| Form YAML | [schema](docs/schema.md) |
+| Inspection & verification | [inspect-verify](docs/inspect-verify.md) |
+| Running forms | [commands/run](docs/commands/run.md) |
+| Repeats, pools, variants | [repeat](docs/repeat.md) |
+| Authentication | [auth](docs/auth.md) |
+| Files & content sources | [file-uploads](docs/file-uploads.md) |
+| Policies | [policies](docs/policies.md) |
+| Artifacts & debugging | [artifacts](docs/artifacts.md) |
+| Browser setup | [browsers](docs/browsers.md) · [doctor](docs/doctor.md) |
+| Limitations | [limitations](docs/limitations.md) |
+| Roadmap | [roadmap](docs/roadmap.md) |
+| Architecture & SDK | [architecture](docs/architecture.md) |
+| Agents / power users | [agents](docs/agents.md) |
+| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+Local docs site: `pnpm docs:dev` → http://localhost:8285  
+Prod: https://thegform.pages.dev
+
+---
+
+## Development and monorepo layout
+
+```text
+packages/core   @zamdevio/gform-core — engine (config, runner, inspect, artifacts)
+packages/cli    Commander host + interactive edit --ask
+apps/docs       VitePress → thegform.pages.dev (syncs from docs/)
+docs/           canonical user documentation
+maintainer/     contributor maps & phases (not published)
+forms/          starter `_template.yaml` shipped with the root package — not runtime library
+profiles/       unused stub (future answer snippets); runtime auth lives in $GFORM_HOME/auth/
 ```
 
-## Important flags
+| Published | Internal |
+|---|---|
+| `gform` (CLI bin + `gform/core` re-export) | `packages/cli` workspace package |
+| `@zamdevio/gform-core` | `maintainer/`, `apps/docs` build app |
+| `forms/_template.yaml` in npm `files[]` | `profiles/` (not loaded at runtime) |
 
-- `--trace` — screenshot **every** step (default: fail-only)
-- `--pw-trace` — save Playwright `pw-trace.zip` in the run dir
-- `--debug` — god-tier developer diagnostics
-- `--policy safe|demo|load|watch` — presets (CLI flags override)
-- `--forms-dir <dir>` — override form name lookup root
-- `--no-assist` — never pause for captcha/login/validation (default: assist on TTY + headed)
-- `--no-color` — plain output
-
-Use only on forms you own or are authorized to submit to.
+Contributor notes: [CONTRIBUTING.md](CONTRIBUTING.md) · [maintainer/](maintainer/README.md).

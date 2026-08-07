@@ -10,14 +10,38 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       text: 'Start here',
       items: [
         { text: 'Home', link: '/' },
+        { text: 'Install', link: '/install' },
         { text: 'Guide', link: '/guide' },
+        { text: 'Concepts', link: '/concepts' },
         { text: 'Agents', link: '/agents' },
-        { text: 'Schema', link: '/schema' },
+      ],
+    },
+    {
+      text: 'Build a form',
+      items: [
+        { text: 'Schema (YAML)', link: '/schema' },
+        { text: 'Inspect & verify', link: '/inspect-verify' },
         { text: 'File uploads', link: '/file-uploads' },
         { text: 'Portable paths', link: '/portable' },
-        { text: 'Install & auth', link: '/auth' },
+      ],
+    },
+    {
+      text: 'Run and scale',
+      items: [
+        { text: 'Policies', link: '/policies' },
+        { text: 'Repeat / pools', link: '/repeat' },
+        { text: 'Auth', link: '/auth' },
         { text: 'Browsers', link: '/browsers' },
         { text: 'Doctor', link: '/doctor' },
+      ],
+    },
+    {
+      text: 'Debug',
+      items: [
+        { text: 'Artifacts', link: '/artifacts' },
+        { text: 'Limitations', link: '/limitations' },
+        { text: 'Roadmap', link: '/roadmap' },
+        { text: 'Architecture', link: '/architecture' },
       ],
     },
     {
@@ -39,17 +63,6 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
         { text: 'version / help', link: '/commands/version' },
       ],
     },
-    {
-      text: 'Reference',
-      collapsed: false,
-      items: [
-        { text: 'Artifacts', link: '/artifacts' },
-        { text: 'Policies', link: '/policies' },
-        { text: 'Repeat / pools', link: '/repeat' },
-        { text: 'Limitations', link: '/limitations' },
-        { text: 'Architecture', link: '/architecture' },
-      ],
-    },
   ],
   '/commands/': [
     {
@@ -64,6 +77,7 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
         { text: 'list', link: '/commands/list' },
         { text: 'verify', link: '/commands/verify' },
         { text: 'inspect', link: '/commands/inspect' },
+        { text: 'show', link: '/commands/show' },
         { text: 'auth', link: '/commands/auth' },
         { text: 'browsers', link: '/commands/browsers' },
         { text: 'doctor', link: '/commands/doctor' },

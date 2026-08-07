@@ -76,10 +76,11 @@ Multi-char shorts (`-jp`, `-nlc`, `-nlp`, `-nb`) and command aliases (`ls`, `rm`
 
 ## online docs
 
-This folder (`docs/commands/`) mirrors the published site. Start at [commands index](./README.md) or the top-level [guide](../guide.md).
+This folder (`docs/commands/`) mirrors the published site. Start at [commands index](./README.md), the [install](../install.md) page, or the [guide](../guide.md).
 
 ## gotchas
 
+- Prefer `gform help <command>` over `<command> --help` for commands with optional positionals (`verify`, `init`, `inspect`, …) — Commander can treat `--help` as the target argument today.
 - `gform help` with no topic prints root help (all top-level commands).
 - Parent commands (`auth`, `browsers`, `clean`, `run`) show subcommands — drill into `help auth create` for detail.
 - Documentation URLs in help point at `thegform.pages.dev` — same content as local `docs/commands/*.md`.

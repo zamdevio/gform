@@ -1,8 +1,12 @@
-# Auth
+# Auth profiles
 
-Optional Google session support. Opt-in via CLI `--auth` or `--profile`.
+Optional Google sessions for login-walled forms, collect-email, and Drive file fetches.
 
-## Profiles
+Related: [commands/auth](./commands/auth.md) · [browsers](./browsers.md) · [doctor](./doctor.md) · [file-uploads](./file-uploads.md)
+
+**Never commit** `storage.json`, cookies, or real account addresses. Examples below use placeholders.
+
+## Storage
 
 ```text
 $GFORM_HOME/auth/
@@ -11,21 +15,30 @@ $GFORM_HOME/auth/
   profiles/<name>/meta.json
 ```
 
+## Create and use
+
 ```bash
 gform auth create work          # sign in (prefers system Chrome)
 gform auth activate work        # set active (first profile auto-activates)
-gform auth list
-gform auth verify
-gform run my-form --auth
-gform run my-form --profile work
+gform auth list                 # auth ls
+gform auth show work            # auth sh
+gform auth verify               # auth ver — live classify sessions
+gform auth delete work          # auth rm
+
+gform run contact --auth        # -A — active / picker / first
+gform run contact --profile work  # -pr — implies auth
 ```
 
-### Resolving a profile on `run --auth`
+Aliases: `cre` · `act` · `ls` · `sh` · `rm` · `ver`.
+
+### Resolving `--auth` on run
 
 1. `--profile <name>` if set  
 2. else active profile (`active.json`)  
 3. else TTY → interactive picker  
 4. else non-TTY → first profile  
+
+No `--auth` / `--profile` → **no session loaded**, even if profiles exist.
 
 ## Google “This browser or app may not be secure”
 
@@ -37,24 +50,29 @@ Playwright’s bundled Chromium is branded **Chrome for Testing**. Google often 
 2. else `gform browsers default`  
 3. else auto: Chrome → Brave → Edge → Chromium → Playwright  
 
-Optional `--default-browser` also opens the login URL in the **OS** default browser as a reference — **cookies do not transfer**; always finish sign-in in the gform window.
+Optional `--default-browser` also opens the OS default browser as a **reference** — cookies do **not** transfer; finish sign-in in the gform window.
 
-See [browsers.md](./browsers.md).
+## Create / verify semantics
 
-## Create / verify
+- `auth create` only saves after a **real** Google sign-in (myaccount + auth cookies). Enter on the login page alone is rejected.
+- Account email is stored when readable; the same Google account under a second profile name is blocked.
+- `auth verify` / `doctor --auth`:
 
-- `auth create` only saves after a **real** Google sign-in (myaccount + auth cookies). Pressing Enter on the login page is rejected.  
-- Account email is stored when readable; creating the same Google account under a second profile name is blocked.  
-- `auth verify` classifies the session:
-  - **ok** — signed in; refreshes `lastVerifiedAt` / email in `meta.json`
-  - **invalid** — confirmed signed out (login / about / no cookies); meta → `lastVerifyStatus: invalid`
-  - **inconclusive** — network, timeout, or launch failure; recorded but **not** treated as logout
+| Outcome | Meaning |
+|---|---|
+| **ok** | Signed in; refreshes `lastVerifiedAt` / email in meta |
+| **invalid** | Confirmed signed out; meta → `invalid` |
+| **inconclusive** | Network / timeout / launch failure — **not** treated as logout |
 
-Quick host snapshot (saved meta only): `gform doctor`. Live verify all profiles: `gform doctor --auth` (see [doctor.md](./doctor.md)).
+Saved meta (what `doctor` shows by default) can lag until you live-verify.
 
-## Notes
+## Security
 
-- No `--auth` / `--profile` → no session loaded even if profiles exist  
-- `gform clean auth` removes all profiles (y/N on TTY; `--yes` for non-TTY / CI)  
-- `gform auth delete [name]` same confirm policy  
-- `gform auth` (no subcommand) shows rich help  
+- Profiles are **local secrets** — treat like cookies
+- Do not commit `$GFORM_HOME/auth/` or copy `storage.json` into the repo
+- `gform clean auth` removes all profiles (confirm on TTY; `--yes` for CI)
+- Prefer least-privilege Google accounts on forms you own
+
+## WSL / browsers
+
+Prefer Linux Chrome for create/verify. Windows `.exe` under `/mnt/c` is often found but not controllable. See [browsers](./browsers.md).

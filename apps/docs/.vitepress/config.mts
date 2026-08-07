@@ -27,7 +27,7 @@ export default defineConfig({
   title: 'GForm',
   titleTemplate: ':title · GForm',
   description:
-    'Portable Google Forms automation CLI — YAML configs, Playwright, soft-wall human assist.',
+    'Portable, observable Google Forms automation — YAML contracts, live inspection, auth, file uploads, batches, and run artifacts.',
   lang: 'en-US',
   appearance: true,
   srcDir: 'content',
@@ -57,6 +57,7 @@ export default defineConfig({
     logo: '/gform.svg',
     siteTitle: 'GForm',
     nav: [
+      { text: 'Install', link: '/install' },
       { text: 'Guide', link: '/guide' },
       {
         text: 'Commands',
@@ -73,10 +74,13 @@ export default defineConfig({
       {
         text: 'Reference',
         items: [
+          { text: 'Concepts', link: '/concepts' },
+          { text: 'Schema', link: '/schema' },
+          { text: 'Inspect & verify', link: '/inspect-verify' },
+          { text: 'File uploads', link: '/file-uploads' },
           { text: 'Artifacts', link: '/artifacts' },
-          { text: 'Policies', link: '/policies' },
-          { text: 'Portable paths', link: '/portable' },
           { text: 'Limitations', link: '/limitations' },
+          { text: 'Roadmap', link: '/roadmap' },
           { text: 'Architecture', link: '/architecture' },
         ],
       },

@@ -9,6 +9,7 @@ Contributor-only planning and systems maps. **`docs/`** is user-facing; **`maint
 | Need | Where |
 |------|--------|
 | **What to build next** | [`phases/active-phase.md`](phases/active-phase.md) |
+| **Public reliability roadmap** | [`../docs/roadmap.md`](../docs/roadmap.md) · issue briefs [`planning/reliability-issues.md`](planning/reliability-issues.md) |
 | **Form parse / fill** | [`shipped/core/parse.md`](shipped/core/parse.md) | **Shipped** (F0–F3); follow-ons for checkbox-grid / duration fixtures |
 | **Form config / show / zip / file** | [`phases/policy.md`](phases/policy.md) | P0–**P3 shipped** (`file` content system) |
 | **Prefer-ask (`-pa`)** | [`phases/prefer-ask.md`](phases/prefer-ask.md) | **Draft / next** — after P3 |

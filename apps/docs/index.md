@@ -2,69 +2,80 @@
 layout: home
 
 title: Portable Google Forms automation
-description: "YAML + Playwright CLI for Google Forms you own — inspect, init, edit, verify, and run with soft-wall human assist."
+description: "Portable, observable Google Forms automation from the terminal — YAML contracts, live inspection, auth profiles, file uploads, batch execution, and run artifacts."
 
 hero:
   name: GForm
-  text: Automate forms you own
-  tagline: A TypeScript CLI that inspects Google Forms, writes YAML configs, and runs submissions with soft-wall human assist when the browser needs you.
+  text: Google Forms, treated like code
+  tagline: Inspect a live form, capture it as YAML, verify its contract, run it with reusable auth, and audit every result — from the terminal.
   image:
     src: /gform.svg
     alt: GForm
   actions:
     - theme: brand
       text: Get started
-      link: /guide
+      link: /install
     - theme: alt
-      text: Commands
-      link: /commands/
+      text: Guide
+      link: /guide
     - theme: alt
       text: GitHub
       link: https://github.com/zamdevio/gform
 
 features:
-  - title: YAML forms
-    details: One shared engine. A new Google Form is a new YAML file — not a new code path.
-  - title: Soft-wall assist
-    details: CAPTCHA, login, and validation pause on a headed TTY. You finish the step, press Enter, and the run continues.
-  - title: Run artifacts
-    details: Every run writes manifests, screenshots, and history under $GFORM_HOME so you can audit what happened.
-  - title: Named policies
-    details: Presets like safe, demo, load, and watch merge cleanly with CLI flags for repeatable automation.
-  - title: Auth when needed
+  - title: Portable YAML contracts
+    details: A new Google Form is a new YAML file — not a new code path. Shared engine, reusable configs.
+  - title: Inspect and verify
+    details: Discover live structure and risk flags, then Zod-check your contract — or sync safe updates with verify --check.
+  - title: Auth when you need it
     details: Create a Google session once with gform auth create; later runs reuse --auth or --profile.
+  - title: Files and content sources
+    details: local, Google Drive, and remote sources with MIME and size gates — plus headed assist when Google’s UI requires a human.
+  - title: Repeat and concurrency
+    details: Pools, rotate/random/zip variants, repeat, and up to 16 workers — with policies like safe, demo, load, and watch.
+  - title: Artifacts you can audit
+    details: Manifests, config snapshots, screenshots, Playwright traces, history, and reason codes under $GFORM_HOME.
+  - title: Human-assist boundaries
+    details: Soft walls pause on a headed TTY. No CAPTCHA bypass. Hard walls stop with a reason and keep run state.
   - title: Core SDK
-    details: "@zamdevio/gform-core is the same engine the CLI uses — also available as gform/core from the root package."
+    details: "@zamdevio/gform-core is the same engine the CLI uses — also available as gform/core."
 ---
 
 ## Install
 
 ```bash
-pnpm i -g gform
-# or from this repo:
-pnpm install && pnpm build && pnpm i -g .
+pnpm add -g gform
+# or: npm i -g gform
 pnpm exec playwright install chromium
 ```
+
+From the repo: `pnpm install && pnpm build && pnpm i -g .` — details in [Install](/install).
 
 ## Quick start
 
 ```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' --name contact
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n contact
 gform edit contact --ask
-gform verify contact
+gform inspect contact
+gform verify contact --check
 gform run contact --policy demo
 gform run last
 ```
+
+**Use only with forms you own or are explicitly authorized to test or submit.**
 
 ## Explore
 
 | Topic | Link |
 |-------|------|
-| [Guide](/guide) | Day-to-day usage |
-| [Commands](/commands/) | init, edit, verify, run, and more |
-| [Portable paths](/portable) | XDG home + form lookup |
-| [Artifacts](/artifacts) | Runs, submit outcomes, answers |
-| [Policies](/policies) | Named presets |
-| [Auth](/auth) | Google session |
+| [Install](/install) | Node, Playwright, `GFORM_HOME` |
+| [Guide](/guide) | First form lifecycle |
+| [Concepts](/concepts) | Contracts, pools, policies, artifacts |
+| [Commands](/commands/) | Full CLI reference |
+| [Schema](/schema) | Form YAML |
+| [Inspect & verify](/inspect-verify) | Live metadata and sync |
+| [File uploads](/file-uploads) | local / gdrive / remote |
+| [Artifacts](/artifacts) | Runs, traces, restore |
 | [Limitations](/limitations) | Soft vs hard walls |
-| [Architecture](/architecture) | Core / CLI split |
+| [Roadmap](/roadmap) | Reliability phases |
+| [Architecture](/architecture) | Core / CLI / SDK |

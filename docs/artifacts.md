@@ -1,140 +1,123 @@
-# Artifacts, history, trace, debug
+# Artifacts and observability
+
+Every meaningful run leaves durable evidence under `$GFORM_HOME`. Treat this as a core product feature — not an afterthought log dump.
+
+Related: [commands/run](./commands/run.md) · [restore](./commands/restore.md) · [clean](./commands/clean.md) · [limitations](./limitations.md)
 
 ## Layout
 
 ```text
 $GFORM_HOME/artifacts/
   index.json                 # cache for run list/show (auto-heals)
-  a3f9c1e2b4d60718/          # 16-hex id (no time stamp in the name)
+  a3f9c1e2b4d60718/          # 16-hex id
     manifest.json
-    config.yaml              # frozen source YAML for this run
+    config.yaml              # frozen source YAML
     run.log
-    content/                 # only when a file step copied bytes (source / path / url / Drive fetch)
-    screenshots/             # only when a PNG is saved (fail / --trace)
+    content/                 # file-step bytes when copied
+    screenshots/             # fail-only by default; every step with --trace
+    pw-trace.zip             # with --pw-trace
   b7e14d90c2a81f33/          # batch parent
     batch.json
     config.yaml
     r01/ … rNN/
 ```
 
-Ids are **16 lowercase hex** chars. Sort order for `run list` comes from manifest `startedAt`, not the directory name.
+Ids are **16 lowercase hex**. Sort order for `run list` comes from manifest `startedAt`, not the directory name.
 
-`index.json` is a **cache**, not source of truth. Create/finish write through it; `run list` / `run show` verify dir-set + manifest mtimes and rebuild when stale. `gform run delete` / `run rm` removes one top-level dir, drops its index row, and rewrites matching `history.jsonl` lines — unique / `--once` / `--skip-duplicates` then forget that run. Bulk wipe stays on `gform clean artifacts` (see [clean](./commands/clean.md) · [run delete](./commands/run.md#delete-one-artifact)).
+`index.json` is a **cache**. Create/finish write through it; list/show rebuild when stale. `gform run delete` / `run rm` removes one top-level dir, drops its index row, and rewrites matching `history.jsonl` lines.
 
-Live (`status=running` with recent writes) artifacts are **protected**: `run delete` / `clean artifacts` skip or refuse them and tell you to wait (or pass `--force` for stale-running / override). During a live run, outside edits to manifests / `run.log` / `history.jsonl` log a warning so you know something mutated the tree.
+Live (`status=running` with recent writes) artifacts are **protected**: delete/clean skip them unless `--force`. Outside mutations during a live run log a warning.
 
-Every finished or skipped run freezes a stable **`reason`** code plus a human **`message`** (see `RUN_REASON_META` in core). `run list` / `run show` color the reason by tone; messages stay dim. Batches do **not** invent a parent message — list shows summary counts (`✓`/`✗`/`⊘`/`■`) and only surfaces a parent reason when every child shares the same code.
-
-`run list` labels top-level dirs as **single** or **batch** (JSON `kind` remains `"run"` | `"batch"`).
-
-Skipped duplicates / unique-field collisions still get a tiny `manifest.json` (`status: skipped`). Unique `scope: history` also reads successful **children inside batches**, not only solo run dirs.
-
-## Config snapshot + restore
-
-Every new run/batch copies the form YAML into `config.yaml` (raw bytes) and records a `config` pointer on the manifest:
-
-```json
-"config": {
-  "path": "config.yaml",
-  "sourcePath": "/home/…/forms/contact.yaml",
-  "sha256": "…"
-}
-```
-
-```bash
-gform restore <id>                 # → $GFORM_HOME/forms/<name>.yaml
-gform restore <id> --save-as other # new name (rewrites YAML name:)
-gform restore <id> --force         # overwrite existing
-gform rs <id> -a other             # alias
-```
-
-If the form already exists, restore refuses unless `--force` or `--save-as`. Older artifacts without `config.yaml` cannot be restored this way.
-
-## Resolved answers (frozen facts)
-
-Every run stores the **post-pool** answers on the manifest:
-
-```json
-"answers": [
-  { "action": "text", "question": "Name", "value": "Abdisamed" }
-],
-"uniqueSignature": "Name=Abdisamed\nComments=…"
-```
-
-```bash
-gform run last
-# Answers (resolved)
-#   1. text  Name → Abdisamed
-#   …
-# Submit: ok (…)
-```
-
-## Submit outcome (frozen facts)
-
-Every run that hits a `submit` step records a `submit` block on `manifest.json`:
-
-```json
-"submit": {
-  "outcome": "ok",
-  "url": "https://docs.google.com/forms/d/e/…/formResponse",
-  "evidence": "url=…",
-  "at": "2026-08-01T18:00:00.000Z"
-}
-```
-
-| outcome | Meaning |
-|---|---|
-| `ok` | Confirmation page / `formResponse` |
-| `closed` | Form no longer accepting |
-| `already` | Already responded |
-| `login` | Login / permission wall after submit |
-| `captcha` | CAPTCHA / unusual traffic |
-| `validation` | Still on `viewform` with field errors |
-| `timeout` | No decisive signal within `timeoutMs` |
-| `error` | Browser/page closed or unexpected throw |
-
-Run `status` is **`success` only when `submit.outcome === "ok"`** (or the YAML has no submit step). History rows also store `submit`.
+## Browse past runs
 
 ```bash
 gform run list
-# … status=success  submit=ok
-gform run show <id>   # full submit block in JSON
-```
-
-End of a run prints:
-
-```text
-id  a3f9c1e2b4d60718
-→   gform run show a3f9c1e2b4d60718
-```
-
-## Screenshots vs traces
-
-| Mode | Behavior |
-|---|---|
-| default | Screenshot **failed steps only** → `screenshots/step-NN-FAILED.png` |
-| `--trace` | Screenshot **every step** (success + fail). Visual flipbook. |
-| `--pw-trace` | Playwright `pw-trace.zip` in the run dir. Open with `npx playwright show-trace path/to/pw-trace.zip`. Heavier; separate from `--trace`. |
-
-## Debug
-
-`--debug` is the god-tier developer log: effective policy merge, fingerprints, resolved pool picks, inspect flags, submit outcome, paths written. Printed to stderr and mirrored into `run.log`.
-
-```bash
-gform run police-slm-survey --debug --trace
-gform run police-slm-survey --policy load --pw-trace --debug
-```
-
-## History UI
-
-```bash
-gform run list
-gform run list --form police-slm-survey --policy load
+gform run list --form contact --policy load
 gform run list --status success
 gform run show <id-or-prefix>
 gform run show <batch-id>/r01
 gform run last
-gform run delete <id>          # one artifact + its history rows
+gform run last -v                 # expand batch children
+gform run delete <id>             # one artifact + history rows
 gform run rm <id> --yes
 gform restore <id>
 ```
+
+Aliases: `run ls` → list, `run sh` → show, `run rm` → delete.
+
+Illustrative finish line:
+
+```text
+✓ contact · 5× · ✓5 ✗0 ⊘0
+id  a3f9c1e2b4d60718
+→   gform run show a3f9c1e2b4d60718
+```
+
+## Manifests, reasons, answers
+
+Finished or skipped runs freeze:
+
+- **`reason`** + human **`message`** (stable codes; list/show color by tone)
+- **`answers`** — post-pool resolved values
+- **`submit`** — outcome when a submit step ran (`ok`, `closed`, `already`, `login`, `captcha`, `validation`, `timeout`, `error`, …)
+- **`content[]`** — file attachments when present
+
+Run `status` is **`success` only when `submit.outcome === "ok"`** (or the YAML has no submit step).
+
+Batches do not invent a parent message — list shows summary counts (`✓`/`✗`/`⊘`/`■`) and a shared parent reason only when every child shares the same code.
+
+Skipped duplicates / unique collisions still get a tiny `manifest.json` (`status: skipped`).
+
+## Config snapshot + restore
+
+Every new run/batch copies form YAML into `config.yaml`:
+
+```bash
+gform restore <id>                 # → $GFORM_HOME/forms/<name>.yaml
+gform restore <id> --save-as other
+gform restore <id> --force
+gform rs <id> -a other
+```
+
+Older artifacts without `config.yaml` cannot be restored this way.
+
+## Screenshots and traces
+
+| Mode | Behavior |
+|---|---|
+| default | Screenshot **failed steps only** |
+| `--trace` | Screenshot **every** step |
+| `--pw-trace` | Playwright `pw-trace.zip` in the run dir — `npx playwright show-trace path/to/pw-trace.zip` |
+
+## Debug and live panel
+
+| Flag | Effect |
+|---|---|
+| `-d` / `--debug` | Merge, fingerprints, pool picks, paths — stderr + `run.log` |
+| default TTY | Live worker panel for concurrent batches |
+| `-nl` / `--no-live` | Print-and-go logs |
+
+JSON (`-j`) stays machine-readable and is not rewritten by the live panel. Planned quieter aggregation of repeated notices: [roadmap](./roadmap.md) Phase 4 — not shipped yet.
+
+## Investigating a failure
+
+```bash
+gform run last
+gform run list --status failed
+gform run show <id>
+gform run show <id> -v            # batch children
+```
+
+Check: reason/message → Answers → Submit → Content → screenshots → `run.log` → optional `pw-trace.zip`.
+
+## History and clean
+
+Successful payloads append to `$GFORM_HOME/history.jsonl` (fingerprints for `--once` / `-sd` / unique).
+
+```bash
+gform clean artifacts
+gform clean history
+gform clean all
+```
+
+See [commands/clean](./commands/clean.md).
