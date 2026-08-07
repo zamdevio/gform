@@ -10,7 +10,7 @@ User docs stay in `docs/` (lowercase). This folder is maintainer-only.
 |-----|--------|
 | [`engine.md`](engine.md) | Runner, actions, submit classify, variants |
 | [`config.md`](config.md) | YAML schema, load, form lookup |
-| [`paths.md`](paths.md) | `$GFORM_HOME`, library dirs, stamps |
+| [`paths.md`](paths.md) | `$GFORM_HOME`, library dirs, stamps · **platform defaults plan** |
 | [`artifacts.md`](artifacts.md) | Run/batch manifests, history |
 | [`browser.md`](browser.md) | Playwright session, auth storage, keep-open |
 | [`walls.md`](walls.md) | Soft vs hard walls, human assist |

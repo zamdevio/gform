@@ -49,5 +49,6 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 
 ## Drafted (not next)
 
+- **[`platform.md`](platform.md)** — native data-home defaults (macOS Application Support / Windows LOCALAPPDATA), keep WSL Linux-side; parity tests + CI path smoke. Public notes: `docs/platform.md`. Systems: [`../systems/core/paths.md`](../systems/core/paths.md). Parallel-OK with P0 unit tests; P1 best near [`ci.md`](ci.md).
 - **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Schedule after prefer-ask if product wave busy; parallel only if export stays library-scoped.
 - **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·show·clean (schedule after parse follow-ons or with purity waves).

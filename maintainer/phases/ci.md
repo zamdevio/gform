@@ -26,6 +26,7 @@
 - Core purity (adapters, no `process` in domain) is separate from **OS matrix** — both required.
 - Prefer `node:path` / `path.join`; avoid POSIX-only assumptions in paths/home and library FS.
 - Soft-wall TTY assist is Linux/mac/Windows TTY-dependent — document; CI stays non-interactive (`--no-assist`).
+- Path / `GFORM_HOME` defaults: see [`platform.md`](platform.md) (native homes + matrix smoke). Coordinate P3 path smoke with this CI matrix.
 
 ---
 
