@@ -208,9 +208,24 @@ export async function submitAndClassify(
   }
 
   let result = await waitForOutcome(page, options.timeoutMs);
-  if (result.outcome === "ok") return result;
+  if (result.outcome === "ok") {
+    logger.debug("wall · classify · outcome=ok · wall=none");
+    return result;
+  }
 
   const wall = wallKindForSubmit(result.outcome);
+  logger.debug(
+    [
+      "wall · classify",
+      `outcome=${result.outcome}`,
+      `wall=${wall}`,
+      result.evidence
+        ? `evidence=${result.evidence.replace(/\s+/g, " ").trim().slice(0, 72)}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
   const assist = canAssistRun(options);
 
   if (wall === "soft" && assist) {

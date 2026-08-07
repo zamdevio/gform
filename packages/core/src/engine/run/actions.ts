@@ -1192,6 +1192,22 @@ export async function runStep(
   step: Step,
   options: StepRunOptions,
 ): Promise<SubmitResult | void> {
+  logger.debug(formatStepEnterDebug(step));
+  try {
+    const result = await runStepBody(page, step, options);
+    logger.debug(formatStepExitDebug(step, result, "ok"));
+    return result;
+  } catch (error) {
+    logger.debug(formatStepExitDebug(step, undefined, "fail"));
+    throw error;
+  }
+}
+
+async function runStepBody(
+  page: Page,
+  step: Step,
+  options: StepRunOptions,
+): Promise<SubmitResult | void> {
   switch (step.action) {
     case "radio":
       await withFillAssist(page, options, step.question, () =>
@@ -1284,7 +1300,42 @@ export async function runStep(
       return;
     default: {
       const _exhaustive: never = step;
-      throw new ActionError(`Unhandled action: ${JSON.stringify(_exhaustive)}`);
+      void _exhaustive;
+      throw new ActionError(`Unknown step action`);
     }
   }
+}
+
+/** Action + question (+ safe meta) — never answer values / pools. */
+function formatStepEnterDebug(step: Step): string {
+  const parts = [`step · enter · action=${step.action}`];
+  if ("question" in step && typeof step.question === "string") {
+    parts.push(`question="${step.question}"`);
+  }
+  if (step.action === "wait") parts.push(`ms=${step.ms}`);
+  if (step.action === "file" && step.source?.type) {
+    parts.push(`source=${step.source.type}`);
+  }
+  if (step.action === "checkbox") {
+    parts.push(`values=${step.values.length}`);
+  }
+  return parts.join(" · ");
+}
+
+function formatStepExitDebug(
+  step: Step,
+  result: SubmitResult | void,
+  status: "ok" | "fail",
+): string {
+  const parts = [`step · exit · action=${step.action}`, status];
+  if (step.action === "submit" && result) {
+    parts.push(`outcome=${result.outcome}`);
+    if (result.evidence) parts.push(`evidence=${truncateEvidence(result.evidence)}`);
+  }
+  return parts.join(" · ");
+}
+
+function truncateEvidence(evidence: string, max = 72): string {
+  const one = evidence.replace(/\s+/g, " ").trim();
+  return one.length > max ? `${one.slice(0, max - 1)}…` : one;
 }

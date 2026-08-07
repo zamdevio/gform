@@ -58,6 +58,19 @@ export async function launchSession(
       browserOpenId: launched.openId,
     },
   );
+  logger.debug(
+    [
+      "browser · launch",
+      `openId=${launched.openId}`,
+      `headed=${launched.headed}`,
+      `channel=${launched.channel}`,
+      `label=${launched.label}`,
+      wantHeaded && savedDefault ? `preferDefault=${savedDefault}` : null,
+      overrides.auth ? "auth=on" : "auth=off",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
   if (wantHeaded && launched.openId === "playwright") {
     logger.warn(
       "Headed run is using Playwright Chromium — on WSL this often has no visible window. Prefer: gform browsers default chrome",

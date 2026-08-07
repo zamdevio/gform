@@ -473,7 +473,6 @@ export async function runForm(
         runIndex: overrides.runIndex ?? null,
         runTotal: overrides.totalRuns ?? null,
       });
-      logger.debug(`executing step ${i + 1}: ${JSON.stringify(step)}`);
 
       try {
         const stepResult = await runStep(page, step, {

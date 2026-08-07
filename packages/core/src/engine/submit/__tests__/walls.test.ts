@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { wallKindForSubmit } from "../walls.js";
+import { wallKindForSubmit } from "../index.js";
 
 describe("wallKindForSubmit", () => {
   it("treats captcha/login/validation as soft", () => {
