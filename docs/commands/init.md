@@ -8,13 +8,13 @@ File-upload (and other login-walled) forms **need a Google session** — anonymo
 
 ```bash
 gform init 'https://docs.google.com/forms/d/e/…/viewform'
-gform init 'https://…/viewform' --name contact
-gform init 'https://…/viewform' -n my-survey
+gform init 'https://…/viewform' --name <form>
+gform init 'https://…/viewform' -n <form>
 
 # login-walled / file-upload forms:
-gform init 'https://…/viewform' -n document --auth
-gform init 'https://…/viewform' -n document --profile work
-gform init -n document -A -pr work   # same shorts as run
+gform init 'https://…/viewform' -n <form> --auth
+gform init 'https://…/viewform' -n <form> --profile work
+gform init -n <form> -A -pr work   # same shorts as run
 ```
 
 Omit the URL on a TTY to be prompted. Invalid URLs fail **before** any network call.
@@ -37,10 +37,10 @@ Default output: `$GFORM_HOME/forms/<name>.yaml` (the global library). The form t
 You still need real answers (or pools) for a successful submit. After a successful init, the CLI tips you toward edit:
 
 ```bash
-gform edit contact --ask                          # fill answers interactively
-gform edit contact --editor vim|nano|cursor       # open YAML, then agent handoff prompt
-gform verify contact
-gform run contact --policy demo
+gform edit <form> --ask                          # fill answers interactively
+gform edit <form> --editor vim|nano|cursor       # open YAML, then agent handoff prompt
+gform verify <form>
+gform run <form> --policy demo
 ```
 
 ## where files land
@@ -52,13 +52,13 @@ gform run contact --policy demo
 | `--cwd` | also writes `./forms/<name>.yaml` in the current directory |
 
 ```bash
-gform init 'https://…/viewform' -n contact
-gform init 'https://…/viewform' -n contact --cwd
+gform init 'https://…/viewform' -n <form>
+gform init 'https://…/viewform' -n <form> --cwd
 gform init 'https://…/viewform' -o ./draft.yaml
-gform init 'https://…/viewform' -n contact --cwd --force
+gform init 'https://…/viewform' -n <form> --cwd --force
 ```
 
-Library-only is the usual path — `gform run contact` finds it without a project `./forms/` folder. Use `--cwd` when you want a repo-local copy alongside the library install. See [portable.md](../portable.md).
+Library-only is the usual path — `gform run <form>` finds it without a project `./forms/` folder. Use `--cwd` when you want a repo-local copy alongside the library install. See [portable.md](../portable.md).
 
 `--out` bypasses the library entirely; you may still `gform add` later to install it.
 
@@ -73,7 +73,7 @@ These names are **blocked** — they collide with `gform run` subcommands:
 gform init 'https://…/viewform' -n list
 
 # good
-gform init 'https://…/viewform' -n contact-list
+gform init 'https://…/viewform' -n <new-name>
 ```
 
 Same rule applies to `gform add --save-as`, `gform restore --save-as`, and `gform rename`.
@@ -81,8 +81,8 @@ Same rule applies to `gform add --save-as`, `gform restore --save-as`, and `gfor
 ## force overwrite
 
 ```bash
-gform init 'https://…/viewform' -n contact --force
-gform init 'https://…/viewform' -n contact -f
+gform init 'https://…/viewform' -n <form> --force
+gform init 'https://…/viewform' -n <form> -f
 ```
 
 Without `--force`, init refuses if the destination file already exists.
@@ -90,12 +90,12 @@ Without `--force`, init refuses if the destination file already exists.
 ## typical pipeline
 
 ```bash
-gform init 'https://…/viewform' -n intake
-gform edit intake --ask
-gform verify intake
-gform inspect intake
-gform add intake              # if you used --out instead of default library
-gform run intake --policy demo
+gform init 'https://…/viewform' -n <form>
+gform edit <form> --ask
+gform verify <form>
+gform inspect <form>
+gform add <form>              # if you used --out instead of default library
+gform run <form> --policy demo
 ```
 
 ## gotchas

@@ -30,13 +30,13 @@ Listing (`gform list`, run intro meta, footers) is **quiet-safe** — quiet stil
 ## Golden path (scaffold → edit → run)
 
 ```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' -n intake
-gform edit intake --ask                    # or --editor vim|nano|cursor|code
-gform verify intake
-gform verify intake --check -A             # refresh accept / stub new questions from live form
-gform inspect intake -j                    # risk flags as JSON
-gform run intake --policy demo             # headed watch
-gform run intake -r 5 -C 3                 # batch
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n <form>
+gform edit <form> --ask                    # or --editor vim|nano|cursor|code
+gform verify <form>
+gform verify <form> --check -A             # refresh accept / stub new questions from live form
+gform inspect <form> -j                    # risk flags as JSON
+gform run <form> --policy demo             # headed watch
+gform run <form> -r 5 -C 3                 # batch
 gform run list                             # find ids
 gform run show <id>                        # answers, submit, paths
 ```

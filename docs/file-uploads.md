@@ -193,8 +193,8 @@ gform does **not** claim flawless file uploads. Failed attaches should leave dec
 ## Debugging uploads
 
 ```bash
-gform run document --auth --policy demo
-gform run document -r 3 -C 1 --auth -d --pw-trace
+gform run <form> --auth --policy demo
+gform run <form> -r 3 -C 1 --auth -d --pw-trace
 gform run last
 gform run show <id>          # Content section + status uploaded|assisted|skipped
 ```

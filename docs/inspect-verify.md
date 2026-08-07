@@ -7,11 +7,11 @@ Related: [commands/inspect](./commands/inspect.md) · [commands/verify](./comman
 ## Inspect — what it fetches
 
 ```bash
-gform inspect contact
-gform insp contact
+gform inspect <form>
+gform insp <form>
 gform inspect 'https://docs.google.com/forms/d/e/…/viewform'
-gform inspect contact --json
-gform inspect contact --auth              # or --profile <name>
+gform inspect <form> --json
+gform inspect <form> --auth              # or --profile <name>
 ```
 
 Reads public HTML / `FB_PUBLIC_LOAD_DATA_` through the shared `FormModel` pipe (same pipe as `init` / run preflight):
@@ -53,8 +53,8 @@ Exact presentation depends on command and `--json`. Treat flags as **warnings fo
 ## Verify — local contract
 
 ```bash
-gform verify contact
-gform ver contact
+gform verify <form>
+gform ver <form>
 gform verify                 # entire global library
 ```
 
@@ -68,9 +68,9 @@ Runs the same Zod schema as `edit --ask` Save and `run` load:
 ## Verify `--check` — live sync
 
 ```bash
-gform verify contact --check
-gform verify contact --check --yes        # apply without confirm
-gform verify contact --check --auth       # file-upload / gated forms
+gform verify <form> --check
+gform verify <form> --check --yes        # apply without confirm
+gform verify <form> --check --auth       # file-upload / gated forms
 ```
 
 Re-inspects the live form and proposes **safe** YAML updates:
@@ -99,9 +99,9 @@ For runtime diagnosis, use [artifacts](./artifacts.md) and [limitations](./limit
 ## Suggested loop
 
 ```bash
-gform inspect contact
-gform edit contact --ask
-gform verify contact
-gform verify contact --check
-gform run contact --policy demo
+gform inspect <form>
+gform edit <form> --ask
+gform verify <form>
+gform verify <form> --check
+gform run <form> --policy demo
 ```

@@ -32,7 +32,7 @@ Runtime Node adapters publish via `@zamdevio/gform-core`’s documented runtime 
 ## Data flow
 
 ```text
-$GFORM_HOME/forms/foo.yaml  (or optional ./forms/)
+$GFORM_HOME/forms/<form>.yaml  (or optional ./forms/)
       │
       ▼
 @zamdevio/gform-core load  ──zod──► FormConfig

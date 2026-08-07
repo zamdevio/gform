@@ -32,7 +32,7 @@ Live (`status=running` with recent writes) artifacts are **protected**: delete/c
 
 ```bash
 gform run list
-gform run list --form contact --policy load
+gform run list --form <form> --policy load
 gform run list --status success
 gform run show <id-or-prefix>
 gform run show <batch-id>/r01
@@ -48,7 +48,7 @@ Aliases: `run ls` → list, `run sh` → show, `run rm` → delete.
 Illustrative finish line:
 
 ```text
-✓ contact · 5× · ✓5 ✗0 ⊘0
+✓ <form> · 5× · ✓5 ✗0 ⊘0
 id  a3f9c1e2b4d60718
 →   gform run show a3f9c1e2b4d60718
 ```

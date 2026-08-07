@@ -5,10 +5,10 @@ Fetch form metadata and risk flags — no submit. Anonymous `fetch` by default; 
 ## basic usage
 
 ```bash
-gform inspect contact
-gform inspect ./forms/contact.yaml
+gform inspect <form>
+gform inspect ./forms/<form>.yaml
 gform inspect 'https://docs.google.com/forms/d/e/…/viewform'
-gform insp contact                   # alias
+gform insp <form>                   # alias
 
 # login-walled / file-upload forms:
 gform inspect 'https://…/viewform' --auth
@@ -45,8 +45,8 @@ Also shows question count (**answerable** only — excludes section / title chro
 ## JSON output
 
 ```bash
-gform inspect contact --json
-gform inspect contact -j
+gform inspect <form> --json
+gform inspect <form> -j
 ```
 
 Machine-readable inspection object — useful for scripting preflight checks.

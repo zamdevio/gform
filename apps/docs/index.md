@@ -54,11 +54,11 @@ From the repo: `pnpm install && pnpm build && pnpm i -g .` — details in [Insta
 ## Quick start
 
 ```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' -n contact
-gform edit contact --ask
-gform inspect contact
-gform verify contact --check
-gform run contact --policy demo
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n <form>
+gform edit <form> --ask
+gform inspect <form>
+gform verify <form> --check
+gform run <form> --policy demo
 gform run last
 ```
 

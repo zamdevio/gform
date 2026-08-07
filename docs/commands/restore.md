@@ -18,7 +18,7 @@ Find ids with `gform run list` or `gform run last`. See [artifacts.md](../artifa
 ## save under a new name
 
 ```bash
-gform restore <id> --save-as contact-v2
+gform restore <id> --save-as <name>
 gform restore <id> -a backup
 ```
 
@@ -36,7 +36,7 @@ Writes to an explicit path instead of the library.
 
 ```bash
 gform restore <id> --force
-gform restore <id> --save-as contact --force
+gform restore <id> --save-as <name> --force
 ```
 
 Without `--force`, restore refuses if the destination file already exists.

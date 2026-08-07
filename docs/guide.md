@@ -18,12 +18,12 @@ Data: `~/.local/share/gform/` (override with `GFORM_HOME`).
 ## First form lifecycle
 
 ```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' -n contact
-gform edit contact --ask
-gform inspect contact
-gform verify contact
-gform verify contact --check          # optional: sync safe fields from live form
-gform run contact --policy demo       # headed watch + soft-wall assist on TTY
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n <form>
+gform edit <form> --ask
+gform inspect <form>
+gform verify <form>
+gform verify <form> --check          # optional: sync safe fields from live form
+gform run <form> --policy demo       # headed watch + soft-wall assist on TTY
 gform run last
 ```
 
@@ -40,9 +40,9 @@ gform run last
 File-upload forms often need auth on inspect/init/check:
 
 ```bash
-gform init '<url>' -n document --auth
-gform verify document --check --auth
-gform run document --auth --policy demo
+gform init '<url>' -n <form> --auth
+gform verify <form> --check --auth
+gform run <form> --auth --policy demo
 ```
 
 ## Reading the first artifact
@@ -86,16 +86,16 @@ Expect: resolved **Answers**, **Submit** outcome, optional **Content** for file 
 
 Full reference: [commands/](./commands/README.md). Global flags and alias notes: [commands/help](./commands/help.md).
 
-`<form>` is a library name (`contact`) or a path (`./forms/foo.yaml`). Lookup order: [portable](./portable.md).
+`<form>` is a library name or a path (`./forms/<form>.yaml`). Lookup order: [portable](./portable.md).
 
 ## Edit
 
 ```bash
-gform edit contact                  # $EDITOR, else detected IDE
-gform edit contact --editor cursor
-gform edit contact --ask            # interactive config REPL (-ak)
-gform edit contact --ask --editor code
-gform edit contact --print          # resolved path only
+gform edit <form>                  # $EDITOR, else detected IDE
+gform edit <form> --editor cursor
+gform edit <form> --ask            # interactive config REPL (-ak)
+gform edit <form> --ask --editor code
+gform edit <form> --print          # resolved path only
 ```
 
 ### `edit --ask` REPL

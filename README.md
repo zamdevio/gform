@@ -51,11 +51,11 @@ Google Forms is an external browser UI. Reliability has honest limits — see [L
 ## Real workflow
 
 ```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' -n contact
-gform edit contact --ask
-gform inspect contact
-gform verify contact --check
-gform run contact --policy demo
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n <form>
+gform edit <form> --ask
+gform inspect <form>
+gform verify <form> --check
+gform run <form> --policy demo
 gform run last
 ```
 
@@ -63,9 +63,9 @@ Long names help discovery. Short aliases match terminal muscle memory:
 
 ```bash
 gform ls
-gform sh contact
-gform insp contact
-gform ver contact
+gform sh <form>
+gform insp <form>
+gform ver <form>
 gform auth ls
 gform auth ver
 gform br ls
@@ -117,11 +117,11 @@ Full map: [docs/commands/help.md](docs/commands/help.md).
 Illustrative — values vary by form and host:
 
 ```text
-✓ contact → ~/.local/share/gform/forms/contact.yaml · in sync with live form
+✓ <form> → ~/.local/share/gform/forms/<form>.yaml · in sync with live form
 ```
 
 ```text
-✓ contact · 5× · ✓5 ✗0 ⊘0
+✓ <form> · 5× · ✓5 ✗0 ⊘0
 id  a3f9c1e2b4d60718
 →   gform run show a3f9c1e2b4d60718
 ```

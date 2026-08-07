@@ -5,9 +5,9 @@ Zod-check form YAML against the gform schema. Same validation layer `gform run` 
 ## verify one form
 
 ```bash
-gform verify contact
-gform verify ./forms/contact.yaml
-gform ver contact                    # alias
+gform verify <form>
+gform verify ./forms/<form>.yaml
+gform ver <form>                    # alias
 ```
 
 Prints success with the resolved path, or an error with the schema failure reason. Exit code 1 on failure.
@@ -29,9 +29,9 @@ gform verify --forms-dir ./forms     # check forms under a custom root
 Offline verify does **not** open a browser and does **not** accept `--auth`. To re-inspect the live form and safely patch the local YAML:
 
 ```bash
-gform verify document --check              # inspect (public HTML)
-gform verify document --check -A           # auth session (file-upload / login-walled)
-gform ver document --check -A -y           # apply without confirm
+gform verify <form> --check              # inspect (public HTML)
+gform verify <form> --check -A           # auth session (file-upload / login-walled)
+gform ver <form> --check -A -y           # apply without confirm
 ```
 
 | Flag | Role |
@@ -75,7 +75,7 @@ It does **not** check whether answers match live form questions unless you pass 
 
 - Name lookup follows the same path as `run` (cwd `./forms/` then library). See [portable.md](../portable.md).
 - `gform verify` with no forms installed prints "Nothing to verify." and exits 0.
-- `gform verify document -A` **errors** — auth is not an offline verify flag; use `--check -A` or `gform run … --auth`.
+- `gform verify <form> -A` **errors** — auth is not an offline verify flag; use `--check -A` or `gform run … --auth`.
 - Fixing verify errors in a library form does not require `gform add` again — you're editing in place.
 
 ## related

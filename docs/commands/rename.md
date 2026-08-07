@@ -5,10 +5,10 @@ Rename a form in the global library and its cwd `./forms/` twin if one exists.
 ## basic usage
 
 ```bash
-gform rename contact-v2            # TTY: pick current name → rename to contact-v2
-gform rename contact contact-v2
-gform ren old-name new-name           # alias
-gform rename contact contact-v2 --force
+gform rename <new-name>            # TTY: pick current name → rename to <new-name>
+gform rename <form> <new-name>
+gform ren <form> <new-name>           # alias
+gform rename <form> <new-name> --force
 ```
 
 Updates:
@@ -25,7 +25,7 @@ Prints each renamed path on success.
 ## force overwrite
 
 ```bash
-gform rename contact staging --force
+gform rename <form> <new-name> --force
 ```
 
 Allows replacing an existing `<to>.yaml`. Without `--force`, rename refuses if the destination exists.
@@ -38,10 +38,10 @@ The new name cannot be a run subcommand alias:
 
 ```bash
 # bad
-gform rename contact list
+gform rename <form> list  # reserved — pick another name
 
 # good
-gform rename contact contact-list
+gform rename <form> <new-name>
 ```
 
 ## when to rename

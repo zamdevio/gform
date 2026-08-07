@@ -26,7 +26,7 @@ Every write from `init` / `edit --ask` save / `restore` stamps a short header th
 # agents — https://thegform.pages.dev/agents
 # …
 
-name: contact
+name: my-form
 url: https://docs.google.com/forms/d/e/…/viewform
 
 options:

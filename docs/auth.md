@@ -25,8 +25,8 @@ gform auth show work            # auth sh
 gform auth verify               # auth ver — live classify sessions
 gform auth delete work          # auth rm
 
-gform run contact --auth        # -A — active / picker / first
-gform run contact --profile work  # -pr — implies auth
+gform run <form> --auth        # -A — active / picker / first
+gform run <form> --profile work  # -pr — implies auth
 ```
 
 Aliases: `cre` · `act` · `ls` · `sh` · `rm` · `ver`.

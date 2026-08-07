@@ -28,11 +28,11 @@ Narrative guides: [docs index](../README.md) · [guide](../guide.md) · [concept
 ## quick start
 
 ```bash
-gform init '<url>' -n contact
-gform edit contact --ask
-gform inspect contact
-gform verify contact --check
-gform run contact --policy demo
+gform init '<url>' -n <form>
+gform edit <form> --ask
+gform inspect <form>
+gform verify <form> --check
+gform run <form> --policy demo
 gform run last
 ```
 

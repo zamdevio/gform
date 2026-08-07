@@ -55,7 +55,7 @@ Default is top 10 unless `-F` / `--full`. JSON output always returns the full se
 
 ```bash
 gform list
-# → No forms found on search path. Try: gform add ./forms/foo.yaml
+# → No forms found on search path. Try: gform add ./forms/<form>.yaml
 ```
 
 Scaffold with [init.md](./init.md) or install with [add.md](./add.md).

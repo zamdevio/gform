@@ -22,10 +22,10 @@ gform policies
 gform pol
 gform policies --json
 
-gform run contact --policy safe
-gform run contact --policy demo
-gform run contact --policy load
-gform run contact --policy watch
+gform run <form> --policy safe
+gform run <form> --policy demo
+gform run <form> --policy load
+gform run <form> --policy watch
 ```
 
 | Policy | Defaults (from core) |
@@ -47,7 +47,7 @@ Highest wins:
 4. Engine defaults
 
 ```bash
-gform run contact --policy load --repeat 3 --concurrency 2
+gform run <form> --policy load --repeat 3 --concurrency 2
 ```
 
 Run intro prints provenance for headed / repeat / concurrency so the merge is visible.

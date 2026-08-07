@@ -8,12 +8,12 @@ For the **YAML contract** (options, steps, pools, unique, variants), read [schem
 
 ```bash
 gform edit                         # TTY: pick a form
-gform edit contact
-gform edit contact --editor cursor
-gform edit contact --editor code
-gform edit contact --editor vim
-gform edit ./forms/contact.yaml
-gform edit contact --print          # resolved path only, no editor
+gform edit <form>
+gform edit <form> --editor cursor
+gform edit <form> --editor code
+gform edit <form> --editor vim
+gform edit ./forms/<form>.yaml
+gform edit <form> --print          # resolved path only, no editor
 ```
 
 Editor resolution: `--editor` → `$EDITOR` → auto-detect (`cursor`, `code`, `nano`, `vim`).
@@ -25,8 +25,8 @@ After the editor closes successfully (default edit, or `--ask --editor`), gform 
 ## interactive REPL (`--ask`)
 
 ```bash
-gform edit contact --ask
-gform edit contact --ask --editor code   # REPL first, then open editor
+gform edit <form> --ask
+gform edit <form> --ask --editor code   # REPL first, then open editor
 ```
 
 `--ask` menu:
@@ -59,16 +59,16 @@ Main prompt is compact: `* Main (name) · N steps · rotate` while dirty, `✓ M
 ## lookup
 
 ```bash
-gform edit contact --forms-dir ./forms
+gform edit <form> --forms-dir ./forms
 ```
 
-Resolves `contact` against the override root, then cwd `./forms/`, then library.
+Resolves `<form>` against the override root, then cwd `./forms/`, then library.
 
 ## gotchas
 
-- `--print` is useful in scripts: `path=$(gform edit contact --print)`.
+- `--print` is useful in scripts: `path=$(gform edit <form> --print)`.
 - `--ask` only writes on **Save** (or save-before-editor) — Quit can discard.
-- After editing, `gform verify contact` before a headed demo run.
+- After editing, `gform verify <form>` before a headed demo run.
 - Form starters (`headed` / `repeat`) lose to CLI/policy — details in [schema](../schema.md).
 
 ## related

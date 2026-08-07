@@ -28,8 +28,8 @@ export XDG_DATA_HOME=/custom/xdg   # → $XDG_DATA_HOME/gform
 
 ## Form lookup
 
-1. Explicit path: `gform run ./forms/foo.yaml`
-2. Name lookup (`gform run foo`), search order (dirs that **exist**):
+1. Explicit path: `gform run ./forms/<form>.yaml`
+2. Name lookup (`gform run <form>`), search order (dirs that **exist**):
    - `--forms-dir <dir>` / `-fd`
    - `GFORM_FORMS_DIR`
    - `./forms/` (cwd) — skipped if missing
@@ -38,8 +38,8 @@ export XDG_DATA_HOME=/custom/xdg   # → $XDG_DATA_HOME/gform
 ## Scaffold
 
 ```bash
-gform init 'https://docs.google.com/forms/d/e/…/viewform' -n contact
-gform init 'https://…/viewform' -n contact --cwd --force
+gform init 'https://docs.google.com/forms/d/e/…/viewform' -n <form>
+gform init 'https://…/viewform' -n <form> --cwd --force
 ```
 
 Writes `$GFORM_HOME/forms/<name>.yaml` by default (and `./forms/` with `--cwd`). Review placeholders before submit.
@@ -56,13 +56,13 @@ Real forms belong in `$GFORM_HOME/forms/` (or optional cwd `./forms/`).
 ## Library commands
 
 ```bash
-gform add ./forms/_template.yaml --save-as contact
-gform rename contact contact-info
-gform edit contact --ask
-gform verify contact
+gform add ./forms/_template.yaml --save-as <name>
+gform rename <form> <new-name>
+gform edit <form> --ask
+gform verify <form>
 gform verify                 # all in global library
-gform delete contact         # preview, then y/N (default N)
-gform delete contact --yes   # skip prompt (required non-TTY / CI)
+gform delete <form>         # preview, then y/N (default N)
+gform delete <form> --yes   # skip prompt (required non-TTY / CI)
 gform delete all --yes
 ```
 

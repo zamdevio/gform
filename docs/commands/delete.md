@@ -8,9 +8,9 @@ For **one past run/batch artifact** (+ its history rows), use [`run delete`](./r
 
 ```bash
 gform delete                       # TTY: pick a form
-gform delete contact
-gform rm contact                      # alias
-gform delete contact --yes            # skip confirm
+gform delete <form>
+gform rm <form>                      # alias
+gform delete <form> --yes            # skip confirm
 ```
 
 Shows a preview (name, steps, path), then confirms on TTY. `--yes` / `-y` required for non-TTY.
@@ -38,7 +38,7 @@ Removes that artifact dir, refreshes the artifact index cache, and drops matchin
 
 | command | removes |
 |---|---|
-| `gform delete contact` | one library form YAML |
+| `gform delete <form>` | one library form YAML |
 | `gform delete all` | all library form YAMLs |
 | `gform run delete <id>` | one run/batch artifact + its history rows |
 | `gform clean artifacts` | all (or age-filtered) run output dirs |
@@ -49,9 +49,9 @@ Deleting a form does not delete its past run artifacts — use `run delete` or `
 
 ## gotchas
 
-- Name accepts `contact` or `contact.yaml` — resolves library basename.
+- Name accepts `<form>` or `<form>.yaml` — resolves library basename.
 - Aborted form delete prints: "Use `gform clean` for artifacts/history/auth."
-- Project-local `./forms/foo.yaml` is never deleted by this command — remove manually or use your file manager.
+- Project-local `./forms/<form>.yaml` is never deleted by this command — remove manually or use your file manager.
 - History rows for deleted forms remain in `history.jsonl` until `gform clean history` (or `run delete` for a specific artifact).
 - Top-level `gform rm` is form delete; `gform run rm` is artifact delete.
 

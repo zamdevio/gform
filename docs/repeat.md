@@ -7,9 +7,9 @@ Related: [schema](./schema.md) · [policies](./policies.md) · [commands/run](./
 ## Inspect first
 
 ```bash
-gform inspect contact
+gform inspect <form>
 gform insp 'https://docs.google.com/forms/d/e/…/viewform'
-gform inspect contact --json
+gform inspect <form> --json
 ```
 
 Know login / captcha / file-upload / closed flags before you scale concurrency. Details: [inspect-verify](./inspect-verify.md).
@@ -17,9 +17,9 @@ Know login / captcha / file-upload / closed flags before you scale concurrency. 
 ## Repeat and concurrency
 
 ```bash
-gform run contact --repeat 5 --delay 2s
-gform run contact -r 10 -C 3 --skip-duplicates
-gform run contact --policy load
+gform run <form> --repeat 5 --delay 2s
+gform run <form> -r 10 -C 3 --skip-duplicates
+gform run <form> --policy load
 ```
 
 | Flag | Role |
@@ -35,8 +35,8 @@ gform run contact --policy load
 Successful payloads append to `$GFORM_HOME/history.jsonl`.
 
 ```bash
-gform run contact --once
-gform run contact --repeat 5 --skip-duplicates
+gform run <form> --once
+gform run <form> --repeat 5 --skip-duplicates
 ```
 
 | Mechanism | Behavior |
@@ -78,8 +78,8 @@ Checkbox uses `pools:` (one pool per value slot). File steps can use `pool:` (lo
 | `zip` | Shared index across equal-length pools (persona rows) |
 
 ```bash
-gform run contact --repeat 10 --variant-mode random --skip-duplicates
-gform run contact -r 3 -vm zip
+gform run <form> --repeat 10 --variant-mode random --skip-duplicates
+gform run <form> -r 3 -vm zip
 ```
 
 Or in YAML:
@@ -89,7 +89,7 @@ options:
   variantMode: zip
 ```
 
-`zip` with unequal pool lengths fails verify / load / run. Preview personas with `gform show contact`.
+`zip` with unequal pool lengths fails verify / load / run. Preview personas with `gform show <form>`.
 
 ## Cancellation
 

@@ -98,7 +98,7 @@ Illustrative (not a committed format — logger architecture decides):
 ```text
 [notice] browser · headless · Playwright Chromium ×5 workers
 [notice] content · drive cache hit · report.pptx ×5
-[progress] document · 12/20 · ✓10 ✗1 ⊘1 · 5 workers
+[progress] <form> · 12/20 · ✓10 ✗1 ⊘1 · 5 workers
 ```
 
 ---

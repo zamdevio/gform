@@ -5,12 +5,12 @@ Print the resolved form config the engine would run — options, unique, pools, 
 ## basic usage
 
 ```bash
-gform show contact
-gform show ./forms/contact.yaml
+gform show <form>
+gform show ./forms/<form>.yaml
 gform show                 # TTY: pick from resolvable forms
-gform sh contact           # alias
-gform show contact -j      # JSON (+ global -j)
-gform show contact -T 20   # more pool / persona rows
+gform sh <form>           # alias
+gform show <form> -j      # JSON (+ global -j)
+gform show <form> -T 20   # more pool / persona rows
 ```
 
 On a TTY, omitting the form opens a picker over the same search path as `gform list` (title shows the count, e.g. `Select form · 4`). Non-interactive shells must pass the name or path.

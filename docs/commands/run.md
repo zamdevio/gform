@@ -6,7 +6,7 @@ Execute a form against the live Google Form page. This is the main operator comm
 
 ```bash
 gform run <form>
-gform run ./forms/foo.yaml
+gform run ./forms/<form>.yaml
 gform run <form> --policy demo
 gform run <form> --headed
 ```
