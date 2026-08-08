@@ -61,6 +61,52 @@ describe("parseFormModel", () => {
     expect(model.notes.some((n) => /collect-email.*NOT exposed/i.test(n))).toBe(false);
   });
 
+  it("maps section-smoke: all 12 types + checkbox_grid + section descriptions", () => {
+    const html = loadFixture("section-smoke");
+    const model = parseFormModel({
+      html,
+      url: "https://docs.google.com/forms/d/e/section-smoke/viewform",
+    });
+    const view = inspectionFromModel(model);
+
+    expect(view.title).toBe("Section Smoke Test");
+    expect(view.pageCount).toBe(4);
+    expect(view.sectionCount).toBe(4);
+
+    expect(view.typeCounts.short_text).toBe(1);
+    expect(view.typeCounts.paragraph).toBe(1);
+    expect(view.typeCounts.multiple_choice).toBe(1);
+    expect(view.typeCounts.checkboxes).toBe(1);
+    expect(view.typeCounts.dropdown).toBe(1);
+    expect(view.typeCounts.file_upload).toBe(1);
+    expect(view.typeCounts.linear_scale).toBe(1);
+    expect(view.typeCounts.rating).toBe(1);
+    expect(view.typeCounts.grid).toBe(1);
+    expect(view.typeCounts.checkbox_grid).toBe(1);
+    expect(view.typeCounts.date).toBe(1);
+    expect(view.typeCounts.time).toBe(1);
+
+    const sections = view.questions.filter((q) => q.type === "section");
+    expect(sections.map((s) => s.title)).toEqual([
+      "Section 2",
+      "Section 3",
+      "Section 4",
+    ]);
+    expect(sections.map((s) => s.description)).toEqual([
+      "Section 2 Description",
+      "Section 3 Description",
+      "Section 4 Description",
+    ]);
+
+    const tick = view.questions.find((q) => q.type === "checkbox_grid");
+    expect(tick?.title.trim()).toBe("Question 10");
+    expect(tick?.rows).toHaveLength(3);
+    expect(tick?.rows.every((r) => r.options.length >= 1)).toBe(true);
+
+    const mcGrid = view.questions.find((q) => q.type === "grid");
+    expect(mcGrid?.title.trim()).toBe("Question 9");
+  });
+
   it("reads collect-email mode from FB form[10][6]", () => {
     const feedback = parseFbPublicLoadData(loadFixture("feedback"));
     const register = parseFbPublicLoadData(loadFixture("register"));

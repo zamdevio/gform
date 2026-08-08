@@ -1,6 +1,6 @@
 # Phase: Parse follow-ons (inspect UX + remaining chrome)
 
-> **Status:** **W1 landed** (section inspect UX). Open: W2 checkbox-grid / duration fixtures (need live FB capture); W3 image/video chrome after discussion (default **C→A**). Parallel to policy follow-ons — does not block zip/variant smokes.
+> **Status:** **W1 landed**; **W2 checkbox_grid landing** (section-smoke fixture). Open: duration live fixture; W3 image/video chrome after discussion (default **C→A**). Parallel to [`files.md`](files.md).
 
 **Goal:** Inspect and init tell the truth about form *structure* (pages / chrome) as clearly as they do about answerable widgets. Unknown or non-fillable media degrade gracefully; we never invent fill for widgets we cannot answer.
 
@@ -32,7 +32,7 @@ Operator opens a multi-page UCSI-style form → `gform inspect` shows **page bre
 
 | Item | Today | Target |
 |------|-------|--------|
-| Tick box grid | often `unknown_N` until fixture | named type + per-row checkbox init/fill |
+| Tick box grid | type 7 + multi flag → `checkbox_grid` (W2 landing, section-smoke) | named + per-row checkbox init/fill |
 | Duration (time subtype) | conservative heuristic | live fixture → stable `time.subtype=duration` |
 
 ### G3 — Branch-aware `next` (optional)
@@ -83,8 +83,8 @@ Until answered: unknown codes keep degrading; no mid-batch crash.
 
 ### W2 — Checkbox grid + duration
 
-1. Name + parse rows; init/fill per shipped grid pattern.
-2. Duration subtype tests from live fixture.
+1. **Checkbox grid (landing):** type 7 + per-row multi flag → `checkbox_grid`; init/check-sync per-row checkbox; fixture `section-smoke.html` (all 12 dropdown types).
+2. Duration subtype tests from live fixture (still open — no duration field on section-smoke).
 
 ### W3 — Image / video (after open discussion closes)
 

@@ -46,6 +46,7 @@ function q(
     required: null,
     options: [],
     answerable: true,
+    description: null,
     rows: [],
     branches: {},
     subtype: null,

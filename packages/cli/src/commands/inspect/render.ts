@@ -44,6 +44,7 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
 
   listing.meta({
     title: inspection.title ?? "(unknown)",
+    description: inspection.description || undefined,
     formId: inspection.formId ?? "(unknown)",
     url: linkUrl(inspection.url),
     questions: String(inspection.questionCount),
@@ -190,16 +191,19 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
         listing.bullet(
           `${style.magenta(`[section ${page}/${inspection.pageCount}]`)} ${style.bold(q.title)}`,
         );
+        if (q.description) listing.detail(style.dim(q.description));
         continue;
       }
       if (q.type === "title") {
         listing.bullet(`${style.dim("[title]")} ${style.bold(q.title)}`);
+        if (q.description) listing.detail(style.dim(q.description));
         continue;
       }
       const req = q.required ? style.warn("required") : style.dim("optional");
       listing.bullet(
         `${style.accent(q.type)} ${style.dim("·")} ${req} ${style.dim("·")} ${style.white(q.title)}`,
       );
+      if (q.description) listing.detail(style.dim(q.description));
       if (q.options.length) {
         listing.detail(q.options.join(` ${style.dim("·")} `));
       }

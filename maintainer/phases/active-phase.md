@@ -42,10 +42,12 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Platform P0–P1** — `resolveGformHome` native defaults (macOS Application Support / Windows LOCALAPPDATA; WSL Linux-side); unit tests; docs/platform + systems paths — companion to refactor Wave E–F
 - **Prefer-ask PA0–PA1** — `-pa` / `--prefer-ask` on run (headed + TTY); `-H` short for `--headed`; file rematch + login-wall + headed-GUI fallback; headless `-pa`/`-ko` warn+ignore; non-TTY/CI/json/silent refuse up front — map [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)
 - **Debug D0–D1** — global `-d` → core emit; quiet auto-decide; live `└──` breadcrumbs; step/browser/wall debug; `DBG` in `run.log` (no separate `debug.log`) — map [`../systems/core/debug.md`](../systems/core/debug.md)
+- **Parse W1** — section page framing (`pageCount` / `[section i/n]` / implicit page 1)
+- **Parse W2 (checkbox_grid) + [`files.md`](files.md)** — section-smoke fixture (all 12 types); form/section descriptions; `gform files` + `files:<name>`; equal pools on section smoke
 
 ## Next (ordered)
 
-1. **[`parse.md`](parse.md)** — follow-ons: **W1 landed** (section UX); next W2 checkbox-grid / duration fixtures when we have FB captures; W3 img/video (C→A).
+1. **[`parse.md`](parse.md)** — duration live fixture (still open); W3 img/video (C→A)
 2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 3. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
 4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F

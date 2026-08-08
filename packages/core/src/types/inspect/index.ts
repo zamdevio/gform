@@ -15,6 +15,8 @@ export type InspectFieldRow = {
 export type InspectQuestion = {
   id: number | null;
   title: string;
+  /** Help text under the title (sections, titles, questions). */
+  description: string | null;
   type: string;
   typeCode: number;
   entryId: number | null;

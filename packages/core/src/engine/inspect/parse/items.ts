@@ -18,6 +18,32 @@ function questionTypeName(typeCode: number): string {
   );
 }
 
+/**
+ * Type 7 is MC grid by default; each field ending in `[1]` means tick-box grid.
+ */
+function resolveGridType(typeCode: number, fields: unknown): string {
+  const base = questionTypeName(typeCode);
+  if (typeCode !== 7 || !Array.isArray(fields) || fields.length === 0) {
+    return base;
+  }
+  let sawMulti = false;
+  let sawSingle = false;
+  for (const raw of fields) {
+    if (!Array.isArray(raw) || raw.length === 0) continue;
+    const last = raw[raw.length - 1];
+    if (Array.isArray(last) && last[0] === 1) sawMulti = true;
+    else if (Array.isArray(last) && last[0] === 0) sawSingle = true;
+  }
+  if (sawMulti && !sawSingle) return "checkbox_grid";
+  return "grid";
+}
+
+function readItemDescription(item: unknown[]): string | null {
+  if (typeof item[2] !== "string") return null;
+  const text = stripHtml(item[2]).trim();
+  return text || null;
+}
+
 /** Unknown codes stay answerable so init/fill can degrade instead of mid-run crash. */
 function itemAnswerable(type: string): boolean {
   if (FORM_NON_ANSWERABLE_TYPES.has(type)) return false;
@@ -265,12 +291,13 @@ export function parseFormItems(data: unknown[]): {
     if (!Array.isArray(item) || item.length < 4) continue;
     const id = typeof item[0] === "number" ? item[0] : null;
     const title = typeof item[1] === "string" ? stripHtml(item[1]) : "";
+    const description = readItemDescription(item as unknown[]);
     const typeCode = typeof item[3] === "number" ? item[3] : -1;
-    const type = questionTypeName(typeCode);
+    const fields = item[4];
+    const type = resolveGridType(typeCode, fields);
     if (type.startsWith("unknown_")) unknown.add(typeCode);
 
     const rows: InspectFieldRow[] = [];
-    const fields = item[4];
     if (Array.isArray(fields)) {
       for (const raw of fields) {
         if (!Array.isArray(raw)) continue;
@@ -287,6 +314,7 @@ export function parseFormItems(data: unknown[]): {
     items.push({
       id,
       title,
+      description,
       type,
       typeCode,
       entryId: primary?.entryId ?? null,

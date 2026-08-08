@@ -8,6 +8,10 @@ export const FORM_QUESTION_TYPES = {
   5: "linear_scale",
   /** Title & description block — not answerable. */
   6: "title",
+  /**
+   * Multiple-choice grid (one radio per row).
+   * Tick-box grid is the same type code with a per-field flag → `checkbox_grid`.
+   */
   7: "grid",
   8: "section",
   9: "date",
@@ -16,6 +20,12 @@ export const FORM_QUESTION_TYPES = {
   /** Star / emoji rating (1–N). */
   18: "rating",
 } as const satisfies Record<number, string>;
+
+/**
+ * Derived name (not a distinct FB type code): type 7 + multi-select flag on each row.
+ * Listed here so docs / typeCounts stay honest.
+ */
+export const FORM_DERIVED_TYPES = ["checkbox_grid"] as const;
 
 /** Types that are chrome / page structure, not fillable answers. */
 export const FORM_NON_ANSWERABLE_TYPES = new Set<string>([

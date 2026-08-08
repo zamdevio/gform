@@ -93,15 +93,17 @@ Constants (`QUESTION_TYPE_IDS`, collect-email mode enums) → `shared/constants/
 | 4 | `checkboxes` | yes | `checkbox` | checkbox |
 | 5 | `linear_scale` | yes | `radio` + pool | radio / scale |
 | 6 | `title` | **no** | comment only | skip |
-| 7 | `grid` (MC grid) | yes / row | one step per row (or later `grid`) | per-row radio |
+| 7 | `grid` (MC grid) | yes / row | one step per row | per-row radio |
+| 7† | `checkbox_grid` | yes / row | one checkbox step per row | per-row checkbox |
 | 8 | `section` | page break | `next` between pages | next |
 | 9 | `date` | yes | `date` or text+note | date wave |
 | 10 | `time` (+ duration subtype) | yes | `time` / detect duration | time wave |
 | 13 | `file_upload` | soft-wall | skip + pause tip | pause / optional `file` |
 | 18 | `rating` | yes | `radio` + pool | radio / star |
-| ? | `checkbox_grid` | yes / row | per-row checkbox | after fixture |
 | ? | image / video chrome | no | skip | skip |
 | other | `unknown_N` | maybe | text or skip + note | degrade; never crash |
+
+† Same FB type code as MC grid; multi-select flag on each field → derived name `checkbox_grid`.
 
 `questionCount` / inspect “Questions” list: **answerable + section markers** as today; **exclude** pure `title` / media chrome from fillable counts (still list them clearly, e.g. `[title]`).
 

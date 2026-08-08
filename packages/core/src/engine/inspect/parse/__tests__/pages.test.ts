@@ -20,6 +20,7 @@ function q(
     required: false,
     options: [],
     answerable: type !== "section" && type !== "title",
+    description: null,
     rows: [],
     branches: {},
     subtype: null,

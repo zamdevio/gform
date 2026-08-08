@@ -78,7 +78,9 @@ export function renderFormView(
         );
       } else {
         logger.warn(
-          `Unequal pool lengths under variantMode=${config.options.variantMode} — rows can desync across repeats`,
+          `Unequal pool lengths under variantMode=${config.options.variantMode} (${poolRows
+            .map((r) => `${r.label}=${r.length}`)
+            .join(", ")}) — rows can desync across repeats. Tip: use equal lengths, or variantMode: zip for persona rows.`,
         );
       }
     } else if (config.options.variantMode === "zip") {

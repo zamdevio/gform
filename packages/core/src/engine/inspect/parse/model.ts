@@ -5,6 +5,7 @@ import {
   applyFileUploadHint,
   extractFileUploadHints,
 } from "./file-hint.js";
+import { formPageCount } from "./pages.js";
 
 /**
  * Shared Google Forms parse pipe — HTML + FB_PUBLIC_LOAD_DATA_ → FormModel.
@@ -26,7 +27,10 @@ export function parseFormModel(input: ParseFormModelInput): FormModel {
     formId = typeof data[14] === "string" ? data[14] : null;
     title = typeof data[3] === "string" ? data[3] : null;
     if (Array.isArray(data[1])) {
-      if (typeof data[1][0] === "string") description = stripHtml(data[1][0]);
+      if (typeof data[1][0] === "string") {
+        const d = stripHtml(data[1][0]).trim();
+        description = d || null;
+      }
       if (typeof data[1][8] === "string") title = data[1][8];
     }
     const parsed = parseFormItems(data);
@@ -76,7 +80,9 @@ export function parseFormModel(input: ParseFormModelInput): FormModel {
       }
     } else {
       notes.push(
-        "File accept / size limits need a hydrated page (gform inspect --auth). Static FB often omits them — verify --check widens only when live hints exist.",
+        formPageCount(items) > 1
+          ? "File accept / size limits often missing on multi-page forms until the file page is hydrated — set accept/maxBytes in YAML, or sync: gform verify <form> --check -A"
+          : "File accept / size limits need a hydrated page (gform inspect --auth). Static FB often omits them — sync with gform verify <form> --check -A when live hints exist.",
       );
     }
   }

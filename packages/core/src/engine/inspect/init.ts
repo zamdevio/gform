@@ -98,12 +98,16 @@ export function stepsFromInspection(inspection: FormInspection): string[] {
       if (pendingSection) emitNext();
       pendingSection = true;
       lines.push(`  # --- ${q.title || "Section"} ---`);
+      if (q.description) {
+        lines.push(`  # ${q.description}`);
+      }
       continue;
     }
 
     if (q.type === "title" || q.answerable === false) {
       if (q.type === "title") {
         lines.push(`  # [title] ${q.title || "(untitled)"}`);
+        if (q.description) lines.push(`  # ${q.description}`);
       }
       continue;
     }
@@ -113,7 +117,9 @@ export function stepsFromInspection(inspection: FormInspection): string[] {
       lines.push(`    question: ${yamlQuote(q.title)}`);
       lines.push(`    # Auto-upload (omit source for headed assist-only):`);
       lines.push(`    # source:`);
-      lines.push(`    #   type: local            # path: ./file.pdf`);
+      lines.push(
+        `    #   type: local            # path: files:<name>  OR  ./path/to/<file>`,
+      );
       lines.push(`    #   # type: gdrive         # id: <DriveId>  OR  link: https://drive.google.com/file/d/…/view`);
       lines.push(`    #   # type: remote         # url: https://…  (+ optional maxBytes)`);
       if (q.accept.length) {
@@ -134,12 +140,18 @@ export function stepsFromInspection(inspection: FormInspection): string[] {
       continue;
     }
 
-    if (q.type === "grid" && q.rows.length > 0) {
-      lines.push(`  # grid: ${yamlQuote(q.title)} (${q.rows.length} rows)`);
+    if ((q.type === "grid" || q.type === "checkbox_grid") && q.rows.length > 0) {
+      lines.push(
+        `  # ${q.type}: ${yamlQuote(q.title)} (${q.rows.length} rows)`,
+      );
       for (const [i, row] of q.rows.entries()) {
         const label = row.label?.trim() || `Row ${i + 1}`;
         const question = `${q.title} — ${label}`;
-        emitRadioLike(lines, question, row.options);
+        if (q.type === "checkbox_grid") {
+          emitCheckbox(lines, question, row.options.length ? row.options : q.options);
+        } else {
+          emitRadioLike(lines, question, row.options.length ? row.options : q.options);
+        }
       }
       continue;
     }
@@ -199,6 +211,9 @@ export function renderFormYaml(opts: {
   const body = [
     `name: ${opts.name}`,
     `url: ${opts.url.split("?")[0]}`,
+    ...(opts.inspection.description
+      ? [`description: ${yamlQuote(opts.inspection.description)}`]
+      : []),
     ``,
     `options:`,
     `  headed: false`,

@@ -43,6 +43,7 @@ function baseQ(
     required: false,
     options: [],
     answerable: true,
+    description: null,
     rows: [],
     branches: {},
     subtype: null,
@@ -55,6 +56,38 @@ function baseQ(
 }
 
 describe("stepsFromInspection (F1)", () => {
+  it("scaffolds checkbox_grid as per-row checkbox", () => {
+    const yaml = stepsFromInspection(
+      inspectionOf(
+        baseQ({
+          type: "checkbox_grid",
+          typeCode: 7,
+          title: "Skills",
+          rows: [
+            {
+              entryId: 1,
+              label: "Row 1",
+              required: true,
+              options: ["A", "B"],
+              branches: {},
+            },
+            {
+              entryId: 2,
+              label: "Row 2",
+              required: false,
+              options: ["A", "B"],
+              branches: {},
+            },
+          ],
+        }),
+      ),
+    ).join("\n");
+    expect(yaml).toContain("action: checkbox");
+    expect(yaml).toContain("Skills — Row 1");
+    expect(yaml).toContain("Skills — Row 2");
+    expect(yaml).not.toMatch(/action: radio[\s\S]*Skills — Row/);
+  });
+
   it("scaffolds dropdown as select with pool", () => {
     const yaml = stepsFromInspection(
       inspectionOf(

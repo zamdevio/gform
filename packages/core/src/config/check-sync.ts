@@ -75,10 +75,17 @@ export function stubStepFromQuestion(q: InspectQuestion): Step | Step[] {
     return step;
   }
 
-  if (q.type === "grid" && q.rows.length > 0) {
+  if ((q.type === "grid" || q.type === "checkbox_grid") && q.rows.length > 0) {
     return q.rows.map((row, i) => {
       const label = row.label?.trim() || `Row ${i + 1}`;
-      const options = row.options.length ? row.options : ["TODO"];
+      const options = row.options.length ? row.options : q.options.length ? q.options : ["TODO"];
+      if (q.type === "checkbox_grid") {
+        return {
+          action: "checkbox" as const,
+          question: `${q.title} — ${label}`,
+          values: [options[0]!],
+        };
+      }
       return {
         action: "radio" as const,
         question: `${q.title} — ${label}`,
@@ -203,7 +210,7 @@ export function diffFormAgainstInspection(
   for (const q of liveAnswerable) {
     const title = normTitle(q.title);
     if (!title) continue;
-    if (q.type === "grid" && q.rows.length > 0) {
+    if ((q.type === "grid" || q.type === "checkbox_grid") && q.rows.length > 0) {
       // Grid expands to row titles; treat as missing if none of the rows exist
       const anyRow = q.rows.some((row, i) => {
         const label = row.label?.trim() || `Row ${i + 1}`;
@@ -240,7 +247,7 @@ export function diffFormAgainstInspection(
     // Heuristic: if any live grid parent matches prefix, skip
     const gridParent = liveAnswerable.find(
       (q) =>
-        q.type === "grid" &&
+        (q.type === "grid" || q.type === "checkbox_grid") &&
         title.startsWith(`${normTitle(q.title)} — `),
     );
     if (gridParent) continue;
