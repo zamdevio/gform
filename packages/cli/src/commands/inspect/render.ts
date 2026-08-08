@@ -1,4 +1,7 @@
-import type { FormInspection } from "@zamdevio/gform-core";
+import {
+  pageNumberByItem,
+  type FormInspection,
+} from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkUrl } from "../../shared/link/index.js";
 import { getCliRunOptions, listPolicyFromRun } from "../../shared/run-options.js";
@@ -43,6 +46,8 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     formId: inspection.formId ?? "(unknown)",
     url: linkUrl(inspection.url),
     questions: String(inspection.questionCount),
+    pages:
+      inspection.pageCount > 0 ? String(inspection.pageCount) : undefined,
     gate: inspection.fetch?.gate
       ? style.accent(inspection.fetch.gate)
       : undefined,
@@ -104,10 +109,24 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
   const typeBits = Object.entries(inspection.typeCounts)
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([t, n]) => `${t}=${n}`);
-  if (typeBits.length) {
+  if (typeBits.length || inspection.pageCount > 0) {
     listing.blank();
     listing.section("Types");
-    listing.bullet(typeBits.join(` ${style.dim("·")} `));
+    if (inspection.pageCount > 0) {
+      const chrome = [
+        `pages=${inspection.pageCount}`,
+        inspection.typeCounts.section != null
+          ? `section=${inspection.typeCounts.section}`
+          : null,
+        inspection.typeCounts.title != null
+          ? `title=${inspection.typeCounts.title}`
+          : null,
+      ].filter(Boolean);
+      listing.bullet(chrome.join(` ${style.dim("·")} `));
+    }
+    if (typeBits.length) {
+      listing.bullet(typeBits.join(` ${style.dim("·")} `));
+    }
   }
 
   if (inspection.notes.length) {
@@ -141,9 +160,17 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     listing.blank();
     listing.section("Questions");
     const slice = applyListPolicy(questions, listPolicyFromRun(run));
-    for (const q of slice.shown) {
+    // Page numbers must match full list indices; map shown items back.
+    const pageOf = pageNumberByItem(questions);
+    const shownSet = new Set(slice.shown);
+    for (let i = 0; i < questions.length; i += 1) {
+      const q = questions[i]!;
+      if (!shownSet.has(q)) continue;
       if (q.type === "section") {
-        listing.bullet(`${style.magenta("[section]")} ${style.bold(q.title)}`);
+        const page = pageOf[i] ?? inspection.pageCount;
+        listing.bullet(
+          `${style.magenta(`[section ${page}/${inspection.pageCount}]`)} ${style.bold(q.title)}`,
+        );
         continue;
       }
       if (q.type === "title") {

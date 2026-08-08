@@ -12,5 +12,7 @@ export {
   parseFormModel,
   inspectionFromModel,
   parseFbPublicLoadData,
+  formPageCount,
+  pageNumberByItem,
 } from "./parse/index.js";
 export { initFormFromUrl, renderFormYaml } from "./init.js";

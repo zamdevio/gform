@@ -94,6 +94,11 @@ export type FormInspection = {
   description: string | null;
   /** Answerable questions only (excludes section + title chrome). */
   questionCount: number;
+  /**
+   * Pages from type-8 section breaks (1 when there are items but no sections;
+   * 0 when empty).
+   */
+  pageCount: number;
   questions: InspectQuestion[];
   typeCounts: Record<string, number>;
   flags: FormRiskFlags;

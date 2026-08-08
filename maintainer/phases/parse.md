@@ -1,6 +1,6 @@
 # Phase: Parse follow-ons (inspect UX + remaining chrome)
 
-> **Status:** **Open** — F0–F3 landed in [`../shipped/core/parse.md`](../shipped/core/parse.md). This phase owns the leftover gaps: section presentation, checkbox-grid / duration fixtures, and an **open discussion** on image / video chrome. Parallel to [`policy.md`](policy.md) P3 — does not block zip/variant smokes.
+> **Status:** **W1 landed** (section inspect UX). Open: W2 checkbox-grid / duration fixtures (need live FB capture); W3 image/video chrome after discussion (default **C→A**). Parallel to policy follow-ons — does not block zip/variant smokes.
 
 **Goal:** Inspect and init tell the truth about form *structure* (pages / chrome) as clearly as they do about answerable widgets. Unknown or non-fillable media degrade gracefully; we never invent fill for widgets we cannot answer.
 
@@ -25,6 +25,8 @@ Operator opens a multi-page UCSI-style form → `gform inspect` shows **page bre
 | Types strip counts titles | Should surface `section=` / `title=` clearly; optional “pages” summary |
 
 **Done when:** multi-section live form shows page structure at a glance; docs explain title chrome vs section page-break.
+
+**W1 landing:** `FormInspection.pageCount` + `pageNumberByItem` / `formPageCount`. Inspect Types shows `pages=N · section=… · title=…`; question list uses `[section i/n]`. Docs: title (6) vs section (8).
 
 ### G2 — Checkbox grid + duration fixtures
 

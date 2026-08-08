@@ -31,6 +31,7 @@ describe("parseFormModel", () => {
     expect(view.typeCounts.rating).toBe(7);
     expect(view.typeCounts.unknown_18).toBeUndefined();
     expect(view.typeCounts.section).toBe(5);
+    expect(view.pageCount).toBe(5);
     expect(
       view.questions.filter((q) => q.type === "rating").every((q) => q.options.length === 5),
     ).toBe(true);

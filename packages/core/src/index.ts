@@ -216,6 +216,8 @@ export {
   parseFormModel,
   inspectionFromModel,
   parseFbPublicLoadData,
+  formPageCount,
+  pageNumberByItem,
   assertGoogleFormsUrl,
   classifyFormFetch,
   gateErrorMessage,

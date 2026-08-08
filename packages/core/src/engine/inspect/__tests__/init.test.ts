@@ -23,6 +23,7 @@ function inspectionOf(...questions: InspectQuestion[]): FormInspection {
     title: "t",
     description: null,
     questionCount: questions.filter((q) => q.answerable).length,
+    pageCount: questions.filter((q) => q.type === "section").length || (questions.length ? 1 : 0),
     questions,
     typeCounts: {},
     flags: emptyFlags(),

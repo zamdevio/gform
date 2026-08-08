@@ -6,7 +6,7 @@ import type {
   FormInspection,
   InspectFormOpts,
 } from "../../types/inspect/index.js";
-import { inspectionFromModel, parseFormModel } from "./parse/index.js";
+import { inspectionFromModel, parseFormModel, pageNumberByItem } from "./parse/index.js";
 import { fetchFormHtml } from "./fetch.js";
 import { classifyFormFetch } from "./classify.js";
 
@@ -178,6 +178,17 @@ export function formatInspection(inspection: FormInspection): string {
   lines.push(`Form ID: ${inspection.formId ?? "(unknown)"}`);
   lines.push(`Title: ${inspection.title ?? "(unknown)"}`);
   lines.push(`Questions (answerable): ${inspection.questionCount}`);
+  if (inspection.pageCount > 0) {
+    lines.push(
+      `Pages: ${inspection.pageCount}` +
+        (inspection.typeCounts.section
+          ? ` (section=${inspection.typeCounts.section})`
+          : "") +
+        (inspection.typeCounts.title
+          ? ` · title=${inspection.typeCounts.title}`
+          : ""),
+    );
+  }
   if (inspection.fetch) {
     lines.push(`Fetch gate: ${inspection.fetch.gate}`);
     lines.push(`Fetch auth: ${inspection.fetch.usedAuth ? "yes" : "no"}`);
@@ -202,9 +213,14 @@ export function formatInspection(inspection: FormInspection): string {
     for (const note of inspection.notes) lines.push(`  - ${note}`);
   }
   lines.push("Questions:");
-  for (const q of inspection.questions) {
+  const pageOf = pageNumbersForInspection(inspection);
+  for (let i = 0; i < inspection.questions.length; i += 1) {
+    const q = inspection.questions[i]!;
     if (q.type === "section") {
-      lines.push(`  [section] ${q.title}`);
+      const page = pageOf[i] ?? 0;
+      lines.push(
+        `  [section ${page}/${inspection.pageCount}] ${q.title}`,
+      );
       continue;
     }
     if (q.type === "title") {
@@ -216,4 +232,8 @@ export function formatInspection(inspection: FormInspection): string {
     lines.push(`  - (${q.type}, ${req}) ${q.title}${opts}`);
   }
   return lines.join("\n");
+}
+
+function pageNumbersForInspection(inspection: FormInspection): number[] {
+  return pageNumberByItem(inspection.questions);
 }

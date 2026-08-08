@@ -38,7 +38,16 @@ The output includes a **Flags** section:
 | `collectEmail` | owner collects respondent email (`data-email-from-recipient-required` + FB mode) |
 | `invisibleCaptcha` | invisible captcha attribute on submit |
 
-Also shows question count (**answerable** only — excludes section / title chrome), types breakdown (includes `rating`, `title`, …), and a question list (respects global `-T` / `-F` list limits). Title blocks render as `[title]`.
+Also shows question count (**answerable** only — excludes section / title chrome), a **pages** count from type-8 section breaks, types breakdown (includes `rating`, `section`, `title`, …), and a question list (respects global `-T` / `-F` list limits).
+
+### Title vs section
+
+| Chrome | FB type | Inspect | Meaning |
+|--------|---------|---------|---------|
+| **Section** | `8` | `[section i/n] …` | Page break — starts page *i* of *n* |
+| **Title** | `6` | `[title] …` | Title & description block on the current page (not a page break) |
+
+Init still inserts `next` between sections; titles become YAML comments only.
 
 `gform run` inspects first (unless `--skip-inspect`), then probes the live page after open. Hard walls abort; soft walls may assist. Collect-email without `--auth` warns; `--strict` hard-fails. See [limitations.md](../limitations.md).
 

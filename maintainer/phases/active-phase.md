@@ -45,7 +45,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 
 ## Next (ordered)
 
-1. **[`parse.md`](parse.md)** — section inspect UX, checkbox-grid / duration fixtures, open img/video chrome discussion — parallel OK.
+1. **[`parse.md`](parse.md)** — follow-ons: **W1 landed** (section UX); next W2 checkbox-grid / duration fixtures when we have FB captures; W3 img/video (C→A).
 2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
 3. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
 4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F

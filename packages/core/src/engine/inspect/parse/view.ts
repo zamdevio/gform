@@ -1,4 +1,5 @@
 import type { FormInspection, FormModel } from "../../../types/inspect/index.js";
+import { formPageCount } from "./pages.js";
 
 /** Host-facing inspect view derived from the shared FormModel. */
 export function inspectionFromModel(model: FormModel): FormInspection {
@@ -13,6 +14,7 @@ export function inspectionFromModel(model: FormModel): FormInspection {
     title: model.title,
     description: model.description,
     questionCount: model.items.filter((q) => q.answerable).length,
+    pageCount: formPageCount(model.items),
     questions: model.items,
     typeCounts,
     flags: model.flags,
