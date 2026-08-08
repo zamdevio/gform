@@ -194,8 +194,8 @@ Runtime / product:
 
 ### Follow-ons → [`../../phases/parse.md`](../../phases/parse.md)
 
-- Section inspect UX (detect exists; nesting / page framing open)
-- Live checkbox-grid + duration fixtures → name + init/fill
+- Section inspect UX — **W1 landed** (`pageCount`, `[section i/n]`)
+- Live checkbox-grid + duration fixtures → name + init/fill (W2 — need FB capture)
 - Image / video chrome — **open discussion** in phases/parse.md (default: name as non-answerable later)
 - Branch-aware `next` automation (optional)
 - Dedicated `date` / `time` YAML actions if text remains fragile
