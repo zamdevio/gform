@@ -420,22 +420,39 @@ async function selectDropdown(page: Page, question: string, value: string): Prom
  * with no inputs) — works headed and headless, no human wait.
  */
 async function pageHasAnswerControls(page: Page): Promise<boolean> {
+  // Keep in sync with fillable widgets — missing a type lets chrome-only
+  // auto-next skip a real answer page (date/time/file-only sections).
   const n = await page
     .locator(
       [
         'input[type="text"]',
         'input[type="email"]',
+        'input[type="number"]',
+        'input[type="tel"]',
+        'input[type="url"]',
+        'input[type="date"]',
+        'input[type="time"]',
+        'input[type="file"]',
         "textarea",
         '[role="radio"]',
         '[role="checkbox"]',
         '[role="listbox"]',
         '[role="combobox"]',
+        '[role="spinbutton"]',
         '[data-value][role="option"]',
+        '[aria-label="Add File"], [aria-label="Add file"]',
+        '[role="list"][aria-label="Selected files"]',
       ].join(", "),
     )
     .count()
     .catch(() => 0);
-  return n > 0;
+  if (n > 0) return true;
+  // Upload chrome sometimes exposes only a button label
+  const uploadBtn = await page
+    .getByRole("button", { name: /^add file$/i })
+    .count()
+    .catch(() => 0);
+  return uploadBtn > 0;
 }
 
 async function tryChromeOnlyNext(
@@ -483,13 +500,20 @@ async function pageQuestionMarker(page: Page): Promise<string> {
 }
 
 async function formsRequiredErrors(page: Page): Promise<string[]> {
-  const nodes = page.getByText(/this is a required question/i);
+  // English primary; a few common locales so failed-Next detection is not EN-only.
+  const nodes = page.getByText(
+    /this is a required question|esta pregunta es obligatoria|cette question est obligatoire|diese frage ist erforderlich|esta pergunta é obrigat[oó]ria/i,
+  );
   const n = await nodes.count().catch(() => 0);
   const out: string[] = [];
   for (let i = 0; i < n; i += 1) {
     const t = (await nodes.nth(i).innerText().catch(() => "")).trim();
     if (t) out.push(t);
   }
+  if (out.length) return out;
+  // Fallback: Forms often marks invalid controls with aria-invalid
+  const invalid = await page.locator('[aria-invalid="true"]').count().catch(() => 0);
+  if (invalid > 0) return [`${invalid} invalid field(s) on page`];
   return out;
 }
 

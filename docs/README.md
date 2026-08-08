@@ -27,6 +27,7 @@ Canonical user docs for **gform** (synced into `apps/docs` → [thegform.pages.d
 | [browsers.md](./browsers.md) | Discovery / setup / default |
 | [doctor.md](./doctor.md) | Host health |
 | [limitations.md](./limitations.md) | Soft vs hard walls, honesty |
+| [edge-cases/](./edge-cases/) | Solved vs unsolved fill/run edge cases |
 | [roadmap.md](./roadmap.md) | Reliability phases (planned) |
 | [architecture.md](./architecture.md) | Core / CLI / SDK |
 | [agents.md](./agents.md) | Coding-agent playbook |

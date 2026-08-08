@@ -40,6 +40,15 @@ export const sidebar: DefaultTheme.Config['sidebar'] = {
       text: 'Debug',
       items: [
         { text: 'Artifacts', link: '/artifacts' },
+        {
+          text: 'Edge cases',
+          collapsed: false,
+          items: [
+            { text: 'Overview', link: '/edge-cases/' },
+            { text: 'Solved', link: '/edge-cases/solved' },
+            { text: 'Unsolved', link: '/edge-cases/unsolved' },
+          ],
+        },
         { text: 'Limitations', link: '/limitations' },
         { text: 'Roadmap', link: '/roadmap' },
         { text: 'Architecture', link: '/architecture' },

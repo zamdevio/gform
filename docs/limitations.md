@@ -2,7 +2,7 @@
 
 Honest boundaries: what Google Forms can block, what gform will not fake, and how to recover.
 
-Related: [file uploads](./file-uploads.md) · [artifacts](./artifacts.md) · [roadmap](./roadmap.md) · [concepts](./concepts.md)
+Related: [edge cases](./edge-cases/) · [file uploads](./file-uploads.md) · [artifacts](./artifacts.md) · [roadmap](./roadmap.md) · [concepts](./concepts.md)
 
 ## Reliability model
 
