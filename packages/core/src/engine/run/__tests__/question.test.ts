@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { splitQuestionTitle } from "../question.js";
+import {
+  normalizeDateValue,
+  parseClockValue,
+  splitQuestionTitle,
+} from "../question.js";
 
 describe("splitQuestionTitle", () => {
   it("splits init-style grid titles", () => {
@@ -21,5 +25,27 @@ describe("splitQuestionTitle", () => {
       heading: " — only",
       rowHint: null,
     });
+  });
+});
+
+describe("parseClockValue", () => {
+  it("parses HH:MM", () => {
+    expect(parseClockValue("09:30")).toEqual({ hour: "09", minute: "30" });
+    expect(parseClockValue("9:05")).toEqual({ hour: "09", minute: "05" });
+  });
+
+  it("rejects junk", () => {
+    expect(parseClockValue("not-a-time")).toBeNull();
+    expect(parseClockValue("25:00")).toBeNull();
+  });
+});
+
+describe("normalizeDateValue", () => {
+  it("maps ISO to en-US MM/DD/YYYY", () => {
+    expect(normalizeDateValue("2026-01-15", "en-US")).toBe("01/15/2026");
+  });
+
+  it("leaves already-local dates alone", () => {
+    expect(normalizeDateValue("01/15/2026", "en-US")).toBe("01/15/2026");
   });
 });

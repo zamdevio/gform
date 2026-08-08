@@ -18,7 +18,7 @@ import {
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
 import { preferAskChoice, preferAskText } from "./prefer-ask.js";
-import { escapeRegex, splitQuestionTitle } from "./question.js";
+import { escapeRegex, normalizeDateValue, parseClockValue, splitQuestionTitle } from "./question.js";
 import {
   persistArtifactContent,
   fileStepHasSource,
@@ -205,37 +205,10 @@ async function selectCheckboxes(
   }
 }
 
-async function fillText(page: Page, question: string, value: string): Promise<void> {
-  const block = await questionBlock(page, question);
-
-  const candidates: Locator[] = [
-    block.getByRole("textbox"),
-    block.locator('input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input:not([type]), textarea'),
-    block.locator('input[type="date"], input[type="time"], input[type="datetime-local"]'),
-    block.getByRole("spinbutton"),
-  ];
-
-  let input: Locator | null = null;
-  for (const loc of candidates) {
-    const count = await loc.count();
-    for (let i = 0; i < count; i++) {
-      const item = loc.nth(i);
-      if (await item.isVisible().catch(() => false)) {
-        input = item;
-        break;
-      }
-    }
-    if (input) break;
-  }
-
-  if (!input) {
-    throw new ActionError(`Text/date/time input not found for "${question}"`);
-  }
-
+async function fillOneControl(input: Locator, value: string): Promise<void> {
   await input.click({ timeout: 5_000 });
   await input.fill(value).catch(async () => {
-    // Some date/time controls reject fill(); set value + events instead
-    await input!.evaluate((el, v) => {
+    await input.evaluate((el, v) => {
       const node = el as unknown as { value: string };
       node.value = v;
       el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -251,6 +224,74 @@ async function fillText(page: Page, question: string, value: string): Promise<vo
     }
   }, value);
   await input.press("Tab").catch(() => undefined);
+}
+
+async function firstVisibleIn(
+  locs: Locator[],
+): Promise<Locator | null> {
+  for (const loc of locs) {
+    const count = await loc.count();
+    for (let i = 0; i < count; i++) {
+      const item = loc.nth(i);
+      if (await item.isVisible().catch(() => false)) return item;
+    }
+  }
+  return null;
+}
+
+/**
+ * Google Forms time widgets are Hour + Minute text fields (`__ : __`),
+ * not a single input[type=time].
+ */
+async function fillFormsTime(
+  block: Locator,
+  hour: string,
+  minute: string,
+): Promise<boolean> {
+  const hourLoc = await firstVisibleIn([
+    block.getByLabel(/^hour$/i),
+    block.locator('input[aria-label*="Hour" i]'),
+    block.getByRole("textbox", { name: /^hour$/i }),
+    block.getByRole("spinbutton", { name: /^hour$/i }),
+  ]);
+  const minuteLoc = await firstVisibleIn([
+    block.getByLabel(/^minute$/i),
+    block.locator('input[aria-label*="Minute" i]'),
+    block.getByRole("textbox", { name: /^minute$/i }),
+    block.getByRole("spinbutton", { name: /^minute$/i }),
+  ]);
+  if (!hourLoc || !minuteLoc) return false;
+  await fillOneControl(hourLoc, hour);
+  await fillOneControl(minuteLoc, minute);
+  return true;
+}
+
+async function fillText(page: Page, question: string, value: string): Promise<void> {
+  const block = await questionBlock(page, question);
+  const clock = parseClockValue(value);
+  if (clock) {
+    const ok = await fillFormsTime(block, clock.hour, clock.minute);
+    if (ok) return;
+  }
+
+  const filled = normalizeDateValue(value);
+
+  const candidates: Locator[] = [
+    block.getByRole("textbox"),
+    block.locator(
+      'input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input:not([type]), textarea',
+    ),
+    block.locator('input[type="date"], input[type="time"], input[type="datetime-local"]'),
+    block.getByRole("spinbutton"),
+    block.locator("input"),
+  ];
+
+  const input = await firstVisibleIn(candidates);
+  if (!input) {
+    throw new ActionError(`Text/date/time input not found for "${question}"`);
+  }
+
+  await fillOneControl(input, filled);
 }
 
 async function selectDropdown(page: Page, question: string, value: string): Promise<void> {

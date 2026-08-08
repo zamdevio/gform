@@ -129,7 +129,7 @@ export function stubStepFromQuestion(q: InspectQuestion): Step | Step[] {
   }
 
   if (q.type === "date") {
-    return { action: "text", question, value: "2026-01-15" };
+    return { action: "text", question, value: "01/15/2026" };
   }
   if (q.type === "time") {
     return { action: "text", question, value: "09:30" };

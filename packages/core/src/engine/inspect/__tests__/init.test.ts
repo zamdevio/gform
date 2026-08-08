@@ -195,7 +195,7 @@ describe("stepsFromInspection (F1)", () => {
     ).join("\n");
     expect(yaml).toContain("# date");
     expect(yaml).toContain("# time");
-    expect(yaml).toContain('value: "2026-01-15"');
+    expect(yaml).toContain("value: 01/15/2026");
     expect(yaml).toContain('value: "09:30"');
   });
 });

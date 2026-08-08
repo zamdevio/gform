@@ -36,7 +36,7 @@ function defaultTextValue(question: string): string {
 }
 
 function defaultDateValue(): string {
-  return "2026-01-15";
+  return "01/15/2026";
 }
 
 function defaultTimeValue(): string {
