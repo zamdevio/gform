@@ -1,5 +1,5 @@
 import type { FormConfig, Step } from "@zamdevio/gform-core";
-import { configHasPools, stepSummary } from "@zamdevio/gform-core";
+import { configHasPools, pagesFromYamlSteps, stepSummary } from "@zamdevio/gform-core";
 import { applyListPolicy, listing } from "../../shared/listing/index.js";
 import { linkPath, linkUrl } from "../../shared/link/index.js";
 import { logger } from "../../shared/logger/index.js";
@@ -34,6 +34,7 @@ export function renderFormView(
     config.options.repeat != null
       ? style.white(String(config.options.repeat))
       : style.dim("(omit → 1 at run)");
+  const pages = pagesFromYamlSteps(config.steps);
 
   listing.meta(
     {
@@ -43,6 +44,8 @@ export function renderFormView(
       description: config.description,
       tags: config.tags?.length ? config.tags.join(", ") : undefined,
       steps: String(config.steps.length),
+      pages: pages > 0 ? String(pages) : undefined,
+      sections: pages > 0 ? String(pages) : undefined,
       pools: configHasPools(config) ? style.accent("yes") : style.dim("no"),
       variant: style.accent(config.options.variantMode),
       unique: uniqueLine,
@@ -97,9 +100,25 @@ export function renderFormView(
   listing.blank(run);
   listing.section("Steps", run);
   const slice = applyListPolicy(config.steps, listPolicyFromRun(run));
+  let page = 1;
+  const paintedPage = new Set<number>();
   for (let i = 0; i < slice.shown.length; i += 1) {
     const step = slice.shown[i]!;
     const absIndex = config.steps.indexOf(step);
+    // Reconstruct page from full step list for markers
+    if (absIndex >= 0) {
+      page = 1;
+      for (let j = 0; j < absIndex; j += 1) {
+        if (config.steps[j]!.action === "next") page += 1;
+      }
+    }
+    if (pages > 1 && !paintedPage.has(page)) {
+      listing.bullet(
+        `${style.magenta(`[section ${page}/${pages}]`)} ${style.bold(`Page ${page}`)}`,
+        run,
+      );
+      paintedPage.add(page);
+    }
     const summary = stepSummary(step, absIndex >= 0 ? absIndex : i);
     const len = poolLen(step);
     const poolBit = len != null ? style.dim(` · pool×${len}`) : "";

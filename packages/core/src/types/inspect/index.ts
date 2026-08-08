@@ -95,10 +95,15 @@ export type FormInspection = {
   /** Answerable questions only (excludes section + title chrome). */
   questionCount: number;
   /**
-   * Pages from type-8 section breaks (1 when there are items but no sections;
-   * 0 when empty).
+   * Pages from type-8 section breaks, **including** an implicit first page when
+   * questions appear before the first break (FB often omits a section item for page 1).
    */
   pageCount: number;
+  /**
+   * Same as `pageCount` for operator UX ("sections" = pages). FB raw break count
+   * remains in `typeCounts.section` when present.
+   */
+  sectionCount: number;
   questions: InspectQuestion[];
   typeCounts: Record<string, number>;
   flags: FormRiskFlags;

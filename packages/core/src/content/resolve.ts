@@ -16,6 +16,26 @@ function isRemoteUrl(value: string): boolean {
   return /^https?:\/\//i.test(value.trim());
 }
 
+/** Operator-facing missing-path message (typo tips, relative vs absolute). */
+export function formatMissingFileMessage(
+  abs: string,
+  cwd?: string,
+): string {
+  const lines = [`file not found: ${abs}`];
+  const homeTypo = abs.match(/^\/a(home\/.*)$/);
+  if (homeTypo) {
+    lines.push(`Did you mean /${homeTypo[1]}? (extra "a" before home)`);
+  }
+  const cwdHint = cwd ?? process.cwd();
+  lines.push(
+    `Tip: paths resolve from cwd (${cwdHint}). Prefer absolute paths, or keep the file near the form and use a relative path.`,
+  );
+  lines.push(
+    "Examples: ./upload.txt  ·  $GFORM_HOME/…  ·  maintainer/temp/section-upload.txt",
+  );
+  return lines.join("\n");
+}
+
 /** Resolve a local path or remote URL into on-disk content (cached when remote). */
 export async function resolveContent(opts: {
   path?: string;
@@ -40,7 +60,7 @@ export async function resolveContent(opts: {
     ? raw
     : resolve(opts.cwd ?? process.cwd(), raw);
   if (!existsSync(abs)) {
-    throw new GformError(`file not found: ${abs}`);
+    throw new GformError(formatMissingFileMessage(abs, opts.cwd));
   }
   const bytes = new Uint8Array(readFileSync(abs));
   const filename = basename(abs);

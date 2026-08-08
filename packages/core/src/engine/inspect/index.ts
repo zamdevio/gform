@@ -14,5 +14,7 @@ export {
   parseFbPublicLoadData,
   formPageCount,
   pageNumberByItem,
+  hasImplicitFirstSection,
+  pagesFromYamlSteps,
 } from "./parse/index.js";
 export { initFormFromUrl, renderFormYaml } from "./init.js";

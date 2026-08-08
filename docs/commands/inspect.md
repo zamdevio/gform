@@ -47,6 +47,10 @@ Also shows question count (**answerable** only — excludes section / title chro
 | **Section** | `8` | `[section i/n] …` | Page break — starts page *i* of *n* |
 | **Title** | `6` | `[title] …` | Title & description block on the current page (not a page break) |
 
+When page 1 has questions **before** the first FB section break, inspect still counts it: meta `pages` / `sections` include that page, Types shows `section=N` (logical) plus `breaks=` for raw FB breaks, and the list paints `[section 1/n] Page 1`.
+
+`gform view` derives `pages` / `sections` offline as **`next` count + 1** (first page always counted).
+
 Init still inserts `next` between sections; titles become YAML comments only.
 
 `gform run` inspects first (unless `--skip-inspect`), then probes the live page after open. Hard walls abort; soft walls may assist. Collect-email without `--auth` warns; `--strict` hard-fails. See [limitations.md](../limitations.md).

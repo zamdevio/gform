@@ -13,6 +13,7 @@ function baseInspection(
     description: null,
     questionCount: 0,
     pageCount: 0,
+    sectionCount: 0,
     questions: [],
     typeCounts: {},
     flags: {

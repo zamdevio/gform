@@ -4,7 +4,7 @@ export {
   matchAccept,
 } from "./accept.js";
 export { sniffMime, sha256Hex } from "./sniff.js";
-export { resolveContent } from "./resolve.js";
+export { resolveContent, formatMissingFileMessage } from "./resolve.js";
 export {
   parseDriveFileId,
   fileStepHasSource,

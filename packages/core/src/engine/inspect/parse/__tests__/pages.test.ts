@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formPageCount, pageNumberByItem } from "../index.js";
+import {
+  formPageCount,
+  pageNumberByItem,
+  hasImplicitFirstSection,
+  pagesFromYamlSteps,
+} from "../index.js";
 import type { InspectQuestion } from "../../../../types/inspect/index.js";
 
 function q(
@@ -30,6 +35,7 @@ describe("form pages", () => {
     const items = [q("short_text"), q("title", "H")];
     expect(formPageCount(items)).toBe(1);
     expect(pageNumberByItem(items)).toEqual([1, 1]);
+    expect(hasImplicitFirstSection(items)).toBe(false);
   });
 
   it("starts pages at each section when the form opens with a section", () => {
@@ -41,9 +47,10 @@ describe("form pages", () => {
     ];
     expect(formPageCount(items)).toBe(2);
     expect(pageNumberByItem(items)).toEqual([1, 1, 2, 2]);
+    expect(hasImplicitFirstSection(items)).toBe(false);
   });
 
-  it("keeps preamble questions on page 1 before the first section", () => {
+  it("keeps preamble questions on page 1 before the first section (+1 logical section)", () => {
     const items = [
       q("short_text"),
       q("section", "Later"),
@@ -51,10 +58,25 @@ describe("form pages", () => {
     ];
     expect(formPageCount(items)).toBe(2);
     expect(pageNumberByItem(items)).toEqual([1, 2, 2]);
+    expect(hasImplicitFirstSection(items)).toBe(true);
   });
 
   it("returns 0 for an empty form", () => {
     expect(formPageCount([])).toBe(0);
     expect(pageNumberByItem([])).toEqual([]);
+  });
+
+  it("counts YAML pages as next+1 (first page always included)", () => {
+    expect(pagesFromYamlSteps([])).toBe(0);
+    expect(pagesFromYamlSteps([{ action: "text" }])).toBe(1);
+    expect(
+      pagesFromYamlSteps([
+        { action: "text" },
+        { action: "next" },
+        { action: "text" },
+        { action: "next" },
+        { action: "submit" },
+      ]),
+    ).toBe(3);
   });
 });

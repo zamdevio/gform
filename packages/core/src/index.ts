@@ -218,6 +218,8 @@ export {
   parseFbPublicLoadData,
   formPageCount,
   pageNumberByItem,
+  hasImplicitFirstSection,
+  pagesFromYamlSteps,
   assertGoogleFormsUrl,
   classifyFormFetch,
   gateErrorMessage,

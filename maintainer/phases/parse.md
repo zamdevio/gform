@@ -26,7 +26,7 @@ Operator opens a multi-page UCSI-style form → `gform inspect` shows **page bre
 
 **Done when:** multi-section live form shows page structure at a glance; docs explain title chrome vs section page-break.
 
-**W1 landing:** `FormInspection.pageCount` + `pageNumberByItem` / `formPageCount`. Inspect Types shows `pages=N · section=… · title=…`; question list uses `[section i/n]`. Docs: title (6) vs section (8).
+**W1 landing:** `FormInspection.pageCount` + `sectionCount` (logical pages, includes implicit page 1) + `pageNumberByItem` / `pagesFromYamlSteps`. Inspect Types: `pages=N · section=N · breaks=` when FB omits page-1 break; list paints `[section 1/n] Page 1`. `gform view` shows pages/sections from `next`+1. Docs: title (6) vs section (8).
 
 ### G2 — Checkbox grid + duration fixtures
 

@@ -39,6 +39,7 @@ function bareInspection(over: Partial<FormInspection> = {}): FormInspection {
     description: null,
     questionCount: 0,
     pageCount: 0,
+    sectionCount: 0,
     questions: [],
     typeCounts: {},
     flags: emptyFlags(),

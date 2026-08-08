@@ -1,5 +1,5 @@
 import type { FormInspection, FormModel } from "../../../types/inspect/index.js";
-import { formPageCount } from "./pages.js";
+import { formPageCount, logicalSectionCount } from "./pages.js";
 
 /** Host-facing inspect view derived from the shared FormModel. */
 export function inspectionFromModel(model: FormModel): FormInspection {
@@ -7,6 +7,7 @@ export function inspectionFromModel(model: FormModel): FormInspection {
   for (const q of model.items) {
     typeCounts[q.type] = (typeCounts[q.type] ?? 0) + 1;
   }
+  const pageCount = formPageCount(model.items);
 
   return {
     url: model.url,
@@ -14,7 +15,8 @@ export function inspectionFromModel(model: FormModel): FormInspection {
     title: model.title,
     description: model.description,
     questionCount: model.items.filter((q) => q.answerable).length,
-    pageCount: formPageCount(model.items),
+    pageCount,
+    sectionCount: logicalSectionCount(model.items),
     questions: model.items,
     typeCounts,
     flags: model.flags,

@@ -122,9 +122,13 @@ export async function verifyFileStep(opts: {
     };
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    logger.error(`content · ${step.question} · ${msg}`, {
+    const firstLine = msg.split("\n")[0] ?? msg;
+    logger.error(`content · ${step.question} · ${firstLine}`, {
       contentVerify: "fail",
     });
+    for (const tip of msg.split("\n").slice(1)) {
+      if (tip.trim()) logger.notice(tip);
+    }
     return {
       question: step.question,
       ok: false,

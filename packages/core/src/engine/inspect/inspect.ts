@@ -6,7 +6,7 @@ import type {
   FormInspection,
   InspectFormOpts,
 } from "../../types/inspect/index.js";
-import { inspectionFromModel, parseFormModel, pageNumberByItem } from "./parse/index.js";
+import { inspectionFromModel, parseFormModel, pageNumberByItem, hasImplicitFirstSection } from "./parse/index.js";
 import { fetchFormHtml } from "./fetch.js";
 import { classifyFormFetch } from "./classify.js";
 
@@ -179,10 +179,11 @@ export function formatInspection(inspection: FormInspection): string {
   lines.push(`Title: ${inspection.title ?? "(unknown)"}`);
   lines.push(`Questions (answerable): ${inspection.questionCount}`);
   if (inspection.pageCount > 0) {
+    const breaks = inspection.typeCounts.section ?? 0;
     lines.push(
-      `Pages: ${inspection.pageCount}` +
-        (inspection.typeCounts.section
-          ? ` (section=${inspection.typeCounts.section})`
+      `Pages: ${inspection.pageCount} · sections=${inspection.sectionCount}` +
+        (breaks > 0 && breaks !== inspection.sectionCount
+          ? ` · breaks=${breaks}`
           : "") +
         (inspection.typeCounts.title
           ? ` · title=${inspection.typeCounts.title}`
@@ -214,8 +215,15 @@ export function formatInspection(inspection: FormInspection): string {
   }
   lines.push("Questions:");
   const pageOf = pageNumbersForInspection(inspection);
+  const showImplicit =
+    hasImplicitFirstSection(inspection.questions) && inspection.pageCount > 1;
+  let paintedImplicit = false;
   for (let i = 0; i < inspection.questions.length; i += 1) {
     const q = inspection.questions[i]!;
+    if (showImplicit && !paintedImplicit && pageOf[i] === 1) {
+      lines.push(`  [section 1/${inspection.pageCount}] Page 1`);
+      paintedImplicit = true;
+    }
     if (q.type === "section") {
       const page = pageOf[i] ?? 0;
       lines.push(

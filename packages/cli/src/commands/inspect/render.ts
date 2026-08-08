@@ -1,4 +1,5 @@
 import {
+  hasImplicitFirstSection,
   pageNumberByItem,
   type FormInspection,
 } from "@zamdevio/gform-core";
@@ -12,7 +13,7 @@ function formatBytes(n: number): string {
     return `${(n / (1024 * 1024 * 1024)).toFixed(n % (1024 * 1024 * 1024) === 0 ? 0 : 1)} GB`;
   }
   if (n >= 1024 * 1024) {
-    return `${(n / (1024 * 1024)).toFixed(n % (1024 * 1024) === 0 ? 0 : 1)} MB`;
+    return `${(n / (1024 * 1024)).toFixed(n % (1024 * 1024 * 1024) === 0 ? 0 : 1)} MB`;
   }
   if (n >= 1024) return `${Math.round(n / 1024)} KB`;
   return `${n} B`;
@@ -48,6 +49,10 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     questions: String(inspection.questionCount),
     pages:
       inspection.pageCount > 0 ? String(inspection.pageCount) : undefined,
+    sections:
+      inspection.sectionCount > 0
+        ? String(inspection.sectionCount)
+        : undefined,
     gate: inspection.fetch?.gate
       ? style.accent(inspection.fetch.gate)
       : undefined,
@@ -107,16 +112,19 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
   );
 
   const typeBits = Object.entries(inspection.typeCounts)
+    .filter(([t]) => t !== "section")
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([t, n]) => `${t}=${n}`);
   if (typeBits.length || inspection.pageCount > 0) {
     listing.blank();
     listing.section("Types");
     if (inspection.pageCount > 0) {
+      const breaks = inspection.typeCounts.section ?? 0;
       const chrome = [
         `pages=${inspection.pageCount}`,
-        inspection.typeCounts.section != null
-          ? `section=${inspection.typeCounts.section}`
+        `section=${inspection.sectionCount}`,
+        breaks > 0 && breaks !== inspection.sectionCount
+          ? `breaks=${breaks}`
           : null,
         inspection.typeCounts.title != null
           ? `title=${inspection.typeCounts.title}`
@@ -160,12 +168,23 @@ export function renderInspection(inspection: FormInspection, durationMs: number)
     listing.blank();
     listing.section("Questions");
     const slice = applyListPolicy(questions, listPolicyFromRun(run));
-    // Page numbers must match full list indices; map shown items back.
     const pageOf = pageNumberByItem(questions);
     const shownSet = new Set(slice.shown);
+    const showImplicit =
+      hasImplicitFirstSection(questions) && inspection.pageCount > 1;
+    let paintedImplicit = false;
+
     for (let i = 0; i < questions.length; i += 1) {
       const q = questions[i]!;
       if (!shownSet.has(q)) continue;
+
+      if (showImplicit && !paintedImplicit && pageOf[i] === 1) {
+        listing.bullet(
+          `${style.magenta(`[section 1/${inspection.pageCount}]`)} ${style.bold("Page 1")}`,
+        );
+        paintedImplicit = true;
+      }
+
       if (q.type === "section") {
         const page = pageOf[i] ?? inspection.pageCount;
         listing.bullet(
