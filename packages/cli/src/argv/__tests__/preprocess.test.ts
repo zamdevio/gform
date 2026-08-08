@@ -64,6 +64,16 @@ describe("preprocessArgv", () => {
     expect(preprocessArgv(argv("clean", "hist", "-y"))).toEqual(
       argv("clean", "history", "--yes"),
     );
+    expect(preprocessArgv(argv("files", "ls"))).toEqual(argv("files", "list"));
+    expect(preprocessArgv(argv("files", "v", "a.pdf"))).toEqual(
+      argv("files", "view", "a.pdf"),
+    );
+    expect(preprocessArgv(argv("files", "rm", "a.pdf", "-y"))).toEqual(
+      argv("files", "delete", "a.pdf", "--yes"),
+    );
+    expect(preprocessArgv(argv("files", "add", "x.pdf", "-a", "y.pdf", "-f"))).toEqual(
+      argv("files", "add", "x.pdf", "--as", "y.pdf", "--force"),
+    );
     expect(preprocessArgv(argv("run", "v", "abc"))).toEqual(argv("run", "view", "abc"));
     expect(preprocessArgv(argv("run", "rm", "abc"))).toEqual(argv("run", "delete", "abc"));
     expect(preprocessArgv(argv("run", "contact"))).toEqual(argv("run", "contact"));

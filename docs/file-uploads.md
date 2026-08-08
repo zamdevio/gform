@@ -22,14 +22,16 @@ gform does **not** drive the Google Drive picker UI. You either point YAML at by
   question: Resume
   source:
     type: local          # or gdrive | remote
-    path: ./files/resume.pdf
+    path: files:<name>   # → $GFORM_HOME/files/<name> (or ./relative / absolute)
   accept: [pdf]
   maxBytes: 10485760     # optional size gate (bytes)
 ```
 
+Install once with `gform files add ./path/to/<file>`, then use the short `files:` prefix from any cwd. `gform edit --ask` can pick from the library. See [commands/files](./commands/files.md).
+
 | `source.type` | Required fields | What run does |
 |---|---|---|
-| `local` | `path:` | Read from disk (cwd-relative or absolute) |
+| `local` | `path:` | Read from disk — `files:<name>` (library), cwd-relative, or absolute |
 | `gdrive` | `id:` **and/or** `link:` | Parse Drive file id → download with the **auth session** (`--auth`) → cache → attach |
 | `remote` | `url:` (https) | Fetch once into `$GFORM_HOME/cache/files` → attach |
 
@@ -118,7 +120,7 @@ With `-pa` / `--prefer-ask` (**headed** + TTY), mime / size / fetch fails become
 | `accept: [pdf, image, .png, pptx, …]` | Overrides live Forms categories when set; bare exts (`pptx`) and dotted (`.pptx`) both work; mime-checked on verify / edit save / run |
 | `maxBytes: N` | Reject after resolve if file is larger (remote + gdrive + local) |
 
-`gform verify` and `edit --ask` Save use the same gates (gdrive download deferred until run). After the form owner changes allowed types, run `gform verify <form> --check -A` to **widen** YAML `accept` and fill missing `maxBytes` / `maxFiles` from hydrated live hints (`Upload N … Max N MB` is **per file**; form-wide Drive quota is separate).
+`gform verify` and `edit --ask` Save use the same gates (gdrive download deferred until run). After the form owner changes allowed types, run `gform verify <form> --check -A` to **widen** YAML `accept` and fill missing `maxBytes` / `maxFiles` from hydrated live hints (`Upload N … Max N MB` is **per file**; form-wide Drive quota is separate). Runs never auto-rewrite your YAML — sync is always via `--check`.
 
 ## Pools / variants
 
@@ -177,7 +179,7 @@ Tokens may be **categories**, **MIME types**, or **extensions** (`pptx` / `.pptx
 | `presentation` | PowerPoint / ODP, … |
 | `drawing` | image/ + pdf |
 
-YAML `accept` overrides live Forms categories when set; run/verify still mime-check resolved bytes. Live hints sync via `gform verify <form> --check` (add `--auth` when needed).
+YAML `accept` overrides live Forms categories when set; run/verify still mime-check resolved bytes. Live hints sync via `gform verify <form> --check` (add `--auth` when needed) — runs do not mutate the form file.
 
 ## Concurrency and picker risk
 
@@ -202,7 +204,7 @@ gform run view <id>          # Content section + status uploaded|assisted|skippe
 ## Init / edit
 
 - `gform init` stubs file questions with commented `source:` examples.
-- `gform edit <form> --ask` → Edit source (local | gdrive | remote | assist) + accept + maxBytes.
+- `gform edit <form> --ask` → Edit source (**gform files** | local | gdrive | remote | assist) + accept + maxBytes.
 - Prefer asking humans whether they want auto-upload vs assist before inventing a path.
 
 ## Related

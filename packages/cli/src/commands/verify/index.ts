@@ -90,6 +90,8 @@ export function registerVerifyCommand(program: Command): void {
             return;
           }
           let failed = 0;
+          let sawAcceptFail = false;
+          let sawEmptyAccept = false;
           for (const row of results) {
             if (row.ok) {
               logger.success(`${row.name} → ${linkPath(row.path)}`);
@@ -98,15 +100,36 @@ export function registerVerifyCommand(program: Command): void {
                   logger.notice(`  content · ${c.question} · ok`);
                 }
               }
+              const cfg = loadFormConfig(row.path, lookupFromOpts(opts));
+              if (
+                cfg.steps.some(
+                  (s) =>
+                    s.action === "file" && (!s.accept || s.accept.length === 0),
+                )
+              ) {
+                sawEmptyAccept = true;
+              }
             } else {
               failed += 1;
               logger.err(`${row.name}: ${row.error}`);
               for (const c of row.content ?? []) {
                 if (!c.ok) {
                   logger.err(`  content · ${c.question}: ${c.error}`);
+                  if (/∉ accept|mime/i.test(c.error ?? "")) {
+                    sawAcceptFail = true;
+                  }
                 }
               }
             }
+          }
+          if (sawAcceptFail) {
+            logger.tip(
+              "Accept drift — sync from the live form (widen-only): gform verify <form> --check -A",
+            );
+          } else if (sawEmptyAccept) {
+            logger.tip(
+              "File accept empty in YAML — optional sync: gform verify <form> --check -A",
+            );
           }
           if (failed) process.exitCode = 1;
           listing.footer("verify", failed ? "fail" : "ok", timer.elapsedMs());

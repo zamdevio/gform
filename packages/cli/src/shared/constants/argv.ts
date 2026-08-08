@@ -38,6 +38,11 @@ export const GROUP_SUBCOMMAND_ALIASES: Readonly<
     art: "artifacts",
     hist: "history",
   },
+  files: {
+    ls: "list",
+    v: "view",
+    rm: "delete",
+  },
 };
 
 export const GROUP_COMMANDS = new Set(Object.keys(GROUP_SUBCOMMAND_ALIASES));
@@ -116,6 +121,10 @@ export const COMMAND_FLAG_ALIASES: Readonly<
   add: {
     "-f": "--force",
   },
+  "files add": {
+    "-f": "--force",
+    "-a": "--as",
+  },
   rename: {
     "-f": "--force",
   },
@@ -162,6 +171,7 @@ export const VALUE_FLAG_LONGS = new Set([
   "--name",
   "--out",
   "--save-as",
+  "--as",
   "--url",
   "--open",
   "--editor",

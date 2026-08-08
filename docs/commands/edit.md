@@ -50,6 +50,7 @@ Main prompt is compact: `* Main (name) · N steps · rotate` while dirty, `✓ M
 | first pass after `gform init` (fill placeholders) | adding many steps at once |
 | tweaking a few answer values | copy-paste YAML from another form |
 | setting up `pool:` for repeat runs | regex/search-replace across file |
+| picking `files:<name>` for file steps | bulk path rewrites across many steps |
 | non-technical teammate filling answers | git diff review |
 
 ## header stamp
@@ -69,6 +70,8 @@ Resolves `<form>` against the override root, then cwd `./forms/`, then library.
 - `--print` is useful in scripts: `path=$(gform edit <form> --print)`.
 - `--ask` only writes on **Save** (or save-before-editor) — Quit can discard.
 - After editing, `gform verify <form>` before a headed demo run.
+- File sources: prefer `files:<name>` via the **gform files** picker in `--ask`, or `gform files add ./path/to/<file>` first.
+- Stale file `accept` lists: `gform verify <form> --check -A` (runs do not rewrite YAML).
 - Form starters (`headed` / `repeat`) lose to CLI/policy — details in [schema](../schema.md).
 
 ## related
@@ -77,6 +80,8 @@ Resolves `<form>` against the override root, then cwd `./forms/`, then library.
 - [init.md](./init.md) — scaffold then edit
 - [agents.md](../agents.md) — coding-agent playbook + handoff context
 - [verify.md](./verify.md) — validate after edits
+- [files.md](./files.md) — upload library (`files:<name>`)
+- [file-uploads.md](../file-uploads.md) — file source / accept / assist
 - [run.md](./run.md) — execute + provenance
 - [policies.md](./policies.md) — named run `--policy` presets (not form YAML)
 - [repeat.md](../repeat.md) — pools and variant modes

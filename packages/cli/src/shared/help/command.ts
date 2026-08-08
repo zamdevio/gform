@@ -96,10 +96,11 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
       "Open pools / unique    edit <form> --ask",
     ],
     examples: [`${CLI_NAME} edit`, `${CLI_NAME} edit contact`],
-    related: ["verify", "run", "inspect"],
+    related: ["verify", "run", "inspect", "files"],
     notes: [
       "Omit the form on a TTY to pick from the library.",
       "Use step pools when you plan --repeat so each wave gets distinct answers.",
+      "File steps: --ask can pick from gform files (files:<name>) or a local path.",
     ],
     docs: "edit",
   },
@@ -114,6 +115,7 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     notes: [
       "Offline by default (schema + local/remote content).",
       "Live sync: --check (+ --auth for login-walled / file forms); -y applies without confirm.",
+      "Stale / empty file accept → tip points here; runs never auto-rewrite YAML accept.",
     ],
     docs: "verify",
   },
@@ -265,6 +267,41 @@ const COMMAND_HELP_EXTRAS: Record<string, CommandHelpExtra> = {
     related: ["run list", "run delete", "auth"],
     notes: ["Destructive paths confirm on TTY; non-TTY / CI need -y / --yes."],
     docs: "clean",
+  },
+  files: {
+    workflows: [
+      "Install upload          files add ./path/to/<file>",
+      "Reference in YAML       path: files:<name>",
+      "Browse library          files list",
+    ],
+    examples: [
+      `${CLI_NAME} files add ./path/to/<file>`,
+      `${CLI_NAME} files ls`,
+      `${CLI_NAME} files v <name>`,
+      `${CLI_NAME} files rm <name> -y`,
+    ],
+    related: ["verify", "run", "view", "edit"],
+    notes: [
+      "YAML local sources may use files:<name> → $GFORM_HOME/files/<name> (no path traversal).",
+      "Stale accept lists: sync with gform verify <form> --check -A (runs never auto-rewrite YAML).",
+      NOTE_LIST,
+      NOTE_JSON,
+    ],
+    docs: "files",
+  },
+  "files list": {
+    examples: [`${CLI_NAME} files list`, `${CLI_NAME} files ls`],
+    related: ["files add", "files view"],
+    notes: [NOTE_LIST],
+    docs: "files",
+  },
+  "files add": {
+    examples: [
+      `${CLI_NAME} files add ./path/to/<file>`,
+      `${CLI_NAME} files add ./path/to/<file> --as <name> -f`,
+    ],
+    related: ["files list", "verify", "edit"],
+    docs: "files",
   },
   restore: {
     examples: [

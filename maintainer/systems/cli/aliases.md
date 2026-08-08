@@ -45,6 +45,9 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `vers
 | `auth` | `act` | `activate` |
 | `clean` | `art` | `artifacts` |
 | `clean` | `hist` | `history` |
+| `files` | `ls` | `list` |
+| `files` | `v` | `view` |
+| `files` | `rm` | `delete` |
 
 `clean auth` / `clean all` stay full words (short enough; `auth` would clash with the top-level mental model).
 
@@ -93,7 +96,8 @@ No alias: `init`, `add`, `edit`, `clean`, `run`, `auth`, `help`, `doctor`, `vers
 | `run delete` | `-f` | `--force` (live/stale override) |
 | `init` | `-n` | `--name` |
 | `init` | `-o` | `--out` |
-| `init` / `add` / `rename` / `restore` / `browsers setup` / `clean artifacts\|all` | `-f` | `--force` (scoped, not global) |
+| `init` / `add` / `rename` / `restore` / `browsers setup` / `clean artifacts\|all` / `files add` | `-f` | `--force` (scoped, not global) |
+| `files add` | `-a` | `--as` (library basename) |
 | `restore` | `-a` | `--save-as` |
 | `restore` | `-o` | `--out` |
 | `edit` | `-ak` | `--ask` |

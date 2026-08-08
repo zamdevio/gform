@@ -4,6 +4,7 @@
  * asking how the user wants pools / variants.
  */
 import {
+  docsCommandUrl,
   docsPageUrl,
   formConfigSchemaBlobUrl,
 } from "../shared/constants/index.js";
@@ -26,7 +27,9 @@ export function formatEditorAgentPrompt(formPath: string): string {
     "     pool / pools / urls, options.variantMode (rotate|random|zip),",
     "     options.unique, options.repeat,",
     "     file source.type local|gdrive|remote (+ accept/maxBytes; pool/urls for variants).",
+    "     Prefer path: files:<name> for library uploads (gform files add ./path/to/<file>).",
     `   - File uploads deep dive: ${docsPageUrl("file-uploads")}`,
+    `   - Files library: ${docsCommandUrl("files")}`,
     "",
     "2) Open THIS form file and summarize what is already there:",
     `   ${formPath}`,

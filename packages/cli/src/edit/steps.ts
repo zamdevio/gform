@@ -1,9 +1,10 @@
 import { input, select, number, confirm, checkbox } from "../shared/prompt.js";
 import type { Step } from "@zamdevio/gform-core";
+import { FILES_LIBRARY_PREFIX, stepSummary } from "@zamdevio/gform-core";
 import { logger } from "../shared/logger/index.js";
-import { stepSummary } from "@zamdevio/gform-core";
 import { reclaimStdoutLines } from "../shared/progress/cursor.js";
 import { editCheckboxPools, editStringPool, syncPoolWithValue } from "./pools.js";
+import { promptFilesLibraryPath } from "./files.js";
 import { isPromptCancel, rethrowEditAbort } from "./cancel.js";
 const ACTIONS = [
   "text",
@@ -20,7 +21,7 @@ const ACTIONS = [
 
 type ActionKind = (typeof ACTIONS)[number];
 
-type FileSourceKind = "local" | "gdrive" | "remote" | "assist";
+type FileSourceKind = "files" | "local" | "gdrive" | "remote" | "assist";
 
 async function promptFileSourceFields(
   from: Partial<Extract<Step, { action: "file" }>> | Step,
@@ -35,15 +36,29 @@ async function promptFileSourceFields(
       ? (from as Extract<Step, { action: "file" }>)
       : undefined;
 
+  const existingLocal =
+    existing?.source?.type === "local" ? existing.source.path.trim() : "";
+  const looksLikeFilesRef = existingLocal
+    .toLowerCase()
+    .startsWith(FILES_LIBRARY_PREFIX);
+
   let defaultKind: FileSourceKind = "assist";
-  if (existing?.source?.type === "local") defaultKind = "local";
-  else if (existing?.source?.type === "gdrive") defaultKind = "gdrive";
+  if (existing?.source?.type === "local") {
+    defaultKind = looksLikeFilesRef ? "files" : "local";
+  } else if (existing?.source?.type === "gdrive") defaultKind = "gdrive";
   else if (existing?.source?.type === "remote") defaultKind = "remote";
 
   const kind = (await select({
     message: "File source (auto-upload vs assist)",
     choices: [
-      { name: "local — path on disk", value: "local" as const },
+      {
+        name: `gform files — ${FILES_LIBRARY_PREFIX}<name> under $GFORM_HOME/files`,
+        value: "files" as const,
+      },
+      {
+        name: "local — cwd / absolute path",
+        value: "local" as const,
+      },
       {
         name: "gdrive — Drive file id and/or share link",
         value: "gdrive" as const,
@@ -58,14 +73,18 @@ async function promptFileSourceFields(
   })) as FileSourceKind;
 
   let source: Extract<Step, { action: "file" }>["source"];
-  if (kind === "local") {
-    const pathDefault =
-      existing?.source?.type === "local" ? existing.source.path : "";
+  if (kind === "files") {
+    const path = await promptFilesLibraryPath(existingLocal || undefined);
+    source = { type: "local", path };
+  } else if (kind === "local") {
     const path = await input({
-      message: "Local path",
-      default: pathDefault,
+      message: `Local path (${FILES_LIBRARY_PREFIX}<name>, relative, or absolute)`,
+      default: existingLocal || `./path/to/<file>`,
     });
-    source = { type: "local", path: path.trim() || "./file.pdf" };
+    source = {
+      type: "local",
+      path: path.trim() || `./path/to/<file>`,
+    };
   } else if (kind === "gdrive") {
     const idDefault =
       existing?.source?.type === "gdrive" ? (existing.source.id ?? "") : "";
@@ -89,13 +108,14 @@ async function promptFileSourceFields(
       existing?.source?.type === "remote" ? existing.source.url : "";
     const url = await input({
       message: "Remote https URL",
-      default: urlDefault || "https://example.com/file.pdf",
+      default: urlDefault || "https://example.com/<file>",
     });
     source = { type: "remote", url: url.trim() };
   }
 
   const acceptRaw = await input({
-    message: "Accept (comma-separated: pdf,image,.png — empty = any/live)",
+    message:
+      "Accept (comma-separated: pdf,image,.png — empty = any/live; sync: verify --check -A)",
     default: existing?.accept?.join(",") ?? "",
   });
   const accept = acceptRaw
@@ -238,7 +258,10 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
             : []),
           ...(current.action === "file"
             ? [
-                { name: "Edit source (local|gdrive|remote|assist)", value: "source" as const },
+                {
+                  name: "Edit source (files|local|gdrive|remote|assist)",
+                  value: "source" as const,
+                },
                 { name: "Edit accept", value: "accept" as const },
                 { name: "Edit maxBytes", value: "maxBytes" as const },
                 { name: "Edit path pool", value: "pool" as const },
@@ -337,7 +360,8 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
 
       if (choice === "accept" && current.action === "file") {
         const raw = await input({
-          message: "Accept (comma-separated)",
+          message:
+            "Accept (comma-separated — empty = any/live; sync: verify --check -A)",
           default: current.accept?.join(",") ?? "",
         });
         const accept = raw
@@ -363,7 +387,7 @@ export async function editOneStep(step: Step, index: number): Promise<Step> {
       }
 
       if (choice === "pool" && current.action === "file") {
-        const pool = await editStringPool(current.pool, "Path pool");
+        const pool = await editStringPool(current.pool, "Path pool (files:<name> or paths)");
         current = {
           ...current,
           pool,
