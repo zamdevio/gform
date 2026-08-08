@@ -138,7 +138,7 @@ async function selectRadio(page: Page, question: string, value: string): Promise
 
   const radioExact = block.getByRole("radio", { name: value, exact: true });
   if ((await radioExact.count()) > 0) {
-    await radioExact.first().click();
+    await ensureChoiceOn(page, radioExact.first(), value, "radio");
     return;
   }
 
@@ -146,12 +146,19 @@ async function selectRadio(page: Page, question: string, value: string): Promise
     `[role="radio"][aria-label="${cssEscape(value)}"], [role="radio"][data-value="${cssEscape(value)}"]`,
   );
   if ((await radioLabel.count()) > 0) {
-    await radioLabel.first().click();
+    await ensureChoiceOn(page, radioLabel.first(), value, "radio");
     return;
   }
 
   const byText = block.getByText(value, { exact: true }).first();
   if ((await byText.count()) > 0 && (await byText.isVisible().catch(() => false))) {
+    const near = byText
+      .locator("xpath=ancestor::*[.//*[@role='radio']][1]//*[@role='radio']")
+      .first();
+    if ((await near.count()) > 0) {
+      await ensureChoiceOn(page, near, value, "radio");
+      return;
+    }
     await byText.click();
     return;
   }
@@ -173,6 +180,38 @@ function cssEscape(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
+async function choiceIsOn(loc: Locator): Promise<boolean> {
+  const aria = await loc.getAttribute("aria-checked").catch(() => null);
+  if (aria === "true") return true;
+  if (aria === "false") return false;
+  return loc.isChecked().catch(() => false);
+}
+
+/** Click until aria-checked sticks (Forms radio/checkbox flake under headless). */
+async function ensureChoiceOn(
+  page: Page,
+  loc: Locator,
+  label: string,
+  kind: "checkbox" | "radio",
+): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (await choiceIsOn(loc)) return;
+    await loc.scrollIntoViewIfNeeded().catch(() => undefined);
+    await loc.click({ timeout: 5_000 }).catch(() => undefined);
+    await page.waitForTimeout(80);
+    if (await choiceIsOn(loc)) return;
+    await loc.focus().catch(() => undefined);
+    await page.keyboard.press("Space").catch(() => undefined);
+    await page.waitForTimeout(80);
+    if (await choiceIsOn(loc)) return;
+  }
+  throw new ActionError(
+    kind === "checkbox"
+      ? `Checkbox "${label}" did not stay checked`
+      : `Radio "${label}" did not stay selected`,
+  );
+}
+
 async function selectCheckboxes(
   page: Page,
   question: string,
@@ -180,9 +219,9 @@ async function selectCheckboxes(
 ): Promise<void> {
   const block = await questionBlock(page, question);
   for (const value of values) {
-    const radioExact = block.getByRole("checkbox", { name: value, exact: true });
-    if ((await radioExact.count()) > 0) {
-      await radioExact.first().click();
+    const byRole = block.getByRole("checkbox", { name: value, exact: true });
+    if ((await byRole.count()) > 0) {
+      await ensureChoiceOn(page, byRole.first(), value, "checkbox");
       continue;
     }
 
@@ -191,14 +230,22 @@ async function selectCheckboxes(
       `[role="checkbox"][aria-label*="${cssEscape(value)}"]`,
     );
     if ((await byAria.count()) > 0) {
-      await byAria.first().click();
+      await ensureChoiceOn(page, byAria.first(), value, "checkbox");
       continue;
     }
 
     const byText = block.getByText(value, { exact: true }).first();
     if ((await byText.count()) > 0 && (await byText.isVisible().catch(() => false))) {
-      await byText.click();
-      continue;
+      // Prefer the nearest checkbox to the label text
+      const near = byText
+        .locator(
+          "xpath=ancestor::*[.//*[@role='checkbox']][1]//*[@role='checkbox']",
+        )
+        .first();
+      if ((await near.count()) > 0) {
+        await ensureChoiceOn(page, near, value, "checkbox");
+        continue;
+      }
     }
 
     throw new ActionError(`Checkbox "${value}" not found for "${question}"`);
@@ -422,6 +469,84 @@ async function questionHeadingVisible(page: Page, question: string): Promise<boo
   );
 }
 
+/** Visible question titles — used to detect whether Next actually advanced. */
+async function pageQuestionMarker(page: Page): Promise<string> {
+  const texts = await page
+    .getByRole("heading")
+    .allTextContents()
+    .catch(() => [] as string[]);
+  const cleaned = texts
+    .map((t) => t.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 8);
+  return `${page.url()}::${cleaned.join("|")}`;
+}
+
+async function formsRequiredErrors(page: Page): Promise<string[]> {
+  const nodes = page.getByText(/this is a required question/i);
+  const n = await nodes.count().catch(() => 0);
+  const out: string[] = [];
+  for (let i = 0; i < n; i += 1) {
+    const t = (await nodes.nth(i).innerText().catch(() => "")).trim();
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+/**
+ * Wait briefly for a question to appear after navigation (paint race).
+ * Returns true if found without clicking Next.
+ */
+async function waitForQuestionPaint(
+  page: Page,
+  question: string,
+  attempts = 8,
+): Promise<boolean> {
+  for (let i = 0; i < attempts; i += 1) {
+    if (await questionHeadingVisible(page, question)) return true;
+    try {
+      const { heading } = splitQuestionTitle(question);
+      await findQuestionBlock(page, heading);
+      return true;
+    } catch {
+      /* not yet */
+    }
+    await page.waitForTimeout(120 + i * 80);
+  }
+  return false;
+}
+
+/**
+ * Click Next and require either a page change or a clear validation error.
+ */
+async function clickNextExpectAdvance(
+  page: Page,
+  labels: StepRunOptions["labels"],
+): Promise<void> {
+  const before = await pageQuestionMarker(page);
+  await clickNamedButton(page, labels.next, "next");
+  await page.waitForLoadState("domcontentloaded");
+
+  for (let i = 0; i < 10; i += 1) {
+    await page.waitForTimeout(120);
+    const required = await formsRequiredErrors(page);
+    if (required.length) {
+      throw new ActionError(
+        `Next blocked — required field still empty (${required[0]}). Earlier checkbox/radio may not have stuck; re-run or use --headed.`,
+      );
+    }
+    const after = await pageQuestionMarker(page);
+    if (after !== before) return;
+  }
+
+  const required = await formsRequiredErrors(page);
+  throw new ActionError(
+    required.length
+      ? `Next did not advance — ${required[0]}`
+      : "Next did not advance (still on the same page after wait)",
+  );
+}
+
 /** Advance Next while the target question is missing (capped) — multi-section seek. */
 async function seekQuestionViaNext(
   page: Page,
@@ -430,17 +555,38 @@ async function seekQuestionViaNext(
   maxAdvances = 5,
 ): Promise<boolean> {
   for (let i = 0; i < maxAdvances; i += 1) {
-    if (await questionHeadingVisible(page, question)) return true;
+    if (await waitForQuestionPaint(page, question, 3)) return true;
+
+    const required = await formsRequiredErrors(page);
+    if (required.length) {
+      logger.warn(
+        `Auto-next stopped — page has required-field errors (${required[0]}); not seeking further`,
+      );
+      return false;
+    }
+
+    const before = await pageQuestionMarker(page);
     try {
       await clickNamedButton(page, labels.next, "next");
       await page.waitForLoadState("domcontentloaded");
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(280);
       logger.info(`Auto-next: seeking "${question}" (advance ${i + 1}/${maxAdvances})`);
     } catch {
       return await questionHeadingVisible(page, question);
     }
+
+    const after = await pageQuestionMarker(page);
+    if (after === before) {
+      const again = await formsRequiredErrors(page);
+      logger.warn(
+        again.length
+          ? `Auto-next stopped — Next did not advance (${again[0]})`
+          : "Auto-next stopped — Next did not advance (same page)",
+      );
+      return false;
+    }
   }
-  return questionHeadingVisible(page, question);
+  return waitForQuestionPaint(page, question, 4);
 }
 
 async function withFillAssist(
@@ -458,7 +604,16 @@ async function withFillAssist(
 
     const missing = /question not found/i.test(error.message);
     if (missing) {
-      if (await tryChromeOnlyNext(page, options.labels)) {
+      // Paint race after Next — wait before clicking more Nexts.
+      if (await waitForQuestionPaint(page, label)) {
+        try {
+          await run();
+          return;
+        } catch (retryError) {
+          if (!(retryError instanceof ActionError)) throw retryError;
+          error = retryError;
+        }
+      } else if (await tryChromeOnlyNext(page, options.labels)) {
         try {
           await run();
           return;
@@ -474,6 +629,15 @@ async function withFillAssist(
           if (!(retryError instanceof ActionError)) throw retryError;
           error = retryError;
         }
+      }
+
+      // Enrich "not found" when validation kept us on the prior page
+      const required = await formsRequiredErrors(page);
+      if (required.length && /question not found/i.test(error.message)) {
+        error = new ActionError(
+          `${error.message} (still on prior page — ${required[0]}; a checkbox/radio may not have stuck)`,
+          { cause: error },
+        );
       }
     }
 
@@ -1301,8 +1465,7 @@ async function runStepBody(
       );
       return;
     case "next":
-      await clickNamedButton(page, options.labels.next, "next");
-      await page.waitForLoadState("domcontentloaded");
+      await clickNextExpectAdvance(page, options.labels);
       return;
     case "back":
       await clickNamedButton(page, options.labels.back, "back");
