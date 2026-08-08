@@ -53,14 +53,29 @@ export function isBrowserClosedError(error: unknown): boolean {
   return /has been closed|Target page|Target context|browser has been closed/i.test(msg);
 }
 
-/** Strip Playwright "Call log:" bodies unless debug. */
+/** Strip Playwright "Call log:" bodies unless debug. Never re-append cause when already in message. */
 export function formatAbortDetail(error: unknown, debug = false): string {
-  const msg = errorMessage(error);
+  const msg = primaryErrorMessage(error);
   if (debug) return msg.trim();
   const idx = msg.search(/\nCall log:/i);
   const head = (idx >= 0 ? msg.slice(0, idx) : msg).trim();
-  const first = head.split("\n").find((l) => l.trim()) ?? head;
-  return first.trim();
+  // Prefer the operator tip line if present; else first non-empty line
+  const lines = head.split("\n").map((l) => l.trim()).filter(Boolean);
+  const tip = lines.find((l) => /^Tip:/i.test(l));
+  if (tip && lines[0]) return `${lines[0]}\n  ${tip}`;
+  return (lines[0] ?? head).trim();
+}
+
+function primaryErrorMessage(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause =
+    error.cause instanceof Error ? error.cause.message.trim() : "";
+  const msg = error.message.trim();
+  // Wrapped ActionError often embeds the cause already — don't duplicate.
+  if (cause && !msg.includes(cause)) {
+    return `${msg}\n${cause}`;
+  }
+  return msg;
 }
 
 /** Minimal ANSI fallback when host notify is missing (core has no chalk). */
@@ -144,8 +159,10 @@ export function installBatchAbortHandlers(): () => void {
 function errorMessage(error: unknown): string {
   if (error instanceof Error) {
     const cause =
-      error.cause instanceof Error ? `\n${error.cause.message}` : "";
-    return `${error.message}${cause}`;
+      error.cause instanceof Error ? error.cause.message.trim() : "";
+    const msg = error.message.trim();
+    if (cause && !msg.includes(cause)) return `${msg}\n${cause}`;
+    return msg;
   }
   return String(error);
 }

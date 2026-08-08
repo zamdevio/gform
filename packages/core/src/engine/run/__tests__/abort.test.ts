@@ -48,4 +48,16 @@ describe("run abort helpers", () => {
     );
     expect(formatAbortDetail(new Error(raw), true)).toContain("Call log:");
   });
+
+  it("does not duplicate cause when already embedded in message", () => {
+    const cause = new Error('Checkbox "X" not found');
+    const wrapped = new Error(
+      `${cause.message}\n  Tip: Assist optional — re-run with --headed`,
+      { cause },
+    );
+    const detail = formatAbortDetail(wrapped, false);
+    expect(detail).toContain("Checkbox");
+    expect(detail).toContain("Tip:");
+    expect(detail.match(/Checkbox/g)?.length).toBe(1);
+  });
 });

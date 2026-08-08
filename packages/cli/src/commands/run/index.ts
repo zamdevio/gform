@@ -509,6 +509,9 @@ export function registerRunCommand(program: Command): void {
           else if (result.failed > 0) status = "fail";
           // Keep-open Ctrl+C must not leave a SIGINT shell status after a good run.
           if (status === "ok") process.exitCode = 0;
+          else if (process.exitCode == null || process.exitCode === 0) {
+            process.exitCode = 1;
+          }
           const viewId = result.batchId ?? result.artifactId ?? result.runId;
           if (viewId) {
             logger.info(`id  ${viewId}`);
@@ -520,8 +523,15 @@ export function registerRunCommand(program: Command): void {
           if (wantLive) {
             setHostEmit(baseEmit);
           }
+          const msg =
+            error instanceof Error ? error.message : String(error);
+          // One operator-facing error block, then footer last (no rethrow).
+          logger.err(msg.split("\n")[0] ?? msg);
+          for (const line of msg.split("\n").slice(1)) {
+            if (line.trim()) logger.notice(line.trim());
+          }
+          process.exitCode = 1;
           listing.footer("run", "error", Date.now() - started);
-          throw error;
         } finally {
           statusLine.done();
           if (wantLive) {

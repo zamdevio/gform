@@ -7,6 +7,8 @@ import { submitAndClassify } from "../submit/submit.js";
 import {
   canAssistRun,
   assistHeadedRequiredMessage,
+  assistNeedTip,
+  classifyAssistNeed,
   waitForHuman,
   assistUntilClear,
   readAssistPageState,
@@ -178,16 +180,28 @@ async function selectCheckboxes(
 ): Promise<void> {
   const block = await questionBlock(page, question);
   for (const value of values) {
-    const option = block.getByRole("checkbox", { name: value, exact: true });
-    if ((await option.count()) === 0) {
-      const byText = block.getByText(value, { exact: true }).first();
-      if ((await byText.count()) === 0) {
-        throw new ActionError(`Checkbox "${value}" not found for "${question}"`);
-      }
+    const radioExact = block.getByRole("checkbox", { name: value, exact: true });
+    if ((await radioExact.count()) > 0) {
+      await radioExact.first().click();
+      continue;
+    }
+
+    // Grid cells often expose "Row N response to Column M" (or similar) aria-labels
+    const byAria = block.locator(
+      `[role="checkbox"][aria-label*="${cssEscape(value)}"]`,
+    );
+    if ((await byAria.count()) > 0) {
+      await byAria.first().click();
+      continue;
+    }
+
+    const byText = block.getByText(value, { exact: true }).first();
+    if ((await byText.count()) > 0 && (await byText.isVisible().catch(() => false))) {
       await byText.click();
       continue;
     }
-    await option.first().click();
+
+    throw new ActionError(`Checkbox "${value}" not found for "${question}"`);
   }
 }
 
@@ -423,11 +437,19 @@ async function withFillAssist(
     }
 
     if (!canAssistRun(options)) {
-      if (options.headed !== true) {
-        throw new ActionError(
-          `${error.message} — ${assistHeadedRequiredMessage(`fill "${label}"`)}`,
-          { cause: error, reasonCode: "assist-headed-required" },
+      const need = classifyAssistNeed(error.message, { action: "fill" });
+      if (options.headed !== true && need !== "none") {
+        const tip =
+          assistNeedTip(need, { label: label, tipKind: "fill" }) ??
+          assistHeadedRequiredMessage(`fill "${label}"`, "fill");
+        logger.warn(
+          `fill · "${label}" · assist ${need} · headless — stopping`,
+          { assistNeed: need, assistDecision: "stop" },
         );
+        throw new ActionError(`${error.message}\n  Tip: ${tip}`, {
+          cause: error,
+          reasonCode: need === "required" ? "assist-headed-required" : "error",
+        });
       }
       throw error;
     }
@@ -438,6 +460,12 @@ async function withFillAssist(
         reasonCode: "assist-advanced",
       });
     }
+
+    const need = classifyAssistNeed(error.message, { action: "fill" });
+    logger.warn(
+      `fill · "${label}" · assist ${need} · pausing for human`,
+      { assistNeed: need, assistDecision: "continue" },
+    );
 
     await assistUntilClear(
       `Could not fill automatically — fix "${label}" in the browser (worker paused / not filling), then press Enter to re-check.`,
@@ -1056,6 +1084,7 @@ async function fillFileStep(
             hasSource
               ? `file "${step.question}" (configured source could not auto-apply)`
               : `file "${step.question}" (no source — assist-only)`,
+            "file",
           ),
           { reasonCode: "assist-headed-required" },
         );
@@ -1066,6 +1095,7 @@ async function fillFileStep(
           hasSource
             ? `file "${step.question}" (configured source could not auto-apply)`
             : `file "${step.question}" (no source — assist-only)`,
+          "file",
         ),
         { reasonCode: "assist-headed-required" },
       );
@@ -1242,7 +1272,7 @@ async function runStepBody(
     case "pause":
       if (!canAssistRun(options)) {
         throw new ActionError(
-          assistHeadedRequiredMessage(`pause step`),
+          assistHeadedRequiredMessage(`pause step`, "pause"),
           { reasonCode: "assist-headed-required" },
         );
       }

@@ -522,7 +522,11 @@ export async function runForm(
             at: localIso(),
           };
         }
-        const shotSuffix = shot ? `. Screenshot: ${shot}` : "";
+        const shotSuffix = shot
+          ? (error instanceof Error && /\n\s*Tip:/i.test(error.message)
+              ? `\n  Screenshot: ${shot}`
+              : `. Screenshot: ${shot}`)
+          : "";
         const reasonCode =
           error instanceof GformError ? error.reasonCode : undefined;
         throw new ActionError(
@@ -1166,13 +1170,17 @@ async function runFormBatchInner(
       submit: result.submit?.outcome,
     });
 
-    if (result.error instanceof GformError || result.error instanceof ActionError) {
+  if (result.error instanceof GformError || result.error instanceof ActionError) {
       logger.error(
         `[run ${runIndex}/${repeat}] ${failDetail}`,
         { batch: true, runIndex, total: repeat, phase: "fail" },
       );
+      // Tips / secondary lines already in failDetail when non-debug; debug cause is separate
       if (overrides.debug && result.error.cause instanceof Error) {
-        logger.debug(result.error.cause.message);
+        const cause = result.error.cause.message.trim();
+        if (cause && !failDetail.includes(cause)) {
+          logger.debug(cause);
+        }
       }
     } else if (result.error instanceof Error) {
       logger.error(
@@ -1280,9 +1288,11 @@ async function runFormBatchInner(
   };
 
   if (hardFail) {
-    throw hardFail instanceof Error
-      ? hardFail
-      : new GformError("Run failed", { cause: hardFail });
+    // Already logged in runOne; return summary instead of rethrowing so the
+    // CLI can print the footer as the last line (no duplicate outer catch).
+    if (process.exitCode == null || process.exitCode === 0) {
+      process.exitCode = 1;
+    }
   }
   return result;
   });

@@ -3,6 +3,17 @@ import { emitRunMessage } from "../../shared/run/index.js";
 import type { AssistClearResult, AssistPauseOpts } from "../../types/submit/index.js";
 import { GformError } from "../../utils/errors.js";
 
+/**
+ * Whether a failure can / must pause for a human.
+ * - `none` — hard stop; heading won't help (or tip is unrelated)
+ * - `optional` — headed TTY can pause/fix; headless stops with a headed tip
+ * - `required` — cannot proceed without human (file assist, pause step, soft wall)
+ */
+export type AssistNeed = "none" | "optional" | "required";
+
+/** Tip context for headed-required messages (avoids file tips on fill misses). */
+export type AssistTipKind = "fill" | "file" | "pause" | "wall";
+
 /** True when we can pause for a human (interactive terminal). */
 export function canAssistHuman(override?: boolean): boolean {
   if (override === false) return false;
@@ -24,12 +35,68 @@ export function canAssistRun(opts: {
   return canAssistHuman(opts.assist);
 }
 
-/** Tip when headless (or assist-off) hits a soft wall / file assist need. */
-export function assistHeadedRequiredMessage(what: string): string {
-  return (
+/** Tip when headless (or assist-off) hits something that needs a visible browser. */
+export function assistHeadedRequiredMessage(
+  what: string,
+  kind: AssistTipKind = "fill",
+): string {
+  const base =
     `${what} needs a visible browser. Re-run with --headed` +
-    ` (optionally --keep-open / -ko) so you can assist — headless never pauses for Enter.` +
-    ` Or set source.type local|gdrive|remote on file steps to auto-upload when the DOM allows.`
+    ` (optionally --keep-open / -ko) so you can assist — headless never pauses for Enter.`;
+  if (kind === "file") {
+    return (
+      `${base} Or set source.type local|gdrive|remote on file steps` +
+      ` to auto-upload when the DOM allows.`
+    );
+  }
+  return base;
+}
+
+/**
+ * Classify a fill / step failure for assist policy.
+ * File steps without a source are `required`; fill option misses are `optional`.
+ */
+export function classifyAssistNeed(
+  message: string,
+  opts?: { action?: string; hasFileSource?: boolean },
+): AssistNeed {
+  const action = opts?.action;
+  if (action === "pause") return "required";
+  if (action === "file") {
+    return opts?.hasFileSource ? "optional" : "required";
+  }
+  const m = message.toLowerCase();
+  if (
+    /assist-headed-required|needs a visible browser|soft wall|captcha|login wall/.test(
+      m,
+    )
+  ) {
+    return "required";
+  }
+  if (
+    /not found|could not fill|could not find|dropdown option|checkbox "|radio\/rating|text\/date\/time input/.test(
+      m,
+    )
+  ) {
+    return "optional";
+  }
+  return "none";
+}
+
+/** Operator-facing tip line for a classified assist need (no file tip on fill). */
+export function assistNeedTip(
+  need: AssistNeed,
+  opts: { label: string; tipKind?: AssistTipKind },
+): string | null {
+  if (need === "none") return null;
+  const tipKind = opts.tipKind ?? "fill";
+  if (need === "required") {
+    return assistHeadedRequiredMessage(opts.label, tipKind);
+  }
+  // optional
+  return (
+    `Assist optional — re-run with --headed (-H) to pause and fix "${opts.label}",` +
+    ` or correct the YAML value / selector.`
   );
 }
 

@@ -165,8 +165,14 @@ export async function runCli(argv = process.argv): Promise<void> {
       return;
     }
     if (error instanceof GformError) {
-      logger.err(error.message);
-      if (error.cause instanceof Error) logger.err(error.cause.message);
+      logger.err(error.message.split("\n")[0] ?? error.message);
+      for (const line of error.message.split("\n").slice(1)) {
+        if (line.trim()) logger.notice(line.trim());
+      }
+      const cause = error.cause instanceof Error ? error.cause.message.trim() : "";
+      if (cause && !error.message.includes(cause)) {
+        logger.err(cause);
+      }
       process.exitCode = 1;
       return;
     }

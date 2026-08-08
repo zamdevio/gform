@@ -322,6 +322,8 @@ export {
   canAssistHuman,
   canAssistRun,
   assistHeadedRequiredMessage,
+  classifyAssistNeed,
+  assistNeedTip,
   waitForHuman,
   wallKindForSubmit,
   softWallAssistMessage,
