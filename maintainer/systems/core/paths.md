@@ -13,6 +13,7 @@ $GFORM_HOME/
     active.json
     profiles/<name>/{storage.json,meta.json}
   forms/
+  files/                 # operator uploads — YAML files:<name>
   artifacts/
     index.json
     <16-hex>/

@@ -10,5 +10,6 @@ describe("formatMissingFileMessage", () => {
     expect(msg).toContain("file not found:");
     expect(msg).toContain("Did you mean /home/amf/.local/share/gform/x.pptx?");
     expect(msg).toMatch(/Tip:/);
+    expect(msg).toContain("files:");
   });
 });

@@ -6,6 +6,16 @@ export {
 export { sniffMime, sha256Hex } from "./sniff.js";
 export { resolveContent, formatMissingFileMessage } from "./resolve.js";
 export {
+  isFilesLibraryRef,
+  filesLibraryName,
+  resolveFilesLibraryPath,
+  listFilesLibrary,
+  getFilesLibraryEntry,
+  addToFilesLibrary,
+  removeFromFilesLibrary,
+  readFilesLibraryBytes,
+} from "./files/index.js";
+export {
   parseDriveFileId,
   fileStepHasSource,
   effectiveFileSource,

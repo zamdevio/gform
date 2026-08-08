@@ -14,6 +14,7 @@ export type {
   ResolvedContent,
   AcceptMatchResult,
   ContentVerifyVerdict,
+  FilesLibraryEntry,
   SubmitOutcomeKind,
   SubmitResult,
   SubmitClassifyOptions,
@@ -138,6 +139,7 @@ export {
   resolveGformHome,
   ensureGformLayout,
   formsLibraryDir,
+  filesLibraryDir,
   artifactsDir,
   historyFile,
   authDir,
@@ -169,6 +171,14 @@ export {
   effectiveFileSource,
   resolveConfiguredFileSource,
   fetchDriveFile,
+  isFilesLibraryRef,
+  filesLibraryName,
+  resolveFilesLibraryPath,
+  listFilesLibrary,
+  getFilesLibraryEntry,
+  addToFilesLibrary,
+  removeFromFilesLibrary,
+  readFilesLibraryBytes,
 } from "./content/index.js";
 
 // Utils
@@ -227,8 +237,10 @@ export {
 } from "./engine/inspect/index.js";
 export {
   FORM_QUESTION_TYPES,
+  FORM_DERIVED_TYPES,
   FORM_NON_ANSWERABLE_TYPES,
   COLLECT_EMAIL_MODE,
+  FILES_LIBRARY_PREFIX,
 } from "./shared/constants/index.js";
 export {
   addFormToLibrary,

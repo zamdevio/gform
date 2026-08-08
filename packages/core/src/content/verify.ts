@@ -129,10 +129,14 @@ export async function verifyFileStep(opts: {
     for (const tip of msg.split("\n").slice(1)) {
       if (tip.trim()) logger.notice(tip);
     }
+    const withTip =
+      /∉ accept|mime/i.test(msg) && !/verify <form> --check/i.test(msg)
+        ? `${msg}\n  Tip: sync accept from the live form: gform verify <form> --check -A`
+        : msg;
     return {
       question: step.question,
       ok: false,
-      error: msg,
+      error: withTip,
       notices,
     };
   }

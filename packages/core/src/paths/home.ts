@@ -82,6 +82,11 @@ export function formsLibraryDir(home = getGformHome()): string {
   return join(home, "forms");
 }
 
+/** Operator upload library — YAML `files:<name>` resolves here. */
+export function filesLibraryDir(home = getGformHome()): string {
+  return join(home, "files");
+}
+
 export function artifactsDir(home = getGformHome()): string {
   return join(home, "artifacts");
 }
@@ -120,6 +125,7 @@ export function ensureGformLayout(home = getGformHome()): void {
     authDir(home),
     authProfilesDir(home),
     formsLibraryDir(home),
+    filesLibraryDir(home),
     artifactsDir(home),
     browsersDir(home),
     stateDir(home),

@@ -1018,7 +1018,7 @@ async function fillFileStep(
         }
       } else if (/∉ accept/.test(msg)) {
         const tip =
-          "Widen accept (category or .ext), or sync from the live form: gform verify <form> --check";
+          "Widen accept (category or .ext), or sync from the live form: gform verify <form> --check -A";
         throw new ActionError(`${msg}\n  Tip: ${tip}`, {
           cause: error,
           reasonCode: "error",

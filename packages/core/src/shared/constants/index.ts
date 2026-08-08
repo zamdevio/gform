@@ -16,9 +16,12 @@ export {
   RESERVED_FORM_NAMES,
   isReservedFormName,
   FORM_QUESTION_TYPES,
+  FORM_DERIVED_TYPES,
   FORM_NON_ANSWERABLE_TYPES,
   COLLECT_EMAIL_MODE,
 } from "./form.js";
+
+export { FILES_LIBRARY_PREFIX } from "./files.js";
 
 export { MAX_RUN_CONCURRENCY } from "./run.js";
 

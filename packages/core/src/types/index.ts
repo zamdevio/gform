@@ -17,6 +17,7 @@ export type {
   FormsFileChip,
   FileAttachSniff,
 } from "./content/index.js";
+export type { FilesLibraryEntry } from "./files/index.js";
 export type {
   SubmitOutcomeKind,
   SubmitResult,

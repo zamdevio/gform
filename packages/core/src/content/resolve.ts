@@ -4,6 +4,7 @@ import type { ResolvedContent } from "../types/content/index.js";
 import { GformError } from "../utils/errors.js";
 import { logger } from "../utils/logger.js";
 import { getGformHome } from "../paths/home.js";
+import { FILES_LIBRARY_PREFIX } from "../shared/constants/index.js";
 import {
   cacheFilePath,
   lookupUrlCache,
@@ -11,6 +12,10 @@ import {
   writeContentCache,
 } from "./cache.js";
 import { sniffMime, sha256Hex, safeContentFilename } from "./sniff.js";
+import {
+  isFilesLibraryRef,
+  resolveFilesLibraryPath,
+} from "./files/resolve-prefix.js";
 
 function isRemoteUrl(value: string): boolean {
   return /^https?:\/\//i.test(value.trim());
@@ -28,15 +33,15 @@ export function formatMissingFileMessage(
   }
   const cwdHint = cwd ?? process.cwd();
   lines.push(
-    `Tip: paths resolve from cwd (${cwdHint}). Prefer absolute paths, or keep the file near the form and use a relative path.`,
+    `Tip: paths resolve from cwd (${cwdHint}). Prefer ${FILES_LIBRARY_PREFIX}<name>, absolute paths, or a path near the form.`,
   );
   lines.push(
-    "Examples: ./upload.txt  ·  $GFORM_HOME/…  ·  maintainer/temp/section-upload.txt",
+    `Examples: ${FILES_LIBRARY_PREFIX}<name>  ·  ./path/to/<file>  ·  $GFORM_HOME/files/…`,
   );
   return lines.join("\n");
 }
 
-/** Resolve a local path or remote URL into on-disk content (cached when remote). */
+/** Resolve a local path, `files:` library ref, or remote URL into on-disk content. */
 export async function resolveContent(opts: {
   path?: string;
   url?: string;
@@ -56,9 +61,11 @@ export async function resolveContent(opts: {
     return resolveRemote(url, home);
   }
 
-  const abs = isAbsolute(raw)
-    ? raw
-    : resolve(opts.cwd ?? process.cwd(), raw);
+  const abs = isFilesLibraryRef(raw)
+    ? resolveFilesLibraryPath(raw, home)
+    : isAbsolute(raw)
+      ? raw
+      : resolve(opts.cwd ?? process.cwd(), raw);
   if (!existsSync(abs)) {
     throw new GformError(formatMissingFileMessage(abs, opts.cwd));
   }
