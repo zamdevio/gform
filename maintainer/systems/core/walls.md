@@ -8,6 +8,7 @@ User-facing: [`docs/limitations.md`](../../../docs/limitations.md).
 |------|----------|----------|
 | Soft | captcha / Google /sorry unusual-traffic, login, validation, file pause | Assist on TTY + headed → wait for human → re-probe |
 | Hard | closed, already-responded, timeout, dead browser, **network down** | Stop, reason, keep manifest/history |
+| Submit `ok` | Confirmation **copy** on page (not bare `/formResponse` URL) | `probeSubmitPage` — see [`../../shipped/core/fill-edge.md`](../../shipped/core/fill-edge.md) |
 
 **Never:** CAPTCHA bypass, credential stuffing, SSO/2FA automation beyond saved session cookies.
 

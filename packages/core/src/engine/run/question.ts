@@ -47,11 +47,32 @@ export function parseClockValue(raw: string): {
  * en-US Forms UI typically wants `MM/DD/YYYY`.
  */
 export function normalizeDateValue(raw: string, locale = "en-US"): string {
-  const iso = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!iso) return raw.trim();
-  const [, y, mo, d] = iso;
+  const parts = parseDateParts(raw);
+  if (!parts) return raw.trim();
   if (locale.toLowerCase().startsWith("en-us") || locale === "en") {
-    return `${mo}/${d}/${y}`;
+    return `${parts.month}/${parts.day}/${parts.year}`;
   }
   return raw.trim();
+}
+
+/** Split `MM/DD/YYYY` or ISO `YYYY-MM-DD` into Forms Month/Day/Year widgets. */
+export function parseDateParts(raw: string): {
+  month: string;
+  day: string;
+  year: string;
+} | null {
+  const trimmed = raw.trim();
+  const iso = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) {
+    return { year: iso[1]!, month: iso[2]!, day: iso[3]! };
+  }
+  const us = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (us) {
+    return {
+      month: us[1]!.padStart(2, "0"),
+      day: us[2]!.padStart(2, "0"),
+      year: us[3]!,
+    };
+  }
+  return null;
 }

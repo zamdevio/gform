@@ -30,6 +30,7 @@ export function registerFilesCommand(program: Command): void {
 
   files
     .command("list")
+    .alias("ls")
     .description("List files in the library")
     .option("--json", "JSON output", false)
     .action((opts: { json: boolean }) => {
@@ -96,6 +97,7 @@ export function registerFilesCommand(program: Command): void {
 
   files
     .command("view")
+    .alias("v")
     .description("Show one library file")
     .argument("<name>", "Library filename or files:<name>")
     .option("--json", "JSON output", false)
@@ -131,6 +133,7 @@ export function registerFilesCommand(program: Command): void {
 
   files
     .command("delete")
+    .alias("rm")
     .description("Remove a file from the library")
     .argument("<name>", "Library filename or files:<name>")
     .option("--yes", "Skip confirm (required non-TTY / CI)", false)
@@ -166,4 +169,9 @@ export function registerFilesCommand(program: Command): void {
         timer.dispose();
       }
     });
+
+  // Parent with no subcommand → rich Commander help (same as auth / browsers / clean).
+  files.action(() => {
+    files.outputHelp();
+  });
 }

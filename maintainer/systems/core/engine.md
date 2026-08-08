@@ -13,6 +13,8 @@
 | `artifacts/` | `artifacts`, `history` | Run/batch dirs, manifests, history.jsonl |
 | `browser/` | `browser`, `locale` | Playwright session, auth storage, button labels |
 
+Fill / Next / dropdown / submit confirmation harden: [`../../shipped/core/fill-edge.md`](../../shipped/core/fill-edge.md). User catalog: `docs/edge-cases/`.
+
 Barrels export **values only**; types live under `packages/core/src/types/<domain>/`.
 
 ## Data flow (today)

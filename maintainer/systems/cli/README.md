@@ -13,6 +13,7 @@ Thin Commander host — argv, colored help, banners, `--ask` UI, channel logger,
 | [`browsers.md`](browsers.md) | Launch targets, default, check/probe |
 | [`doctor.md`](doctor.md) | Host health (`doctor` / `--auth` / `--browser`) |
 | [`pick.md`](pick.md) | Shared TTY `pickOne` + form/artifact helpers |
+| [`files`](../../phases/files.md) (phase) | `$GFORM_HOME/files` + `gform files` (parent help exit 0 like auth/br) |
 
 ## Stack
 

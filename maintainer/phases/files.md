@@ -81,7 +81,7 @@ gform files delete|rm <name> [-y]
 
 1. `files:<name>` resolves under `$GFORM_HOME/files/<name>` from any cwd.
 2. Traversal / nested names hard-fail with a clear error.
-3. `gform files add|ls|v|rm` works; aliases expand; help uses placeholders.
+3. `gform files add|ls|v|rm` works; aliases expand; help uses placeholders; bare `gform files` prints help and exits **0** (same as `auth` / `br` / `clean`).
 4. `edit --ask` can pick library files.
 5. Accept drift → tip `verify --check -A` (no run-time YAML rewrite).
 6. Gate: typecheck, test, knip, madge:circular, build.

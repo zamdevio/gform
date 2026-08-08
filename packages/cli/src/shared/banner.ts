@@ -15,7 +15,7 @@ export function commandPath(actionCommand: Command, rootProgram: Command): strin
 }
 
 /** Parent cmds whose default action is only `outputHelp` — banner comes from formatHelp. */
-const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "clean"]);
+const HELP_ONLY_PARENTS = new Set(["auth", "browsers", "clean", "files"]);
 
 let commandBannerPrinted = false;
 
@@ -31,7 +31,7 @@ export function commandBannerWasPrinted(): boolean {
 
 /**
  * One box banner per real command action.
- * Skipped for `help`, root/`-h`, and help-only parents (`auth`, `browsers`, `clean`)
+ * Skipped for `help`, root/`-h`, and help-only parents (`auth`, `browsers`, `clean`, `files`)
  * so formatHelp does not double-print a box.
  * When a newer npm version is known, prints a yellow ▲ `[notice]` after the header.
  *

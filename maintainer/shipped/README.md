@@ -34,3 +34,5 @@
 | 2026-08-04 | Auth/browsers/clean aliases; `-nb` / `--no-banner`; pick cancel fail footers |
 | 2026-08-07 | Prefer-ask PA0–PA1 on `gform run` — [`systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md) |
 | 2026-08-08 | Debug D0–D1 (`-d` → core; live `└──`; step/browser/wall; `DBG` in `run.log`) — [`systems/core/debug.md`](../systems/core/debug.md) |
+| 2026-08-08 | Parse W1–W2 + files library — section framing, `checkbox_grid`, `gform files` / `files:<name>` ([`phases/files.md`](../phases/files.md)) |
+| 2026-08-08 | Fill/submit edge harden + `docs/edge-cases/` — [`core/fill-edge.md`](core/fill-edge.md) |

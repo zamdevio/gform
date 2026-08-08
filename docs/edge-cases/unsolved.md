@@ -19,6 +19,16 @@ Related: [solved](./solved.md) · [limitations](../limitations.md) · [roadmap](
 
 Authenticated uploads with `concurrency > 1` race on picker / input attachment. Prefer concurrency 1 for file-heavy forms. See [file uploads](../file-uploads.md) and [roadmap](../roadmap.md).
 
+### Submit ok but Responses tab is empty
+
+If `gform run view <id>` shows `submit.outcome=ok` with a `formResponse` URL **and** confirmation copy, Google accepted the responder POST. Empty Responses usually means:
+
+1. You are looking at a **different** form in the editor (duplicate / old smoke) — from the editor, copy the **responder** link and match it to the YAML `url` (edit URL `/forms/d/<docId>/edit` ≠ published `/forms/d/e/…`)
+2. You need a hard refresh on the Responses tab
+3. Rare: confirmation page without a durable write (report with artifact id)
+
+gform no longer treats bare `/formResponse` navigation as success without confirmation text.
+
 ### Chip race after setInputFiles
 
 Sometimes the file is set but the “Selected files” chip never appears in time → assist or `skipped`. Re-run or headed assist.
@@ -35,10 +45,10 @@ Failed-Next detection matches English plus a few common locales, and falls back 
 
 | Gap | Notes |
 |---|---|
-| Non–en-US date widgets | Only ISO → `MM/DD/YYYY` is special-cased |
+| Non–en-US date widgets | Month/Day/Year fill assumes English aria-labels |
 | Dedicated YAML `date` / `time` / `duration` actions | Still `action: text` + heuristics |
 | Duration UI (H:M:S) | Parse may flag subtype; fill is not duration-aware |
-| AM/PM or split year-month-day only | Not fully covered |
+| AM/PM time | Not fully covered |
 
 ### Dropdown DOM drift
 

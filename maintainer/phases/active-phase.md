@@ -44,14 +44,16 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 - **Debug D0–D1** — global `-d` → core emit; quiet auto-decide; live `└──` breadcrumbs; step/browser/wall debug; `DBG` in `run.log` (no separate `debug.log`) — map [`../systems/core/debug.md`](../systems/core/debug.md)
 - **Parse W1** — section page framing (`pageCount` / `[section i/n]` / implicit page 1)
 - **Parse W2 (checkbox_grid) + [`files.md`](files.md)** — section-smoke fixture (all 12 types); form/section descriptions; `gform files` + `files:<name>`; equal pools on section smoke
+- **Fill/submit edge** — choice stick + failed Next + dropdown absolute select + submit confirmation copy; user docs [`docs/edge-cases/`](../../docs/edge-cases/); receipt [`../shipped/core/fill-edge.md`](../shipped/core/fill-edge.md)
 
 ## Next (ordered)
 
 1. **[`parse.md`](parse.md)** — duration live fixture (still open); W3 img/video (C→A)
-2. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
-3. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
-4. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F
-5. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
+2. Pressure / flake gate on owned section smoke (dropdown + checkbox + multi-section) — feed [`docs/edge-cases/`](../../docs/edge-cases/)
+3. Wave D JSON smokes ([`terminal.md`](terminal.md) §4) — parallel OK
+4. Refactor **Wave E → F** ([`refactor.md`](refactor.md)) — adapters + IO migration (platform **P1** native homes already shipped — see Recently shipped)
+5. [`ci.md`](ci.md) — GitHub Actions ubuntu/macOS/Windows (+ platform P3 path smoke) — parallel OK with E/F
+6. Hold publishing / first `zamdevio/gform` push until purity waves + [`refactor.md`](refactor.md) **Wave I** (`@expgov/cli`)
 
 ## Drafted (not next)
 

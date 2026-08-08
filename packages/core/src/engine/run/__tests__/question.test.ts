@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   normalizeDateValue,
   parseClockValue,
+  parseDateParts,
   splitQuestionTitle,
 } from "../question.js";
 
@@ -47,5 +48,21 @@ describe("normalizeDateValue", () => {
 
   it("leaves already-local dates alone", () => {
     expect(normalizeDateValue("01/15/2026", "en-US")).toBe("01/15/2026");
+  });
+});
+
+describe("parseDateParts", () => {
+  it("parses ISO and US dates", () => {
+    expect(parseDateParts("2026-01-15")).toEqual({
+      year: "2026",
+      month: "01",
+      day: "15",
+    });
+    expect(parseDateParts("01/15/2026")).toEqual({
+      month: "01",
+      day: "15",
+      year: "2026",
+    });
+    expect(parseDateParts("nope")).toBeNull();
   });
 });

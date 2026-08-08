@@ -67,17 +67,49 @@ async function probeSubmitPage(page: Page): Promise<Probe | null> {
 
   const lowerUrl = url.toLowerCase();
 
-  if (/formresponse/i.test(url)) {
-    return { outcome: "ok", evidence: `url=${url}` };
-  }
-
-  if (
+  const confirmationCopy =
     body.includes("your response has been recorded") ||
     body.includes("response has been recorded") ||
     body.includes("thanks for responding") ||
     body.includes("thank you for responding") ||
-    body.includes("dziękujemy") // PL common confirmation fragment
-  ) {
+    body.includes("submit another response") ||
+    body.includes("dziękujemy"); // PL common confirmation fragment
+
+  // formResponse URL alone is not enough — wait for confirmation copy so we
+  // do not treat a blank/error interstitial as success.
+  if (/formresponse/i.test(url)) {
+    if (confirmationCopy) {
+      return { outcome: "ok", evidence: `url+confirmation · ${url}` };
+    }
+    if (
+      body.includes("no longer accepting") ||
+      body.includes("not accepting responses")
+    ) {
+      return { outcome: "closed", evidence: `formResponse closed · ${url}` };
+    }
+    if (
+      body.includes("already responded") ||
+      body.includes("already filled out this form")
+    ) {
+      return { outcome: "already", evidence: "already-responded on formResponse" };
+    }
+    // Google sometimes parks on /formResponse while still showing the form +
+    // required-field errors (date empty etc.) — that is NOT a recorded response.
+    if (
+      body.includes("this is a required question") ||
+      body.includes("clear form") ||
+      (body.includes("submit") && body.includes("required"))
+    ) {
+      return {
+        outcome: "validation",
+        evidence: "formResponse URL but form still showing required-field errors",
+      };
+    }
+    // Still painting — let waitForOutcome poll again
+    return null;
+  }
+
+  if (confirmationCopy) {
     return { outcome: "ok", evidence: "confirmation copy" };
   }
 

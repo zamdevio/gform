@@ -18,7 +18,7 @@ import {
 import type { Step } from "../../types/config/index.js";
 import type { StepRunOptions } from "../../types/run/index.js";
 import { preferAskChoice, preferAskText } from "./prefer-ask.js";
-import { escapeRegex, normalizeDateValue, parseClockValue, splitQuestionTitle } from "./question.js";
+import { escapeRegex, normalizeDateValue, parseClockValue, parseDateParts, splitQuestionTitle } from "./question.js";
 import {
   persistArtifactContent,
   fileStepHasSource,
@@ -313,12 +313,99 @@ async function fillFormsTime(
   return true;
 }
 
+/**
+ * Google Forms date widgets are usually Month + Day + Year fields
+ * (placeholder mm / dd / yyyy), not one textbox that accepts `01/15/2026`.
+ */
+async function fillFormsDate(
+  page: Page,
+  block: Locator,
+  month: string,
+  day: string,
+  year: string,
+): Promise<boolean> {
+  const monthLoc = await firstVisibleIn([
+    block.getByLabel(/^month$/i),
+    block.locator('input[aria-label*="Month" i]'),
+    block.getByRole("textbox", { name: /^month$/i }),
+    block.getByRole("spinbutton", { name: /^month$/i }),
+  ]);
+  const dayLoc = await firstVisibleIn([
+    block.getByLabel(/^day$/i),
+    block.locator('input[aria-label*="Day" i]'),
+    block.getByRole("textbox", { name: /^day$/i }),
+    block.getByRole("spinbutton", { name: /^day$/i }),
+  ]);
+  const yearLoc = await firstVisibleIn([
+    block.getByLabel(/^year$/i),
+    block.locator('input[aria-label*="Year" i]'),
+    block.getByRole("textbox", { name: /^year$/i }),
+    block.getByRole("spinbutton", { name: /^year$/i }),
+  ]);
+  if (monthLoc && dayLoc && yearLoc) {
+    await fillOneControl(monthLoc, month);
+    await fillOneControl(dayLoc, day);
+    await fillOneControl(yearLoc, year);
+    // Verify at least month stuck — empty date is the silent submit killer.
+    const mVal = await monthLoc.inputValue().catch(() => "");
+    if (!mVal || !/\d/.test(mVal)) {
+      await monthLoc.click({ clickCount: 3 }).catch(() => undefined);
+      await page.keyboard.type(month, { delay: 40 });
+      await dayLoc.click({ clickCount: 3 }).catch(() => undefined);
+      await page.keyboard.type(day, { delay: 40 });
+      await yearLoc.click({ clickCount: 3 }).catch(() => undefined);
+      await page.keyboard.type(year, { delay: 40 });
+      await yearLoc.press("Tab").catch(() => undefined);
+    }
+    const again = await monthLoc.inputValue().catch(() => "");
+    return Boolean(again && /\d/.test(again));
+  }
+
+  // Single date field (native or masked)
+  const single = await firstVisibleIn([
+    block.locator('input[type="date"]'),
+    block.getByLabel(/^date$/i),
+    block.locator('input[aria-label*="Date" i]'),
+    block.getByPlaceholder(/mm\/dd\/yyyy/i),
+  ]);
+  if (!single) return false;
+  const asIso = `${year}-${month}-${day}`;
+  const asUs = `${month}/${day}/${year}`;
+  await single.click({ timeout: 5_000 });
+  await single.fill("").catch(() => undefined);
+  // Prefer typing the locale string — fill() often leaves Forms masks empty.
+  await page.keyboard.type(asUs, { delay: 35 });
+  await single.press("Tab").catch(() => undefined);
+  let got = await single.inputValue().catch(() => "");
+  if (!got || !/\d/.test(got)) {
+    await single.fill(asIso).catch(() => undefined);
+    await single.press("Tab").catch(() => undefined);
+    got = await single.inputValue().catch(() => "");
+  }
+  return Boolean(got && /\d/.test(got));
+}
+
 async function fillText(page: Page, question: string, value: string): Promise<void> {
   const block = await questionBlock(page, question);
   const clock = parseClockValue(value);
   if (clock) {
     const ok = await fillFormsTime(block, clock.hour, clock.minute);
     if (ok) return;
+  }
+
+  const dateParts = parseDateParts(value);
+  if (dateParts) {
+    const ok = await fillFormsDate(
+      page,
+      block,
+      dateParts.month,
+      dateParts.day,
+      dateParts.year,
+    );
+    if (ok) return;
+    throw new ActionError(
+      `Date "${normalizeDateValue(value)}" did not stick for "${question}" (Forms Month/Day/Year or date field stayed empty)`,
+    );
   }
 
   const filled = normalizeDateValue(value);
@@ -344,74 +431,106 @@ async function fillText(page: Page, question: string, value: string): Promise<vo
 async function selectDropdown(page: Page, question: string, value: string): Promise<void> {
   const block = await questionBlock(page, question);
   const combo = block.getByRole("listbox").or(block.getByRole("combobox")).first();
-
-  if ((await combo.count()) > 0) {
-    await combo.click();
-  } else {
-    const trigger = block
-      .locator('[role="listbox"], [aria-haspopup="listbox"], .MocG8c')
-      .first();
-    if ((await trigger.count()) === 0) {
-      throw new ActionError(`Dropdown not found for "${question}"`);
-    }
-    await trigger.click();
-  }
-
   const attr = value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  const menu = page.locator('[jsname="V68bde"]');
-  await menu.waitFor({ state: "visible", timeout: 8_000 });
 
-  const options = menu.locator('[role="option"]');
-  const total = await options.count();
-  let targetIndex = -1;
-  for (let i = 0; i < total; i += 1) {
-    const dv = await options.nth(i).getAttribute("data-value");
-    if (dv === value) {
-      targetIndex = i;
-      break;
+  async function openMenu(): Promise<Locator> {
+    if ((await combo.count()) > 0) {
+      await combo.click();
+    } else {
+      const trigger = block
+        .locator('[role="listbox"], [aria-haspopup="listbox"], .MocG8c')
+        .first();
+      if ((await trigger.count()) === 0) {
+        throw new ActionError(`Dropdown not found for "${question}"`);
+      }
+      await trigger.click();
     }
-  }
-  if (targetIndex < 0) {
-    throw new ActionError(`Dropdown option "${value}" not found for "${question}"`);
+    const menu = page.locator('[jsname="V68bde"]');
+    await menu.waitFor({ state: "visible", timeout: 8_000 });
+    return menu;
   }
 
-  // Keyboard selection is what Forms honors reliably under headless; pointer
-  // clicks often look fine in screenshots but leave aria-selected on "Choose".
-  await combo.focus().catch(() => undefined);
-  for (let i = 0; i < targetIndex; i += 1) {
-    await page.keyboard.press("ArrowDown");
-  }
-  await page.keyboard.press("Enter");
-  await menu.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => undefined);
-
-  const selected = await combo
-    .locator('[role="option"][aria-selected="true"]')
-    .first()
-    .getAttribute("data-value")
-    .catch(() => null);
-  if (selected !== value) {
-    // Last resort: click the open-menu option by coordinates after re-open
-    await combo.click();
-    await menu.waitFor({ state: "visible", timeout: 5_000 });
-    const option = menu.locator(`[role="option"][data-value="${attr}"]`).first();
-    const box = await option.boundingBox();
-    if (box) {
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, {
-        delay: 50,
-      });
-    }
-    await menu.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => undefined);
-    const again = await combo
+  async function readSelected(): Promise<string | null> {
+    return combo
       .locator('[role="option"][aria-selected="true"]')
       .first()
       .getAttribute("data-value")
       .catch(() => null);
-    if (again !== value) {
-      throw new ActionError(
-        `Dropdown option "${value}" did not stick for "${question}" (selected="${again ?? "none"}")`,
-      );
-    }
   }
+
+  async function optionIndex(menu: Locator, want: string): Promise<number> {
+    const options = menu.locator('[role="option"]');
+    const total = await options.count();
+    for (let i = 0; i < total; i += 1) {
+      const dv = await options.nth(i).getAttribute("data-value");
+      if (dv === want) return i;
+    }
+    return -1;
+  }
+
+  // Up to 3 strategies — Forms listboxes often keep a stale aria-selected under headless.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const menu = await openMenu();
+    const targetIndex = await optionIndex(menu, value);
+    if (targetIndex < 0) {
+      throw new ActionError(`Dropdown option "${value}" not found for "${question}"`);
+    }
+
+    if (attempt === 0) {
+      // Absolute keyboard from top — never ArrowDown relative to a stale Option N.
+      await combo.focus().catch(() => undefined);
+      await page.keyboard.press("Home").catch(() => undefined);
+      for (let i = 0; i < 12; i += 1) {
+        await page.keyboard.press("ArrowUp");
+      }
+      for (let i = 0; i < targetIndex; i += 1) {
+        await page.keyboard.press("ArrowDown");
+      }
+      await page.keyboard.press("Enter");
+    } else if (attempt === 1) {
+      // Click the option itself (scroll + force).
+      const option = menu.locator(`[role="option"][data-value="${attr}"]`).first();
+      await option.scrollIntoViewIfNeeded().catch(() => undefined);
+      await option.click({ force: true, timeout: 5_000 }).catch(async () => {
+        const box = await option.boundingBox();
+        if (box) {
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, {
+            delay: 40,
+          });
+        }
+      });
+    } else {
+      // Relative Arrow from the currently selected index (after a re-open).
+      const options = menu.locator('[role="option"]');
+      const total = await options.count();
+      let current = 0;
+      for (let i = 0; i < total; i += 1) {
+        const sel = await options.nth(i).getAttribute("aria-selected");
+        if (sel === "true") {
+          current = i;
+          break;
+        }
+      }
+      const delta = targetIndex - current;
+      await combo.focus().catch(() => undefined);
+      if (delta > 0) {
+        for (let i = 0; i < delta; i += 1) await page.keyboard.press("ArrowDown");
+      } else if (delta < 0) {
+        for (let i = 0; i < -delta; i += 1) await page.keyboard.press("ArrowUp");
+      }
+      await page.keyboard.press("Enter");
+    }
+
+    await menu.waitFor({ state: "hidden", timeout: 5_000 }).catch(() => undefined);
+    await page.waitForTimeout(80);
+    const selected = await readSelected();
+    if (selected === value) return;
+  }
+
+  const again = await readSelected();
+  throw new ActionError(
+    `Dropdown option "${value}" did not stick for "${question}" (selected="${again ?? "none"}")`,
+  );
 }
 
 /**
