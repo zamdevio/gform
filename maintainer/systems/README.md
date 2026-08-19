@@ -19,5 +19,7 @@ forms/ profiles/                       — repo examples only (not core source)
 
 **Rule:** core must not import `commander`. Build: `pnpm core:build` then `pnpm cli:build`.
 
+**npm lock:** canonical SDK is `@zamdevio/gform-core` (own package). Root `gform/core` export is an alias. Do not collapse to subpath-only. Unscoped CLI `gform` stays — we own that name. Details: [`npm.md`](npm.md).
+
 Agents: [`../agents/README.md`](../agents/README.md).  
 Deep core maps: [`core/`](core/). Do **not** keep a separate `core-cli.md` — that overview lives here + `core/` + [`cli/`](cli/).
