@@ -58,6 +58,7 @@ Runtime-agnostic core (context + adapters + emit): **[`refactor.md`](refactor.md
 ## Drafted (not next)
 
 - Prefer-ask **PA2** (optional global) — only if needed; see [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md)
+- **[`browsers.md`](browsers.md)** — environment-aware browser capability + guidance (capability probe, actionable remedies, native/limited matrix). Not next; revisit alongside modern headless-ability concerns.
 - **[`export.md`](export.md)** — `gform export` (library → disk); **`add` stays the import path** (no `import` cmd). Parallel OK if export stays library-scoped.
 - **[`central.md`](central.md)** — shared gates / pageProbe / assist-pause / **C4 artifact·history listing** across inspect·run·view·clean (schedule after parse follow-ons or with purity waves).
 - Platform **P2** migration notice (optional) — see [`platform.md`](platform.md); only after P1 shipped.
