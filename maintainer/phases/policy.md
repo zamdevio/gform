@@ -290,7 +290,7 @@ packages/core/src/content/
 17. Headless + no assist + no settable input → hard fail with tip (`--headed --assist`).
 18. Soft/hard walls unchanged — **no** Drive/CAPTCHA/login bypass.
 
-**Done when:** P3a–P3e green; typecheck/build (+ tests for content/accept/cache); docs/header/agent in sync; `policy.md` / `active-phase` / shipped README updated. Prefer-ask decision prompts and debug-phase log overhaul **not** required.
+**Done when:** P3a–P3e green; typecheck/build (+ tests for content/accept/cache); docs/header/agent in sync; `policy.md` / `focus.md` / shipped README updated. Prefer-ask decision prompts and debug-phase log overhaul **not** required.
 
 **Shipped (P3):** compact `run view` Config/Content + `gform list` tags/unique/variant; `content/` module (resolve/cache/sniff/accept/verify); `action: file`; init/edit/verify/run wiring; artifact `content/` + manifest `content[]`.
 
@@ -308,7 +308,7 @@ Unchanged. No schema knob that bypasses challenges. `file` may auto-set a **loca
 |-----|------|
 | This file | Wave checklist |
 | [`terminal.md`](terminal.md) §1c / §2b | Prompt façade + edit reclaim (shared cursor helpers) |
-| [`active-phase.md`](active-phase.md) | Sequencing — P0–P3 + prefer-ask + debug shipped |
+| [`focus.md`](focus.md) | Sequencing — P0–P3 + prefer-ask + debug shipped |
 | [`../systems/cli/prefer-ask.md`](../systems/cli/prefer-ask.md) | **Shipped** — `-pa` decision prompts (file, browser, login, assist) |
 | [`../systems/core/debug.md`](../systems/core/debug.md) | **Shipped** — `-d` breadcrumbs · live `└──` · `run.log` `DBG` |
 | [`parse.md`](../shipped/core/parse.md) | **Shipped** — shared FormModel parser (F0–F3) |

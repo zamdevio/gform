@@ -131,7 +131,7 @@ Unchanged. Export never opens a browser or submits.
 |-----|------|
 | This file | Wave checklist |
 | [`policy.md`](policy.md) | **Next product wave** (view); export may reuse pickers after P1 |
-| [`active-phase.md`](active-phase.md) | Sequencing — export drafted, not ahead of P1 |
+| [`focus.md`](focus.md) | Sequencing — export drafted, not ahead of P1 |
 | [`shipped/core/parse.md`](../shipped/core/parse.md) | Form model already feeds honest YAML |
 | `docs/commands/add.md` | Import twin — update in E2 |
 

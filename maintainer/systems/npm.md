@@ -26,4 +26,4 @@ Do **not**:
 - Rename the CLI to `@zamdevio/gform` while unscoped `gform` is ours
 - Pretend `@gform/core` exists (no `gform` npm org)
 
-Hold first dual publish until [`../phases/refactor.md`](../phases/refactor.md) Wave I / `active-phase.md` says so. The *names* are locked now.
+Hold first dual publish until [`../phases/refactor.md`](../phases/refactor.md) Wave I / `focus.md` says so. The *names* are locked now.

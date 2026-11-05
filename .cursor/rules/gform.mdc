@@ -4,7 +4,7 @@ alwaysApply: true
 # gform
 
 ## Source of truth
-- **Sprint / sequencing:** `maintainer/phases/active-phase.md`
+- **Sprint / sequencing:** `maintainer/phases/focus.md`
 - **Major core refactor (ordered waves):** `maintainer/phases/refactor.md` — do **not** execute as one shot
 - **Soft/hard walls:** `maintainer/systems/core/walls.md`
 - **Shipped receipts:** `maintainer/shipped/README.md`
@@ -23,7 +23,7 @@ alwaysApply: true
 - Op entries (as refactor lands): `packages/core/src/<op>/run.ts`
 - Runtime adapters: `packages/core/src/runtime/**` only; publish via `@zamdevio/gform-core/runtime/node`
 - **Never** re-export adapter factories from the root core barrel
-- Phases (active/draft only): `active-phase.md`, `policy.md`, `export.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
+- Phases (active/draft only): `focus.md`, `policy.md`, `export.md`, `terminal.md`, `version.md`, `ci.md`, `refactor.md` under `maintainer/phases/`
 - Prefer-ask (shipped): `maintainer/systems/cli/prefer-ask.md`
 - Debug (shipped): `maintainer/systems/core/debug.md`
 - Shipped form parse receipt: `maintainer/shipped/core/parse.md`

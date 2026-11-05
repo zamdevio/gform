@@ -17,7 +17,7 @@
 
 | Slice | Role |
 |-------|------|
-| **Product Next** | Parse follow-ons / Wave D JSON / export — see [`active-phase.md`](active-phase.md) |
+| **Product Next** | Parse follow-ons / Wave D JSON / export — see [`focus.md`](focus.md) |
 | **This phase** | Core cleanup / refactor **paths** companion — before or with Wave F §1 |
 | **P3** | Waits on [`ci.md`](ci.md) OS matrix |
 | **P2** | Optional migration notice — after P1; drafted |

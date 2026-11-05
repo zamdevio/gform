@@ -8,7 +8,7 @@ Contributor-only planning and systems maps. **`docs/`** is user-facing; **`maint
 
 | Need | Where |
 |------|--------|
-| **What to build next** | [`phases/active-phase.md`](phases/active-phase.md) |
+| **What to build next** | [`phases/focus.md`](phases/focus.md) |
 | **Public reliability roadmap** | [`../docs/roadmap.md`](../docs/roadmap.md) · issue briefs [`planning/reliability-issues.md`](planning/reliability-issues.md) |
 | **Platform / data-home parity** | [`phases/platform.md`](phases/platform.md) · [`systems/core/paths.md`](systems/core/paths.md) · user [`../docs/platform.md`](../docs/platform.md) |
 | **Form parse / fill** | [`shipped/core/parse.md`](shipped/core/parse.md) | **Shipped** (F0–F3); follow-ons for checkbox-grid / duration fixtures |

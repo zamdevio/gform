@@ -100,5 +100,5 @@ Unchanged. Files library only supplies bytes for `setInputFiles` / assist — ne
 |-----|------|
 | This file | Files library checklist |
 | [`../systems/core/paths.md`](../systems/core/paths.md) | `$GFORM_HOME` layout |
-| [`active-phase.md`](active-phase.md) | Sequencing |
+| [`focus.md`](focus.md) | Sequencing |
 | [`parse.md`](parse.md) | W2 checkbox_grid (same push) |

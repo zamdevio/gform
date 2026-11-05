@@ -215,7 +215,7 @@ Unchanged. No schema or parser knob bypasses challenges. Collect-email nudges `-
 | Doc | Role |
 |-----|------|
 | This file | Active parse / fill coverage checklist |
-| [`active-phase.md`](../../phases/active-phase.md) | Points here as current product wave |
+| [`focus.md`](../../phases/focus.md) | Points here as current product wave |
 | [`policy.md`](../../phases/policy.md) | **On hold** — P1+ after F3 |
 | [`terminal.md`](../../phases/terminal.md) | Prompt façade for future pickers |
 | [`systems/core/walls.md`](../../systems/core/walls.md) | Soft/hard walls |

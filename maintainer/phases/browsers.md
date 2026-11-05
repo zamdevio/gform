@@ -1,6 +1,6 @@
 # Phase: environment-aware browser capability + guidance
 
-> **Draft — not executing as one PR.** Scope from [`active-phase.md`](active-phase.md) only. Each wave ends green (`pnpm typecheck` + existing smoke) before the next.
+> **Draft — not executing as one PR.** Scope from [`focus.md`](focus.md) only. Each wave ends green (`pnpm typecheck` + existing smoke) before the next.
 
 **Goal:** Make the CLI *browser-aware*: it runs natively wherever the installed deps and current display allow, and everywhere else it fails with a **useful remedy** instead of a bare error. Pland: probe the environment, decide per action whether we can run, and tell the user exactly why not and what to do. Also make the support story explicit — some devices cannot be fully supported natively given the deps we ship.
 
@@ -76,5 +76,5 @@ Groundwork — no behavior change yet.
 
 | Doc | Role |
 |-----|------|
-| [`active-phase.md`](active-phase.md) | Sequencing — this phase drafted, not ahead of shipped work |
+| [`focus.md`](focus.md) | Sequencing — this phase drafted, not ahead of shipped work |
 | [`../systems/core/README.md`](../systems/core/README.md) | Engine maps |

@@ -34,7 +34,7 @@ Groundwork that does **not** change engine behavior.
 - [x] This `refactor.md` plan
 - [x] `maintainer/agents/*` + `.cursor/rules/gform.mdc` (gform-adapted)
 - [x] `maintainer/systems/README.md` hub linking core/cli/health
-- [x] Update `active-phase.md` to point at this plan as the long arc
+- [x] Update `focus.md` to point at this plan as the long arc
 
 **Done when:** Docs site builds; agents know the target purity rules.
 
@@ -157,7 +157,7 @@ Ordered by blast radius (smallest first):
 2. Root package `gform/core` re-export stays compatible or documents break
 3. User docs: architecture + SDK pages for context/adapters
 4. Shipped receipt under `maintainer/shipped/core/`
-5. Mark this phase complete in `active-phase.md`
+5. Mark this phase complete in `focus.md`
 
 **Done when:** Public SDK story matches agents/architecture; publish dry-run sanity ok.
 

@@ -16,7 +16,7 @@ Guides for humans and coding agents working in gform.
 
 1. Read [`onboarding.md`](./onboarding.md).
 2. `pnpm install`, `pnpm typecheck`, `pnpm build`.
-3. Active work: [`../phases/active-phase.md`](../phases/active-phase.md).
+3. Active work: [`../phases/focus.md`](../phases/focus.md).
 4. Long arc: [`../phases/refactor.md`](../phases/refactor.md) (runtime-agnostic core).
 5. Before reinventing: [`../shipped/README.md`](../shipped/README.md).
 

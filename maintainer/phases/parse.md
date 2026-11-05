@@ -105,7 +105,7 @@ Unchanged. Media chrome is never a bypass surface. File upload stays soft-wall /
 |-----|------|
 | This file | Follow-on checklist + img/video discussion |
 | [`../shipped/core/parse.md`](../shipped/core/parse.md) | F0–F3 receipt (do not reopen as “active parse”) |
-| [`active-phase.md`](active-phase.md) | Sequencing |
+| [`focus.md`](focus.md) | Sequencing |
 | [`policy.md`](policy.md) | Form YAML / zip / view — separate track |
 | [`../systems/core/walls.md`](../systems/core/walls.md) | Soft/hard walls |
 
