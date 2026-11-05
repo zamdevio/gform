@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Published npm package name for the CLI bin (install hints). */
-export const CLI_PACKAGE_NAME = "gform";
+export const CLI_PACKAGE_NAME = "@zamdevio/gform";
 
 /**
  * Package name used for registry `latest` lookups.
@@ -41,7 +41,7 @@ function readPackageVersion(): string {
         name?: string;
         version?: string;
       };
-      if (pkg.version && (pkg.name === "gform" || pkg.name === "gform-cli")) {
+      if (pkg.version && (pkg.name === "@zamdevio/gform" || pkg.name === "gform-cli")) {
         return pkg.version;
       }
     } catch {

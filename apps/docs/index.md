@@ -44,8 +44,8 @@ features:
 ## Install
 
 ```bash
-pnpm add -g gform
-# or: npm i -g gform
+pnpm add -g @zamdevio/gform
+# or: npm i -g @zamdevio/gform
 pnpm exec playwright install chromium
 ```
 

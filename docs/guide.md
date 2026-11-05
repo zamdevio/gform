@@ -7,7 +7,7 @@ Also: [install](./install.md) · [concepts](./concepts.md) · [commands](./comma
 ## Install (short)
 
 ```bash
-pnpm add -g gform
+pnpm add -g @zamdevio/gform
 pnpm exec playwright install chromium
 ```
 

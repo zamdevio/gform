@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Google Forms automation engine — config, runner, inspect, artifacts.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/zamdevio/gform.git",

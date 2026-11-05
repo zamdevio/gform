@@ -13,9 +13,9 @@ Install **gform**, get a browser ready, then run your first form.
 ## Published package
 
 ```bash
-pnpm add -g gform
+pnpm add -g @zamdevio/gform
 # or
-npm i -g gform
+npm i -g @zamdevio/gform
 
 pnpm exec playwright install chromium
 ```

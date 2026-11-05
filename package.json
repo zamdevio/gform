@@ -1,7 +1,10 @@
 {
-  "name": "gform",
+  "name": "@zamdevio/gform",
   "version": "1.0.0",
   "description": "Portable, observable Google Forms automation from the terminal — YAML contracts, live inspection, auth profiles, file uploads, batch execution, and run artifacts.",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "gform": "./dist/cli.js"

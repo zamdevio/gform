@@ -27,7 +27,7 @@ Inspect a live form, capture it as YAML, verify its contract, run it with reusab
 |---------|-----|------|
 | **Documentation** | [thegform.pages.dev](https://thegform.pages.dev) | Install, commands, schema, artifacts, limitations |
 | **GitHub** | [github.com/zamdevio/gform](https://github.com/zamdevio/gform) | Source, issues, contributions |
-| **CLI** | [`gform`](https://www.npmjs.com/package/gform) | Published npm package |
+| **CLI** | [`@zamdevio/gform`](https://www.npmjs.com/package/@zamdevio/gform) | Published npm package |
 | **Engine** | [`@zamdevio/gform-core`](https://www.npmjs.com/package/@zamdevio/gform-core) | Same engine (also `gform/core`) |
 
 **Use only with forms you own or are explicitly authorized to test or submit.**
@@ -134,8 +134,8 @@ id  a3f9c1e2b4d60718
 
 ```bash
 # published CLI
-pnpm add -g gform
-# or: npm i -g gform
+pnpm add -g @zamdevio/gform
+# or: npm i -g @zamdevio/gform
 
 pnpm exec playwright install chromium
 ```
